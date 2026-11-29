@@ -1,13 +1,44 @@
 # Reward system
 
-Status: **design only. Nothing here is built, and none of it has had clinical or legal review.**
+Status: **built into the app and on by default, on the working branch. Not yet merged to `main`.**
+Tests: `node tests/check-rewards.js` plus the nine earlier suites. Nothing here has had clinical or legal review.
 
-The designs were first drawn without sight of the app. They have now been redrawn to fit it: its 52-week stages,
-its training levels, its tabs, its snore score and tags, and its look. This file records how the two fit together.
+### What was built
+- Counted days, six ranks of five bars, Prestige stars, and the 14-day hold.
+- Three weekly missions, with a bonus counted day for clearing all three.
+- Bests on tongue hold, plank and trainer level. Score.
+- The avg. snore score on clean nights, with marks at 10%, 20% and the 33% target.
+- Home: the rank card, the days-counted tile, the week line and the missions link.
+- Log: tags first, and the set-aside notice.
+- Progress: the clean-night chart, the clean and set-aside tiles, and the marks.
+- A sixth tab, Missions, with the Rank ladder and the Week summary behind it.
+- Real screenshots are in `built/`.
+
+### Not built
+- **Posting a score and the website rankings.** There is nowhere to hold posted entries, the sign-in screen
+  promises that other users cannot see a member's logs, and the consent wording has not had legal review.
+  The opt-in screen and the rankings page stay as designs.
+
+### Differences from the designs as built
+- The Week summary opens from Missions, not from Progress.
+- The Today's sessions screen shows the same avg. snore score as Home.
+- Best tiers: tongue hold 10, 20, 30, 45 s; plank 20, 30, 45, 60 s; trainer level 5, 7, 9, 11. Placeholders.
+- A bonus counted day counts towards rank as well as Score.
+- Home keeps its existing "Next up" card unchanged.
+
+### Switching it off
+The rewards are on by default. Running `localStorage.setItem('bs-rewards','0')` in the browser console and reloading
+brings back the app without them; removing the key switches them back on. With the switch off no reward data is saved.
+
+### Saved data
+One new field, `rw`, added the first time rewards run. No data version change. It holds only what must never go
+backwards: finished weeks' bonus days, marks reached, the best snore change, and the best tier on each measure.
+Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 
 ## What is in this folder
 
-- `designs/screens/`: an image of each of the nine screens. Start here.
+- `built/`: screenshots of the reward system running in the app.
+- `designs/screens/`: the nine design mockups it was built from.
 - `designs/canvas-source/`: the design source files. They need the design canvas to open.
 - `research-report.md` and `research-notes/`: the market research on what rewards work for men over 50.
   The report was written before the designs and before the app was read. Where it differs from this file, this file wins.
@@ -82,16 +113,6 @@ its training levels, its tabs, its snore score and tags, and its look. This file
 
 **Naming**
 - Rank (not level). Bars. Prestige stars. Counted days. Score. Avg. snore score. Bests.
-
-## What building it would touch
-
-- Home: the rank card, the third tile, the missions link.
-- Log: tag order and the set-aside notice.
-- `stats()` and the Progress chart: the 14-night clean window and the marks.
-- Navigation: a sixth tab.
-- New screens: Missions, Rank ladder, Week summary, Opt in to post.
-- Saved data: counted days, rank, bests and Score can be worked out from what is already stored (`done`, `nights`, `checks`, `imtLevel`). Only the rankings opt-in and the last posted entry are new.
-- The website: the rankings page, and somewhere to hold posted entries. Neither exists yet.
 
 ## Decisions made during reconciliation that the owner has not confirmed
 

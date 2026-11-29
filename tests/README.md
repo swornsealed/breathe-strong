@@ -38,3 +38,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-tester.js` covers tester mode: off by default, picking equipment, level, workout and week, test
   sessions saved by type with reps and weights, "last time" kept per equipment, and the real profile, training record
   and clinician summary left untouched.
+- `node tests/check-rewards.js` covers the reward system: the rank arithmetic, what counts as a day, the excused
+  breathing session while it is held, missions and the bonus day, marks, bests and Score never going backwards, the
+  14-day hold, the clean-night avg. snore score, the reward screens and six tabs, and the app with rewards switched off.
