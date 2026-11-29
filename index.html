@@ -1449,11 +1449,12 @@ const CITYRE=/^[\p{L} .'-]{0,40}$/u;
 const rkCan=()=>!!FB&&!!USER&&!LOCAL;
 const rkEntry=()=>{const r=rankOf(cTotal());return{r:r.i,p:r.stars,s:rwScore().total}};
 const rkLabel=e=>e.p?'Prestige '+e.p:RANKS[e.r][0];
-/* Initials offered from the account's own name, so that agreeing is all he has to do. He sees them before anything is posted and can change them. */
+/* Initials offered from the account's own name. He sees them before anything is posted and can change them.
+   The country is never guessed: a browser's language setting says "United States" on most laptops wherever they are, so he chooses it himself. */
 const rkIni=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean),x=w.length>1?(w[0][0]+w[w.length-1][0]).toUpperCase():'';return/^[A-Z]{2}$/.test(x)?x:''};
 const rkPlace=(c,t)=>(t?t+', ':'')+(c?cName(c):'your country');
-function post(){const R=rwS(),P=R.post||null,e=rkEntry(),lang=((navigator.language||'').split('-')[1]||'').toUpperCase();
- const d=V.pf||(V.pf={i:P?P.i:rkIni(USER&&USER.displayName),c:P?P.c:ISO.includes(lang)?lang:'',t:P?P.t:''});
+function post(){const R=rwS(),P=R.post||null,e=rkEntry();
+ const d=V.pf||(V.pf={i:P?P.i:rkIni(USER&&USER.displayName),c:P?P.c:'',t:P?P.t:''});
  const head=`<div class="top"><button class="icon" data-act="tab" data-v="missions" aria-label="Back to Missions">${back}</button></div>`;
  if(!rkCan())return`${head}<h1>World rankings</h1>
  <div class="card small">Posting needs a Breathe Strong account, because a public entry has to belong to someone who can remove it. Your logs are kept on this phone only, so there is nothing to post from. You can move to an account in Settings. Your logs then sync to the cloud database, and nothing is shown publicly unless you choose to post.</div>

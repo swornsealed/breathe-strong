@@ -11,7 +11,8 @@ Checked against the live database straight after publishing, signed out:
 | Read or list a private `users` record | Refused |
 | Write or delete a `rankings` entry | Refused |
 
-Not checked: a signed-in member posting, replacing and removing his own entry. That needs a real sign-in in the app.
+The owner then signed in to the live app, posted an entry and removed it. Both worked, and the collection was empty again afterwards.
+Not checked: replacing an entry by posting a second time.
 
 ## What it opens
 

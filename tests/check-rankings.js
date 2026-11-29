@@ -36,6 +36,7 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   assert.deepStrictEqual(await app.ev("[rkIni('Mike Taylor'),rkIni('Mike van der Taylor'),rkIni('Cher'),rkIni('李 雷'),rkIni(null)]"), ['MT', 'MT', '', '', '']);
   await app.ev("USER.displayName='Mike Taylor';V.pf=null;go('post')"); assert.strictEqual(await app.page.inputValue('#rki'), 'MT');
   await app.ev("USER.displayName=null;V.pf=null;go('post')"); assert.strictEqual(await app.page.inputValue('#rki'), '');
+  assert.strictEqual(await app.page.inputValue('#rkc'), ''); assert.strictEqual(await app.ev("/navigator\\.language/.test(post.toString())"), false);   // the country is chosen, never guessed
   const score = await app.ev('rwScore().total'), rank = await app.ev('rankOf(cTotal()).i');
   has(t, String(score)); assert.strictEqual(await app.page.isChecked('#rkok'), false);
   const post = async () => { await app.page.click('[data-act=rkpost]'); await settle(app); };
@@ -46,7 +47,7 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   await app.page.fill('#rkt', '  Leeds  '); has(await app.page.innerText('#pvwho'), 'MT · Leeds, United Kingdom');
   await post(); has(await toast(app), 'Tick the box');
   assert.deepStrictEqual(await app.ev('__db.set'), []); assert.strictEqual(await app.ev('!!S.rw.post'), false);
-  ok('rank and Score come from the app and cannot be typed in; initials are offered from the account name; nothing is posted without valid initials, a country, a plain-text city and the consent tick');
+  ok('rank and Score come from the app and cannot be typed in; initials are offered from the account name; the country is never guessed; nothing is posted without valid initials, a country, a plain-text city and the consent tick');
 
   // ----- posting
   await app.page.check('#rkok'); await post(); has(await toast(app), 'Posted to the world rankings');
@@ -79,7 +80,8 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   ok('he can remove his entry: the document is deleted and the app forgets it');
 
   // ----- deleting the account takes the entry with it
-  await app.page.fill('#rki', 'MT'); await app.page.check('#rkok'); await post(); assert.strictEqual(await app.ev('!!S.rw.post'), true);
+  assert.strictEqual(await app.page.inputValue('#rkc'), '');                                        // a fresh form: no country until he picks one
+  await app.page.fill('#rki', 'MT'); await app.page.selectOption('#rkc', 'AU'); await app.page.check('#rkok'); await post(); assert.strictEqual(await app.ev('!!S.rw.post'), true);
   await app.ev("__db.del=[];dbRef='users/u1';go('settings')"); await app.page.click('[data-act=delacct]:not([data-v])'); await app.page.click('[data-act=delacct][data-v=yes]'); await settle(app);
   assert.deepStrictEqual(await app.ev('__db.del'), ['rankings/u1', 'users/u1']);
   ok('"Delete my account data" removes the public entry as well as the private record');

@@ -19,6 +19,8 @@ Nothing here has had clinical or legal review.
 ### World rankings and posting
 - **Posting screen** (Missions, then "Post my score"): a preview of exactly what will be shown, initials, country, an
   optional city, a consent tick that is separate from sign-up, and "Remove my entry".
+- **Rank and Score come from the app** and cannot be typed in. Initials are offered from the account name. The
+  country is never guessed (a browser's language setting is wrong too often), so he chooses it.
 - **Nothing is sent** without the tick and a tap on Post. The entry changes only when he posts again.
 - **An account is needed.** A man who keeps his logs on his phone only is told so, and nothing is posted.
 - **One document** per account in the cloud collection `rankings`: initials, country code, city, rank, stars, Score,
@@ -28,7 +30,7 @@ Nothing here has had clinical or legal review.
 - **`rankings.html`**: the public page. It is served with the app, lists entries by Score, filters by country and
   city, and writes every value as text.
 - **Open.** The database rule is published and was checked signed out: the list can be read, private records and
-  signed-out writes are refused. A signed-in post has not been tried yet. See `rankings-rules.md`.
+  signed-out writes are refused. The owner then posted and removed a real entry from the live app. See `rankings-rules.md`.
 
 ### Left out of the rankings
 - **No age-group filter.** It would mean publishing an age band, and the owner's rule is initials, place, rank and
@@ -147,7 +149,6 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 
 - Clinical review: the reward rules are not on any of the app's review lists yet.
 - Legal review: a posted Score is derived from snoring data, so it still counts as health data. The consent wording needs checking.
-- A signed-in member posting, replacing and removing his entry has not been tried against the live database.
 - The website's draft Privacy Policy does not mention public rankings, and the website has no link to `rankings.html`.
 - CPAP and mouthguard users: whether the snore part of Score should apply to them at all.
 - A UK trade mark application for BREATHE STRONG (UK00004210389) exists; ownership was not confirmed.
