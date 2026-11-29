@@ -369,7 +369,7 @@ function swaps(){const eqs=['gym','db','home','bw'];return`<details class="card"
  ${['A','B'].map(x=>`<div class="lab" style="margin-top:12px">${WK[x].t}</div>${WK[x].ex.filter(e=>e.alt&&e.alt!==NECK).map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="small t1">${esc(e.n)}</div><div class="tiny mut">Dumbbells: ${esc(e.alt.db[0])} · Household: ${esc(e.alt.home[0])} · Bodyweight: ${esc(e.alt.bw[0])}</div></div>`).join('')}`).join('')}
 </details>`}
 const emstOn=()=>S.profile.emst!=='off'&&!held('b');
-const emstSets=()=>phaseOf(Math.max(1,weekOf(TODAY())))==='F'?3:5;
+const emstSets=()=>{const f=()=>phaseOf(Math.max(1,weekOf(TODAY())))==='F'?3:5;return V.test&&TSON()?tWrap(f):f()};
 const emstOpts=()=>[['no','No device: pursed lips','Blow out hard through tightly pursed lips. Free, and a good start'],['yes','I have a breath-out trainer','An EMST device, or a two-way trainer such as The Breather'],['off','Skip breathing out','Breathing-in sessions only']];
 const emstInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Why breathe out against resistance?</summary><p class="small">Newer trials train breathing in <i>and</i> out. Forceful breathing out works the muscles under the chin and at the back of the throat as well as the chest. It takes 2 minutes after your breathing-in sets.</p><p class="small">Skip it, and ask your GP first, if you have uncontrolled high blood pressure, a hernia, or recent eye, ear or chest surgery.</p></details>';
 const imtInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">What’s an IMT trainer?</summary><p class="small">A small handheld device with a one-way valve. You breathe in hard against its resistance for 30 breaths a day, like weights for your breathing muscles. Trials in people with sleep apnoea found 5 minutes a day improved sleep and blood pressure.</p><p class="small">No trainer yet? You’ll do straw breathing instead: pinch your nose and breathe in hard through an ordinary drinking straw. It’s weaker than a trainer, so it’s a stopgap. The where-to-buy list is in Settings.</p></details>';
@@ -885,7 +885,7 @@ const EVS=[['walk','Walk 10–20 minutes after dinner','Easy pace. Working your 
  ['move','Moved every hour today','On long sitting days, stand up and walk for a couple of minutes every hour. Sitting still lets fluid pool in your legs.',],
  ['drink','Last drink 3+ hours before bed, or none','Alcohol relaxes the throat muscles. In one study it doubled breathing events in snorers.'],
  ['side','Set up for side-sleeping','A firm pillow behind your back stops you rolling over.']];
-function evening(){const t=TODAY(),ev=(S.done[t]||{}).ev||{},pi=posInsight();
+function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS.filter(e=>e[0]!=='side'||pi);
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
@@ -1489,12 +1489,12 @@ function render(){const v=$('#view'),nav=$('#nav');
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
  const fn=hs?hold:{missions,rank:rankScr,wsum,post,today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
- v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):fn()+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');const tab=TABS.includes(V.s);nav.style.display=tab?'':'none';nav.classList.toggle('six',rw);const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full');
+ v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):fn()+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');const tab=TABS.includes(V.s);nav.style.display=tab?'':'none';nav.classList.toggle('six',rw);const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
 /* ---------- routine / imt / interval engines ---------- */
-function rMoves(){return myMoves(dayPlan(TODAY()).p)}
+function rMoves(){const f=()=>myMoves(dayPlan(TODAY()).p);return V.test&&TSON()?tWrap(f):f()}
 function rHold(){const m=rMoves()[R.i];R.ph='hold';R.pan=null;beep(880);startT(m.hold,rHoldEnd);render()}
 function rHoldEnd(){const m=rMoves()[R.i];beep(m.rest?560:700,.1);
  if(R.rep>=m.reps){rNext(true);return}
@@ -1617,30 +1617,48 @@ let TS=null;
 try{const q=new URLSearchParams(location.search).get('tester');if(q==='1'&&!localStorage.getItem('bs-tester'))localStorage.setItem('bs-tester',JSON.stringify({eq:'gym',lv:'F',wk:1,x:'A'}));if(q==='0')localStorage.removeItem('bs-tester');TS=JSON.parse(localStorage.getItem('bs-tester')||'null')}catch(e){TS=null}
 function TSON(){return!!TS&&Y52&&!!S.profile}
 function tSave(){try{localStorage.setItem('bs-tester',JSON.stringify(TS))}catch(e){}}
-function tName(o){return EQUIP[o.eq]+' · '+LV[o.lv].n+' · week '+o.wk+' · Workout '+(o.x||o.type.slice(1))}
+function tName(o){return o.kind?o.kind+' · week '+o.wk:EQUIP[o.eq]+' · '+LV[o.lv].n+' · week '+o.wk+' · Workout '+(o.x||o.type.slice(1))}
+/* the daily routines that can be opened from tester mode, at the tester's week, without touching the user's own day */
+const TESTD={routine:'Airway routine',imt:'Breathing session',evening:'Evening wind-down',sing:'Singing session'};
+const tImt=()=>TS.imt||(S.profile.imt==='no'?'no':'yes');
+function tDBanner(){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Tester mode:</b> ${V.s==='imt'?(tImt()==='no'?'Breathing session, no trainer':'Breathing trainer'):TESTD[V.s]} · week ${TS.wk}.<br>Nothing here is saved to your own record, and it does not count towards your day.<button class="btn2" data-act="go" data-v="tester">Back to tester mode</button></div>`}
 /* render one screen as if the profile had the tester's equipment, level and week. Nothing is saved while swapped. */
-function tWrap(fn){const p=S.profile,o={equip:p.equip,level:p.level,trans:p.trans,start:p.start,over:p.over,ses:S.sessions},c=lvRaw('c');
- p.equip=TS.eq;p.level={s:TS.lv,c};p.trans=null;p.over=null;p.start=addD(TODAY(),-(TS.wk-1)*7);S.sessions=(S.tests||[]).filter(x=>x.eq===TS.eq);
- try{return fn()}finally{p.equip=o.equip;p.level=o.level;p.trans=o.trans;p.start=o.start;p.over=o.over;S.sessions=o.ses}}
-function tCard(){return`<button class="item" data-act="go" data-v="tester"><span class="grow"><span class="t1">Tester mode</span><span class="t2">Try any workout type. ${(S.tests||[]).length} test session${(S.tests||[]).length===1?'':'s'} saved</span></span><span class="small" style="color:var(--acct)">Open</span></button>`}
+function tWrap(fn){const p=S.profile,o={equip:p.equip,level:p.level,trans:p.trans,start:p.start,over:p.over,imt:p.imt,ses:S.sessions},c=lvRaw('c');
+ p.equip=TS.eq;p.level={s:TS.lv,c};p.trans=null;p.over=null;p.start=addD(TODAY(),-(TS.wk-1)*7);if(TS.imt)p.imt=TS.imt;S.sessions=(S.tests||[]).filter(x=>x.eq===TS.eq);
+ try{return fn()}finally{p.equip=o.equip;p.level=o.level;p.trans=o.trans;p.start=o.start;p.over=o.over;p.imt=o.imt;S.sessions=o.ses}}
+function tCard(){return`<button class="item" data-act="go" data-v="tester"><span class="grow"><span class="t1">Tester mode</span><span class="t2">Try any workout type or daily routine. ${(S.tests||[]).length} test session${(S.tests||[]).length===1?'':'s'} saved</span></span><span class="small" style="color:var(--acct)">Open</span></button>`}
 function tBanner(){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Tester mode:</b> ${esc(tName(TS))}.<br>Saved under this workout type, apart from your own training. “Last time” shows your last test session with this equipment.<button class="btn2" data-act="go" data-v="tester">Change workout type</button></div>`}
 function tSets(e){return e.sets&&e.sets.length?e.sets.map(z=>z.kg!==''||z.reps!==''?(z.kg!==''?z.kg+' kg × ':'')+(z.reps||'?'):'–').join(', '):e.done?'done':'not ticked'}
-function tText(){return(S.tests||[]).map(x=>`${x.date} · ${tName(x)}\n${x.ex.map(e=>'  '+e.n+(e.orig?' (in place of '+e.orig.n+')':'')+' · '+e.sc+' · '+tSets(e)).join('\n')}${x.out&&x.out.length?'\n  Left out: '+x.out.map(o=>o.n).join(', '):''}`).join('\n\n')}
+function tText(){return(S.tests||[]).map(x=>`${x.date} · ${tName(x)}${x.note?' · '+x.note:''}\n${x.ex.map(e=>'  '+e.n+(e.orig?' (in place of '+e.orig.n+')':'')+' · '+e.sc+' · '+tSets(e)).join('\n')}${x.out&&x.out.length?'\n  Left out: '+x.out.map(o=>o.n).join(', '):''}`).join('\n\n')}
 function tester(){const L=(S.tests||[]).slice().reverse(),row=(lab,k,opts)=>`<div class="card"><div class="lab">${lab}</div><div class="grid${opts.length===3?3:2}">${opts.map(o=>`<button class="chip" style="padding:0 6px;height:auto;min-height:44px" data-act="tset" data-v="${k}:${o[0]}" aria-pressed="${String(TS[k])===String(o[0])}">${o[1]}</button>`).join('')}</div></div>`;
  return`<div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close">${back}</button><span class="small mut">Tester mode</span><span style="width:44px"></span></div>
- <h1>Try any workout</h1><p class="small mut" style="margin-top:0">Pick a type and open it. Your own plan, level and equipment are not changed, and test sessions are kept apart from your training record.</p>
+ <h1>Try any workout</h1><p class="small mut" style="margin-top:0">Pick a type and open it, or open a daily routine further down. Your own plan, level and equipment are not changed, and test sessions are kept apart from your training record.</p>
  ${row('Equipment','eq',Object.keys(EQUIP).map(k=>[k,EQUIP[k]]))}${row('Level','lv',LORD.split('').map(k=>[k,LV[k].n]))}${row('Workout','x',[['A','Workout A'],['B','Workout B']])}
  <div class="card"><div class="lab">Program week</div><div class="row"><button class="btn2" style="margin:0;width:64px" data-act="tset" data-v="wk:${Math.max(1,TS.wk-1)}" aria-label="Earlier week">−</button><div class="grow" style="text-align:center"><div class="cond" style="font-size:30px">Week ${TS.wk}</div><div class="tiny mut">${stageOf(TS.wk)?stageOf(TS.wk).n+' · ':''}${PH[phaseOf(TS.wk)].n}</div></div><button class="btn2" style="margin:0;width:64px" data-act="tset" data-v="wk:${Math.min(52,TS.wk+1)}" aria-label="Later week">+</button></div>
   <div class="grid3" style="margin-top:8px">${[1,3,6,14,27,44].map(w=>`<button class="chip" style="padding:0 6px" data-act="tset" data-v="wk:${w}" aria-pressed="${TS.wk===w}">Wk ${w}</button>`).join('')}</div></div>
  <button class="btn" data-act="topen">Open this workout</button><p class="tiny mut" style="text-align:center;margin-top:-4px">${esc(tName(TS))}</p>
+ <h2>Daily routines</h2>
+ <p class="small mut" style="margin-top:0">These open at the program week chosen above. The airway routine steps up at week 6, and breathing out goes from 3 sets to 5 after week 2.</p>
+ <div class="card"><div class="lab">Breathing session</div><div class="grid2">${[['yes','With a trainer'],['no','Without a trainer']].map(o=>`<button class="chip" style="padding:0 6px;height:auto;min-height:44px" data-act="tset" data-v="imt:${o[0]}" aria-pressed="${tImt()===o[0]}">${o[1]}</button>`).join('')}</div></div>
+ <div class="grid2">${Object.keys(TESTD).map(k=>`<button class="btn2" style="margin:0" data-act="topend" data-v="${k}">${TESTD[k]}</button>`).join('')}</div>
  <h2>Saved test sessions</h2>
- ${L.length?`<button class="btn2" data-act="tcopy">Copy all as text</button>`+L.map((x,i)=>`<div class="card"><div class="between"><div><div class="t1">${esc(tName(x))}</div><div class="tiny mut">${fmt(x.date)}</div></div><button class="btn2" style="margin:0;width:auto;padding:0 14px" data-act="tdel" data-v="${L.length-1-i}" aria-label="Delete this test session">Delete</button></div>
+ ${L.length?`<button class="btn2" data-act="tcopy">Copy all as text</button>`+L.map((x,i)=>`<div class="card"><div class="between"><div><div class="t1">${esc(tName(x))}</div><div class="tiny mut">${fmt(x.date)}${x.note?' · '+esc(x.note):''}</div></div><button class="btn2" style="margin:0;width:auto;padding:0 14px" data-act="tdel" data-v="${L.length-1-i}" aria-label="Delete this test session">Delete</button></div>
   ${x.ex.map(e=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><div class="small">${esc(e.n)} <span class="mut">· ${esc(e.sc)}</span></div><div class="tiny" style="color:var(--air)">${esc(tSets(e))}</div></div>`).join('')}
   ${x.out&&x.out.length?`<div class="tiny mut">Left out: ${x.out.map(o=>esc(o.n)).join(', ')}</div>`:''}</div>`).join(''):`<p class="small mut">None yet. Open a workout, fill in your sets and tap Finish.</p>`}
  <p class="tiny mut">Tester mode is on for this device only. Open the app with ?tester=0 on the end of the address to hide it. Saved test sessions are kept.</p>`}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act,v=b.dataset.v,t=TODAY();
+ if(V.test&&TSON()&&TESTD[V.s]){const sv=(kind,note)=>{S.tests.push({date:t,type:'D',kind,wk:TS.wk,ex:[],note});R=I=G=null;T=null;V.tev=null;save();toast('Test session saved');go('tester')};
+  if(a==='tab'&&v==='day'){R=I=G=null;T=null;V.tev=null;go('tester');return}
+  if(a==='rdone'){sv('Airway routine',rMoves().length+' moves');return}
+  if(a==='sdone'){sv('Singing session',SING.length+' drills');return}
+  if(a==='imtans'){sv(tImt()==='no'?'Breathing session, no trainer':'Breathing trainer',30+(emstOn()?' breaths in, '+emstSets()*5+' out':' breaths in'));return}
+  if(a==='lvl'){toast('Your own trainer level isn’t changed in tester mode');return}
+  if(a==='evtick'){V.tev=V.tev||{};V.tev[v]=!V.tev[v];render();return}
+  if(a==='evdone'){sv('Evening wind-down',Object.values(V.tev||{}).filter(Boolean).length+' ticked');return}
+  if(a==='sing'){G=null;T=null;keepAwake();go('sing',{test:1});return}
+  if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
  if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
@@ -1720,6 +1738,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='main'){const d=dayPlan(t),ck=ciKind();if(ciOn()&&ck&&!held(ck)&&lvOf(ck)==='F'&&!ciToday(ck)){go('checkin',{kind:ck});return}if(d.m.k==='w'){go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}return}
  if(a==='rest'){startT(+v,()=>{beep(990,.4);document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent='Go')});render();return}
  if(a==='tset'){const[k,x]=v.split(':');TS[k]=k==='wk'?+x:x;tSave();render();return}
+ if(a==='topend'){if(!TESTD[v])return;R=I=G=null;T=null;V.tev=null;keepAwake();go(v,{test:1});return}
  if(a==='topen'){W=null;V.test=1;if(TS.lv==='F'&&!ciToday('s')){go('checkin',{kind:'s',test:1});return}go('workout',{x:TS.x,test:1});return}
  if(a==='tcopy'){copy(tText());return}
  if(a==='tdel'){S.tests.splice(+v,1);save();render();return}

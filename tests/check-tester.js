@@ -1,4 +1,4 @@
-// Tester mode: try any workout type from one copy of the app, saved apart from the user's own training.
+// Tester mode: try any workout type or daily routine from one copy of the app, saved apart from the user's own training.
 //   node tests/check-tester.js            add --shots to save screenshots into tests/shots/
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { open } = require('./harness');
@@ -67,6 +67,43 @@ const PROFILE = `JSON.stringify([S.profile.equip,S.profile.level,S.profile.start
 
   await app.ev("TS={eq:'gym',lv:'A',wk:10,x:'B'};go('tester')"); await app.page.click('[data-act=tdel][data-v="0"]');
   assert.strictEqual(await app.ev('S.tests.length'), 1); ok('a test session can be deleted');
+
+  // ----- daily routines: opened at the tester's week, never saved to the user's own day
+  const OWN = `JSON.stringify([S.done,S.imtLevel,S.imtEasy,S.pm||null,S.profile,S.sessions.length,S.rw?S.rw.wk:null])`;
+  await app.ev("TS={eq:'gym',lv:'A',wk:1,x:'A'};go('tester')"); t = await text(app); has(t, 'Daily routines'); has(t, 'Airway routine'); has(t, 'Evening wind-down');
+  const own = await app.ev(OWN), n0 = await app.ev('S.tests.length'), counted = await app.ev('cTotal()');
+  await app.page.click('[data-act=topend][data-v=routine]'); t = await text(app); has(t, 'Tester mode: Airway routine · week 1'); has(t, 'Nothing here is saved to your own record');
+  const wk1 = await app.ev('JSON.stringify(rMoves().map(m=>m.reps))');
+  await app.ev("TS.wk=6;render()"); const wk6 = await app.ev('JSON.stringify(rMoves().map(m=>m.reps))'); t = await text(app); has(t, 'week 6');
+  assert.notStrictEqual(wk1, wk6, 'the airway routine steps up at week 6');
+  assert.strictEqual(wk6, await app.ev("JSON.stringify(myMoves('S').map(m=>m.reps))")); assert.strictEqual(wk1, await app.ev("JSON.stringify(myMoves('F').map(m=>m.reps))"));
+  await app.ev("R.ph='done';render()"); await app.page.click('[data-act=rdone]'); t = await text(app); has(t, 'Saved test sessions'); has(t, 'Airway routine · week 6');
+  assert.deepStrictEqual(await app.ev('(x=>[x.kind,x.wk,x.type,x.eq===undefined])(S.tests[S.tests.length-1])'), ['Airway routine', 6, 'D', true]);
+  assert.strictEqual(await app.ev(OWN), own);
+  ok('the airway routine opens at the chosen week (20 reps in week 1, 40 from week 6) and saves a test session, not the day');
+
+  await app.ev("TS.wk=1;V.test=1;V.s='imt';1"); assert.strictEqual(await app.ev('emstSets()'), 3);
+  await app.ev("TS.wk=3;1"); assert.strictEqual(await app.ev('emstSets()'), 5); await app.ev("go('tester')");
+  await app.page.click('[data-act=topend][data-v=imt]'); t = await text(app); has(t, 'Tester mode: Breathing trainer · week 3');
+  const il = await app.ev('S.imtLevel'); await app.page.click('[data-act=lvl][data-v="1"]'); assert.strictEqual(await app.ev('S.imtLevel'), il);
+  await app.ev("I.ph='ask';render()"); await app.page.click('[data-act=imtans][data-v="1"]'); t = await text(app); has(t, 'Breathing trainer · week 3'); has(t, '25 out');
+  assert.strictEqual(await app.ev(OWN), own);
+  await app.page.click('[data-act=tset][data-v="imt:no"]'); await app.page.click('[data-act=topend][data-v=imt]'); t = await text(app); has(t, 'Breathing session, no trainer'); has(t, 'no trainer yet');
+  await app.page.click('[aria-label=Close]'); t = await text(app); has(t, 'Try any workout'); assert.strictEqual(await app.ev(OWN), own);
+  ok('the breathing session follows the week (3 sets out, then 5) and the trainer choice; the user’s trainer level and easy-count are untouched');
+
+  await app.page.click('[data-act=topend][data-v=evening]'); t = await text(app); has(t, 'Tester mode: Evening wind-down');
+  await app.page.click('[data-act=evtick]'); assert.strictEqual(await app.page.getAttribute('[data-act=evtick]', 'aria-pressed'), 'true');
+  await app.page.fill('#neckpm', '41'); await app.page.click('[data-act=evdone]'); t = await text(app); has(t, 'Evening wind-down · week 3'); has(t, '1 ticked');
+  await app.page.click('[data-act=topend][data-v=sing]'); t = await text(app); has(t, 'Tester mode: Singing session');
+  await app.ev("G.ph='done';render()"); await app.page.click('[data-act=sdone]'); t = await text(app); has(t, 'Singing session · week 3');
+  assert.strictEqual(await app.ev(OWN), own); assert.strictEqual(await app.ev('S.tests.length'), n0 + 4); assert.strictEqual(await app.ev('cTotal()'), counted);
+  has(await app.ev('tText()'), 'Airway routine · week 6');
+  ok('the evening wind-down and the singing session save test sessions only: no ticks, no neck measure, no counted day');
+
+  await app.ev("go('routine')"); t = await text(app); hasnt(t, 'Tester mode'); await app.ev("R.ph='done';render()"); await app.page.click('[data-act=rdone]');
+  assert.strictEqual(await app.ev('!!(S.done[TODAY()]||{}).routine'), true); assert.strictEqual(await app.ev('S.tests.length'), n0 + 4);
+  ok('opened the normal way, the routine still saves to the user’s own day');
   assert.deepStrictEqual(app.errors, []); await app.close();
   console.log('PASS: tester mode');
 })().catch(e => { console.error('FAIL:', e.message); process.exit(1); });

@@ -45,3 +45,5 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   initials, country and city, the consent tick), exactly what is written and when, removal, account deletion, a refusal
   from the database, and the public `rankings.html` page with a stood-in list of entries, including malformed ones.
   It never contacts the real database.
+  `check-tester.js` also covers the daily routines in tester mode: each opens at the chosen week, saves a test session,
+  and leaves the user's day, trainer level, evening ticks and counted days untouched.
