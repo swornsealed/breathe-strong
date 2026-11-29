@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World rankings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E3B25A}a:hover{color:#F0C777}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 1140px; background: #10161F; color: #F2EEE6; font-family: 'Inter', system-ui, sans-serif; padding-bottom: 48px">
+<header style="max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Breathe Strong</div>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 16px">
+<a href="#rules" style="color: #F2EEE6; text-decoration: none; padding: 12px 0">How the score works</a>
+<a href="#post" style="height: 44px; padding: 0 18px; border-radius: 12px; background: #E3B25A; color: #10161F; display: flex; align-items: center; text-decoration: none; font-weight: 600">Post my score from the app</a>
+</nav>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 24px 24px 0; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 2.75rem; line-height: 1.1; font-weight: 600">World rankings</h1>
+<p style="margin: 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: #A9B4C2">Every entry is posted by the member himself, from the app. Initials, place, level and one score. Nothing else.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px">
+<div role="group" aria-label="Board" style="display: flex; gap: 8px">
+<button type="button" aria-pressed="true" style="height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #F2EEE6; color: #10161F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">All time</button>
+<button type="button" aria-pressed="false" style="height: 44px; padding: 0 18px; border: 1px solid #5B6B80; border-radius: 12px; background: transparent; color: #F2EEE6; font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer">This season</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #A9B4C2">Where
+<select style="height: 44px; padding: 0 12px; border: 1px solid #5B6B80; border-radius: 12px; background: #1A2330; color: #F2EEE6; font-family: inherit; font-size: 16px">
+<option>World</option>
+<option>My country</option>
+<option>My city</option>
+</select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #A9B4C2">Age group
+<select style="height: 44px; padding: 0 12px; border: 1px solid #5B6B80; border-radius: 12px; background: #1A2330; color: #F2EEE6; font-family: inherit; font-size: 16px">
+<option>50 to 59</option>
+<option>60 to 69</option>
+<option>70 and over</option>
+<option>All ages</option>
+</select>
+</label>
+</div>
+
+<div style="overflow-x: auto; background: #1A2330; border-radius: 16px; padding: 4px 12px">
+<table style="width: 100%; min-width: 600px; border-collapse: collapse; font-size: 16px; text-align: left">
+<thead>
+<tr style="font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #A9B4C2">
+<th scope="col" style="padding: 14px 12px; font-weight: 500">Rank</th>
+<th scope="col" style="padding: 14px 12px; font-weight: 500">Member</th>
+<th scope="col" style="padding: 14px 12px; font-weight: 500">Place</th>
+<th scope="col" style="padding: 14px 12px; font-weight: 500">Level</th>
+<th scope="col" style="padding: 14px 12px; font-weight: 500; text-align: right">Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">1</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">D.K.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Perth, Australia</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige III</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,610</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">2</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">R.M.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Manchester, UK</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige III</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,430</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">3</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">J.S.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Canada</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,270</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">4</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">P.O.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Cork, Ireland</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,040</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">5</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">T.W.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Austin, USA</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,030</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">6</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">G.H.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Bristol, UK</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige I</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,670</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">7</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">A.B.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">New Zealand</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige I</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,550</td>
+</tr>
+<tr>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">8</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">K.N.</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Toronto, Canada</td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7FE3D4"></span>Diamond</span></td>
+<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,390</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<section id="post" aria-label="Your entry" style="border: 1px solid #E3B25A; border-radius: 16px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font-size: 16px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">1,284</span>
+<span style="font-weight: 600">M.T. (you)</span>
+<span style="color: #A9B4C2">Leeds, UK</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #E3B25A"></span>Gold</span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">800</span>
+</div>
+<a href="#remove" style="padding: 12px 0; font-size: 16px">Remove my entry</a>
+</section>
+
+<section id="rules" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">How the score works</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Points for every training day and for exercise mastery, plus points for improving on your own baseline. Training is always the larger share, and the score only ever goes up.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">What is shown</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Initials, country, level and score. City is optional. No name, no recordings, no snore score, and no breakdown of how the score is made up.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600">Who can post</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Only the member, by opting in and tapping Post in the app. Nothing is posted for him, and he can remove his entry at any time. This is not a health measure.</p>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1140}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

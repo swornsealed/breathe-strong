@@ -1,0 +1,24 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-28T23:40:00Z"},
+  "title": "Snore app reward screens",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 390, "h": 844, "title": "1 Today", "is_interactive": true, "radius": 32},
+    "Tonight.dc.html": {"x": 470, "y": 0, "w": 390, "h": 844, "title": "2 Tonight's tags", "is_interactive": true, "radius": 32},
+    "Score.dc.html": {"x": 940, "y": 0, "w": 390, "h": 844, "title": "3 Avg. snore score", "is_interactive": true, "radius": 32},
+    "Programme.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 844, "title": "4 Programme", "is_interactive": true, "radius": 32},
+    "Report.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 844, "title": "5 Weekly report", "is_interactive": true, "radius": 32},
+    "Levels.dc.html": {"x": 470, "y": 964, "w": 1800, "h": 620, "title": "6 The ladder and Prestige", "radius": 24},
+    "Missions.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 844, "title": "7 Missions and mastery", "is_interactive": true, "radius": 32},
+    "Leaderboard.dc.html": {"x": 470, "y": 1704, "w": 1280, "h": 1140, "title": "8 Website leaderboard", "expand": "fill", "radius": 16},
+    "Post.dc.html": {"x": 2820, "y": 0, "w": 390, "h": 844, "title": "9 Opt in to post", "is_interactive": true, "radius": 32}
+  },
+  "order": ["Main.dc.html", "Tonight.dc.html", "Score.dc.html", "Programme.dc.html", "Report.dc.html", "Levels.dc.html", "Missions.dc.html", "Leaderboard.dc.html", "Post.dc.html"],
+  "notes": {
+    "heading": {"x": 0, "y": -300, "text": "Reward system screens", "kind": "title1", "maxW": 3210},
+    "sample": {"x": 0, "y": 944, "w": 390, "text": "Sample data throughout. Level names, wording and the guarantee terms are placeholders to react to.", "fill": "gray"}
+  },
+  "designSystems": []
+}

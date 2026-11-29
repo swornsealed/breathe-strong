@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tonight's tags</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E3B25A}a:hover{color:#F0C777}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #10161F; color: #F2EEE6; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-direction: column">
+<main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<a href="Main.dc.html" style="height: 44px; align-self: flex-start; display: flex; align-items: center; gap: 6px; color: #A9B4C2; text-decoration: none; font-size: 16px; font-weight: 500">
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg>
+Back
+</a>
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #A9B4C2">Before you record</div>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 1.15; font-weight: 600">Anything that could skew tonight?</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: #A9B4C2">Tag it now, before you see the result. Tagged nights are set aside, not marked down.</p>
+</header>
+
+<section aria-label="Tonight's tags" style="background: #1A2330; border-radius: 16px; padding: 4px 18px; display: flex; flex-direction: column">
+<label style="min-height: 60px; display: flex; align-items: center; gap: 14px; font-size: 17px; cursor: pointer">
+<input type="checkbox" checked="{{ alcohol }}" onChange="{{ toggleAlcohol }}" style="width: 24px; height: 24px; margin: 0; accent-color: #E3B25A">
+<span>Alcohol this evening</span>
+</label>
+<label style="min-height: 60px; display: flex; align-items: center; gap: 14px; font-size: 17px; cursor: pointer; border-top: 1px solid #2E3B4E">
+<input type="checkbox" checked="{{ nose }}" onChange="{{ toggleNose }}" style="width: 24px; height: 24px; margin: 0; accent-color: #E3B25A">
+<span>Blocked nose or a cold</span>
+</label>
+<label style="min-height: 60px; display: flex; align-items: center; gap: 14px; font-size: 17px; cursor: pointer; border-top: 1px solid #2E3B4E">
+<input type="checkbox" checked="{{ back }}" onChange="{{ toggleBack }}" style="width: 24px; height: 24px; margin: 0; accent-color: #E3B25A">
+<span>Likely to sleep on my back</span>
+</label>
+<label style="min-height: 60px; display: flex; align-items: center; gap: 14px; font-size: 17px; cursor: pointer; border-top: 1px solid #2E3B4E">
+<input type="checkbox" checked="{{ meds }}" onChange="{{ toggleMeds }}" style="width: 24px; height: 24px; margin: 0; accent-color: #E3B25A">
+<span>Sleeping tablet or sedating medicine</span>
+</label>
+<label style="min-height: 60px; display: flex; align-items: center; gap: 14px; font-size: 17px; cursor: pointer; border-top: 1px solid #2E3B4E">
+<input type="checkbox" checked="{{ company }}" onChange="{{ toggleCompany }}" style="width: 24px; height: 24px; margin: 0; accent-color: #E3B25A">
+<span>Another snorer or a pet in the room</span>
+</label>
+</section>
+
+<section style="border: 1px solid #2E3B4E; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-height: 96px; box-sizing: border-box">
+<sc-if value="{{ anyOn }}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 16px; font-weight: 600">Tonight will be set aside</div>
+<div style="font-size: 15px; line-height: 1.45; color: #A9B4C2">It stays out of your avg. snore score and still counts as a recorded night. It never costs you a training day.</div>
+</sc-if>
+<sc-if value="{{ noneOn }}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 16px; font-weight: 600; color: #8FBDEB">Tonight counts as a clean night</div>
+<div style="font-size: 15px; line-height: 1.45; color: #A9B4C2">It goes into your two-week avg. snore score.</div>
+</sc-if>
+</section>
+
+<div style="flex: 1"></div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button type="button" style="height: 56px; border: 0; border-radius: 12px; background: #E3B25A; color: #10161F; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">Start recording</button>
+<div style="font-size: 14px; line-height: 1.4; color: #A9B4C2; text-align: center">Same bedside spot as your baseline. Audio stays on this phone.</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { alcohol: true, nose: false, back: false, meds: false, company: false };
+}
+renderVals() {
+const s = this.state;
+const anyOn = s.alcohol || s.nose || s.back || s.meds || s.company;
+return {
+alcohol: s.alcohol,
+nose: s.nose,
+back: s.back,
+meds: s.meds,
+company: s.company,
+anyOn: anyOn,
+noneOn: !anyOn,
+toggleAlcohol: () => this.setState({ alcohol: !this.state.alcohol }),
+toggleNose: () => this.setState({ nose: !this.state.nose }),
+toggleBack: () => this.setState({ back: !this.state.back }),
+toggleMeds: () => this.setState({ meds: !this.state.meds }),
+toggleCompany: () => this.setState({ company: !this.state.company })
+};
+}
+}
+</script>
+</body>
+</html>
