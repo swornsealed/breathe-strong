@@ -316,7 +316,11 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show')
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const ta=$('#copytext');if(ta){ta.focus();ta.select()}toast('Select the text below and copy it')}}
 
 /* ---------- plan logic ---------- */
-function dayPlan(s){const w=weekOf(s),p=phaseOf(Math.max(1,w)),wd=(pd(s).getDay()+6)%7,L=w%2?['A','B','A']:['B','A','B'],on=Y52&&!!S.profile;
+/* A missed main session can be done on a later day. S.mu records it: the day it is done -> the day it was planned for.
+   That day then shows the missed session in place of its own, at the current week's sets and minutes. It is still one main
+   session a day: the day's own session, if it had one, joins the missed list. dayPlan0 is the plan with nothing moved. */
+function dayPlan(s){const d=dayPlan0(s),o=S.mu&&S.mu[s];if(!o)return d;const q=dayPlan0(o);d.m=q.m;d.row.thu=q.wd===3;d.mu=o;return d}
+function dayPlan0(s){const w=weekOf(s),p=phaseOf(Math.max(1,w)),wd=(pd(s).getDay()+6)%7,L=w%2?['A','B','A']:['B','A','B'],on=Y52&&!!S.profile;
  const row=Object.assign({wk:Math.max(1,w),thu:wd===3},weekRow(Math.max(1,w))),mini=on&&S.profile.weekPlan==='min',two=on&&w<=13&&(lvOf('s')==='F'||(trPh('s')===1&&transFrom('s')==='F'));
  const thu={k:on?thuKind(row.wk,p,row):(p==='F'||row.lite?'z2':'int')};
  const m=(mini?[{k:'w',x:'A'},{k:'z2'},{k:'rest'},{k:'rest'},{k:'w',x:'B'},{k:'z2long'},{k:'rest'}]:two?[{k:'w',x:'A'},{k:'z2'},{k:'rest'},thu,{k:'w',x:'B'},{k:'z2long'},{k:'rest'}]:[{k:'w',x:L[0]},{k:'z2'},{k:'w',x:L[1]},thu,{k:'w',x:L[2]},{k:'z2long'},{k:'rest'}])[wd];return{w,p,wd,m,row}}
@@ -478,6 +482,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
   <div class="small mut" style="margin-bottom:6px">${esc(info(d.m,d.p,d.row).day)}</div>
   <button class="btn" data-act="tab" data-v="${!logged?'log':'day'}" style="margin-bottom:0">${!logged?'Log last night':'Go to today'}</button>${!logged?`<button class="btn2" data-act="tab" data-v="day" style="margin-bottom:0">See today’s sessions</button>`:''}</div>`
  :`<button class="btn" data-act="tab" data-v="log">Log last night</button>`}
+ ${muCard()}
  ${rw?`<button class="item" data-act="tab" data-v="missions"><span style="color:var(--amb);font-size:20px" aria-hidden="true">⚑</span><span class="grow"><span class="t1">This week’s missions</span><span class="t2">${wm.got} of 3 done${wm.all?' · bonus day earned':''}</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  ${moreBox}
  ${Y52?levelCards()+reviewCard():''}<div style="margin:18px 0 6px">${tag('Your program')}</div>
@@ -544,6 +549,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   <div class="small mut" style="margin-bottom:6px">${esc(hero.s)}</div>
   <button class="btn" data-act="${hero.act}" style="margin-bottom:0">${hero.btn}</button></div>`
  :`<div class="card" style="padding:18px;background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${tag('All done','var(--air)')}<h1 style="margin:6px 0 4px;font-size:34px">Day complete</h1><div class="small mut">Every session ticked off. Sleep well, and log your score in the morning.</div></div>`}
+ ${muCard()}
  <div style="margin:20px 0 8px">${tag('Today · '+nd+' of '+SES.length+' done')}</div>
  <div class="card" style="padding:2px 16px">${SES.filter(x=>!hero||x.k!==hero.act).map((x,j,arr)=>`<button data-act="${x.k}" class="row" style="width:100%;background:none;border:0;${j<arr.length-1?'border-bottom:1px solid var(--line);':''}min-height:58px;padding:8px 0;text-align:left"><span class="dot${done[x.k]?' on':''}">${done[x.k]?checkSvg:''}</span><span class="grow" style="${done[x.k]?'color:var(--dim);text-decoration:line-through':''}">${esc(x.t)}</span><span class="tiny ${done[x.k]?'':'mut'}" style="${done[x.k]?'color:var(--air)':''}">${done[x.k]?'Done':x.m+' min'}</span></button>`).join('')}</div>
  ${moreBox}`}
@@ -1339,7 +1345,7 @@ function cDays(){const t=TODAY();return Object.keys(S.done).filter(k=>k<=t&&cDay
 /* The three missions for the week starting on mon. Main sessions are whatever his week plan sets, less anything on hold. */
 function wkM(mon){const t=TODAY(),ds=[...Array(7)].map((_,i)=>addD(mon,i)).filter(k=>k>=S.profile.start);
  const c=ds.filter(cDay).length,n=ds.filter(k=>S.nights[k]&&num(S.nights[k].snore)!=null).length;
- const plan=ds.filter(k=>{const m=dayPlan(k).m;return m.k!=='rest'&&!held(m.k==='w'?'s':'c')}),m=plan.filter(k=>S.done[k]&&S.done[k].main).length;
+ const plan=ds.filter(k=>{const m=dayPlan0(k).m;return m.k!=='rest'&&!held(m.k==='w'?'s':'c')}),m=plan.filter(muDone).length;
  const L=[['Count 5 days',Math.min(c,5),5],['Log 6 nights',Math.min(n,6),6],['Finish your week’s main sessions',m,plan.length]];
  return{mon,c,n,L,got:L.filter(x=>x[1]>=x[2]).length,all:ds.length>0&&L.every(x=>x[1]>=x[2]),over:addD(mon,6)<t}}
 /* Avg. snore score: the last 14 nights, clean nights only, against the same baseline as stats(). Needs 5 clean nights. */
@@ -1438,6 +1444,31 @@ function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% be
  ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of clean nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.</p>`:''}`}
 
+/* ---------- missed sessions: do one on a later day ---------- */
+/* Was the main session planned for day k done, on the day or later? */
+function muDone(k){const x=S.done[k]||{},M=S.mu||{};return(!!x.main&&!M[k])||Object.keys(M).some(d=>M[d]===k&&!!(S.done[d]&&S.done[d].main))}
+/* Main sessions from the last six days that were not done, newest first. Rest days and anything on hold are left out. */
+function missed(){const t=TODAY(),out=[];if(!S.profile||dayIdx(t)<0)return out;const T0=dayPlan0(t);
+ for(let n=1;n<=6;n++){const k=addD(t,-n);if(k<S.profile.start)break;const d=dayPlan0(k);
+  if(d.m.k==='rest'||held(d.m.k==='w'?'s':'c')||muDone(k)||(S.mu&&S.mu[t]===k))continue;
+  out.push({k,m:d.m,i:info(d.m,T0.p,Object.assign({},T0.row,{thu:d.wd===3}))})}
+ return out}
+function muCard(){const t=TODAY();if(!S.profile||dayIdx(t)<0)return'';const cur=S.mu&&S.mu[t],dn0=!!(S.done[t]||{}).main;
+ if(cur)return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Making up ${fmt(cur)}.</b> Today’s main session is the one you missed${dn0?', and it is done.':'.'}${dn0?'':`<button class="btn2" data-act="go" data-v="missed">Change</button>`}</div>`;
+ const n=dn0?0:missed().length;if(!n)return'';const rest=dayPlan0(t).m.k==='rest';
+ return`<button class="item" data-act="go" data-v="missed"><span class="grow"><span class="t1">Missed a session?</span><span class="t2">${n} from the last six days. Do one today${rest?', on your rest day':' in place of today’s'}</span></span><span class="small" style="color:var(--acct)">Choose</span></button>`}
+function missedScr(){const t=TODAY(),L=missed(),own=dayPlan0(t),cur=S.mu&&S.mu[t],dn0=!!(S.done[t]||{}).main,oi=info(own.m,own.p,own.row);
+ return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Back to today">${back}</button><span class="small mut">${fmt(t)}</span><span style="width:44px"></span></div>
+ <h1>Missed a session?</h1>
+ <p class="small mut" style="margin-top:0">Pick one to do today${own.m.k==='rest'?', on your rest day':', in place of '+esc(oi.t)}. One main session a day: never do two to catch up.${own.m.k!=='rest'?' Today’s own session then joins this list, to pick up on another day.':''}</p>
+ ${cur?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Set for today:</b> the session planned for ${fmt(cur)}.</div>`:''}
+ ${dn0?`<div class="card small">Today’s main session is done. Anything still missed will be here tomorrow.</div>`
+ :L.length?L.map(c=>`<button class="item" data-act="mupick" data-v="${c.k}"><span class="grow"><span class="t1">${esc(c.i.t)}</span><span class="t2">Planned for ${fmt(c.k)}${c.i.min?' · '+c.i.min+' min':''}</span></span><span class="small" style="color:var(--acct)">Do today</span></button>`).join('')
+ :`<div class="card small">Nothing ${cur?'else ':''}missed in the last six days.</div>`}
+ ${cur&&!dn0?`<button class="btn2" data-act="muundo">Go back to today’s own plan</button>`:''}
+ <p class="tiny mut" style="margin:10px 2px">Sets, reps and minutes are this week’s. Your daily airway, breathing and evening routines are not affected.</p>
+ ${Y52?RECOVERY:''}`}
+
 /* ---------- world rankings: an opt-in public entry (docs/rewards/README.md) ----------
    Nothing is posted unless the member opens this screen, ticks the consent box and taps Post. An entry holds initials, country,
    an optional city, rank and Score, and nothing else. It changes only when he posts again, and he can remove it at any time.
@@ -1487,7 +1518,7 @@ function render(){const v=$('#view'),nav=$('#nav');
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum','post'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{missions,rank:rankScr,wsum,post,today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{missions,rank:rankScr,wsum,post,missed:missedScr,today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):fn()+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');const tab=TABS.includes(V.s);nav.style.display=tab?'':'none';nav.classList.toggle('six',rw);const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -1738,6 +1769,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='main'){const d=dayPlan(t),ck=ciKind();if(ciOn()&&ck&&!held(ck)&&lvOf(ck)==='F'&&!ciToday(ck)){go('checkin',{kind:ck});return}if(d.m.k==='w'){go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}return}
  if(a==='rest'){startT(+v,()=>{beep(990,.4);document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent='Go')});render();return}
  if(a==='tset'){const[k,x]=v.split(':');TS[k]=k==='wk'?+x:x;tSave();render();return}
+ if(a==='mupick'){if((S.done[t]||{}).main){toast('Today’s main session is already done');return}if(!missed().some(c=>c.k===v)){render();return}(S.mu=S.mu||{})[t]=v;W=null;N=null;T=null;V.ci=null;save();toast('Set for today');go('day');return}
+ if(a==='muundo'){if((S.done[t]||{}).main){toast('Today’s main session is already done');return}if(S.mu)delete S.mu[t];W=null;N=null;T=null;V.ci=null;save();toast('Back to today’s own plan');go('day');return}
  if(a==='topend'){if(!TESTD[v])return;R=I=G=null;T=null;V.tev=null;keepAwake();go(v,{test:1});return}
  if(a==='topen'){W=null;V.test=1;if(TS.lv==='F'&&!ciToday('s')){go('checkin',{kind:'s',test:1});return}go('workout',{x:TS.x,test:1});return}
  if(a==='tcopy'){copy(tText());return}

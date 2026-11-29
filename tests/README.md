@@ -47,3 +47,5 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   It never contacts the real database.
   `check-tester.js` also covers the daily routines in tester mode: each opens at the chosen week, saves a test session,
   and leaves the user's day, trainer level, evening ticks and counted days untouched.
+- `node tests/check-missed.js` covers doing a missed session on a later day: the offer on a rest day and on a training
+  day, picking and undoing, one main session a day, the six-day window, sessions on hold, and how it is recorded.
