@@ -41,3 +41,7 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-rewards.js` covers the reward system: the rank arithmetic, what counts as a day, the excused
   breathing session while it is held, missions and the bonus day, marks, bests and Score never going backwards, the
   14-day hold, the clean-night avg. snore score, the reward screens and six tabs, and the app with rewards switched off.
+- `node tests/check-rankings.js` covers the world rankings: the posting screen (an account is needed, the checks on
+  initials, country and city, the consent tick), exactly what is written and when, removal, account deletion, a refusal
+  from the database, and the public `rankings.html` page with a stood-in list of entries, including malformed ones.
+  It never contacts the real database.

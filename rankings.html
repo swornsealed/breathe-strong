@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World rankings | Breathe Strong</title>
+<meta name="description" content="Breathe Strong world rankings: entries posted by members themselves, showing initials, place, rank and Score only.">
+<meta name="theme-color" content="#17181B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Same look as the app: iron background, steel cards, chalk text, plate-orange actions. */
+:root{color-scheme:dark;--bg:#17181B;--card:#24272C;--ink:#F2F0EC;--mut:#B9B6B0;--dim:#9A9791;--acc:#FF5A1F;--acct:#FF7A45;--amb:#E8B04B;--line:#3A3D43;--edge:#4A4E55}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
+a{color:var(--acct)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:20px;padding-bottom:20px}
+.logo{font:800 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:23px;background:var(--acc);color:#17181B;font:800 19px 'Barlow Condensed',sans-serif;text-transform:uppercase;text-decoration:none}
+h1{font:800 clamp(40px,9vw,56px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:24px 0 12px}
+h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.lede{max-width:640px;font-size:18px;color:var(--mut);margin:0 0 28px}
+.filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;margin-bottom:20px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+select{height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;max-width:100%}
+.box{overflow-x:auto;background:var(--card);border-radius:20px;padding:4px 12px}
+table{width:100%;min-width:520px;border-collapse:collapse;text-align:left}
+th{padding:14px 12px;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--dim)}
+td{padding:15px 12px;border-top:1px solid var(--line)}
+td.n,td.s{font:800 24px/1 'Barlow Condensed',sans-serif}
+.r{text-align:right}
+.from{color:var(--mut)}
+.star{color:var(--amb)}
+.state{padding:28px 12px;color:var(--mut)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px 32px;margin:32px 0 16px}
+.rules p{margin:0;font-size:15px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:0 0 48px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="logo" href="./" aria-label="Breathe Strong">Breathe Strong</a>
+  <a class="cta" href="./">Open the app</a>
+</header>
+
+<main class="wrap" id="main">
+  <h1>World rankings</h1>
+  <p class="lede">Every entry is posted by the member himself, from the app. Initials, place, rank and one Score. Nothing else.</p>
+
+  <div class="filters">
+    <label>Country
+      <select id="fc"><option value="">World</option></select>
+    </label>
+    <label id="ftw" hidden>City
+      <select id="ft"><option value="">All cities</option></select>
+    </label>
+  </div>
+
+  <div class="box">
+    <table>
+      <thead><tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col">From</th><th scope="col">Rank</th><th scope="col" class="r">Score</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="state" id="state" role="status">Loading the rankings…</div>
+  </div>
+
+  <section class="rules">
+    <div><h2>How the Score works</h2><p>Points for every day counted and for personal bests, plus points for bringing the avg. snore score down from the member's own baseline. Training is always the larger share, and a Score only goes up.</p></div>
+    <div><h2>What is shown</h2><p>Initials, country, rank and Score. City is optional. No name, no snore scores, no health record, and no breakdown of how a Score is made up.</p></div>
+    <div><h2>Who can post</h2><p>Only the member, by opting in and tapping Post in the app. An entry changes only when he posts again, and he can remove it at any time.</p></div>
+  </section>
+  <p class="note">A Score is a training record, not a health measure. Entries are self-reported and are not checked. Breathe Strong is a training and tracking program. It doesn't diagnose sleep apnoea or replace your doctor or your treatment.</p>
+  <noscript><p class="note">The rankings need JavaScript to load.</p></noscript>
+</main>
+
+<script>
+{
+/* Reads the public 'rankings' collection of the app's database. The project id and web key below are the same public
+   values the app itself uses. Every value is checked again here and written as text, never as markup. */
+const PROJECT='breathe-strong-a0c3a',KEY='AIzaSyDaPTF0p4L-hFVs_yzoMpMCgCmqBfi58kg';
+const RANKS=[['Iron','#8D9299'],['Bronze','#C98A5B'],['Silver','#C9CCD1'],['Gold','#E8B04B'],['Platinum','#EDEBE6'],['Diamond','#8FD3E8']];
+const $=s=>document.querySelector(s);
+const cName=c=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)||c}catch(e){return c}};
+const str=f=>f&&typeof f.stringValue==='string'?f.stringValue:'';
+const int=f=>f&&f.integerValue!=null?parseInt(f.integerValue,10):NaN;
+const ok=e=>/^[A-Z]{2,3}$/.test(e.i)&&/^[A-Z]{2}$/.test(e.c)&&/^[\p{L} .'-]{0,40}$/u.test(e.t)&&e.r>=0&&e.r<=5&&e.p>=0&&e.p<=400&&e.s>=0&&e.s<=2000000;
+let ALL=[];
+async function load(){
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents:runQuery?key='+KEY,{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:'rankings'}],orderBy:[{field:{fieldPath:'s'},direction:'DESCENDING'}],limit:500}})});
+  if(!r.ok)throw new Error('status '+r.status);
+  return(await r.json()).filter(x=>x&&x.document).map(x=>{const f=x.document.fields||{};return{i:str(f.i),c:str(f.c),t:str(f.t),r:int(f.r),p:int(f.p),s:int(f.s)}}).filter(ok).sort((a,b)=>b.s-a.s)}
+function opt(sel,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;sel.appendChild(o)}
+function cell(tr,text,cls){const td=document.createElement('td');if(cls)td.className=cls;td.textContent=text;tr.appendChild(td);return td}
+function draw(){
+  const c=$('#fc').value,t=$('#ft').value,rows=ALL.filter(e=>(!c||e.c===c)&&(!t||e.t===t)),body=$('#rows');body.textContent='';
+  rows.forEach((e,k)=>{const tr=document.createElement('tr');
+    cell(tr,String(k+1),'n');cell(tr,e.i).style.fontWeight='600';cell(tr,(e.t?e.t+', ':'')+cName(e.c),'from');
+    const rk=cell(tr,e.p?'Prestige '+e.p+' ':RANKS[e.r][0]);
+    if(e.p){const st=document.createElement('span');st.className='star';st.setAttribute('aria-hidden','true');st.textContent='★'.repeat(Math.min(e.p,5));rk.appendChild(st)}else{rk.style.color=RANKS[e.r][1];rk.style.fontWeight='600'}
+    cell(tr,e.s.toLocaleString('en'),'s r');body.appendChild(tr)});
+  const st=$('#state');st.hidden=rows.length>0;st.textContent=rows.length?'':ALL.length?'No entries for that place yet.':'No one has posted yet. The first entry will appear here.'}
+function cities(){const c=$('#fc').value,sel=$('#ft'),list=[...new Set(ALL.filter(e=>e.c===c&&e.t).map(e=>e.t))].sort((a,b)=>a.localeCompare(b));
+  sel.textContent='';opt(sel,'','All cities');list.forEach(x=>opt(sel,x,x));$('#ftw').hidden=!c||!list.length}
+$('#fc').addEventListener('change',()=>{cities();draw()});
+$('#ft').addEventListener('change',draw);
+load().then(rows=>{ALL=rows;[...new Set(rows.map(e=>e.c))].map(c=>[c,cName(c)]).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([c,n])=>opt($('#fc'),c,n));draw()})
+ .catch(()=>{$('#state').hidden=false;$('#state').textContent='The rankings aren’t available right now. Please try again later.'});
+}
+</script>
+</body>
+</html>

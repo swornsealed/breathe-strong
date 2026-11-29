@@ -297,7 +297,7 @@ function login(){return`<div style="min-height:70vh;display:flex;flex-direction:
  <h1>Lift heavy. Breathe strong. Sleep quiet.</h1>
  <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring and sleep health. Choose where your logs are kept. You can switch later in Settings.</p>
  ${FBERR?`<div class="warn">${esc(FBERR)}</div>`:''}
- <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my Google account. Other users can’t see them, they’re used only to run this app, and I can delete them at any time in Settings.</span></label>
+ <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my Google account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
  <button class="btn" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
  <p class="tiny mut" style="margin:2px 0 0">Syncs across your devices and survives a lost phone.</p>
  <button class="btn2" data-act="localonly" style="margin-top:14px">Keep it on this phone only</button>
@@ -1391,6 +1391,7 @@ function missions(){const t=TODAY(),m=wkM(monOf(t)),sc=rwScore(),left=6-((pd(t).
  <h2>Your bests</h2>
  <div class="card" style="padding:4px 16px">${bests().map(b=>`<div class="check"><span class="grow"><span class="t1">${b.n}</span><span class="t2">${b.v==null?'Not checked yet':(b.u==='level'?'Level '+b.v:b.v+' s')}${b.next?' · '+TIER[b.tier]+' at '+(b.u==='level'?'level '+b.next:b.next+' s'):''}</span></span><b class="tiny" style="color:${b.tier?TIERC[b.tier-1]:'var(--dim)'}">${b.tier?TIER[b.tier-1].toUpperCase():'–'}</b></div>`).join('')}</div>
  <p class="tiny mut" style="margin:6px 2px">From your 28-day checks and your trainer level. A tier, once reached, stays.</p>
+ <button class="btn" data-act="go" data-v="post">${rwS().post?'Your rankings entry':'Post my score'}</button>
  <button class="btn2" data-act="go" data-v="rank">See the rank ladder</button>
  <button class="btn2" data-act="go" data-v="wsum">Last week’s summary</button>`}
 function rankScr(){const n=cTotal(),r=rankOf(n),hold=rwHold();
@@ -1437,15 +1438,52 @@ function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% be
  ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of clean nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.</p>`:''}`}
 
+/* ---------- world rankings: an opt-in public entry (docs/rewards/README.md) ----------
+   Nothing is posted unless the member opens this screen, ticks the consent box and taps Post. An entry holds initials, country,
+   an optional city, rank and Score, and nothing else. It changes only when he posts again, and he can remove it at any time.
+   Entries live in the cloud database collection 'rankings', one document per account. The rule that opens that collection
+   is in docs/rewards/rankings-rules.md and has to be published by the owner: until it is, posting is refused and says so. */
+const ISO='AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+const cName=c=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)||c}catch(e){return c}};
+const CITYRE=/^[\p{L} .'-]{0,40}$/u;
+const rkCan=()=>!!FB&&!!USER&&!LOCAL;
+const rkEntry=()=>{const r=rankOf(cTotal());return{r:r.i,p:r.stars,s:rwScore().total}};
+const rkLabel=e=>e.p?'Prestige '+e.p:RANKS[e.r][0];
+const rkPlace=(c,t)=>(t?t+', ':'')+(c?cName(c):'your country');
+function post(){const R=rwS(),P=R.post||null,e=rkEntry(),lang=((navigator.language||'').split('-')[1]||'').toUpperCase();
+ const d=V.pf||(V.pf={i:P?P.i:'',c:P?P.c:ISO.includes(lang)?lang:'',t:P?P.t:''});
+ const head=`<div class="top"><button class="icon" data-act="tab" data-v="missions" aria-label="Back to Missions">${back}</button></div>`;
+ if(!rkCan())return`${head}<h1>World rankings</h1>
+ <div class="card small">Posting needs a Breathe Strong account, because a public entry has to belong to someone who can remove it. Your logs are kept on this phone only, so there is nothing to post from. You can move to an account in Settings. Your logs then sync to the cloud database, and nothing is shown publicly unless you choose to post.</div>
+ <button class="btn2" data-act="go" data-v="settings">Open Settings</button>
+ <a class="btn2" href="rankings.html" target="_blank" rel="noopener" style="text-decoration:none">See the world rankings</a>`;
+ const names=ISO.map(c=>[c,cName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+ return`${head}<div class="small mut">Your choice</div><h1>${P?'Your rankings entry':'Post to the world rankings?'}</h1>
+ ${onCPAP()?CPAPNOTE:''}
+ <div class="card"><div class="lab">Exactly what others will see</div>
+  <div class="between" style="margin-top:8px"><span><span class="t1" id="pvwho" style="display:block">${esc(d.i||'··')} · ${esc(rkPlace(d.c,d.t))}</span><span class="cond" style="font-size:22px;text-transform:uppercase;color:${e.p?'var(--amb)':RANKS[e.r][1]}">${rkLabel(e)}</span></span>
+   <span style="text-align:right"><span class="cond" style="display:block;font-size:40px;line-height:1">${e.s}</span><span class="tiny mut">Score</span></span></div></div>
+ <div class="card">
+  <label><div class="lab">Initials (2 or 3 letters)</div><input id="rki" type="text" maxlength="3" autocapitalize="characters" autocomplete="off" value="${esc(d.i)}" style="font:inherit;font-size:17px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%;text-transform:uppercase"></label>
+  <label style="margin-top:12px"><div class="lab">Country</div><select id="rkc" style="font:inherit;font-size:17px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%"><option value="">Choose</option>${names.map(([c,n])=>`<option value="${c}" ${d.c===c?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  <label style="margin-top:12px"><div class="lab">City (optional)</div><input id="rkt" type="text" maxlength="40" autocomplete="off" value="${esc(d.t)}" style="font:inherit;font-size:17px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%"></label>
+  <p class="tiny mut" style="margin-bottom:0">Leave the city empty to show your country only.</p></div>
+ <div class="card"><div class="lab">What stays private</div><ul class="small mut" style="margin:0;padding-left:20px"><li>Your name and your account</li><li>Your snore scores and nightly log</li><li>Your health record and checks</li><li>How your Score is made up</li></ul></div>
+ <label class="check" style="border:1px solid var(--edge);border-radius:14px;padding:12px 14px;align-items:flex-start"><input type="checkbox" id="rkok" style="margin-top:2px"><span class="small">I agree to show this entry publicly on the Breathe Strong world rankings. This is separate from signing up, and I can remove it at any time.</span></label>
+ <button class="btn" data-act="rkpost">${P?'Post again':'Post my score'}</button>
+ ${P?`<div class="card small"><b>Posted ${fmt(P.d)}:</b> ${esc(P.i)} · ${esc(rkPlace(P.c,P.t))} · ${rkLabel(P)} · ${P.s}. <span class="mut">It changes only when you post again.</span></div><button class="btn2" data-act="rkdel">Remove my entry</button>`:''}
+ <a class="btn2" href="rankings.html" target="_blank" rel="noopener" style="text-decoration:none">See the world rankings</a>
+ <p class="tiny mut" style="margin:10px 2px">A Score is a training record. It is not a health measure.</p>`}
+
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
 function render(){const v=$('#view'),nav=$('#nav');
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
- const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum'].includes(V.s))V={s:'today'};
+ const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum','post'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{missions,rank:rankScr,wsum,today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{missions,rank:rankScr,wsum,post,today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):fn()+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');const tab=TABS.includes(V.s);nav.style.display=tab?'':'none';nav.classList.toggle('six',rw);const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -1616,7 +1654,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{})}else{const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}render();return}
  if(a==='restoreok'){if(v==='yes'&&V.restore){S=migrate(Object.assign(blank(),V.restore.data));W=R=I=N=null;save();toast('Backup restored')}V.restore=null;render();return}
  if(a==='signout'){if(FB){try{localStorage.removeItem(LKEY)}catch(e){}FB.Au.signOut(FB.auth)}return}
- if(a==='delacct'){if(!v){V.confirmDel=true;render();return}if(v==='no'){V.confirmDel=false;render();return}(async()=>{try{if(dbRef&&FB)await FB.F.deleteDoc(dbRef)}catch(e){}try{localStorage.removeItem(LKEY)}catch(e){}dbRef=null;V.confirmDel=false;if(FB)FB.Au.signOut(FB.auth)})();return}
+ if(a==='delacct'){if(!v){V.confirmDel=true;render();return}if(v==='no'){V.confirmDel=false;render();return}(async()=>{try{if(FB&&USER&&S.rw&&S.rw.post)await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',USER.uid))}catch(e){}try{if(dbRef&&FB)await FB.F.deleteDoc(dbRef)}catch(e){}try{localStorage.removeItem(LKEY)}catch(e){}dbRef=null;V.confirmDel=false;if(FB)FB.Au.signOut(FB.auth)})();return}
  if(a==='calday'){V.cd=v;V.cm=v.slice(0,7);render();return}
   if(a==='stage'){go('stage',{k:v});return}
   if(a==='lvset'){const[k,to]=v.split(':'),cur=lvRaw(k);if(LORD.indexOf(to)<=LORD.indexOf(cur)){setLevel(k,to,'chosen');V.up=null;save();if(to!==cur)toast('Level changed');render();return}if(flagged()||held(k)){toast(flagged()?'Medical assessment first':'Left out on your clinician’s advice');return}if(capped(k)){toast('Take the fitness check first');return}if(trOf(k)){toast('Finish this step-up first');return}V.up={k,to:LORD[LORD.indexOf(cur)+1],far:LORD.indexOf(to)-LORD.indexOf(cur)>1};render();return}
@@ -1699,6 +1737,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='imtskip'){T=null;I.set++;I.b=0;I.ph='go';render();return}
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
+ if(a==='rkpost'){if(!RWON()||!rkCan()){toast('Posting needs an account');return}
+  const i=($('#rki').value||'').trim().toUpperCase(),c=$('#rkc').value,tw=($('#rkt').value||'').trim().replace(/\s+/g,' ');
+  if(!/^[A-Z]{2,3}$/.test(i)){toast('Initials: 2 or 3 letters');return}
+  if(!ISO.includes(c)){toast('Choose your country');return}
+  if(!CITYRE.test(tw)){toast('City: letters only, or leave it empty');return}
+  if(!$('#rkok').checked){toast('Tick the box to post');return}
+  const en=rkEntry(),uid=USER.uid;b.disabled=true;
+  (async()=>{try{await FB.F.setDoc(FB.F.doc(FB.db,'rankings',uid),{v:1,i,c,t:tw,r:en.r,p:en.p,s:en.s,at:FB.F.serverTimestamp()});rwS().post={i,c,t:tw,r:en.r,p:en.p,s:en.s,d:TODAY()};V.pf=null;save();toast('Posted to the world rankings');render()}
+   catch(err){b.disabled=false;toast(err&&err.code==='permission-denied'?'The world rankings aren’t open yet. Nothing was posted.':'Couldn’t post. Check your connection and try again.')}})();return}
+ if(a==='rkdel'){if(!rkCan()){toast('Sign in to remove your entry');return}const uid=USER.uid;b.disabled=true;
+  (async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',uid));delete rwS().post;V.pf=null;save();toast('Entry removed');render()}
+   catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
  if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#aside');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>ASIDE.includes(x.dataset.v))?'':'none';return}
  if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:$('#cph')?num($('#cph').value):null,ahi:$('#cpa')?num($('#cpa').value):null,seal:$('#cps')?($('#cps').value||null):null,offs:$('#cpo')?num($('#cpo').value):null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:null,sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};save();toast('Night saved');V.date=null;go('today');return}
  if(a==='saveweek'){const w='w'+Math.max(0,weekOf(t)),ah=$('#ahi');S.weekly[w]={bolt:$('#bolt')?num($('#bolt').value):(S.weekly[w]||{}).bolt??null,neck:num($('#neck').value),waist:num($('#waist').value),ahi:ah?num(ah.value):null,imt:S.imtLevel};save();toast('Weekly check saved');return}
@@ -1706,6 +1756,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='copysum'){copy($('#copytext').value);return}
 });
 document.addEventListener('input',e=>{const el=e.target;
+ if(['rki','rkc','rkt'].includes(el.id)&&V.pf){V.pf.i=($('#rki').value||'').trim().toUpperCase();V.pf.c=$('#rkc').value;V.pf.t=($('#rkt').value||'').trim();const w=$('#pvwho');if(w)w.textContent=(V.pf.i||'··')+' · '+rkPlace(V.pf.c,V.pf.t)}
  if(el.dataset.set&&W){const[i,j,f]=el.dataset.set.split(':');W.ex[+i].sets[+j][f]=el.value}
  if(el.dataset.step!=null&&N){N.steps[+el.dataset.step]=el.value}
  if(el.dataset.out){el.dataset.touched='1';const o=document.getElementById(el.dataset.out);if(o)o.textContent=el.value+' / 10'}});

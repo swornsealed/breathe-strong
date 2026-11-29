@@ -1,7 +1,9 @@
 # Reward system
 
-Status: **built into the app and on by default, on the working branch. Not yet merged to `main`.**
-Tests: `node tests/check-rewards.js` plus the nine earlier suites. Nothing here has had clinical or legal review.
+Status: **built into the app and on by default. Posting to the world rankings is built but cannot work until the
+database rule in `rankings-rules.md` is published.**
+Tests: `node tests/check-rewards.js` and `node tests/check-rankings.js`, plus the nine earlier suites.
+Nothing here has had clinical or legal review.
 
 ### What was built
 - Counted days, six ranks of five bars, Prestige stars, and the 14-day hold.
@@ -12,12 +14,28 @@ Tests: `node tests/check-rewards.js` plus the nine earlier suites. Nothing here 
 - Log: tags first, and the set-aside notice.
 - Progress: the clean-night chart, the clean and set-aside tiles, and the marks.
 - A sixth tab, Missions, with the Rank ladder and the Week summary behind it.
-- Real screenshots are in `built/`.
+- Real screenshots are in `built/`, including the posting screen and the rankings page with sample entries.
 
-### Not built
-- **Posting a score and the website rankings.** There is nowhere to hold posted entries, the sign-in screen
-  promises that other users cannot see a member's logs, and the consent wording has not had legal review.
-  The opt-in screen and the rankings page stay as designs.
+### World rankings and posting
+- **Posting screen** (Missions, then "Post my score"): a preview of exactly what will be shown, initials, country, an
+  optional city, a consent tick that is separate from sign-up, and "Remove my entry".
+- **Nothing is sent** without the tick and a tap on Post. The entry changes only when he posts again.
+- **An account is needed.** A man who keeps his logs on his phone only is told so, and nothing is posted.
+- **One document** per account in the cloud collection `rankings`: initials, country code, city, rank, stars, Score,
+  server time. Nothing else.
+- **"Delete my account data"** now removes the public entry as well as the private record.
+- **The sign-in wording** now says nothing is shown publicly unless he later chooses to post a score.
+- **`rankings.html`**: the public page. It is served with the app, lists entries by Score, filters by country and
+  city, and writes every value as text.
+- **Not live yet.** The database refuses the `rankings` collection until its rule is published. Until then the app
+  says the rankings are not open, and the page says they are not available. See `rankings-rules.md`.
+
+### Left out of the rankings
+- **No age-group filter.** It would mean publishing an age band, and the owner's rule is initials, place, rank and
+  Score only.
+- **No "this stage" view.** It needs a history of Scores, which is not stored. The page is all-time only.
+- **No "your place" row.** The page does not know who is looking at it.
+- **Entries are not verified.** A Score comes from the member's own app. The page says so.
 
 ### Differences from the designs as built
 - The Week summary opens from Missions, not from Progress.
@@ -53,9 +71,9 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 | 4 | Missions | New tab | Rank, Score, three weekly missions, personal bests, the Post button |
 | 5 | Rank ladder | New screen | Six ranks, Prestige stars, the rules |
 | 6 | Week summary | New screen | One week's numbers, with a link to the existing GP visit summary |
-| 7 | Opt in to post | New screen | Preview of the public entry and a separate consent tick |
+| 7 | Opt in to post | New screen, built | Preview of the public entry and a separate consent tick |
 | 8 | How rank fits the program | Explainer | Ranks and stars against the four stages |
-| 9 | Website rankings | New page, for the website | Initials, place, rank and Score |
+| 9 | Website rankings | New page, built as `rankings.html` in this repository | Initials, place, rank and Score |
 
 ## How it fits the existing app
 
@@ -109,7 +127,7 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 **World rankings (website)**
 - Opt-in only, posted by the member from the app, with a consent tick separate from sign-up. Removable at any time. An entry changes only when he posts again.
 - Shows initials, country, optional city, rank and Score. Nothing else.
-- Filters for place and age group. An all-time view and a current-stage view.
+- Filters for country and city. All-time only. (The designs also showed an age-group filter and a current-stage view; neither was built.)
 
 **Naming**
 - Rank (not level). Bars. Prestige stars. Counted days. Score. Avg. snore score. Bests.
@@ -129,6 +147,8 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 
 - Clinical review: the reward rules are not on any of the app's review lists yet.
 - Legal review: a posted Score is derived from snoring data, so it still counts as health data. The consent wording needs checking.
+- The database rule for `rankings` has to be published in the Firebase console, and tested there first.
+- The website's draft Privacy Policy does not mention public rankings, and the website has no link to `rankings.html`.
 - CPAP and mouthguard users: whether the snore part of Score should apply to them at all.
 - A UK trade mark application for BREATHE STRONG (UK00004210389) exists; ownership was not confirmed.
 - All names, numbers and thresholds in the designs are sample data.
