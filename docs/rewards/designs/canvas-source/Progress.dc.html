@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bs{box-sizing:border-box;background:#17181B;color:#F2F0EC;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bs *{box-sizing:border-box;min-width:0}
+.bs a{color:inherit;text-decoration:none}
+.bs h1{font:800 36px/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px}
+.bs h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9A9791;margin:24px 2px 10px}
+.bs p{margin:0}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.mut{color:#B9B6B0}.small{font-size:15px}.tiny{font-size:14px}
+.card{background:#24272C;border-radius:20px;padding:16px;margin:10px 0}
+.lab{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#9A9791}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mark{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #4A4E55;font-size:14px;font-weight:600}
+.mark.on{border-color:#7FB7A4;background:#24332F;color:#7FB7A4}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;background:rgba(15,16,18,.86);border:1px solid rgba(255,255,255,.09);border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav a{color:#9A9791;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}
+.nav a.on{color:#FF7A45}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+</style>
+</helmet>
+<div class="bs" style="position: relative; width: 390px; height: 1218px; padding: 20px 16px 90px; overflow: hidden">
+<div class="small mut">52 nights logged</div>
+<h1>Progress</h1>
+
+<div class="card">
+<div class="between tiny mut"><span>Avg. snore score by week</span><span style="color: #7FB7A4">Target: 33% below baseline</span></div>
+<div role="img" aria-label="Weekly avg. snore score from a baseline of 42 down to 32 in week 9, against a target of 28" style="position: relative; height: 150px; margin-top: 14px; display: flex; align-items: flex-end; gap: 6px">
+<div style="position: absolute; left: 0; right: 0; bottom: 126px; border-top: 2px dashed #B9B6B0"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 84px; border-top: 2px dashed #7FB7A4"></div>
+<div style="flex: 1; height: 126px; border-radius: 4px 4px 0 0; background: #4A4E55"></div>
+<div style="flex: 1; height: 129px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 123px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 120px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 114px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 111px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 108px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 102px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 102px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+<div style="flex: 1; height: 96px; border-radius: 4px 4px 0 0; background: #FF7A45"></div>
+</div>
+<div aria-hidden="true" class="tiny mut" style="display: flex; gap: 6px; margin-top: 6px; text-align: center"><span style="flex: 1">B</span><span style="flex: 1">1</span><span style="flex: 1">2</span><span style="flex: 1">3</span><span style="flex: 1">4</span><span style="flex: 1">5</span><span style="flex: 1">6</span><span style="flex: 1">7</span><span style="flex: 1">8</span><span style="flex: 1">9</span></div>
+<div class="tiny mut" style="display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px">
+<span class="row" style="gap: 6px"><span aria-hidden="true" style="width: 16px; border-top: 2px dashed #B9B6B0"></span>Baseline 42</span>
+<span class="row" style="gap: 6px"><span aria-hidden="true" style="width: 16px; border-top: 2px dashed #7FB7A4"></span>Target 28</span>
+<span>Clean nights only</span>
+</div>
+</div>
+
+<div class="grid2">
+<div class="card" style="margin: 0"><div class="tiny mut">Last 14 nights · 9 clean</div><div class="cond" style="font-size: 40px; line-height: 1.1">32</div></div>
+<div class="card" style="margin: 0"><div class="tiny mut">5 set aside</div><div class="cond" style="font-size: 40px; line-height: 1.1; color: #B9B6B0">49</div></div>
+</div>
+
+<div class="card" style="background: linear-gradient(160deg, #213530, #24272C 62%); border: 1px solid #2f4a42">
+<div class="tiny" style="font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #7FB7A4">Best fortnight yet</div>
+<div class="small" style="margin: 6px 0 12px">Your lowest two-week avg. snore score since you started.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span class="mark on">10% below</span>
+<span class="mark on">20% below</span>
+<span class="mark">33% target</span>
+</div>
+</div>
+
+<h2>Insights</h2>
+<div class="card">
+<div class="lab" style="margin-bottom: 6px">Your triggers and what helps</div>
+<div class="between small" style="padding: 4px 0"><span>Drinks <span class="mut">(9 nights)</span></span><b style="color: #FF7A45">+41% snoring</b></div>
+<div class="between small" style="padding: 4px 0"><span>Slept on back <span class="mut">(6 nights)</span></span><b style="color: #FF7A45">+32% snoring</b></div>
+<div class="between small" style="padding: 4px 0"><span>Blocked nose <span class="mut">(4 nights)</span></span><b style="color: #FF7A45">+27% snoring</b></div>
+<div class="between small" style="padding: 4px 0"><span>Training day <span class="mut">(31 nights)</span></span><b style="color: #7FB7A4">−16% snoring</b></div>
+</div>
+
+<div class="card small mut">
+These are self-recorded numbers. They show trends, not a diagnosis. A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.
+</div>
+
+<a href="Week.dc.html" class="card row" style="min-height: 64px">
+<span style="flex: 1"><span style="display: block; font-weight: 600">Week 8 summary</span><span class="tiny mut">5 days counted · score up 70</span></span>
+<span class="tiny" style="color: #FF7A45; font-weight: 600">Open</span>
+</a>
+
+<nav class="nav" aria-label="Main">
+<a href="Main.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z"/></svg>Home</a>
+<a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 H20 V20 H4 Z M4 10 H20 M8 3 V7 M16 3 V7"/></svg>Plan</a>
+<a href="Log.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/></svg>Log</a>
+<a href="Progress.dc.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/></svg>Progress</a>
+<a href="Missions.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V4 M6 4 H17 L15 8 L17 12 H6"/></svg>Missions</a>
+<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z M9 12 L11.5 14.5 L15.5 9.5"/></svg>Health</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1218}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

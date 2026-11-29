@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log last night</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bs{box-sizing:border-box;background:#17181B;color:#F2F0EC;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bs *{box-sizing:border-box;min-width:0}
+.bs a{color:inherit;text-decoration:none}
+.bs h1{font:800 36px/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px}
+.bs h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9A9791;margin:24px 2px 10px}
+.bs p{margin:0}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.mut{color:#B9B6B0}.small{font-size:15px}.tiny{font-size:14px}
+.card{background:#24272C;border-radius:20px;padding:16px;margin:10px 0}
+.lab{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#9A9791}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:27px;background:#FF5A1F;color:#17181B;border:0;font:800 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;width:100%;margin:10px 0 0;padding:0 18px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #4A4E55;background:transparent;color:#F2F0EC;font:400 15px Barlow,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:#7FB7A4;background:#24332F}
+.track{height:6px;border-radius:3px;background:#3A3D43;margin-top:8px}.track span{display:block;height:6px;border-radius:3px;background:#FF7A45}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;background:rgba(15,16,18,.86);border:1px solid rgba(255,255,255,.09);border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav a{color:#9A9791;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}
+.nav a.on{color:#FF7A45}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+</style>
+</helmet>
+<div class="bs" style="position: relative; width: 390px; height: 1166px; padding: 20px 16px 90px; overflow: hidden">
+<h1>Log last night</h1>
+<div class="small mut">Night of Thu, 5 Mar</div>
+
+<h2>That night</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="chip" aria-pressed="true">Training day</button>
+<button type="button" class="chip" aria-pressed="true">Drinks</button>
+<button type="button" class="chip" aria-pressed="false">Late meal</button>
+<button type="button" class="chip" aria-pressed="false">Blocked nose</button>
+<button type="button" class="chip" aria-pressed="false">Slept on back</button>
+<button type="button" class="chip" aria-pressed="false">Long day sitting</button>
+<button type="button" class="chip" aria-pressed="false">Poor sleep</button>
+</div>
+<div class="card small" style="border: 1px solid #3A3D43; background: transparent">
+<b>This night is set aside.</b> <span class="mut">Nights tagged Drinks, Blocked nose or Slept on back stay out of your avg. snore score. They still count as logged and never cost you a day.</span>
+</div>
+
+<div class="card">
+<div class="lab" style="margin-bottom: 8px">Score from</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
+<button type="button" class="chip" aria-pressed="true">SnoreLab app</button>
+<button type="button" class="chip" aria-pressed="false" disabled style="opacity: .55">Breathe Strong recorder · soon</button>
+</div>
+<label for="snore" style="display: block; font-weight: 600; font-size: 15px">Snore score</label>
+<input id="snore" type="number" inputmode="decimal" value="51" style="margin-top: 6px; width: 100%; height: 46px; padding: 0 10px; font: 17px Barlow, sans-serif; background: #1B1D21; color: #F2F0EC; border: 1px solid #4A4E55; border-radius: 10px">
+<div class="tiny mut" style="margin-top: 6px">Copy it from SnoreLab's morning report.</div>
+</div>
+
+<div class="card">
+<div class="between small"><span>Partner rating (how bad was it?)</span><b>6 / 10</b></div>
+<div class="track" aria-hidden="true"><span style="width: 60%"></span></div>
+<div class="between small" style="margin-top: 16px"><span>Daytime tiredness</span><b>4 / 10</b></div>
+<div class="track" aria-hidden="true"><span style="width: 40%"></span></div>
+<div class="between small" style="margin-top: 16px"><span>Sleep quality (10 = slept well)</span><b>6 / 10</b></div>
+<div class="track" aria-hidden="true"><span style="width: 60%"></span></div>
+</div>
+
+<div class="card">
+<div class="lab" style="margin-bottom: 8px">Last drink before bed</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="chip" aria-pressed="false">3 h or more</button>
+<button type="button" class="chip" aria-pressed="true">1–3 h</button>
+<button type="button" class="chip" aria-pressed="false">Under 1 h</button>
+</div>
+</div>
+
+<button type="button" class="btn">Save night</button>
+
+<nav class="nav" aria-label="Main">
+<a href="Main.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z"/></svg>Home</a>
+<a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 H20 V20 H4 Z M4 10 H20 M8 3 V7 M16 3 V7"/></svg>Plan</a>
+<a href="Log.dc.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/></svg>Log</a>
+<a href="Progress.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/></svg>Progress</a>
+<a href="Missions.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V4 M6 4 H17 L15 8 L17 12 H6"/></svg>Missions</a>
+<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z M9 12 L11.5 14.5 L15.5 9.5"/></svg>Health</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1166}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

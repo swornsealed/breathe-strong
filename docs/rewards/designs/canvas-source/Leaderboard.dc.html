@@ -8,150 +8,96 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#E3B25A}a:hover{color:#F0C777}
+.bs{box-sizing:border-box;background:#17181B;color:#F2F0EC;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bs *{box-sizing:border-box;min-width:0}
+.bs a{color:inherit;text-decoration:none}
+.bs h1{font:800 3.5rem/1 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0}
+.bs h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9A9791;margin:0 0 6px}
+.bs p{margin:0}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.mut{color:#B9B6B0}.small{font-size:15px}.tiny{font-size:14px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.pill{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #4A4E55;background:transparent;color:#F2F0EC;font:600 16px Barlow,sans-serif;cursor:pointer}
+.pill[aria-pressed=true]{background:#F2F0EC;color:#17181B;border-color:#F2F0EC}
+.cta{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:23px;background:#FF5A1F;color:#17181B !important;font:800 19px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.bs select{height:44px;padding:0 12px;border:1px solid #4A4E55;border-radius:12px;background:#24272C;color:#F2F0EC;font:16px Barlow,sans-serif}
+.bs table{width:100%;min-width:600px;border-collapse:collapse;text-align:left}
+.bs th{padding:14px 12px;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#9A9791}
+.bs td{padding:15px 12px;border-top:1px solid #3A3D43}
+.bs td.n{font:800 24px/1 'Barlow Condensed',sans-serif}
+.bs .r{text-align:right}
+.star{color:#E8B04B}
 </style>
 </helmet>
-<div style="box-sizing: border-box; min-height: 1140px; background: #10161F; color: #F2EEE6; font-family: 'Inter', system-ui, sans-serif; padding-bottom: 48px">
-<header style="max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
-<div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Breathe Strong</div>
-<nav aria-label="Site" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; font-size: 16px">
-<a href="#rules" style="color: #F2EEE6; text-decoration: none; padding: 12px 0">How the score works</a>
-<a href="#post" style="height: 44px; padding: 0 18px; border-radius: 12px; background: #E3B25A; color: #10161F; display: flex; align-items: center; text-decoration: none; font-weight: 600">Post my score from the app</a>
+<div class="bs" style="min-height: 1168px; padding-bottom: 48px">
+<header class="wrap" style="padding-top: 20px; padding-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div class="cond" style="font-size: 26px; text-transform: uppercase">Breathe Strong</div>
+<nav aria-label="Site" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+<a href="#rules" style="padding: 12px 0">How the score works</a>
+<a href="#post" class="cta">Post my score from the app</a>
 </nav>
 </header>
 
-<main style="max-width: 1120px; margin: 0 auto; box-sizing: border-box; padding: 24px 24px 0; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 2.75rem; line-height: 1.1; font-weight: 600">World rankings</h1>
-<p style="margin: 0; max-width: 640px; font-size: 18px; line-height: 1.5; color: #A9B4C2">Every entry is posted by the member himself, from the app. Initials, place, level and one score. Nothing else.</p>
+<main class="wrap" style="padding-top: 24px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1>World rankings</h1>
+<p class="mut" style="max-width: 640px; font-size: 18px">Every entry is posted by the member himself, from the app. Initials, place, rank and one score. Nothing else.</p>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px">
 <div role="group" aria-label="Board" style="display: flex; gap: 8px">
-<button type="button" aria-pressed="true" style="height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #F2EEE6; color: #10161F; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">All time</button>
-<button type="button" aria-pressed="false" style="height: 44px; padding: 0 18px; border: 1px solid #5B6B80; border-radius: 12px; background: transparent; color: #F2EEE6; font-family: inherit; font-size: 16px; font-weight: 500; cursor: pointer">This season</button>
+<button type="button" class="pill" aria-pressed="true">All time</button>
+<button type="button" class="pill" aria-pressed="false">This stage</button>
 </div>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #A9B4C2">Where
-<select style="height: 44px; padding: 0 12px; border: 1px solid #5B6B80; border-radius: 12px; background: #1A2330; color: #F2EEE6; font-family: inherit; font-size: 16px">
-<option>World</option>
-<option>My country</option>
-<option>My city</option>
-</select>
+<label class="tiny mut" style="display: flex; flex-direction: column; gap: 4px">Where
+<select><option>World</option><option>My country</option><option>My city</option></select>
 </label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #A9B4C2">Age group
-<select style="height: 44px; padding: 0 12px; border: 1px solid #5B6B80; border-radius: 12px; background: #1A2330; color: #F2EEE6; font-family: inherit; font-size: 16px">
-<option>50 to 59</option>
-<option>60 to 69</option>
-<option>70 and over</option>
-<option>All ages</option>
-</select>
+<label class="tiny mut" style="display: flex; flex-direction: column; gap: 4px">Age group
+<select><option>50 to 59</option><option>60 to 69</option><option>70 and over</option><option>All ages</option></select>
 </label>
 </div>
 
-<div style="overflow-x: auto; background: #1A2330; border-radius: 16px; padding: 4px 12px">
-<table style="width: 100%; min-width: 600px; border-collapse: collapse; font-size: 16px; text-align: left">
+<div style="overflow-x: auto; background: #24272C; border-radius: 20px; padding: 4px 12px">
+<table>
 <thead>
-<tr style="font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: #A9B4C2">
-<th scope="col" style="padding: 14px 12px; font-weight: 500">Rank</th>
-<th scope="col" style="padding: 14px 12px; font-weight: 500">Member</th>
-<th scope="col" style="padding: 14px 12px; font-weight: 500">Place</th>
-<th scope="col" style="padding: 14px 12px; font-weight: 500">Level</th>
-<th scope="col" style="padding: 14px 12px; font-weight: 500; text-align: right">Score</th>
-</tr>
+<tr><th scope="col">Place</th><th scope="col">Member</th><th scope="col">From</th><th scope="col">Rank</th><th scope="col" class="r">Score</th></tr>
 </thead>
 <tbody>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">1</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">D.K.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Perth, Australia</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige III</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,610</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">2</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">R.M.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Manchester, UK</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige III</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,430</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">3</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">J.S.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Canada</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,270</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">4</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">P.O.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Cork, Ireland</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,040</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">5</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">T.W.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Austin, USA</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige II</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">2,030</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">6</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">G.H.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Bristol, UK</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige I</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,670</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">7</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">A.B.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">New Zealand</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #B9A7F5"></span>Prestige I</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,550</td>
-</tr>
-<tr>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-weight: 600">8</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-weight: 600">K.N.</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; color: #A9B4C2">Toronto, Canada</td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #7FE3D4"></span>Diamond</span></td>
-<td style="padding: 15px 12px; border-top: 1px solid #2E3B4E; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; text-align: right">1,390</td>
-</tr>
+<tr><td class="n">1</td><td><b>D.K.</b></td><td class="mut">Perth, Australia</td><td>Prestige 3 <span class="star" aria-hidden="true">★★★</span></td><td class="n r">3,310</td></tr>
+<tr><td class="n">2</td><td><b>R.M.</b></td><td class="mut">Manchester, UK</td><td>Prestige 3 <span class="star" aria-hidden="true">★★★</span></td><td class="n r">3,120</td></tr>
+<tr><td class="n">3</td><td><b>J.S.</b></td><td class="mut">Canada</td><td>Prestige 2 <span class="star" aria-hidden="true">★★</span></td><td class="n r">3,010</td></tr>
+<tr><td class="n">4</td><td><b>P.O.</b></td><td class="mut">Cork, Ireland</td><td>Prestige 2 <span class="star" aria-hidden="true">★★</span></td><td class="n r">2,560</td></tr>
+<tr><td class="n">5</td><td><b>T.W.</b></td><td class="mut">Austin, USA</td><td>Prestige 2 <span class="star" aria-hidden="true">★★</span></td><td class="n r">2,500</td></tr>
+<tr><td class="n">6</td><td><b>G.H.</b></td><td class="mut">Bristol, UK</td><td>Prestige 1 <span class="star" aria-hidden="true">★</span></td><td class="n r">2,090</td></tr>
+<tr><td class="n">7</td><td><b>A.B.</b></td><td class="mut">New Zealand</td><td>Prestige 1 <span class="star" aria-hidden="true">★</span></td><td class="n r">1,750</td></tr>
+<tr><td class="n">8</td><td><b>K.N.</b></td><td class="mut">Toronto, Canada</td><td><span style="color: #8FD3E8; font-weight: 600">Diamond</span></td><td class="n r">1,390</td></tr>
 </tbody>
 </table>
 </div>
 
-<section id="post" aria-label="Your entry" style="border: 1px solid #E3B25A; border-radius: 16px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; font-size: 16px">
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">1,284</span>
-<span style="font-weight: 600">M.T. (you)</span>
-<span style="color: #A9B4C2">Leeds, UK</span>
-<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #E3B25A"></span>Gold</span>
-<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">800</span>
+<section id="post" aria-label="Your entry" style="border: 1px solid #FF5A1F; border-radius: 20px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px">
+<span class="cond" style="font-size: 28px">1,284</span>
+<b>M.T. (you)</b>
+<span class="mut">Leeds, UK</span>
+<span style="color: #E8B04B; font-weight: 600">Gold</span>
+<span class="cond" style="font-size: 24px">800</span>
 </div>
-<a href="#remove" style="padding: 12px 0; font-size: 16px">Remove my entry</a>
+<a href="#remove" style="padding: 12px 0; color: #FF7A45; font-weight: 600">Remove my entry</a>
 </section>
 
 <section id="rules" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 32px">
-<div style="display: flex; flex-direction: column; gap: 6px">
-<h2 style="margin: 0; font-size: 17px; font-weight: 600">How the score works</h2>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Points for every training day and for exercise mastery, plus points for improving on your own baseline. Training is always the larger share, and the score only ever goes up.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<h2 style="margin: 0; font-size: 17px; font-weight: 600">What is shown</h2>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Initials, country, level and score. City is optional. No name, no recordings, no snore score, and no breakdown of how the score is made up.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<h2 style="margin: 0; font-size: 17px; font-weight: 600">Who can post</h2>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #A9B4C2">Only the member, by opting in and tapping Post in the app. Nothing is posted for him, and he can remove his entry at any time. This is not a health measure.</p>
-</div>
+<div><h2>How the score works</h2><p class="small mut">Points for every day counted and for personal bests, plus points for bringing your avg. snore score down from your own baseline. Training is always the larger share, and the score only goes up.</p></div>
+<div><h2>What is shown</h2><p class="small mut">Initials, country, rank and score. City is optional. No name, no snore scores, no health record, and no breakdown of how the score is made up.</p></div>
+<div><h2>Who can post</h2><p class="small mut">Only the member, by opting in and tapping Post in the app. He can remove his entry at any time. A score is a training record, not a health measure.</p></div>
 </section>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1140}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1168}}'>
 class Component extends DCLogic {
 renderVals() {
 return {};

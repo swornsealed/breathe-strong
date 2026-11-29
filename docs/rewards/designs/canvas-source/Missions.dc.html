@@ -2,113 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Missions and mastery</title>
+<title>Missions</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#E3B25A}a:hover{color:#F0C777}
+.bs{box-sizing:border-box;background:#17181B;color:#F2F0EC;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bs *{box-sizing:border-box;min-width:0}
+.bs a{color:inherit;text-decoration:none}
+.bs h1{font:800 36px/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px}
+.bs h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9A9791;margin:24px 2px 10px}
+.bs p{margin:0}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.mut{color:#B9B6B0}.small{font-size:15px}.tiny{font-size:14px}
+.card{background:#24272C;border-radius:20px;padding:16px;margin:10px 0}
+.lab{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#9A9791}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:27px;background:#FF5A1F;color:#17181B;border:0;font:800 20px 'Barlow Condensed',sans-serif;text-transform:uppercase;width:100%;margin:10px 0 0;padding:0 18px;cursor:pointer}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:25px;background:transparent;color:#F2F0EC;border:1px solid #4A4E55;font:600 17px Barlow,sans-serif;width:100%;margin:8px 0 0;padding:0 16px;cursor:pointer}
+.seg{display:grid;gap:4px}.seg span{height:10px;border-radius:5px;background:#4A4E55}
+.track{height:6px;border-radius:3px;background:#3A3D43;margin-top:6px}.track span{display:block;height:6px;border-radius:3px;background:#7FB7A4}
+.line{border-top:1px solid #3A3D43}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;background:rgba(15,16,18,.86);border:1px solid rgba(255,255,255,.09);border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.nav a{color:#9A9791;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}
+.nav a.on{color:#FF7A45}
+.nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; background: #10161F; color: #F2EEE6; font-family: 'Inter', system-ui, sans-serif; display: flex; flex-direction: column">
-<main style="flex: 1; min-height: 0; box-sizing: border-box; padding: 18px 20px 0; display: flex; flex-direction: column; gap: 12px">
-<header style="display: flex; flex-direction: column; gap: 6px">
-<div style="font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #A9B4C2">More to earn</div>
-<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.15; font-weight: 600">Missions</h1>
-</header>
+<div class="bs" style="position: relative; width: 390px; height: 1166px; padding: 20px 16px 90px; overflow: hidden">
+<div class="small mut">Week 9 · 2 days left</div>
+<h1>Missions</h1>
 
-<section aria-label="Your rank card" style="background: #1A2330; border: 1px solid #E3B25A; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; align-items: center; gap: 14px">
-<div aria-hidden="true" style="flex: none; width: 56px; height: 56px; box-sizing: border-box; border: 2px solid #E3B25A; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: #E3B25A">4</div>
-<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
-<div style="font-size: 17px; font-weight: 600">M.T. · Leeds, UK</div>
-<div style="font-size: 14px; color: #A9B4C2">Gold · Steady Hand</div>
+<a href="Rank.dc.html" class="card" style="display: block" aria-label="Your rank: Gold, rank 4 of 6, 4 of 5 bars. Open the rank ladder">
+<div class="between"><span class="lab">Your rank</span><span class="tiny" style="color: #E8B04B; font-weight: 700">4 of 5 bars</span></div>
+<div class="row" style="margin: 10px 0 12px">
+<span class="cond" aria-hidden="true" style="flex: none; width: 48px; height: 48px; border: 2px solid #E8B04B; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #E8B04B">4</span>
+<span style="flex: 1"><span class="cond" style="display: block; font-size: 30px; line-height: 1; text-transform: uppercase; color: #E8B04B">Gold</span><span class="tiny mut">Rank 4 of 6 · Platinum next</span></span>
+<span class="tiny" style="color: #FF7A45; font-weight: 600">Ladder</span>
 </div>
-<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
-<div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1; font-weight: 600; color: #E3B25A">800</div>
-<div style="font-size: 13px; color: #A9B4C2">Score</div>
+<div class="seg" aria-hidden="true" style="grid-template-columns: repeat(5, minmax(0, 1fr))">
+<span style="background: #E8B04B"></span><span style="background: #E8B04B"></span><span style="background: #E8B04B"></span><span style="background: #E8B04B"></span><span style="background: transparent; border: 2px solid #E8B04B"></span>
 </div>
-</div>
-<div style="font-size: 13px; color: #A9B4C2">Training 440 · Mastery 120 · Improvement 240</div>
-<a href="Post.dc.html" style="height: 48px; border-radius: 12px; background: #E3B25A; color: #10161F; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 16px; font-weight: 600">Post my score to the world board</a>
-<div style="font-size: 13px; color: #A9B4C2">Only the total is posted. The parts stay private.</div>
-</section>
+<div class="small mut" style="margin-top: 10px">44 days counted. One more finishes Gold.</div>
+</a>
 
-<section style="background: #1A2330; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
-<div style="display: flex; justify-content: space-between; align-items: baseline">
-<h2 style="margin: 0; font-size: 16px; font-weight: 600">This week's missions</h2>
-<div style="font-size: 14px; color: #A9B4C2">2 days left</div>
+<div class="card">
+<span class="lab">Score</span>
+<div class="row" style="margin-top: 6px; gap: 20px">
+<span class="cond" style="font-size: 64px; line-height: 1">800</span>
+<span class="tiny mut" style="flex: 1">
+<span class="between"><span>Days counted</span><b style="color: #F2F0EC">440</b></span>
+<span class="between"><span>Bests</span><b style="color: #F2F0EC">120</b></span>
+<span class="between"><span>Snore score change</span><b style="color: #F2F0EC">240</b></span>
+</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Train 5 days</span><span style="color: #A9B4C2">4 of 5</span></div>
-<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #2E3B4E"><div style="width: 80%; height: 6px; border-radius: 3px; background: #E3B25A"></div></div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Beat a hold best twice</span><span style="color: #A9B4C2">1 of 2</span></div>
-<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #2E3B4E"><div style="width: 50%; height: 6px; border-radius: 3px; background: #E3B25A"></div></div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; justify-content: space-between; font-size: 15px"><span>Tag every night before bed</span><span style="color: #A9B4C2">6 of 7</span></div>
-<div aria-hidden="true" style="height: 6px; border-radius: 3px; background: #2E3B4E"><div style="width: 86%; height: 6px; border-radius: 3px; background: #E3B25A"></div></div>
-</div>
-<div style="font-size: 14px; color: #A9B4C2">Clear all three for a bonus training day.</div>
-</section>
 
-<section style="background: #1A2330; border-radius: 16px; padding: 12px 18px 4px; display: flex; flex-direction: column">
-<h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Exercise mastery</h2>
-<div style="height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 15px">Tongue hold</div>
-<div style="font-size: 13px; color: #A9B4C2">31 sec. Platinum at 40.</div>
+<h2>This week's missions</h2>
+<div class="card" style="margin-top: 0">
+<div class="between small"><span>Count 5 days</span><span class="mut">4 of 5</span></div>
+<div class="track" aria-hidden="true"><span style="width: 80%"></span></div>
+<div class="between small" style="margin-top: 14px"><span>Log 6 nights</span><span style="color: #7FB7A4; font-weight: 600">Done</span></div>
+<div class="track" aria-hidden="true"><span style="width: 100%"></span></div>
+<div class="between small" style="margin-top: 14px"><span>Finish your week's main sessions</span><span style="color: #7FB7A4; font-weight: 600">Done</span></div>
+<div class="track" aria-hidden="true"><span style="width: 100%"></span></div>
+<div class="tiny mut" style="margin-top: 14px">Clear all three for a bonus counted day. A session held by your health check never counts against you.</div>
 </div>
-<div style="font-size: 14px; font-weight: 600; color: #E3B25A">Gold</div>
-</div>
-<div style="height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #2E3B4E">
-<div style="display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 15px">Palate lift</div>
-<div style="font-size: 13px; color: #A9B4C2">18 reps. Gold at 25.</div>
-</div>
-<div style="font-size: 14px; font-weight: 600; color: #C5CDD8">Silver</div>
-</div>
-<div style="height: 50px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #2E3B4E">
-<div style="display: flex; flex-direction: column; gap: 1px">
-<div style="font-size: 15px">Jaw brace</div>
-<div style="font-size: 13px; color: #A9B4C2">12 sec. Silver at 20.</div>
-</div>
-<div style="font-size: 14px; font-weight: 600; color: #C98A5B">Bronze</div>
-</div>
-</section>
-</main>
 
-<nav aria-label="Main" style="height: 76px; box-sizing: border-box; border-top: 1px solid #2E3B4E; background: #141B26; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
-<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A9B4C2; text-decoration: none; font-size: 13px; font-weight: 500">
-<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-Today
-</a>
-<a href="Score.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A9B4C2; text-decoration: none; font-size: 13px; font-weight: 500">
-<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-Nights
-</a>
-<a href="Programme.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A9B4C2; text-decoration: none; font-size: 13px; font-weight: 500">
-<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>
-Programme
-</a>
-<a href="Missions.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #E3B25A; text-decoration: none; font-size: 13px; font-weight: 600">
-<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M6 21V4"/><path d="M6 4h11l-2 4 2 4H6"/></svg>
-Missions
-</a>
-<a href="Report.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #A9B4C2; text-decoration: none; font-size: 13px; font-weight: 500">
-<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round"><path d="M7 3h7l4 4v14H7z"/><path d="M10 12h5M10 16h5"/></svg>
-Report
-</a>
+<h2>Your bests</h2>
+<div class="card" style="margin-top: 0; padding: 6px 16px">
+<div class="between" style="min-height: 56px"><span><span style="display: block; font-weight: 600">Tongue hold</span><span class="tiny mut">31 s · Platinum at 40 s</span></span><b class="tiny" style="color: #E8B04B">GOLD</b></div>
+<div class="between line" style="min-height: 56px"><span><span style="display: block; font-weight: 600">Plank</span><span class="tiny mut">60 s · Gold at 75 s</span></span><b class="tiny" style="color: #C9CCD1">SILVER</b></div>
+<div class="between line" style="min-height: 56px"><span><span style="display: block; font-weight: 600">Breathing trainer</span><span class="tiny mut">Level 5 · Silver at level 6</span></span><b class="tiny" style="color: #C98A5B">BRONZE</b></div>
+</div>
+<div class="tiny mut" style="margin: 0 2px">From your 28-day checks and your trainer level.</div>
+
+<a href="Post.dc.html" class="btn" style="margin-top: 18px">Post my score</a>
+<a href="Rank.dc.html" class="btn2">See the rank ladder</a>
+
+<nav class="nav" aria-label="Main">
+<a href="Main.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z"/></svg>Home</a>
+<a href="#plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 H20 V20 H4 Z M4 10 H20 M8 3 V7 M16 3 V7"/></svg>Plan</a>
+<a href="Log.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/></svg>Log</a>
+<a href="Progress.dc.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/></svg>Progress</a>
+<a href="Missions.dc.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V4 M6 4 H17 L15 8 L17 12 H6"/></svg>Missions</a>
+<a href="#health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z M9 12 L11.5 14.5 L15.5 9.5"/></svg>Health</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1166}}'>
 class Component extends DCLogic {
 renderVals() {
 return {};

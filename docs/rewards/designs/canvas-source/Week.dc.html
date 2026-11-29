@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Week summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.bs{box-sizing:border-box;background:#17181B;color:#F2F0EC;font:17px/1.5 Barlow,system-ui,sans-serif}
+.bs *{box-sizing:border-box;min-width:0}
+.bs a{color:inherit;text-decoration:none}
+.bs h1{font:800 36px/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px}
+.bs h2{font:700 13px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#9A9791;margin:24px 2px 10px}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.mut{color:#B9B6B0}.small{font-size:15px}.tiny{font-size:14px}
+.card{background:#24272C;border-radius:20px;padding:16px;margin:10px 0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.line{border-top:1px solid #3A3D43}
+.btn2{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:25px;background:transparent;color:#F2F0EC;border:1px solid #4A4E55;font:600 17px Barlow,sans-serif;width:100%;margin:8px 0 0;padding:0 16px;cursor:pointer}
+.v{font:800 26px/1 'Barlow Condensed',sans-serif;white-space:nowrap}
+.mark{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:16px;border:1px solid #4A4E55;font-size:14px;font-weight:600}
+.mark.on{border-color:#7FB7A4;background:#24332F;color:#7FB7A4}
+</style>
+</helmet>
+<div class="bs" style="position: relative; width: 390px; height: 914px; padding: 12px 16px 28px; overflow: hidden">
+<a href="Progress.dc.html" class="row small mut" style="min-height: 44px; gap: 6px; width: max-content">
+<svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M15 5l-7 7 7 7"/></svg>
+Progress
+</a>
+<div class="small mut">Mon 23 Feb to Sun 1 Mar · Awaken</div>
+<h1>Week 8 summary</h1>
+
+<div class="card" style="padding: 6px 16px">
+<div class="between" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Days counted</span><span class="tiny mut">No reserve days used</span></span><span class="v">5 of 5</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Sessions</span><span class="tiny mut">Daily routines and main sessions</span></span><span class="v">25/28</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Nights logged</span><span class="tiny mut">5 clean, 2 set aside</span></span><span class="v">7</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Avg. snore score</span><span class="tiny mut">Was 34 the fortnight before</span></span><span class="v" style="color: #7FB7A4">32</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Partner rating</span><span class="tiny mut">Last 7 nights. Started at 6.4</span></span><span class="v">3.9 / 10</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Score</span><span class="tiny mut">Up 70 this week</span></span><span class="v">760</span></div>
+<div class="between line" style="min-height: 60px"><span><span style="display: block; font-weight: 600">Missions</span><span class="tiny mut">One short of the bonus day</span></span><span class="v">2 of 3</span></div>
+</div>
+
+<div class="card" style="background: linear-gradient(160deg, #213530, #24272C 62%); border: 1px solid #2f4a42">
+<div class="tiny" style="font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #7FB7A4">Mark reached</div>
+<div class="small" style="margin: 6px 0 12px">Your avg. snore score is 20% below your baseline, held across two weeks of clean nights.</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span class="mark on">10% below</span>
+<span class="mark on">20% below</span>
+<span class="mark">33% target</span>
+</div>
+</div>
+
+<button type="button" class="btn2">Open my GP visit summary</button>
+
+<div class="tiny mut" style="margin: 16px 2px 0">These are self-recorded numbers. They show trends, not a diagnosis. A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":914}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
