@@ -1449,9 +1449,11 @@ const CITYRE=/^[\p{L} .'-]{0,40}$/u;
 const rkCan=()=>!!FB&&!!USER&&!LOCAL;
 const rkEntry=()=>{const r=rankOf(cTotal());return{r:r.i,p:r.stars,s:rwScore().total}};
 const rkLabel=e=>e.p?'Prestige '+e.p:RANKS[e.r][0];
+/* Initials offered from the account's own name, so that agreeing is all he has to do. He sees them before anything is posted and can change them. */
+const rkIni=n=>{const w=String(n||'').trim().split(/\s+/).filter(Boolean),x=w.length>1?(w[0][0]+w[w.length-1][0]).toUpperCase():'';return/^[A-Z]{2}$/.test(x)?x:''};
 const rkPlace=(c,t)=>(t?t+', ':'')+(c?cName(c):'your country');
 function post(){const R=rwS(),P=R.post||null,e=rkEntry(),lang=((navigator.language||'').split('-')[1]||'').toUpperCase();
- const d=V.pf||(V.pf={i:P?P.i:'',c:P?P.c:ISO.includes(lang)?lang:'',t:P?P.t:''});
+ const d=V.pf||(V.pf={i:P?P.i:rkIni(USER&&USER.displayName),c:P?P.c:ISO.includes(lang)?lang:'',t:P?P.t:''});
  const head=`<div class="top"><button class="icon" data-act="tab" data-v="missions" aria-label="Back to Missions">${back}</button></div>`;
  if(!rkCan())return`${head}<h1>World rankings</h1>
  <div class="card small">Posting needs a Breathe Strong account, because a public entry has to belong to someone who can remove it. Your logs are kept on this phone only, so there is nothing to post from. You can move to an account in Settings. Your logs then sync to the cloud database, and nothing is shown publicly unless you choose to post.</div>
@@ -1462,7 +1464,8 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry(),lang=((navigator.langua
  ${onCPAP()?CPAPNOTE:''}
  <div class="card"><div class="lab">Exactly what others will see</div>
   <div class="between" style="margin-top:8px"><span><span class="t1" id="pvwho" style="display:block">${esc(d.i||'··')} · ${esc(rkPlace(d.c,d.t))}</span><span class="cond" style="font-size:22px;text-transform:uppercase;color:${e.p?'var(--amb)':RANKS[e.r][1]}">${rkLabel(e)}</span></span>
-   <span style="text-align:right"><span class="cond" style="display:block;font-size:40px;line-height:1">${e.s}</span><span class="tiny mut">Score</span></span></div></div>
+   <span style="text-align:right"><span class="cond" style="display:block;font-size:40px;line-height:1">${e.s}</span><span class="tiny mut">Score</span></span></div>
+  <p class="tiny mut" style="margin:10px 0 0">Your rank and Score come straight from the app. They can’t be typed in or changed here.</p></div>
  <div class="card">
   <label><div class="lab">Initials (2 or 3 letters)</div><input id="rki" type="text" maxlength="3" autocapitalize="characters" autocomplete="off" value="${esc(d.i)}" style="font:inherit;font-size:17px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%;text-transform:uppercase"></label>
   <label style="margin-top:12px"><div class="lab">Country</div><select id="rkc" style="font:inherit;font-size:17px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%"><option value="">Choose</option>${names.map(([c,n])=>`<option value="${c}" ${d.c===c?'selected':''}>${esc(n)}</option>`).join('')}</select></label>

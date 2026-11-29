@@ -32,6 +32,10 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   // ----- signed in: the form, the checks and the consent tick
   await app.ev(SIGNIN); await app.ev("V.pf=null;go('post')"); t = await text(app);
   for (const s of ['Post to the world rankings?', 'Exactly what others will see', 'What stays private', 'Your snore scores and nightly log', 'This is separate from signing up', 'not a health measure']) has(t, s);
+  has(t, 'come straight from the app'); assert.strictEqual(await app.page.$('input[id*=score i], #rks, #rkr'), null);
+  assert.deepStrictEqual(await app.ev("[rkIni('Mike Taylor'),rkIni('Mike van der Taylor'),rkIni('Cher'),rkIni('李 雷'),rkIni(null)]"), ['MT', 'MT', '', '', '']);
+  await app.ev("USER.displayName='Mike Taylor';V.pf=null;go('post')"); assert.strictEqual(await app.page.inputValue('#rki'), 'MT');
+  await app.ev("USER.displayName=null;V.pf=null;go('post')"); assert.strictEqual(await app.page.inputValue('#rki'), '');
   const score = await app.ev('rwScore().total'), rank = await app.ev('rankOf(cTotal()).i');
   has(t, String(score)); assert.strictEqual(await app.page.isChecked('#rkok'), false);
   const post = async () => { await app.page.click('[data-act=rkpost]'); await settle(app); };
@@ -42,7 +46,7 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   await app.page.fill('#rkt', '  Leeds  '); has(await app.page.innerText('#pvwho'), 'MT · Leeds, United Kingdom');
   await post(); has(await toast(app), 'Tick the box');
   assert.deepStrictEqual(await app.ev('__db.set'), []); assert.strictEqual(await app.ev('!!S.rw.post'), false);
-  ok('nothing is posted without valid initials, a country, a plain-text city and the consent tick');
+  ok('rank and Score come from the app and cannot be typed in; initials are offered from the account name; nothing is posted without valid initials, a country, a plain-text city and the consent tick');
 
   // ----- posting
   await app.page.check('#rkok'); await post(); has(await toast(app), 'Posted to the world rankings');
