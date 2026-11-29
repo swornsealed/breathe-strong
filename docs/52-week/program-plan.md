@@ -97,7 +97,7 @@ where N is the set count for the phase.
 | Exercise (gym) | Dumbbells | Household | Bodyweight | Sets |
 |---|---|---|---|---|
 | Trap-bar deadlift | Dumbbell Romanian deadlift | Water-jug or backpack deadlift | Single-leg Romanian deadlift | Phase scheme |
-| Standing overhead press | Standing dumbbell press | Water-jug press | Pike push-up | Phase scheme |
+| Standing overhead press | Standing dumbbell press | Water-jug press | Pike push-up, hands on a chair (was pike push-up) | Phase scheme |
 | Barbell or dumbbell row | One-arm dumbbell row | Backpack or jug row | Table row | Phase scheme |
 | Farmer's carry | Dumbbell farmer's carry | Water-jug carry | Loaded backpack walk | 3 × 30 m → 3 × 40 m → 4 × 40 m |
 | Dumbbell shrugs | Dumbbell shrugs | Jug shrugs | Prone Y-raises | 3 × 12 |
@@ -109,7 +109,7 @@ where N is the set count for the phase.
 |---|---|---|---|---|
 | Bench press or weighted push-up | Dumbbell floor press | Push-ups | Push-ups | Phase scheme |
 | Chin-ups or lat pulldown | Chest-supported dumbbell row | Table row | Table row | 3 × 8–10 → 4 × 6–8 → 4–5 × 4–6 |
-| Goblet squat | Dumbbell goblet squat | Water-jug goblet squat | Split squat | 3 × 10–12 → 4 × 8 → 4 × 6–8 |
+| Goblet squat | Dumbbell goblet squat | Water-jug goblet squat | Slow squat to a chair (was split squat) | 3 × 10–12 → 4 × 8 → 4 × 6–8 |
 | Suitcase carry | One-arm dumbbell carry | One-arm jug carry | Side plank (3 × 30 / 40 / 45 s a side) | 3 × 30 m → 3 × 40 m → 4 × 40 m a side |
 | Face pulls | Bent-over reverse fly | Prone T-raises | Prone T-raises | 3 × 15 |
 | Plank with chin tuck | same | same | same | 3 × 30 s → 40 s → 45 s |
