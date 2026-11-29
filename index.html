@@ -251,11 +251,11 @@ const checkSvg='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="tru
 const back='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 /* ---------- state + saving ---------- */
-const blank=()=>({v:3,at:0,health:null,profile:null,nights:{},done:{},sessions:[],weekly:{},imtLevel:4,imtEasy:0,goals:[],reviews:{},levelLog:[],screen:null,screenLog:[],rx:2});
+const blank=()=>({v:3,at:0,health:null,profile:null,nights:{},done:{},sessions:[],weekly:{},imtLevel:4,imtEasy:0,goals:[],reviews:{},levelLog:[],screen:null,screenLog:[],rx:2,checkins:[]});
 /* Saved-data upgrade. Only ever adds fields: nothing is renamed, re-keyed or removed. The untouched version 1 data is kept under V1KEY. */
 const V1KEY='bs-state-v1-backup';
 function keepV1(raw,r){try{if(!r||!r.profile)return;const v=r.v||1,k=v<2?V1KEY:v<3?'bs-state-v2-backup':null;if(k&&!localStorage.getItem(k))localStorage.setItem(k,raw)}catch(e){}}
-function migrate(st){if(!Array.isArray(st.goals))st.goals=[];if(!st.reviews||typeof st.reviews!=='object')st.reviews={};if(!Array.isArray(st.levelLog))st.levelLog=[];if(st.screen===undefined)st.screen=null;if(!Array.isArray(st.screenLog))st.screenLog=[];if(!st.rx)st.rx=2;
+function migrate(st){if(!Array.isArray(st.checkins))st.checkins=[];if(!Array.isArray(st.goals))st.goals=[];if(!st.reviews||typeof st.reviews!=='object')st.reviews={};if(!Array.isArray(st.levelLog))st.levelLog=[];if(st.screen===undefined)st.screen=null;if(!Array.isArray(st.screenLog))st.screenLog=[];if(!st.rx)st.rx=2;
  /* health check: the first release stored {flag,gpOk}. Carry it into the four states. Levels are left as they are. */
  if(st.screen&&!st.screen.state){const o=st.screen,la=((st.checks&&st.checks.screen)||[]).slice(-1)[0],a=(la&&la.a)||{},yes=Object.keys(a).filter(q=>a[q]==='yes').sort(),all=['s','c','b'];
   st.screen=!o.flag?{date:o.date,a,yes:[],state:'clear',scope:[]}:o.gpOk?{date:o.date,a,yes,state:'approved',scope:all,out:{date:o.gpDate||o.date,kind:'none',avoid:[],legacy:true}}:{date:o.date,a,yes,state:'assess',scope:yes.length&&yes.every(q=>q==='joint')?['s']:all,urgent:yes.some(q=>['chest','dizzy','breath','recent'].includes(q))}}
@@ -704,14 +704,14 @@ function ckres(){const c=ckOf(V.k),l=lastCk(V.k),r=c.res(l.a),more=V.wiz&&V.wiz.
  <div class="card"><div class="lab">What this changes</div><div>${esc(r.ch)}</div></div>
  ${more?`<button class="btn" data-act="cknext">Next check</button><button class="btn2" data-act="tab" data-v="today">Finish later</button>`:`${V.k==='screen'&&S.profile.levelNew?`<button class="btn" data-act="ck" data-v="fitness">Next: fitness check</button>`:''}${Y52&&(V.k==='fitness'||V.k==='screen')?`<button class="btn2" data-act="go" data-v="level">Training level</button>`:''}<button class="btn${V.k==='screen'&&S.profile.levelNew?'2':''}" data-act="tab" data-v="today">Done</button>`}`}
 
-function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'),x=V.x,wk=WK[x],eq=S.profile.equip||'gym',kgc=eq!=='bw',ts=trPh('s'),tf=transFrom('s'),el=schemeLv(),tk=ts+(avoids('oh')?'o':'');
- if(!W||W.x!==x||W.date!==t||W.eq!==eq||W.sl!==sl||W.tk!==tk){W={x,eq,sl,tk,date:t,ex:wk.ex.filter(e=>keepEx(e,sl)).map(e=>{const a=eq!=='gym'&&e.alt?e.alt[eq]:null;let sc=a&&a[2]?pick(p,a[2]):e.s==='P'?PH[p].lift:e.log&&PH[p].ls?PH[p].ls:e.log&&PH[p].lt!=null?e.s[PH[p].lt]:pick(p,e.s);if(row.lite&&e.log)sc='3 ×'+sc.split('×')[1].split(',')[0]+', lighter week: about 90% of your recent load';const n=parseInt(sc)||3;
+function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'),x=V.x,wk=WK[x],eq=S.profile.equip||'gym',kgc=eq!=='bw',ts=trPh('s'),tf=transFrom('s'),el=schemeLv(),ck=ciOn()?ciToday('s'):null,tk=ts+(avoids('oh')?'o':'')+ciSig(ck);
+ if(!W||W.x!==x||W.date!==t||W.eq!==eq||W.sl!==sl||W.tk!==tk){W={x,eq,sl,tk,date:t,slots:wk.ex.filter(e=>keepEx(e,sl)).map(e=>SLOT[e.n]),ex:wk.ex.filter(e=>keepEx(e,sl)).map(e=>{const a=eq!=='gym'&&e.alt?e.alt[eq]:null;let sc=a&&a[2]?pick(p,a[2]):e.s==='P'?PH[p].lift:e.log&&PH[p].ls?PH[p].ls:e.log&&PH[p].lt!=null?e.s[PH[p].lt]:pick(p,e.s);if(row.lite&&e.log)sc='3 ×'+sc.split('×')[1].split(',')[0]+', lighter week: about 90% of your recent load';const n=parseInt(sc)||3;
   const P=pers();let nm=a?a[0]:e.n,tp=a?a[1]:e.tip;if(a&&e.log&&!a[2])sc=n+' × 8–15, slow lowering'+(row.lite?' (lighter week)':'');
   if(nm==='Push-ups'&&P.push!=null&&P.push<8){nm='Incline push-ups';tp='Hands on a kitchen bench or sturdy table. Lower the incline as you get stronger'}
   if(e.n==='Plank with chin tuck'&&p==='F'&&P.plank!=null&&P.plank<30)sc='3 × 20 s';
   if(el!=='A'){const o=lvEx(e,a,el,row.wk,eq,nm,tp,sc,sl==='F');nm=o.nm;tp=o.tp;sc=o.sc}
    if(e.log&&e.n!=='Dumbbell shrugs')sc=txn(sc,row.wk);
-   return{n:nm,tip:tp,sc,log:!!e.log,done:false,sets:e.log?[...Array(parseInt(sc)||n)].map(()=>({kg:'',reps:''})):[]}})}}
+   return{n:nm,tip:tp,sc,log:!!e.log,done:false,sets:e.log?[...Array(parseInt(sc)||n)].map(()=>({kg:'',reps:''})):[]}})};ciApply(ck,eq)}
  const sug=n=>{if(!Y52||row.lite||dayPlan(t).w<27||ts)return'';const has=z=>z.reps!=='';const past=[];for(let k=S.sessions.length-1;k>=0&&past.length<2;k--){const e=(S.sessions[k].ex||[]).find(z=>z.n===n&&z.sets&&z.sets.filter(has).length>=2);if(e)past.push(e)}
    if(past.length<2)return'';const st=past.map(e=>{const m=/×\s*(\d+)(?:–(\d+))?/.exec(e.sc||'');if(!m)return 0;const lo=+m[1],hi=+(m[2]||m[1]),r=e.sets.filter(has).map(z=>+z.reps);return r.every(x=>x>=hi)?1:r.some(x=>x<lo)?-1:0});
    return st[0]===1&&st[1]===1?`<div class="tiny" style="color:var(--air)">Top of the range two sessions running. If you had a rep or two in hand, ${kgc?'add the smallest load you can (about 2.5 kg)':'slow the lowering or add a pause'}. Your call.</div>`:st[0]===-1&&st[1]===-1?`<div class="tiny" style="color:var(--amb)">Under the range two sessions running. ${kgc?'Drop the load by 5–10%':'Use an easier version'} and build back up.</div>`:''};
@@ -720,12 +720,12 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
  <h1>${esc(wk.t)}</h1>
  <div class="card small"><b style="color:var(--acct)">Brace:</b> big belly breath, brace like you’re about to be punched, chin tucked, exhale at the top. Never hold your breath for more than one rep.${Y52?`<br><b>Effort:</b> stop each set with ${LV[ts?tf:sl].rir} reps left. Rest ${LV[ts?tf:sl].rest}.`:''}${eq!=='gym'?`<br><b style="color:var(--air)">${esc(EQUIP[eq])}:</b> pick a load or version where the last 2 reps are hard. Too easy? Slow the lowering to 3–4 s or add a pause.`:''}</div>
   ${ts?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Stepping up to ${LV[sl].n}: step ${ts} of 2.</b> ${ts===1?`For now you do the ${LV[sl].n} exercise list at your ${LV[tf].n} sets, reps and effort.`:`You now use the ${LV[sl].n} reps, still at your ${LV[tf].n} set count and effort.`}<br><b>Starting loads:</b> for any lift that is new to you, pick a load you could lift for five or more reps beyond the target, and build up over the next few sessions. ${ts===2?'If the reps have dropped, add load in the smallest steps you have. ':''}Keep the loads you already use for everything else. Nothing in your log is changed.<br><b>Listen to your body:</b> sharp or lasting pain means stop that lift. Chest symptoms, dizziness or unusual breathlessness mean stop the session and see your GP before the next one.</div>`:''}
-  ${row.lite?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Lighter week.</b> Three sets at about 90% of your recent loads. This is planned recovery, not a step back.</div>`:''}${Y52?RECOVERY:''}
+  ${row.lite?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Lighter week.</b> Three sets at about 90% of your recent loads. This is planned recovery, not a step back.</div>`:''}${Y52?RECOVERY:''}${ciWorkoutCard()}
  ${W.ex.map((e,i)=>{const L=e.log?lastOf(e.n):null,tip=e.tip;return`<div class="card">
   <div class="row" style="align-items:flex-start">${LIFT[e.n]?`<button class="icon" style="width:92px;height:77px;flex:none;padding:0" data-act="zoom" data-v="${i}" aria-label="${V.zoom===i?'Hide':'Show'} how to do ${esc(e.n)}">${liftArt(e.n)}</button>`:''}<div class="grow"><span class="t1">${esc(e.n)}</span><span class="small mut">${esc(e.sc)}</span>${LIFT[e.n]?`<span class="tiny" style="color:var(--acct)">${V.zoom===i?'Tap picture to close':'Tap picture to enlarge'}</span>`:''}</div></div>
   ${V.zoom===i?`<div style="margin-top:10px">${liftArt(e.n,true)}</div>`:''}
-  ${tip?`<div class="tiny mut">${esc(tip)}</div>`:''}
-  ${e.log?`${L?`<div class="tiny" style="color:var(--air)">Last time: ${esc(L)}</div>`:''}${sug(e.n)}<div class="setrow tiny mut" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span>Set</span>${kgc?'<span>kg</span>':''}<span>Reps</span></div>${e.sets.map((s,j)=>`<div class="setrow" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span class="small">${j+1}</span>${kgc?`<input type="number" inputmode="decimal" aria-label="${esc(e.n)} set ${j+1} kg" data-set="${i}:${j}:kg" value="${esc(s.kg)}">`:''}<input type="number" inputmode="numeric" aria-label="${esc(e.n)} set ${j+1} reps" data-set="${i}:${j}:reps" value="${esc(s.reps)}"></div>`).join('')}`
+  ${tip?`<div class="tiny mut">${esc(tip)}</div>`:''}${ciExNote(e,i)}
+  ${e.log?`${L?`<div class="tiny" style="color:var(--air)">Last time: ${esc(L)}</div>`:''}${e.orig?'':sug(e.n)}<div class="setrow tiny mut" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span>Set</span>${kgc?'<span>kg</span>':''}<span>Reps</span></div>${e.sets.map((s,j)=>`<div class="setrow" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span class="small">${j+1}</span>${kgc?`<input type="number" inputmode="decimal" aria-label="${esc(e.n)} set ${j+1} kg" data-set="${i}:${j}:kg" value="${esc(s.kg)}">`:''}<input type="number" inputmode="numeric" aria-label="${esc(e.n)} set ${j+1} reps" data-set="${i}:${j}:reps" value="${esc(s.reps)}"></div>`).join('')}`
   :`<label class="check" style="border:0"><input type="checkbox" data-exdone="${i}" ${e.done?'checked':''}>Done</label>`}
  </div>`}).join('')}
  ${Y52?(W.easy?`<p class="tiny mut" style="text-align:center">Eased for today: one set fewer on each lift. That still counts.</p>`:`<button class="btn2" data-act="easier">Make today easier</button>`):''}
@@ -735,14 +735,14 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
 const TRC=()=>{const ph=trPh('c');return ph&&dayPlan(TODAY()).m.k!=='rest'?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Stepping up to ${LV[lvOf('c')].n} cardio: step ${ph} of 2.</b> ${ph===1?'Your minutes sit halfway between the two levels, with no new intervals yet.':'You are on the new minutes, with fewer interval rounds for now.'} Keep it at a pace you can talk at. Chest symptoms, dizziness or unusual breathlessness mean stop and see your GP before the next session.</div>`:''};
 function cardio(){const t=TODAY(),d=dayPlan(t),i=info(d.m,d.p,d.row);
  if(d.m.k!=='int')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div>
-  <h1>${esc(i.t)}</h1><p class="mut">${esc(i.s)}. Aim for ${i.rng||i.min} minutes.</p>${TRC()}
+  <h1>${esc(i.t)}</h1><p class="mut">${esc(i.s)}. Aim for ${i.rng||i.min} minutes.</p>${TRC()}${ciCardioCard(i,false)}
   <div class="card"><div class="lab">Timer</div><div class="huge" data-tmr>${T?mmss(T.left):mmss(i.min*60)}</div></div>
   <button class="btn2" data-act="ctimer" data-v="${i.min*60}">${T?'Restart timer':'Start timer'}</button>
   ${d.m.k==='rest'?`<div class="card small">Foam roller thoracic extension × 10, wall angels 2 × 10, then your daily routine and IMT.</div>`:`<div class="card small"><b>What’s Zone 2?</b> An easy, steady pace you can hold for a long time: you could chat but not sing, and you can breathe through your nose the whole way. If you have to open your mouth to breathe, slow down. On a watch it’s roughly 60–70% of your maximum heart rate (about 180 minus your age).</div>
   ${Y52?`<div class="card small"><b>Your choice: ${CARDIO[cardioMode()][0]}.</b> ${CARDIO[cardioMode()][1]}${cardioMode()==='walk'&&d.m.k==='z2long'?' New to the pack? Start without it.':''}<br>Can’t do it in one go? Split it into shorter bouts across the day, for example 3 × 10 minutes. It counts the same.<br><span class="tiny mut">Change your activity any time in Settings.</span></div>`:`<div class="card small"><b>${d.m.k==='z2long'?'Pick one today':'Ways to do it'}:</b><br>• <b>Plain walk:</b> brisk walk, bike or rower at Zone 2 pace.<br>• <b>Loaded walk:</b> the same walk wearing a backpack with 5–10 kg (a few water bottles or books). Stand tall, chin tucked. It adds strength to the cardio.${d.m.k==='z2long'?'<br>New to it? Start without the pack and add weight from week 3.':''}</div>`}`}
   <button class="btn" data-act="cdone">Mark done</button>`;
  const ix=intRx(d.row.wk);if(!N)N={r:1,ph:'ready',R:ix.R,H:ix.H,E:ix.E,steps:[]};
- return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Intervals</span><span style="width:44px"></span></div>${TRC()}
+ return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Intervals</span><span style="width:44px"></span></div>${TRC()}${ciCardioCard(i,true)}
  ${(N.ph==='holds'||N.ph==='done')&&!N.H?`<h1>Intervals done</h1><p class="mut small">Keep moving gently for a few minutes while your breathing settles.</p><button class="btn" data-act="idone">Save session</button>`:N.ph==='holds'||N.ph==='done'?`<h1>Breath-hold walk</h1>
   <p class="mut small">Breathe out normally, pinch your nose and walk until a moderate urge to breathe. Count your steps, then breathe calmly through your nose for a minute.</p>
   <div class="warn">Never in water, while driving or near traffic. This part is optional. Skip it if you have heart problems, feel unwell or would simply rather not.</div>
@@ -839,7 +839,7 @@ function routine(){const p=dayPlan(TODAY()).p,M=myMoves(p);if(!R)R={i:0,rep:1,ph
  if(R.ph==='done')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div><h1>Routine done</h1><p class="mut">${M.length} moves, about 12 minutes. Same again tomorrow.</p><button class="btn" data-act="rdone">Save and close</button>`;
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>
  <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
- ${stripView(m)}
+ ${ciNeckNote()}${stripView(m)}
  <h1 style="margin-top:14px">${m.n}</h1>${m.focus?'<div class="tiny" style="color:var(--air);margin-top:-6px">Your focus move: extra reps</div>':''}
  ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 14px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 #E8B04B"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
@@ -1108,7 +1108,7 @@ ${(()=>{const b=lastCk('body');return b?'Neck '+(b.a.neck||'?')+' cm · weight '
 TRAINING
 Program week ${w}${w>TOTAL()?'':' of '+TOTAL()}${Y52?' · training level '+lvName(lvOf('s'),lvOf('c')):''} · ${Object.values(S.done).filter(d=>d.main).length} workouts/cardio · ${Object.values(S.done).filter(d=>d.routine).length} airway routines · ${Object.values(S.done).filter(d=>d.imt).length} breathing sessions (in${emstOn()?' and out':''}) · ${Object.values(S.done).filter(d=>d.evening).length} evening wind-downs
 ${(()=>{const f=fshift(30);return f?'Overnight neck change (bedtime to waking): average '+(f.d>0?'+':'')+r1(f.d)+' cm over '+f.n+' nights':''})()}
-${Y52?historyText():''}${H.qs.length?'\nMY QUESTIONS\n'+H.qs.map(q=>'- '+q).join('\n'):''}`;
+${Y52?ciReport()+historyText():''}${H.qs.length?'\nMY QUESTIONS\n'+H.qs.map(q=>'- '+q).join('\n'):''}`;
  return`<div class="top"><button class="icon" data-act="tab" data-v="retest" aria-label="Close">${back}</button><span class="small mut">${rt?'Doctor summary':'GP visit summary'}</span><span style="width:44px"></span></div>
  <h1>${rt?'Doctor summary':'GP visit summary'}</h1>
  <p class="small mut" style="margin-top:0">${rt?'Take this to your sleep clinic or GP.':'Show this to your GP. They do the official screening questionnaires and decide whether to refer you for a sleep study.'} Copy it into an email or note, or show this screen.</p>
@@ -1235,7 +1235,7 @@ function level(){const p=S.profile,rs=lvRaw('s'),rc=lvRaw('c'),rec=p.rec,w=Math.
  <h1>Training level</h1>
  ${scrCard()}
  ${pickRow('s','Strength',rs)}${pickRow('c','Cardio',rc)}
- ${up?`<div class="warn"><b>Moving up to ${LV[up.to].n} ${up.k==='s'?'strength':'cardio'}.</b> Tick each one that is true:${['I’ve done at least three of the last four weeks’ sessions','I finish my sets with reps still in hand','No pain, and nothing new on the health check','I recover within a day or two'].map((x,i)=>`<label class="check"><input type="checkbox" id="rd${i}">${x}</label>`).join('')}<button class="btn" data-act="lvup">Move up</button><button class="btn2" data-act="lvcancel">Not yet</button><div class="tiny mut">${up.far?'One level at a time: '+LV[up.to].n+' comes first. ':''}You’ll step up over about four weeks, in two steps, and you can stay longer on either step or go back.</div></div>`:''}
+ ${up?`<div class="warn"><b>Moving up to ${LV[up.to].n} ${up.k==='s'?'strength':'cardio'}.</b> Tick each one that is true:${ciUpNote()}${['I’ve done at least three of the last four weeks’ sessions','I finish my sets with reps still in hand','No pain, and nothing new on the health check','I recover within a day or two'].map((x,i)=>`<label class="check"><input type="checkbox" id="rd${i}">${x}</label>`).join('')}<button class="btn" data-act="lvup">Move up</button><button class="btn2" data-act="lvcancel">Not yet</button><div class="tiny mut">${up.far?'One level at a time: '+LV[up.to].n+' comes first. ':''}You’ll step up over about four weeks, in two steps, and you can stay longer on either step or go back.</div></div>`:''}
  ${rec?`<div class="card"><div class="lab">Recommended for you · ${fmt(rec.date)}</div><div class="t1">${lvName(rec.s,rec.c)}</div><div class="small mut">Because ${esc(rec.why.join('; '))}.</div>${rec.s!==rs||rec.c!==rc?`<button class="btn2" data-act="lvrec">Use the recommended level</button>`:''}</div>`:`<div class="card small">No recommendation yet. Take the health check and the fitness check to get one.</div>`}
  <div class="grid2"><button class="btn2" data-act="ck" data-v="fitness">Fitness check</button><button class="btn2" data-act="ck" data-v="screen">Health check</button></div>
  <h2>The three levels</h2>
@@ -1313,7 +1313,7 @@ function render(){const v=$('#view'),nav=$('#nav');
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  v.innerHTML=fn();const tab=TABS.includes(V.s);nav.style.display=tab?'':'none';v.className='wrap'+(tab?'':' full');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
@@ -1326,6 +1326,115 @@ function rHoldEnd(){const m=rMoves()[R.i];beep(m.rest?560:700,.1);
  if(m.rest){R.ph='rest';startT(m.rest,()=>{R.rep++;rHold()});render()}else{R.rep++;startT(m.hold,rHoldEnd);render()}}
 function rNext(auto){const M=rMoves();T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render()}
 function nRound(){N.ph='hard';beep(990,.3);startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render()}else{N.r++;nRound()}});render()});render()}
+
+/* ---------- check-in before a session, and exercise alternatives ----------
+   Design ranges only. Not reviewed by an exercise professional or a clinician: see docs/check-in/alternatives-and-check-in.md. */
+const SLOT={'Trap-bar deadlift':'hinge','Standing overhead press':'press','Barbell or dumbbell row':'row',"Farmer's carry":'carry','Dumbbell shrugs':'shrug','Band neck extension + flexion':'neckr','Neck holds + posture':'neckh','Bench press or weighted push-up':'push','Chin-ups or lat pulldown':'pull','Goblet squat':'squat','Suitcase carry':'suit','Face pulls':'face','Plank with chin tuck':'plank'};
+/* same-target alternatives for each slot, easiest first: [name, tip, reps or hold (null keeps the planned scheme)] */
+const ALTS={
+ hinge:[['Glute bridge','On your back, feet flat. Squeeze up and pause 2 s at the top. Rest a weight on your hips once it is easy','10–15'],['Hip thrust','Shoulders on a bench or sofa, feet flat. Drive the hips up, pause, lower slowly','10–12'],['Band pull-through','Band fixed low behind you. Hinge at the hips, then stand tall by squeezing your glutes','10–12'],['Deadlift from a raised start','Start with the weight on blocks or a step at knee height, so you bend less','8–10']],
+ press:[['Raise to shoulder height','Light weights or none. Lift your arms forward and slightly out to shoulder height, no higher','10–12'],['Seated press, back supported','Sit tall against a chair back. Press up without arching','8–12'],['Half-kneeling one-arm press','One knee down, palm facing in. Press up and slightly forward','8–10 a side']],
+ row:[['Seated band row','Sit tall, band around your feet or a post. Pull to your ribs, chin tucked','10–15'],['Chest-supported row','Chest on an incline bench or sturdy box, so your back does no work','8–12'],['One-arm row, hand on a chair','Free hand on a chair, back flat and supported. Pull to your hip','8–12 a side'],['Band pull-apart','Arms straight in front, pull the band apart to your chest. Upper back only, easy on the elbows','12–15']],
+ carry:[['Standing loaded hold','Stand tall holding your weights or wearing the pack. No walking','30 s'],['March on the spot with weights','Hold your weights and lift each knee slowly. Stay tall','30 s'],['Loaded backpack walk','Fill a backpack with books or water bottles, so your hands carry nothing',null],['Bird dog','On hands and knees. Reach the opposite arm and leg, hold 3 s, swap','8 a side']],
+ shrug:[['Slow shrug with a pause','Hold your weights. Lift your shoulders slowly, pause 3 s, lower slowly','8–10'],['Prone Y-raises','Face down, thumbs up, lift your arms in a Y','10–12']],
+ neckr:[['Hand-resisted neck holds','Push gently into your own hand for 5 s, front and back. No movement','5 each way'],['Lying chin tuck','On your back, head resting on the floor. Draw the chin in, hold 5 s','10']],
+ neckh:[['Gentle neck range','Small, pain-free movements only. Leave out the holds today','5 min'],['Chair and doorway stretches','Lean back over a chair back, then a doorway chest stretch. No neck holds','5 min']],
+ push:[['Wall push-up','Hands on a wall, elbows close to your sides, pain-free range only','10–15'],['Bench or counter push-up','Hands on a kitchen bench or sturdy table. Lower the surface as you get stronger','8–12'],['Push-ups on fists or handles','Knuckles down, or grip two dumbbells, so your wrists stay straight','8–12'],['Standing band press','Band fixed behind you at chest height. Press straight out','10–15'],['Floor press','Lie on the floor with your weights. Elbows touch down each rep, which limits the range','8–12']],
+ pull:[['Kneeling band pulldown','Band fixed above a door. Kneel and pull your elbows down to your ribs','10–15'],['Neutral-grip pulldown','Palms facing each other. Pull to your collarbone, chin tucked','8–12'],['Seated row, palms facing in','Chest up, pull to your ribs, lower slowly','8–12'],['Straight-arm band pulldown','Band fixed high. Arms straight, pull down to your thighs. Easy on the elbows','10–15']],
+ squat:[['Sit-to-stand from a high seat','Pick a seat high enough to be pain-free. Stand up without using your hands, sit down slowly','8–12'],['Supported squat','Hold a bench or door frame. Sit back only as deep as is comfortable','8–12'],['Box squat to a high seat','Sit back to a chair until you touch it lightly, then stand. Shins stay upright','8–12'],['Wall sit','Back on the wall. Slide down to a pain-free angle and hold','20–30 s'],['Low step-up','A 10–20 cm step. Step up slowly, lower under control','8 a side'],['Glute bridge','On your back, feet flat. Squeeze up and pause 2 s at the top. No knee bending under load','10–15']],
+ suit:[['Standing one-arm hold','Stand tall holding the weight on one side. Don’t lean','20–30 s/side'],['Side plank from the knees','Knees bent, hips forward, hold a straight line from knee to shoulder','20 s/side'],['Band anti-rotation press','Band at chest height to your side. Press straight out and resist the twist','8–10 a side'],['Side-lying leg raise','On your side, lift the top leg slowly. Outer hip only','10–12 a side']],
+ face:[['Band pull-apart','Arms straight in front, pull the band apart to your chest','12–15'],['Band outward rotation','Elbow at your side, turn the forearm out against the band','12–15 a side'],['Prone T-raises','Face down, arms out in a T, lift','10–12']],
+ plank:[['Plank with hands on a bench','Hands or forearms on a bench or sturdy table. Straight line, chin tucked','20–30 s'],['Plank from the knees','Knees down, straight line from knee to shoulder, chin tucked','20–30 s'],['Dead bug','On your back, head resting on the floor. Lower the opposite arm and leg slowly, back flat','8 a side'],['Bird dog','On hands and knees. Reach the opposite arm and leg, hold 3 s, swap','8 a side']]};
+const AREAS=[['back','Lower back'],['knee','Knee'],['hip','Hip'],['shoulder','Shoulder'],['elbow','Elbow'],['wrist','Wrist or hand'],['neck','Neck'],['ankle','Ankle or foot']];
+const AREAN=Object.fromEntries(AREAS);
+const SEVS=[[1,'Niggle','Aware of it, but it doesn’t change how you move'],[2,'Sore','Hurts when you load it'],[3,'Painful','Hurts at rest, or you are guarding it']];
+const FEELS=[['good','Good'],['tired','Tired or slept badly'],['unwell','Unwell']];
+/* what each sore area does to each slot: a name from ALTS = swap when sore; 0 = leave out when sore; '' = keep it, eased.
+   An object gives a different answer by equipment (d = default). Slots not listed are untouched. "Painful" always leaves the slot out. */
+const SORE={
+ back:{hinge:'Glute bridge',row:{d:'Chest-supported row',home:'One-arm row, hand on a chair',bw:''},press:{d:'Seated press, back supported',bw:''},carry:'Bird dog',suit:'Side plank from the knees',plank:'Dead bug',squat:''},
+ knee:{squat:'Sit-to-stand from a high seat'},
+ hip:{squat:'Box squat to a high seat',hinge:'Glute bridge',suit:{d:'Standing one-arm hold',bw:'Side plank from the knees'}},
+ shoulder:{press:'Raise to shoulder height',push:'Wall push-up',pull:{d:'',gym:'Seated row, palms facing in'},shrug:0,plank:'Dead bug',face:'',row:''},
+ elbow:{pull:{d:'',gym:'Seated row, palms facing in'},row:'',push:'',press:''},
+ wrist:{push:{d:'',home:'Push-ups on fists or handles',bw:'Push-ups on fists or handles'},carry:{d:'Loaded backpack walk',bw:''},suit:{d:'Side plank from the knees',bw:''},shrug:0,plank:'',squat:'',hinge:'',row:''},
+ neck:{neckr:0,shrug:0,press:0,neckh:'Gentle neck range',plank:'Dead bug',pull:{d:'',gym:'Seated row, palms facing in'},carry:''},
+ ankle:{carry:'Standing loaded hold',suit:{d:'Standing one-arm hold',bw:''},squat:'Sit-to-stand from a high seat',hinge:{d:'',bw:'Glute bridge'}}};
+const LEGS=['back','knee','hip','ankle'],ARMS=['shoulder','elbow','wrist','neck'];
+function ciOn(){return Y52&&!!S.profile}
+function ciToday(kind){const t=TODAY();return(S.checkins||[]).filter(c=>c.date===t&&c.kind===kind).pop()||null}
+function ciAny(){const t=TODAY();return(S.checkins||[]).filter(c=>c.date===t).pop()||null}
+function ciSig(c){return c?c.feel+JSON.stringify(c.sore||{}):''}
+function ciKind(){const k=dayPlan(TODAY()).m.k;return k==='w'?'s':k==='rest'?null:'c'}
+function ciWorst(c,list){let a=null,v=0;if(c)list.forEach(k=>{if((c.sore||{})[k]>v){v=c.sore[k];a=k}});return a?{a,v}:null}
+/* the same joint reported sore or painful at three check-ins running */
+function ciRepeat(){const L=(S.checkins||[]).slice(-3);if(L.length<3)return[];return AREAS.map(a=>a[0]).filter(a=>L.every(c=>(c.sore||{})[a]>=2))}
+function ciRecent(days){const from=addD(TODAY(),-days);return(S.checkins||[]).filter(c=>c.date>=from)}
+function altOf(slot,name){return(ALTS[slot]||[]).find(a=>a[0]===name)}
+function useAlt(e,slot,name){const a=altOf(slot,name);if(!a)return false;if(!e.orig)e.orig={n:e.n,tip:e.tip,sc:e.sc,log:e.log,sets:e.sets.length};
+ const n=e.orig.sets||parseInt(e.orig.sc)||2,r=a[2];e.n=a[0];e.tip=a[1];
+ if(r==null){e.sc=e.orig.sc;e.log=false}else if(/min$/.test(r)){e.sc=r;e.log=false}else{e.sc=n+' × '+r;e.log=e.orig.log&&!/\bs\b/.test(r)}
+ e.done=false;e.sets=e.log?[...Array(n)].map(()=>({kg:'',reps:''})):[];return true}
+function altBack(e){if(!e.orig)return;const o=e.orig;e.n=o.n;e.tip=o.tip;e.sc=o.sc;e.log=o.log;e.done=false;e.sets=o.log?[...Array(o.sets)].map(()=>({kg:'',reps:''})):[];delete e.orig;delete e.why}
+function ciApply(ck,eq){W.out=[];if(!ck)return;const keep=[],slots=[];
+ W.ex.forEach((e,i)=>{const s=W.slots[i];let sev=0,ar=null,rule;
+  Object.keys(ck.sore||{}).forEach(a=>{const r=SORE[a]&&SORE[a][s];if(r===undefined)return;if(ck.sore[a]>sev){sev=ck.sore[a];ar=a;rule=r}});
+  if(!sev){keep.push(e);slots.push(s);return}
+  const r=rule&&typeof rule==='object'?(rule[eq]!==undefined?rule[eq]:rule.d):rule;
+  if(sev===3||(sev===2&&r===0)){W.out.push({n:e.n,a:ar});return}
+  if(sev===2&&r&&r!==e.n&&useAlt(e,s,r))e.why=ar;else e.ease=ar;
+  keep.push(e);slots.push(s)});
+ W.ex=keep;W.slots=slots;
+ if(ck.feel==='tired'||ck.feel==='unwell'){W.ex.forEach(e=>{if(e.log&&e.sets.length>1)e.sets.pop()});W.easy=true}}
+function ciLine(c){const s=Object.keys(c.sore||{}).map(a=>AREAN[a].toLowerCase()+' '+SEVS[c.sore[a]-1][1].toLowerCase());return'Feeling '+FEELS.find(f=>f[0]===c.feel)[1].toLowerCase()+(s.length?' · '+s.join(', '):' · nothing sore')}
+function ciRepeatCard(){const r=ciRepeat();return r.length?`<div class="warn small"><b>Third check-in running with a sore ${r.map(a=>AREAN[a].toLowerCase()).join(' and ')}.</b> Working around it is the right call, but it is time to have it looked at by a physio or your GP. Redo the health check so the plan reflects it.<button class="btn2" data-act="ck" data-v="screen">Health check</button></div>`:''}
+function ciPrompt(kind){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>How are you today?</b> A ten-second check-in adjusts this session if you are tired or a joint is sore.<button class="btn2" data-act="ciopen" data-v="${kind}">Check in</button></div>`}
+function ciWorkoutCard(){if(!ciOn())return'';const c=ciToday('s');if(!c)return ciPrompt('s')+(W.out&&W.out.length?`<p class="tiny mut">Left out today: ${W.out.map(o=>esc(o.n)).join(', ')}.</p>`:'');
+ const sw=W.ex.filter(e=>e.why),ea=W.ex.filter(e=>e.ease);
+ return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.
+  ${c.feel!=='good'?`<br><b>Eased:</b> one set fewer on each lift.`:''}
+  ${sw.length?`<br><b>Swapped:</b> ${sw.map(e=>esc(e.n)+' in place of '+esc(e.orig.n)).join('; ')}.`:''}
+  ${W.out.length?`<br><b>Left out today:</b> ${W.out.map(o=>esc(o.n)).join(', ')}.`:''}
+  ${ea.length?`<br><b>Go easier on:</b> ${ea.map(e=>esc(e.n)).join(', ')}.`:''}
+  <br><span class="tiny mut">Don’t push through joint pain. If a swap hurts too, leave it out.</span>
+  <button class="btn2" data-act="ciopen" data-v="s">Change check-in</button></div>${ciRepeatCard()}`}
+function ciExNote(e,i){if(!ciOn())return'';const s=W.slots[i],L=(ALTS[s]||[]).filter(a=>a[0]!==e.n);
+ return`${e.why?`<div class="tiny" style="color:var(--air)">In place of ${esc(e.orig.n)}, for your ${AREAN[e.why].toLowerCase()} today.</div>`:e.orig?`<div class="tiny" style="color:var(--air)">In place of ${esc(e.orig.n)}.</div>`:''}
+  ${e.ease?`<div class="tiny" style="color:var(--amb)">${AREAN[e.ease]} check-in: go lighter, slower and through a shorter range. Stop this exercise if it gets worse.</div>`:''}
+  ${L.length?`<details style="margin-top:6px"${V.alt===i?' open':''}><summary class="tiny" style="cursor:pointer;min-height:32px;color:var(--acct)">Sore or awkward? See alternatives</summary>
+   ${L.map(a=>`<button class="item" style="background:var(--deep)" data-act="alt" data-v="${i}:${ALTS[s].indexOf(a)}"><span class="grow"><span class="t1">${esc(a[0])}</span><span class="t2">${esc(a[1])}</span></span><span class="small" style="color:var(--acct)">Use</span></button>`).join('')}
+   ${e.orig?`<button class="btn2" data-act="altback" data-v="${i}">Back to ${esc(e.orig.n)}</button>`:''}<button class="btn2" data-act="altout" data-v="${i}">Leave this out today</button>
+   <div class="tiny mut">Each one trains the same area. They are listed easiest first.</div></details>`:''}`}
+function ciCardioCard(i,isInt){if(!ciOn()||dayPlan(TODAY()).m.k==='rest')return'';const c=ciToday('c');if(!c)return ciPrompt('c');
+ const mode=cardioMode(),lg=ciWorst(c,LEGS),am=ciWorst(c,ARMS),out=[];
+ if(c.feel!=='good')out.push(isInt?'<b>Tired today:</b> do half the rounds, or swap them for 20 easy minutes. That still counts.':`<b>Tired today:</b> aim for about ${Math.max(10,r5(i.min*2/3))} minutes at an easy pace. That still counts.`);
+ if(lg){const n=AREAN[lg.a].toLowerCase();
+  if(isInt&&lg.v>=2)out.push(`<b>No hard rounds on a ${lg.v===3?'painful':'sore'} ${n}.</b> Do an easy steady session on the bike, in the pool or seated instead, then save the session.`);
+  else if(lg.v===3)out.push(`<b>Painful ${n}:</b> use the seated or arm option only today, or rest it.`);
+  else if(lg.v===2)out.push(`<b>Sore ${n}:</b> ${mode==='walk'||mode==='machine'?'swap to the bike, the pool or the seated option today. Same minutes.':mode==='bike'&&lg.a==='knee'?'swap to the pool or the seated option today. Same minutes.':'keep to your '+CARDIO[mode][0].toLowerCase()+' session and stop if it gets worse.'}`);
+  else out.push(`<b>${AREAN[lg.a]} niggle:</b> keep it easy and on flat ground. Stop if it gets worse.`)}
+ if(am&&am.v>=2&&mode!=='walk'&&mode!=='bike')out.push(`<b>Sore ${AREAN[am.a].toLowerCase()}:</b> walking or the bike will rest it better than ${CARDIO[mode][0].toLowerCase()} today.`);
+ return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.${out.map(x=>'<br>'+x).join('')}<br><span class="tiny mut">Don’t push through joint pain.</span><button class="btn2" data-act="ciopen" data-v="c">Change check-in</button></div>${ciRepeatCard()}`}
+function ciNeckNote(){const c=ciAny();return ciOn()&&c&&(c.sore||{}).neck>=2?`<div class="warn small"><b>Neck sore today:</b> leave out the head lift and the chin tuck press. Tap “Next move” to pass them. The tongue and palate moves are fine.</div>`:''}
+function ciUpNote(){const n=ciRecent(28).filter(c=>Object.values(c.sore||{}).some(v=>v>=2)).length;return n?`<div class="small" style="margin:8px 0"><b>You reported a sore or painful joint at ${n} check-in${n>1?'s':''} in the last four weeks.</b> Only tick “No pain” if that has settled.</div>`:''}
+function ciReport(){const L=ciRecent(84);if(!L.length)return'';const g={};L.forEach(c=>Object.keys(c.sore||{}).forEach(a=>{g[a]=g[a]||[0,0];g[a][0]++;if(c.sore[a]>g[a][1])g[a][1]=c.sore[a]}));const ks=Object.keys(g);
+ return`\nPre-session check-ins (last 12 weeks): ${L.length} · tired or unwell at ${L.filter(c=>c.feel!=='good').length}${ks.length?'\nJoints reported: '+ks.map(a=>AREAN[a].toLowerCase()+' ×'+g[a][0]+' (worst: '+SEVS[g[a][1]-1][1].toLowerCase()+')').join(', '):'\nNo sore joints reported.'}`}
+function checkin(){const kind=V.kind||ciKind()||'s',lv=lvOf(kind),D=V.ci||(V.ci=(c=>c?{feel:c.feel,sore:Object.assign({},c.sore)}:{feel:null,sore:{}})(ciToday(kind)));
+ if(V.unwell)return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Check-in</span><span style="width:44px"></span></div>
+  <h1>Go gently today</h1><p class="mut">When you are unwell, do the daily airway and breathing routines and skip or shorten the main session. Missing one session costs nothing.</p>
+  <div class="warn small">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</div>
+  <button class="btn" data-act="tab" data-v="day">Skip the main session today</button><button class="btn2" data-act="cishort">Do a shorter session</button>`;
+ return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Check-in · ${kind==='s'?'strength':'cardio'}</span><span style="width:44px"></span></div>
+ <h1>Before you start</h1>
+ <div class="card"><div class="lab">How do you feel today?</div><div class="grid3">${FEELS.map(f=>`<button class="chip" style="padding:0 6px;height:auto;min-height:52px" data-act="cifeel" data-v="${f[0]}" aria-pressed="${D.feel===f[0]}">${f[1]}</button>`).join('')}</div></div>
+ <div class="card"><div class="lab">Is a joint sore?</div><p class="tiny mut" style="margin:0 0 8px">Tap any that apply. This is about joints, not muscles that ache from training.</p>
+  <div class="grid2">${AREAS.map(a=>`<button class="chip" style="padding:0 6px" data-act="ciarea" data-v="${a[0]}" aria-pressed="${!!D.sore[a[0]]}">${a[1]}</button>`).join('')}</div>
+  ${Object.keys(D.sore).map(a=>`<div style="margin-top:12px"><div class="small t1">${AREAN[a]}: how sore?</div>${SEVS.map(s=>`<button class="item" style="background:var(--deep);${D.sore[a]===s[0]?'box-shadow:inset 0 0 0 2px var(--air)':''}" data-act="cisev" data-v="${a}:${s[0]}" aria-pressed="${D.sore[a]===s[0]}"><span class="grow"><span class="t1">${s[1]}${D.sore[a]===s[0]?' ✓':''}</span><span class="t2">${s[2]}</span></span></button>`).join('')}</div>`).join('')}</div>
+ <div class="card small"><b>What happens:</b> a niggle keeps the exercise but lighter; sore swaps it for one that spares the joint; painful leaves it out. Tired drops a set from each lift. Nothing is changed in your plan or your log.</div>
+ <button class="btn" data-act="cigo">Start session</button>
+ ${lv==='F'?'':`<button class="btn2" data-act="ciskip">Skip the check-in</button>`}
+ <p class="tiny mut" style="text-align:center">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</p>`}
+function ciProceed(){const d=dayPlan(TODAY());V.ci=null;if(d.m.k==='w'){W=null;go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act,v=b.dataset.v,t=TODAY();
@@ -1396,9 +1505,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='evtick'){const d=dn(t);d.ev=d.ev||{};d.ev[v]=!d.ev[v];save();render();return}
  if(a==='evtimer'){keepAwake();startT(+v,()=>{beep(990,.5);render()});render();return}
  if(a==='evdone'){const n=num($('#neckpm').value);S.pm=S.pm||{};if(n!=null)S.pm[t]=n;else delete S.pm[t];const d=dn(t);d.evening=Object.values(d.ev||{}).some(Boolean)||n!=null;T=null;save();toast('Wind-down saved');go('day');return}
- if(a==='main'){const d=dayPlan(t);if(d.m.k==='w'){go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}return}
+ if(a==='ciopen'){V={s:'checkin',kind:v};render();window.scrollTo(0,0);return}
+ if(a==='cifeel'){V.ci.feel=v;render();return}
+ if(a==='ciarea'){if(V.ci.sore[v])delete V.ci.sore[v];else V.ci.sore[v]=1;render();return}
+ if(a==='cisev'){const[k,n]=v.split(':');V.ci.sore[k]=+n;render();return}
+ if(a==='cigo'){const D=V.ci;if(!D||!D.feel){toast('Tap how you feel today first');return}const kind=V.kind||ciKind()||'s';S.checkins.push({date:t,kind,feel:D.feel,sore:Object.assign({},D.sore)});save();if(D.feel==='unwell'){V.unwell=true;render();window.scrollTo(0,0);return}ciProceed();return}
+ if(a==='ciskip'||a==='cishort'){ciProceed();return}
+ if(a==='alt'){const[i,j]=v.split(':').map(Number);if(useAlt(W.ex[i],W.slots[i],ALTS[W.slots[i]][j][0]))delete W.ex[i].why;render();return}
+ if(a==='altback'){altBack(W.ex[+v]);render();return}
+ if(a==='altout'){const e=W.ex.splice(+v,1)[0];W.slots.splice(+v,1);(W.out=W.out||[]).push({n:e.orig?e.orig.n:e.n});render();return}
+ if(a==='main'){const d=dayPlan(t),ck=ciKind();if(ciOn()&&ck&&!held(ck)&&lvOf(ck)==='F'&&!ciToday(ck)){go('checkin',{kind:ck});return}if(d.m.k==='w'){go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}return}
  if(a==='rest'){startT(+v,()=>{beep(990,.4);document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent='Go')});render();return}
- if(a==='finish'){S.sessions.push({date:t,type:'W'+W.x,ex:W.ex});dn(t).main=true;W=null;save();toast('Workout saved');go('day');return}
+ if(a==='finish'){S.sessions.push(Object.assign({date:t,type:'W'+W.x,ex:W.ex},W.out&&W.out.length?{out:W.out}:{}));dn(t).main=true;W=null;save();toast('Workout saved');go('day');return}
  if(a==='ctimer'){startT(+v,()=>{beep(990,.5)});render();return}
  if(a==='cdone'){dn(t).main=true;S.sessions.push({date:t,type:dayPlan(t).m.k});save();toast('Saved');go('day');return}
  if(a==='istart'){nRound();return}

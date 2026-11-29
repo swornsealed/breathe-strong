@@ -32,3 +32,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-safety.js` covers training-level safety: the four health-screening states and what each one holds,
   participant-reported clinician advice, the restart at Foundation, upgrade of earlier saved health checks, staged
   level changes for strength and cardio (extend, go back, logged weights untouched), and the breath-hold switch-off.
+- `node tests/check-checkin.js` covers the check-in before a session and the exercise alternatives: who is asked,
+  what niggle, sore, painful, tired and unwell each do, equipment-specific swaps, every combination building a clean
+  session, manual alternatives, cardio advice, repeat reports, and that nothing changes without a check-in.
