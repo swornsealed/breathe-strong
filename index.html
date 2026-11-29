@@ -308,6 +308,25 @@ function login(){return`<div style="min-height:70vh;display:flex;flex-direction:
 let ac=null;
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(f=880,d=.15){try{unlock();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.18;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+/* The rest chime: one bell-like note at the end of a rest. It is scheduled on the audio clock when the rest starts, so it
+   does not wait on a page timer. Web Audio plays alongside other apps' sound and through whatever the phone is playing to,
+   earphones included: it never pauses music or a video. On an iPhone it follows the ring switch, like any such sound.
+   REST = {end: when the rest ends (ms), at: the same moment on the audio clock, nodes: the scheduled note}. */
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+let REST=null;
+function chimeAt(when){try{unlock();const t0=Math.max(ac.currentTime,when||0),out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+  return[[880,.5],[1320,.22],[1760,.1]].map(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+1.4);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+1.5);return o})}catch(e){return null}}
+function restOff(){if(REST&&REST.nodes)REST.nodes.forEach(o=>{try{o.stop()}catch(e){}});REST=null}
+function restStart(sec){restOff();unlock();const at=ac?ac.currentTime+sec:0;REST={end:Date.now()+sec*1000,at,nodes:ac?chimeAt(at):null}}
+/* The rest is over on the page's own clock. If the note could not be scheduled, play it now. One chime either way. */
+function restEnd(){const r=REST;REST=null;if(r&&!r.nodes)chimeAt(0);try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}}
+/* Back on screen after being away. The audio clock stops while the page is suspended, so a note still waiting would sound
+   late: move it to the right moment, or play it at once if the rest ended while he was away. If the audio clock did reach
+   the note, it has already sounded and is not repeated. */
+function restResume(){if(!REST)return;unlock();const left=(REST.end-Date.now())/1000,played=!!REST.nodes&&!!ac&&ac.currentTime>=REST.at;if(played)return;
+  if(REST.nodes)REST.nodes.forEach(o=>{try{o.stop()}catch(e){}});
+  if(left>.3){REST.at=ac?ac.currentTime+left:0;REST.nodes=ac?chimeAt(REST.at):null}else{REST.nodes=chimeAt(0)||[];REST.at=0}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restResume()});
 let T=null;
 function startT(sec,end){T={end:Date.now()+sec*1000,left:sec,cb:end,paused:false}}
 setInterval(()=>{if(SW)document.querySelectorAll('[data-swd]').forEach(el=>el.textContent=Math.floor((Date.now()-SW.start)/1000));if(!T||T.paused)return;T.left=(T.end-Date.now())/1000;document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent=mmss(T.left));if(T.left<=0){const f=T.cb;T=null;f&&f()}},200);
@@ -349,7 +368,7 @@ const dn=s=>S.done[s]||(S.done[s]={});
 
 /* ---------- navigation ---------- */
 let V={s:'today'},W=null,R=null,I=null,N=null;
-function go(s,a){T=null;V=Object.assign({s},a||{});render();window.scrollTo(0,0)}
+function go(s,a){T=null;restOff();V=Object.assign({s},a||{});render();window.scrollTo(0,0)}
 
 /* ---------- screens ---------- */
 const CPAPNOTE='<div class="warn" style="background:var(--acc);color:#17181B;border:0;font-weight:600">Keep using your CPAP or mouthguard every night, under your doctor’s supervision. Don’t change your treatment without them.</div>';
@@ -741,7 +760,8 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
  </div>`}).join('')}
  ${Y52?(W.easy?`<p class="tiny mut" style="text-align:center">Eased for today: one set fewer on each lift. That still counts.</p>`:`<button class="btn2" data-act="easier">Make today easier</button>`):''}
   <button class="btn" data-act="finish">Finish workout</button>
- <div style="position:sticky;bottom:0;background:var(--deep);border-top:1px solid var(--card);margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))" class="row"><span class="cond" style="font-size:30px;width:72px" data-tmr>${T?mmss(T.left):'1:30'}</span><button class="btn2" style="margin:0" data-act="rest" data-v="90">Rest 90 s</button><button class="btn2" style="margin:0" data-act="rest" data-v="180">Rest 3 min</button></div>`}
+ <p class="tiny mut" style="margin:10px 2px">Rest timer: one chime when the rest ends, over whatever you’re listening to and through your earphones. Keep this screen open. On an iPhone the ring switch has to be on.</p>
+  <div style="position:sticky;bottom:0;background:var(--deep);border-top:1px solid var(--card);margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))" class="row"><span class="cond" style="font-size:30px;width:72px" data-tmr>${T?mmss(T.left):'1:30'}</span><button class="btn2" style="margin:0" data-act="rest" data-v="90">Rest 90 s</button><button class="btn2" style="margin:0" data-act="rest" data-v="180">Rest 3 min</button></div>`}
 
 const TRC=()=>{const ph=trPh('c');return ph&&dayPlan(TODAY()).m.k!=='rest'?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Stepping up to ${LV[lvOf('c')].n} cardio: step ${ph} of 2.</b> ${ph===1?'Your minutes sit halfway between the two levels, with no new intervals yet.':'You are on the new minutes, with fewer interval rounds for now.'} Keep it at a pace you can talk at. Chest symptoms, dizziness or unusual breathlessness mean stop and see your GP before the next session.</div>`:''};
 function cardio(){const t=TODAY(),d=dayPlan(t),i=info(d.m,d.p,d.row);
@@ -1767,7 +1787,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='altback'){altBack(W.ex[+v]);render();return}
  if(a==='altout'){const e=W.ex.splice(+v,1)[0];W.slots.splice(+v,1);(W.out=W.out||[]).push({n:e.orig?e.orig.n:e.n});render();return}
  if(a==='main'){const d=dayPlan(t),ck=ciKind();if(ciOn()&&ck&&!held(ck)&&lvOf(ck)==='F'&&!ciToday(ck)){go('checkin',{kind:ck});return}if(d.m.k==='w'){go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}return}
- if(a==='rest'){startT(+v,()=>{beep(990,.4);document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent='Go')});render();return}
+ if(a==='rest'){restStart(+v);startT(+v,()=>{restEnd();document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent='Go')});render();return}
  if(a==='tset'){const[k,x]=v.split(':');TS[k]=k==='wk'?+x:x;tSave();render();return}
  if(a==='mupick'){if((S.done[t]||{}).main){toast('Today’s main session is already done');return}if(!missed().some(c=>c.k===v)){render();return}(S.mu=S.mu||{})[t]=v;W=null;N=null;T=null;V.ci=null;save();toast('Set for today');go('day');return}
  if(a==='muundo'){if((S.done[t]||{}).main){toast('Today’s main session is already done');return}if(S.mu)delete S.mu[t];W=null;N=null;T=null;V.ci=null;save();toast('Back to today’s own plan');go('day');return}

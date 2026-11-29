@@ -49,3 +49,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   and leaves the user's day, trainer level, evening ticks and counted days untouched.
 - `node tests/check-missed.js` covers doing a missed session on a later day: the offer on a rest day and on a training
   day, picking and undoing, one main session a day, the six-day window, sessions on hold, and how it is recorded.
+- `node tests/check-chime.js` covers the rest chime in a workout: one chime scheduled on the audio clock, restarting,
+  no second sound when the timer ends, coming back after the page was suspended, and leaving the workout. It cannot
+  test what a phone does with the sound (mixing with other apps, earphones, the iPhone ring switch).
