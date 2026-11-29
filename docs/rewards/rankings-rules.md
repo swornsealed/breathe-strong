@@ -1,10 +1,17 @@
 # World rankings: the database rule
 
-Status: **the app and the rankings page are built. The rule below has not been published, so posting is refused and the
-page shows no entries.** Only someone with access to the Firebase console can publish it.
+Status: **published by the owner on 29 November 2026. The rankings are open.**
 
-Checked on the day this was written: a signed-out read of the `rankings` collection was refused by the live database
-(permission denied).
+Checked against the live database straight after publishing, signed out:
+
+| Request | Result |
+|---|---|
+| List the `rankings` collection (what the page does) | Allowed, empty |
+| Read one `rankings` entry | Allowed (none exists yet) |
+| Read or list a private `users` record | Refused |
+| Write or delete a `rankings` entry | Refused |
+
+Not checked: a signed-in member posting, replacing and removing his own entry. That needs a real sign-in in the app.
 
 ## What it opens
 
@@ -28,7 +35,7 @@ One collection, `rankings`, with one document per account (the document name is 
 
 ## The rule
 
-Add this inside the existing `match /databases/{database}/documents { ... }` block:
+This sits inside `match /databases/{database}/documents { ... }`, **beside** the `users` block, not inside it:
 
 ```
 match /rankings/{uid} {
@@ -47,16 +54,6 @@ match /rankings/{uid} {
     && request.resource.data.at == request.time;
 }
 ```
-
-## Publishing it
-
-1. Open the Firebase console for project `breathe-strong-a0c3a`, then Firestore Database, then Rules.
-2. Add the block above inside the existing rules. Do not remove what is there.
-3. Use the Rules Playground on that page to confirm a signed-out read of `rankings/anything` is allowed, and that a
-   signed-out read of `users/anything` is still refused.
-4. Publish.
-
-This rule has not been run against the live database. Test it in the Rules Playground before relying on it.
 
 ## What the rule cannot do
 
