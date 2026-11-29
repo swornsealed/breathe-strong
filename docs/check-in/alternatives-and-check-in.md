@@ -72,7 +72,7 @@ He can use one, go back to the planned exercise, or leave the exercise out for t
 | Neck holds and posture | Gentle neck range · Chair and doorway stretches |
 | Bench press or push-up | Wall push-up · Bench or counter push-up · Push-ups on fists or handles · Standing band press · Floor press |
 | Chin-up or pulldown | Kneeling band pulldown · Neutral-grip pulldown · Seated row, palms facing in · Straight-arm band pulldown |
-| Squat | Sit-to-stand from a high seat · Supported squat · Box squat to a high seat · Wall sit · Low step-up · Glute bridge |
+| Squat | Sit-to-stand from a high seat · Supported squat · Box squat to a high seat · Wall sit · Low step-up · Glute bridge · Split squat (harder) |
 | Suitcase carry or side plank | Standing one-arm hold · Side plank from the knees · Band anti-rotation press · Side-lying leg raise |
 | Face pull or prone raise | Band pull-apart · Band outward rotation · Prone T-raises |
 | Plank | Plank with hands on a bench · Plank from the knees · Dead bug · Bird dog |
@@ -80,13 +80,20 @@ He can use one, go back to the planned exercise, or leave the exercise out for t
 Some alternatives cover only part of the target (a glute bridge does not train the thighs; a row is not a downward pull).
 The alternatives have no drawings yet.
 
-## 5. Not changed
+## 5. Changes to the planned program
 
-The planned program is untouched: with no check-in, every session is exactly what it was, and the plan snapshot
-still matches. Three things were noticed and deliberately left alone, for the owner to decide:
-- the bodyweight squat is a split squat, which is harder on knees and balance than the goblet squat it replaces;
-- the bodyweight overhead press is a pike push-up, the hardest of the four versions on shoulders and wrists;
-- the interval screen names skipping rope and burpees first; home versions of the chin-up slot are all rows.
+With no check-in, every session is what the plan prescribes. Three defaults in that plan were changed on the
+owner's instruction, because the earlier versions were hard on the joints of the men this program is for:
+
+| Was | Now | Why |
+|---|---|---|
+| Bodyweight squat: split squat | Slow squat to a chair, 3 s down. The split squat stays as the hardest squat alternative | Easier on knees and balance |
+| Bodyweight overhead press: pike push-up | Pike push-up with hands on a chair or step | Less load on shoulders and wrists |
+| Intervals: "stair climbs, a skipping rope, burpees or a steep hill walk" | "A fast uphill walk, stair climbs or a bike" | No jumping |
+| Home versions of the chin-up slot: rows only | Same rows, with a tip pointing to the kneeling band pulldown for anyone who has a band | Rows do not train a downward pull |
+
+The plan snapshot (`tests/golden/plan-v1.json`) was updated for these exercise names and tips only. Its record of
+the original breath-hold interval days is unchanged. The two new bodyweight exercises have no drawings yet.
 
 ## 6. For professional review
 
@@ -101,3 +108,4 @@ still matches. Three things were noticed and deliberately left alone, for the ow
 | C7 | Tired and unwell: one set fewer, two-thirds of the minutes, and the skip suggestion |
 | C8 | Passing the head lift and chin tuck press when the neck is sore |
 | C9 | Whether the check-in should be required at Standard and Advanced too |
+| C10 | The new bodyweight squat and overhead press, and whether a slow chair squat is enough load at Standard and Advanced |
