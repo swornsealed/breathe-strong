@@ -35,3 +35,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-checkin.js` covers the check-in before a session and the exercise alternatives: who is asked,
   what niggle, sore, painful, tired and unwell each do, equipment-specific swaps, every combination building a clean
   session, manual alternatives, cardio advice, repeat reports, and that nothing changes without a check-in.
+- `node tests/check-tester.js` covers tester mode: off by default, picking equipment, level, workout and week, test
+  sessions saved by type with reps and weights, "last time" kept per equipment, and the real profile, training record
+  and clinician summary left untouched.
