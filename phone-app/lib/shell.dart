@@ -215,9 +215,8 @@ class _ProgramShellState extends State<ProgramShell>
       Future<void>.delayed(const Duration(seconds: 4), syncNights);
 
   Future<void> _openNights() async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (_) => const NightsScreen()));
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const NightsScreen()));
     syncNights();
   }
 
@@ -276,55 +275,51 @@ class _ProgramShellState extends State<ProgramShell>
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF17181B),
-        appBar: AppBar(
-          toolbarHeight: 44,
-          backgroundColor: const Color(0xFF17181B),
-          title: Text('Breathe Strong', style: theme.textTheme.titleMedium),
-          actions: [
-            TextButton.icon(
-              onPressed: _openNights,
-              icon: const Icon(Icons.calendar_month, size: 18),
-              label: const Text('My nights'),
-            ),
-            TextButton.icon(
-              onPressed: _openRecorder,
-              icon: const Icon(Icons.bedtime, size: 18),
-              label: const Text('Record'),
-            ),
-          ],
-        ),
-        body: _failed
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Can’t reach the program',
-                        style: theme.textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'It needs an internet connection to open. The sleep '
-                        'recorder works without one.',
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: _load,
-                        child: const Text('Try again'),
-                      ),
-                    ],
+        // No bar of the app's own: the program fills the screen and its Sleep
+        // tab opens the recorder and the recorded nights.
+        body: SafeArea(
+          bottom: false,
+          child: _failed
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Can’t reach the program',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'It needs an internet connection to open. The sleep '
+                          'recorder works without one.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: _load,
+                          child: const Text('Try again'),
+                        ),
+                        const SizedBox(height: 8),
+                        // The program's Sleep tab is out of reach while it
+                        // cannot load, so the recorder is offered here.
+                        OutlinedButton.icon(
+                          onPressed: _openNights,
+                          icon: const Icon(Icons.bedtime),
+                          label: const Text('Open Sleep'),
+                        ),
+                      ],
+                    ),
                   ),
+                )
+              : Stack(
+                  children: [
+                    WebViewWidget(controller: _web),
+                    if (_loading) const LinearProgressIndicator(minHeight: 2),
+                  ],
                 ),
-              )
-            : Stack(
-                children: [
-                  WebViewWidget(controller: _web),
-                  if (_loading) const LinearProgressIndicator(minHeight: 2),
-                ],
-              ),
+        ),
       ),
     );
   }

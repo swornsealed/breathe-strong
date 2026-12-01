@@ -68,7 +68,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  List<Night> _nights = [];
   bool _starting = false;
   bool _batteryExempt = true;
 
@@ -79,16 +78,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _refresh() async {
-    final nights = await NightStore.list();
     var exempt = true;
     if (Platform.isAndroid) {
       exempt = await FlutterForegroundTask.isIgnoringBatteryOptimizations;
     }
     if (!mounted) return;
-    setState(() {
-      _nights = nights;
-      _batteryExempt = exempt;
-    });
+    setState(() => _batteryExempt = exempt);
   }
 
   Future<void> _start() async {
@@ -112,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Sleep recorder')),
+      appBar: AppBar(title: const Text('Record a night')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -150,21 +145,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
           const SizedBox(height: 28),
-          if (_nights.isNotEmpty)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.calendar_month),
-                title: const Text('My nights'),
-                subtitle: Text(
-                    '${_nights.length} recorded. Calendar, timelines and clips.'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => const NightsScreen()));
-                  _refresh();
-                },
-              ),
-            ),
         ],
       ),
     );
@@ -176,7 +156,10 @@ class _HomeScreenState extends State<HomeScreen> {
 /// Every recorded night: a month calendar with each night's score, and the
 /// list of that month's nights underneath.
 class NightsScreen extends StatefulWidget {
-  const NightsScreen({super.key});
+  const NightsScreen({super.key, this.nights});
+
+  /// Already-loaded nights, so the screen can be shown without reading files.
+  final List<Night>? nights;
 
   @override
   State<NightsScreen> createState() => _NightsScreenState();
@@ -193,7 +176,7 @@ class _NightsScreenState extends State<NightsScreen> {
   }
 
   Future<void> _refresh() async {
-    final nights = await NightStore.list();
+    final nights = widget.nights ?? await NightStore.list();
     if (!mounted) return;
     setState(() {
       _nights = nights;
@@ -224,18 +207,35 @@ class _NightsScreenState extends State<NightsScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My nights')),
+      appBar: AppBar(title: const Text('Sleep')),
       body: nights == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                SizedBox(
+                  height: 64,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      await Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => recorder.isRunning
+                              ? const RecordingScreen()
+                              : const HomeScreen()));
+                      _refresh();
+                    },
+                    icon: const Icon(Icons.bedtime),
+                    label: Text(
+                        recorder.isRunning
+                            ? 'Recording now: open'
+                            : 'Record tonight',
+                        style: const TextStyle(fontSize: 20)),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 if (nights.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                        'No nights recorded yet. Tap Record at the top of the '
-                        'app to start one.',
+                    child: Text('No nights recorded yet.',
                         style: theme.textTheme.bodyMedium),
                   ),
                 NightCalendar(

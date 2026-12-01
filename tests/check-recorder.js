@@ -32,18 +32,27 @@ const call = (app, d, n) => app.page.evaluate(([d, n]) => window.bsRecorder.scor
 
   // in a browser the recorder option is disabled; inside the phone app it is live
   const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
-  await app.ev("go('log')"); let t = await text(); assert.ok(t.includes('phone app only') && !t.includes('Open the sleep recorder'));
+  await app.ev("go('log')"); let t = await text(); assert.ok(t.includes('phone app only'));
+  assert.strictEqual(await app.page.isVisible('#navs'), false);                         // no Sleep tab in a browser
   assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), true);
   await app.ev("go('settings')"); assert.ok((await text()).includes('Only in the Breathe Strong phone app'));
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
   await app.ev("go('settings')"); t = await text(); assert.ok(t.includes('Built into this app') && !/coming/i.test(t.split('Breathe Strong recorder')[1].slice(0, 120)));
   await app.ev("go('log')"); t = await text(); assert.ok(!t.includes('phone app only'));
   assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), false);
-  await app.page.click('[data-act=nativerec]'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
-  await app.page.click('[data-act=nativenights]');
+  // the Sleep tab: only inside the phone app, and it opens the app's sleep screen
+  assert.strictEqual(await app.page.isVisible('#navs'), true);
+  await app.page.click('#navs'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['nights']);
+  const tabs = () => app.page.evaluate(() => [...document.querySelectorAll('#nav button')].filter(b => b.offsetParent).map(b => getComputedStyle(b.querySelector('span[data-s]') || b, '::after').content.replace(/"/g, '').replace('none', '') || b.textContent.trim()));
+  const fits = () => app.page.evaluate(() => [...document.querySelectorAll('#nav button')].filter(b => b.offsetParent).every(b => b.scrollWidth <= b.clientWidth + 1));
+  assert.deepStrictEqual(await app.page.evaluate(() => document.querySelector('#nav').className.includes('seven')), await app.ev('RWON()'));
+  if (await app.ev('RWON()')) assert.deepStrictEqual(await tabs(), ['Home', 'Plan', 'Log', 'Sleep', 'Stats', 'Goals', 'Health']);
+  for (const w of [320, 390]) { await app.page.setViewportSize({ width: w, height: 780 }); assert.ok(await fits(), 'tab labels fit at ' + w + ' px'); }
+  await app.page.setViewportSize({ width: 390, height: 780 });
+  ok('inside the phone app the bar gains a Sleep tab, with shorter names so seven tabs fit down to a 320 px screen');
   await app.ev(`V={s:'log',date:'${last}'};render()`); await app.page.click('[data-act=nativenight]');
-  assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights', 'night:' + last]);
-  await app.ev("go('progress')"); assert.ok((await text()).includes('Your recorded nights'));
+  assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['nights', 'night:' + last]);
+  await app.ev("go('progress')"); assert.ok((await text()).includes('Your recorded nights')); await app.page.click('[data-act=nativenights].item');
   await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("go('progress')"); assert.ok(!(await text()).includes('Your recorded nights'));
   await app.page.evaluate(() => { window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
   ok('inside the phone app, the log and progress screens open the recorded nights and a single night');
