@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -40,8 +42,9 @@ class ProgramBridge {
     if (c == null || !pageReady) return false;
     try {
       final result = await c.runJavaScriptReturningResult(
-          "(window.bsRecorder&&window.bsRecorder.score)"
-          "?window.bsRecorder.score('${nightDateOf(started)}',$score):'none'");
+        "(window.bsRecorder&&window.bsRecorder.score)"
+        "?window.bsRecorder.score('${nightDateOf(started)}',$score):'none'",
+      );
       return '$result'.contains('ok');
     } catch (_) {
       return false;
@@ -71,50 +74,105 @@ class _ProgramShellState extends State<ProgramShell> {
       ..setBackgroundColor(const Color(0xFF17181B))
       // Its presence tells the program it is running inside the app, which
       // switches on the built-in recorder option. 'recorder' opens it.
-      ..addJavaScriptChannel('BSNative', onMessageReceived: (message) {
-        if (message.message == 'recorder' && mounted) _openRecorder();
-      })
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (_) {
-          bridge.pageReady = false;
-          if (mounted) setState(() => _loading = true);
+      ..addJavaScriptChannel(
+        'BSNative',
+        onMessageReceived: (message) {
+          if (message.message == 'recorder' && mounted) _openRecorder();
         },
-        onPageFinished: (_) {
-          bridge.pageReady = !_failed;
-          if (mounted) setState(() => _loading = false);
+      )
+      ..setNavigationDelegate(_delegate());
+    // Google refuses to show its sign-in page inside a web view, so the app
+    // signs in natively and hands the result to the program. The channel's
+    // presence tells the program this is available (iPhone only for now:
+    // Android needs its own Google set-up).
+    if (Platform.isIOS) {
+      _web.addJavaScriptChannel(
+        'BSNativeAuth',
+        onMessageReceived: (message) {
+          if (message.message == 'google') _googleSignIn();
         },
-        onWebResourceError: (error) {
-          if (error.isForMainFrame != true) return;
-          bridge.pageReady = false;
-          if (mounted) {
-            setState(() {
-              _failed = true;
-              _loading = false;
-            });
-          }
-        },
-        onNavigationRequest: (request) {
-          final uri = Uri.tryParse(request.url);
-          if (uri == null || !request.isMainFrame) {
-            return NavigationDecision.navigate;
-          }
-          if (uri.scheme != 'http' && uri.scheme != 'https') {
-            if (uri.scheme == 'about' || uri.scheme == 'blob') {
-              return NavigationDecision.navigate;
-            }
-            launchUrl(uri, mode: LaunchMode.externalApplication);
-            return NavigationDecision.prevent;
-          }
-          final inside = _insideHosts
-              .any((h) => uri.host == h || uri.host.endsWith('.$h'));
-          if (inside) return NavigationDecision.navigate;
-          launchUrl(uri, mode: LaunchMode.externalApplication);
-          return NavigationDecision.prevent;
-        },
-      ));
+      );
+    }
     bridge.controller = _web;
     _load();
   }
+
+  bool _googleReady = false;
+  bool _googleBusy = false;
+
+  Future<void> _googleSignIn() async {
+    if (_googleBusy) return;
+    _googleBusy = true;
+    try {
+      if (!_googleReady) {
+        await GoogleSignIn.instance.initialize();
+        _googleReady = true;
+      }
+      final account = await GoogleSignIn.instance.authenticate();
+      final token = account.authentication.idToken;
+      if (token == null) throw 'Google returned no sign-in token';
+      await _web.runJavaScript(
+        'window.bsAuth&&window.bsAuth.google(${jsonEncode(token)})',
+      );
+    } on GoogleSignInException catch (e) {
+      // Closing the sheet is not an error worth a message.
+      if (e.code != GoogleSignInExceptionCode.canceled) {
+        await _authFailed('Google sign-in didn’t finish (${e.code.name}).');
+      }
+    } catch (e) {
+      await _authFailed('Google sign-in didn’t finish. Try again.');
+    } finally {
+      _googleBusy = false;
+    }
+  }
+
+  Future<void> _authFailed(String message) async {
+    try {
+      await _web.runJavaScript(
+        'window.bsAuth&&window.bsAuth.fail(${jsonEncode(message)})',
+      );
+    } catch (_) {}
+  }
+
+  NavigationDelegate _delegate() => NavigationDelegate(
+    onPageStarted: (_) {
+      bridge.pageReady = false;
+      if (mounted) setState(() => _loading = true);
+    },
+    onPageFinished: (_) {
+      bridge.pageReady = !_failed;
+      if (mounted) setState(() => _loading = false);
+    },
+    onWebResourceError: (error) {
+      if (error.isForMainFrame != true) return;
+      bridge.pageReady = false;
+      if (mounted) {
+        setState(() {
+          _failed = true;
+          _loading = false;
+        });
+      }
+    },
+    onNavigationRequest: (request) {
+      final uri = Uri.tryParse(request.url);
+      if (uri == null || !request.isMainFrame) {
+        return NavigationDecision.navigate;
+      }
+      if (uri.scheme != 'http' && uri.scheme != 'https') {
+        if (uri.scheme == 'about' || uri.scheme == 'blob') {
+          return NavigationDecision.navigate;
+        }
+        launchUrl(uri, mode: LaunchMode.externalApplication);
+        return NavigationDecision.prevent;
+      }
+      final inside = _insideHosts.any(
+        (h) => uri.host == h || uri.host.endsWith('.$h'),
+      );
+      if (inside) return NavigationDecision.navigate;
+      launchUrl(uri, mode: LaunchMode.externalApplication);
+      return NavigationDecision.prevent;
+    },
+  );
 
   void _load() {
     setState(() {
@@ -125,9 +183,12 @@ class _ProgramShellState extends State<ProgramShell> {
   }
 
   Future<void> _openRecorder() async {
-    await Navigator.of(context).push(MaterialPageRoute(
+    await Navigator.of(context).push(
+      MaterialPageRoute(
         builder: (_) =>
-            recorder.isRunning ? const RecordingScreen() : const HomeScreen()));
+            recorder.isRunning ? const RecordingScreen() : const HomeScreen(),
+      ),
+    );
   }
 
   @override
@@ -165,8 +226,10 @@ class _ProgramShellState extends State<ProgramShell> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Can’t reach the program',
-                          style: theme.textTheme.titleLarge),
+                      Text(
+                        'Can’t reach the program',
+                        style: theme.textTheme.titleLarge,
+                      ),
                       const SizedBox(height: 8),
                       const Text(
                         'It needs an internet connection to open. The sleep '
@@ -175,7 +238,9 @@ class _ProgramShellState extends State<ProgramShell> {
                       ),
                       const SizedBox(height: 16),
                       FilledButton(
-                          onPressed: _load, child: const Text('Try again')),
+                        onPressed: _load,
+                        child: const Text('Try again'),
+                      ),
                     ],
                   ),
                 ),
