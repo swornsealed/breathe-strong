@@ -262,7 +262,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     } else {
       headline = 'Recording';
       final level = analyzer.lastDbRel;
-      detail = '${analyzer.stats.snoreEvents} snores flagged'
+      detail = '${analyzer.stats.candidateEvents} loud sounds, '
+          '${analyzer.stats.snoreEvents} snores flagged'
           '${level == null ? '' : ' - now ${level.toStringAsFixed(0)} dB above the room'}';
     }
 
@@ -461,6 +462,8 @@ class _SummaryScreenState extends State<SummaryScreen> {
           const SizedBox(height: 24),
           line('Recorded', formatDuration(minutes)),
           line('Minutes with snoring', '${stats['snoring_minutes'] ?? 0}'),
+          // Sounds that were loud and long enough; a snore needs three in rhythm.
+          line('Loud sounds heard', '${stats['candidate_events'] ?? 0}'),
           line('Snores flagged', '${stats['snore_events'] ?? 0}'),
           line('Snores per hour', '${stats['snores_per_hour'] ?? 0}'),
           line('Loudest sound',
