@@ -142,8 +142,8 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
         Text('Snores every 5 minutes', style: theme.textTheme.titleMedium),
         Text(
           report.clips.isEmpty
-              ? 'Tap a bar to see that time.'
-              : 'Tap a bar to see that time. Tap a flag to hear the clip saved there.',
+              ? 'Tap or drag along the line to see that time.'
+              : 'Tap or drag along the line to see that time. Tap a flag to hear the clip saved there.',
           style: muted,
         ),
         const SizedBox(height: 8),
@@ -159,7 +159,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
           showFlags: true,
           onBin: pick,
           onClip: _toggle,
-          semantics: 'Bar chart of snores in each five minutes of the night',
+          semantics: 'Line chart of snores in each five minutes of the night',
         ),
         const SizedBox(height: 8),
         if (sel != null)
@@ -209,7 +209,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
           showFlags: false,
           unit: ' dB',
           onBin: pick,
-          semantics: 'Bar chart of the loudest sound in each five minutes',
+          semantics: 'Line chart of the loudest sound in each five minutes',
         ),
         const SizedBox(height: 24),
         Text('Hour by hour', style: theme.textTheme.titleMedium),
@@ -272,7 +272,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
   }
 }
 
-/// One bar per five minutes across the night, on a clock-time axis. With
+/// A line across the night, one reading per five minutes, on a clock-time axis. With
 /// [showFlags] a row of flags above the bars marks each saved clip.
 class _Timeline extends StatelessWidget {
   const _Timeline({
@@ -357,6 +357,7 @@ class _Timeline extends StatelessWidget {
                 unit: unit,
                 bar: theme.colorScheme.primary,
                 barSelected: theme.colorScheme.onSurface,
+                surface: theme.colorScheme.surface,
                 grid: theme.colorScheme.outlineVariant,
                 labelStyle: (theme.textTheme.labelSmall ?? const TextStyle())
                     .copyWith(
@@ -384,6 +385,7 @@ class _TimelinePainter extends CustomPainter {
     required this.unit,
     required this.bar,
     required this.barSelected,
+    required this.surface,
     required this.grid,
     required this.labelStyle,
     required this.flag,
@@ -397,7 +399,7 @@ class _TimelinePainter extends CustomPainter {
   final bool flags;
   final int? playingElapsed;
   final String unit;
-  final Color bar, barSelected, grid, flag, flagPlaying;
+  final Color bar, barSelected, surface, grid, flag, flagPlaying;
   final TextStyle labelStyle;
 
   /// A round number at or above [v] for the top of the axis.
@@ -418,6 +420,38 @@ class _TimelinePainter extends CustomPainter {
     )..layout();
     final dx = right ? at.dx - tp.width : center ? at.dx - tp.width / 2 : at.dx;
     tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  }
+
+  /// Slopes for a smooth curve through [p] that keeps every peak and dip
+  /// exactly where the data puts it (monotone cubic, Fritsch-Carlson).
+  static List<double> _monotoneSlopes(List<Offset> p) {
+    final n = p.length;
+    if (n < 2) return List.filled(n, 0.0);
+    final d = [
+      for (var i = 0; i + 1 < n; i++)
+        (p[i + 1].dy - p[i].dy) / math.max(1e-6, p[i + 1].dx - p[i].dx)
+    ];
+    final m = List<double>.filled(n, 0.0);
+    m[0] = d[0];
+    m[n - 1] = d[n - 2];
+    for (var i = 1; i < n - 1; i++) {
+      m[i] = d[i - 1] * d[i] <= 0 ? 0.0 : (d[i - 1] + d[i]) / 2;
+    }
+    for (var i = 0; i < n - 1; i++) {
+      if (d[i] == 0) {
+        m[i] = 0;
+        m[i + 1] = 0;
+        continue;
+      }
+      final a = m[i] / d[i], b = m[i + 1] / d[i];
+      final h = a * a + b * b;
+      if (h > 9) {
+        final t = 3 / math.sqrt(h);
+        m[i] = t * a * d[i];
+        m[i + 1] = t * b * d[i];
+      }
+    }
+    return m;
   }
 
   @override
@@ -463,25 +497,52 @@ class _TimelinePainter extends CustomPainter {
       k++;
     }
 
-    // Bars, with a hairline of background between neighbours.
+    // A smooth line through every five-minute reading, with a soft fill
+    // beneath it. The curve passes through each value and never swings
+    // above or below the readings either side of it.
     final slot = plotW * report.binSeconds / total;
-    final w = math.max(1.0, slot - (slot > 4 ? 2 : 0.5));
-    for (var i = 0; i < values.length; i++) {
-      final v = values[i];
-      final x = xOf(report.bins[i].startElapsed) + (slot - w) / 2;
-      if (i == selected) {
-        canvas.drawRect(
-            Rect.fromLTWH(xOf(report.bins[i].startElapsed), top, slot, plotH),
-            Paint()..color = barSelected.withValues(alpha: 0.10));
+    final pts = <Offset>[
+      for (var i = 0; i < values.length; i++)
+        Offset(
+            math.min(size.width, xOf(report.bins[i].startElapsed) + slot / 2),
+            bottom - plotH * (values[i] / yTop).clamp(0.0, 1.0)),
+    ];
+    if (pts.isNotEmpty) {
+      final line = Path()..moveTo(left, pts.first.dy);
+      line.lineTo(pts.first.dx, pts.first.dy);
+      final m = _monotoneSlopes(pts);
+      for (var i = 0; i + 1 < pts.length; i++) {
+        final dx = (pts[i + 1].dx - pts[i].dx) / 3;
+        line.cubicTo(pts[i].dx + dx, pts[i].dy + m[i] * dx, pts[i + 1].dx - dx,
+            pts[i + 1].dy - m[i + 1] * dx, pts[i + 1].dx, pts[i + 1].dy);
       }
-      if (v <= 0) continue;
-      final h = math.max(2.0, plotH * v / yTop);
-      final r = Radius.circular(math.min(3, w / 2));
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(Rect.fromLTWH(x, bottom - h, w, h),
-            topLeft: r, topRight: r),
-        Paint()..color = i == selected ? barSelected : bar,
-      );
+      line.lineTo(pts.last.dx, pts.last.dy);
+      line.lineTo(size.width, pts.last.dy);
+      final area = Path.from(line)
+        ..lineTo(size.width, bottom)
+        ..lineTo(left, bottom)
+        ..close();
+      canvas.drawPath(area, Paint()..color = bar.withValues(alpha: 0.18));
+      canvas.drawPath(
+          line,
+          Paint()
+            ..color = bar
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2
+            ..strokeJoin = StrokeJoin.round
+            ..strokeCap = StrokeCap.round);
+    }
+
+    // The selected time: a hairline down the plot and a ringed dot on the line.
+    final sel = selected;
+    if (sel != null && sel < pts.length) {
+      final p = pts[sel];
+      canvas.drawLine(Offset(p.dx, top), Offset(p.dx, bottom),
+          Paint()
+            ..color = barSelected.withValues(alpha: 0.55)
+            ..strokeWidth = 1);
+      canvas.drawCircle(p, 6.5, Paint()..color = surface);
+      canvas.drawCircle(p, 4.5, Paint()..color = barSelected);
     }
 
     if (flags) {

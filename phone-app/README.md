@@ -41,8 +41,11 @@ Clips: when a run is confirmed the last 10 s of audio is saved as a WAV
 (16 kHz mono). At most 48 per night, at least 10 minutes apart, so they cover
 a whole night of snoring (about 15 MB at most).
 
-Night in detail: the results screen opens a timeline of the night, with snores
-and the loudest sound in every five minutes, an hour-by-hour table, and a flag
+Calendar: the recorder's home screen shows a month of nights, each day with
+its score and shaded by how heavy the snoring was. Tapping a day opens it.
+
+Night in detail: the results screen opens a timeline of the night, with lines
+for snores and the loudest sound in every five minutes, an hour-by-hour table, and a flag
 for each saved clip. Tapping a flag, or a clip in the list, plays it.
 
 Score: the percent of recorded minutes that contained a flagged snore
