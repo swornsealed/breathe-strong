@@ -85,8 +85,8 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
 
-  # Nobody on the team has an Android phone, so an emulator stands in: it installs the app, grants the
-  # microphone and notification permissions, and records a short night with the background service.
+  # Nobody on the team has an Android phone, so an emulator stands in: it installs a test build of the app with the
+  # microphone and notification permissions granted, and records a short night with the background service.
   emulator:
     name: Record on an Android emulator
     runs-on: ubuntu-latest
@@ -118,7 +118,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build the app for the emulator
-        run: flutter build apk --debug
+        run: flutter build apk --debug --target=integration_test/recorder_smoke_test.dart
 
       - name: Record a short night on the emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -128,8 +128,4 @@ jobs:
           target: google_apis
           disable-animations: true
           working-directory: phone-app
-          script: |
-            adb install -r build/app/outputs/flutter-apk/app-debug.apk
-            adb shell pm grant com.breathestrong.app android.permission.RECORD_AUDIO
-            adb shell pm grant com.breathestrong.app android.permission.POST_NOTIFICATIONS
-            flutter test integration_test/recorder_smoke_test.dart -d emulator-5554
+          script: bash tool/emulator_smoke.sh
