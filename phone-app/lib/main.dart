@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_analyzer.dart';
+import 'bs_theme.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
@@ -31,13 +32,7 @@ class BreatheStrongApp extends StatelessWidget {
     return MaterialApp(
       title: 'Breathe Strong',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF3F6C8C),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: BS.theme(),
       home: const ProgramShell(),
     );
   }
@@ -107,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Record a night')),
+      appBar: AppBar(title: const BsCaps('Record a night')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -116,8 +111,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: FilledButton.icon(
               onPressed: _starting ? null : _start,
               icon: const Icon(Icons.bedtime),
-              label: Text(_starting ? 'Starting...' : 'Start night',
-                  style: const TextStyle(fontSize: 22)),
+              label: BsCaps(_starting ? 'Starting...' : 'Start night',
+                  style: const TextStyle(fontSize: 24)),
             ),
           ),
           const SizedBox(height: 16),
@@ -207,7 +202,7 @@ class _NightsScreenState extends State<NightsScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sleep')),
+      appBar: AppBar(title: const BsCaps('Sleep')),
       body: nights == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -224,11 +219,11 @@ class _NightsScreenState extends State<NightsScreen> {
                       _refresh();
                     },
                     icon: const Icon(Icons.bedtime),
-                    label: Text(
+                    label: BsCaps(
                         recorder.isRunning
                             ? 'Recording now: open'
                             : 'Record tonight',
-                        style: const TextStyle(fontSize: 20)),
+                        style: const TextStyle(fontSize: 24)),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -311,7 +306,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
               child: const Text('Keep recording')),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('End night')),
+              child: const BsCaps('End night')),
         ],
       ),
     );
@@ -489,7 +484,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               child: const Text('Cancel')),
           FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: const BsCaps('Delete')),
         ],
       ),
     );
@@ -520,7 +515,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(night.started == null
+        title: BsCaps(night.started == null
             ? 'Night'
             : 'Night of ${formatDate(night.started!)}'),
         actions: [
@@ -573,7 +568,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => NightAnalysisScreen(night: night))),
               icon: const Icon(Icons.insights),
-              label: const Text('See the night in detail'),
+              label: const BsCaps('See the night in detail'),
             ),
             const SizedBox(height: 10),
           ],
@@ -597,6 +592,7 @@ class _SummaryScreenState extends State<SummaryScreen> {
                     style: theme.textTheme.bodySmall),
               const SizedBox(height: 6),
               FilledButton.tonalIcon(
+                style: BS.quiet,
                 onPressed: _busy ? null : _addToLog,
                 icon: const Icon(Icons.playlist_add_check),
                 label: Text(night.summary['logged'] == 'kept'

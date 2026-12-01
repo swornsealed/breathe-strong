@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'analysis/night_report.dart';
+import 'bs_theme.dart';
 import 'main.dart';
 import 'storage/night_store.dart';
 
@@ -99,7 +100,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
     final started = widget.night.started;
     return Scaffold(
       appBar: AppBar(
-        title: Text(started == null
+        title: BsCaps(started == null
             ? 'Night analysis'
             : 'Night of ${formatDate(started)}'),
       ),
@@ -139,7 +140,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 20),
-        Text('Snores every 5 minutes', style: theme.textTheme.titleMedium),
+        const BsLabel('Snores every 5 minutes'),
         Text(
           report.clips.isEmpty
               ? 'Tap or drag along the line to see that time.'
@@ -182,6 +183,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
                   const SizedBox(height: 8),
                   if (selClip != null)
                     FilledButton.tonalIcon(
+                      style: BS.quiet,
                       onPressed: () => _toggle(selClip),
                       icon: Icon(_playing == selClip.path
                           ? Icons.stop
@@ -198,7 +200,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
             ),
           ),
         const SizedBox(height: 24),
-        Text('Loudest sound every 5 minutes', style: theme.textTheme.titleMedium),
+        const BsLabel('Loudest sound every 5 minutes'),
         Text('In dB above the quiet room measured at the start.', style: muted),
         const SizedBox(height: 8),
         _Timeline(
@@ -212,7 +214,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
           semantics: 'Line chart of the loudest sound in each five minutes',
         ),
         const SizedBox(height: 24),
-        Text('Hour by hour', style: theme.textTheme.titleMedium),
+        const BsLabel('Hour by hour'),
         const SizedBox(height: 4),
         Table(
           columnWidths: const {0: FlexColumnWidth(1.4)},
@@ -244,7 +246,7 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
           ],
         ),
         const SizedBox(height: 24),
-        Text('Clips', style: theme.textTheme.titleMedium),
+        const BsLabel('Clips'),
         if (report.clips.isEmpty)
           Padding(
               padding: const EdgeInsets.only(top: 6),
@@ -355,7 +357,8 @@ class _Timeline extends StatelessWidget {
                 flags: flags,
                 playingElapsed: playingElapsed,
                 unit: unit,
-                bar: theme.colorScheme.primary,
+                // Amber is the program's colour for snore scores.
+                bar: BS.amb,
                 barSelected: theme.colorScheme.onSurface,
                 surface: theme.colorScheme.surface,
                 grid: theme.colorScheme.outlineVariant,
@@ -364,7 +367,7 @@ class _Timeline extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                         fontSize: 11),
                 flag: theme.colorScheme.onSurface,
-                flagPlaying: theme.colorScheme.primary,
+                flagPlaying: BS.acc,
               ),
             ),
           ),

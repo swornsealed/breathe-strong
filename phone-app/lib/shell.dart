@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'bs_theme.dart';
 import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
@@ -299,7 +300,7 @@ class _ProgramShellState extends State<ProgramShell>
                         const SizedBox(height: 16),
                         FilledButton(
                           onPressed: _load,
-                          child: const Text('Try again'),
+                          child: const BsCaps('Try again'),
                         ),
                         const SizedBox(height: 8),
                         // The program's Sleep tab is out of reach while it
