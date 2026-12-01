@@ -11,6 +11,6 @@ void main() {
 
   test('with no program page loaded the score is not sent', () async {
     expect(await ProgramBridge().sendScore(DateTime(2026, 3, 14, 22), 12),
-        isFalse);
+        'none');
   });
 }

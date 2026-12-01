@@ -7,6 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'main.dart';
+import 'night_analysis.dart';
+import 'night_sync.dart';
+import 'storage/night_store.dart';
 
 /// The Breathe Strong program itself: the same web app that runs in a
 /// browser, shown inside the installed app.
@@ -35,19 +38,26 @@ class ProgramBridge {
   WebViewController? controller;
   bool pageReady = false;
 
-  /// True when the score was written to the log. False means the program
-  /// page is not loaded, or it is an older version without the hook.
-  Future<bool> sendScore(DateTime started, int score) async {
+  /// Hands a score to the program. Returns its answer: 'ok' (written),
+  /// 'kept' (an automatic score left another source's entry alone), 'no'
+  /// (refused, for example before set-up), or 'none' when the program page
+  /// is not loaded or is an older version without the hook.
+  Future<String> sendScore(
+    DateTime started,
+    int score, {
+    bool auto = false,
+  }) async {
     final c = controller;
-    if (c == null || !pageReady) return false;
+    if (c == null || !pageReady) return 'none';
     try {
       final result = await c.runJavaScriptReturningResult(
         "(window.bsRecorder&&window.bsRecorder.score)"
-        "?window.bsRecorder.score('${nightDateOf(started)}',$score):'none'",
+        "?window.bsRecorder.score('${nightDateOf(started)}',$score,{auto:$auto}):'none'",
       );
-      return '$result'.contains('ok');
+      final text = '$result'.replaceAll('"', '');
+      return const ['ok', 'kept', 'no'].contains(text) ? text : 'none';
     } catch (_) {
-      return false;
+      return 'none';
     }
   }
 }
@@ -61,7 +71,8 @@ class ProgramShell extends StatefulWidget {
   State<ProgramShell> createState() => _ProgramShellState();
 }
 
-class _ProgramShellState extends State<ProgramShell> {
+class _ProgramShellState extends State<ProgramShell>
+    with WidgetsBindingObserver {
   late final WebViewController _web;
   bool _loading = true;
   bool _failed = false;
@@ -69,6 +80,7 @@ class _ProgramShellState extends State<ProgramShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF17181B))
@@ -77,7 +89,11 @@ class _ProgramShellState extends State<ProgramShell> {
       ..addJavaScriptChannel(
         'BSNative',
         onMessageReceived: (message) {
-          if (message.message == 'recorder' && mounted) _openRecorder();
+          if (!mounted) return;
+          final m = message.message;
+          if (m == 'recorder') _openRecorder();
+          if (m == 'nights') _openNights();
+          if (m.startsWith('night:')) _openNight(m.substring(6));
         },
       )
       ..setNavigationDelegate(_delegate());
@@ -141,6 +157,7 @@ class _ProgramShellState extends State<ProgramShell> {
     },
     onPageFinished: (_) {
       bridge.pageReady = !_failed;
+      if (!_failed) _syncSoon();
       if (mounted) setState(() => _loading = false);
     },
     onWebResourceError: (error) {
@@ -182,6 +199,57 @@ class _ProgramShellState extends State<ProgramShell> {
     _web.loadRequest(Uri.parse(programUrl));
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) syncNights();
+  }
+
+  /// A moment after the page settles, so the program has loaded its data.
+  void _syncSoon() =>
+      Future<void>.delayed(const Duration(seconds: 4), syncNights);
+
+  Future<void> _openNights() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const NightsScreen()));
+    syncNights();
+  }
+
+  /// Opens the detail of the night logged for [date] (yyyy-mm-dd), or the
+  /// list of nights when this phone has no recording for it.
+  Future<void> _openNight(String date) async {
+    final nights = await NightStore.list();
+    if (!mounted) return;
+    Night? match;
+    for (final n in nights) {
+      final s = n.started;
+      if (s == null || nightDateOf(s) != date) continue;
+      final mins = (n.stats['recorded_minutes'] ?? 0) as int;
+      if (match == null ||
+          mins > ((match.stats['recorded_minutes'] ?? 0) as int)) {
+        match = n;
+      }
+    }
+    if (match == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('That night’s recording isn’t on this phone.'),
+        ),
+      );
+      return _openNights();
+    }
+    final night = match;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => NightAnalysisScreen(night: night)),
+    );
+  }
+
   Future<void> _openRecorder() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -189,6 +257,7 @@ class _ProgramShellState extends State<ProgramShell> {
             recorder.isRunning ? const RecordingScreen() : const HomeScreen(),
       ),
     );
+    syncNights();
   }
 
   @override
@@ -213,9 +282,14 @@ class _ProgramShellState extends State<ProgramShell> {
           title: Text('Breathe Strong', style: theme.textTheme.titleMedium),
           actions: [
             TextButton.icon(
+              onPressed: _openNights,
+              icon: const Icon(Icons.calendar_month, size: 18),
+              label: const Text('My nights'),
+            ),
+            TextButton.icon(
               onPressed: _openRecorder,
               icon: const Icon(Icons.bedtime, size: 18),
-              label: const Text('Sleep recorder'),
+              label: const Text('Record'),
             ),
           ],
         ),

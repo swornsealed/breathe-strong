@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import 'analysis/night_analyzer.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
+import 'night_sync.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'storage/night_store.dart';
@@ -68,7 +69,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<Night> _nights = [];
-  DateTime? _month;
   bool _starting = false;
   bool _batteryExempt = true;
 
@@ -88,9 +88,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _nights = nights;
       _batteryExempt = exempt;
-      // Open on the month of the most recent night.
-      final latest = nights.isEmpty ? null : nights.first.started;
-      _month ??= latest == null ? DateTime.now() : nightDay(latest);
     });
   }
 
@@ -114,21 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final month = _month ?? DateTime.now();
-    // Nights with no readable start date are listed under every month so
-    // they can still be opened.
-    final inMonth = _nights.where((n) {
-      final s = n.started;
-      if (s == null) return true;
-      final d = nightDay(s);
-      return d.year == month.year && d.month == month.month;
-    }).toList();
-    Future<void> openNight(Night night) async {
-      await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => SummaryScreen(night: night)));
-      _refresh();
-    }
-
     return Scaffold(
       appBar: AppBar(title: const Text('Sleep recorder')),
       body: ListView(
@@ -168,37 +150,119 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
           const SizedBox(height: 28),
-          Text('Nights', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (_nights.isEmpty)
-            Text('No nights recorded yet.', style: theme.textTheme.bodyMedium)
-          else ...[
-            NightCalendar(
-              nights: _nights,
-              month: month,
-              onMonth: (m) => setState(() => _month = m),
-              onOpen: openNight,
-            ),
-            const SizedBox(height: 16),
-            for (final night in inMonth)
-              Card(
-                child: ListTile(
-                  title: Text(night.started == null
-                      ? night.id
-                      : '${formatDate(nightDay(night.started!))}, '
-                          'from ${formatClock(night.started!)}'),
-                  subtitle: Text(night.inProgress
-                      ? 'Ended unexpectedly - partial data'
-                      : '${night.stats['label'] ?? ''} - '
-                          '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
-                  trailing: Text('${night.stats['score'] ?? '-'}',
-                      style: theme.textTheme.headlineSmall),
-                  onTap: () => openNight(night),
-                ),
+          if (_nights.isNotEmpty)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.calendar_month),
+                title: const Text('My nights'),
+                subtitle: Text(
+                    '${_nights.length} recorded. Calendar, timelines and clips.'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => const NightsScreen()));
+                  _refresh();
+                },
               ),
-          ],
+            ),
         ],
       ),
+    );
+  }
+}
+
+// -------------------------------------------------------------- Nights
+
+/// Every recorded night: a month calendar with each night's score, and the
+/// list of that month's nights underneath.
+class NightsScreen extends StatefulWidget {
+  const NightsScreen({super.key});
+
+  @override
+  State<NightsScreen> createState() => _NightsScreenState();
+}
+
+class _NightsScreenState extends State<NightsScreen> {
+  List<Night>? _nights;
+  DateTime? _month;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final nights = await NightStore.list();
+    if (!mounted) return;
+    setState(() {
+      _nights = nights;
+      // Open on the month of the most recent night.
+      final latest = nights.isEmpty ? null : nights.first.started;
+      _month ??= latest == null ? DateTime.now() : nightDay(latest);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final nights = _nights;
+    final month = _month ?? DateTime.now();
+    Future<void> openNight(Night night) async {
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => SummaryScreen(night: night)));
+      _refresh();
+    }
+
+    // Nights with no readable start date are listed under every month so
+    // they can still be opened.
+    final inMonth = (nights ?? const <Night>[]).where((n) {
+      final s = n.started;
+      if (s == null) return true;
+      final d = nightDay(s);
+      return d.year == month.year && d.month == month.month;
+    }).toList();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('My nights')),
+      body: nights == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                if (nights.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                        'No nights recorded yet. Tap Record at the top of the '
+                        'app to start one.',
+                        style: theme.textTheme.bodyMedium),
+                  ),
+                NightCalendar(
+                  nights: nights,
+                  month: month,
+                  onMonth: (m) => setState(() => _month = m),
+                  onOpen: openNight,
+                ),
+                const SizedBox(height: 16),
+                for (final night in inMonth)
+                  Card(
+                    child: ListTile(
+                      title: Text(night.started == null
+                          ? night.id
+                          : '${formatDate(nightDay(night.started!))}, '
+                              'from ${formatClock(night.started!)}'),
+                      subtitle: Text(night.inProgress
+                          ? 'Ended unexpectedly - partial data'
+                          : '${night.stats['label'] ?? ''} - '
+                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
+                      trailing: Text('${night.stats['score'] ?? '-'}',
+                          style: theme.textTheme.headlineSmall),
+                      onTap: () => openNight(night),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 }
@@ -254,12 +318,16 @@ class _RecordingScreenState extends State<RecordingScreen> {
     if (confirmed != true || !mounted) return;
     setState(() => _stopping = true);
     final night = await recorder.stop();
+    // A real night goes into the log by itself; a short test does not.
+    await syncNights();
     if (!mounted) return;
     if (night == null) {
       Navigator.of(context).pop();
     } else {
+      // Read it back so the results show whether it reached the log.
+      final shown = NightStore.load(night.dir) ?? night;
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => SummaryScreen(night: night)));
+          MaterialPageRoute(builder: (_) => SummaryScreen(night: shown)));
     }
   }
 
@@ -400,13 +468,13 @@ class _SummaryScreenState extends State<SummaryScreen> {
     final score = night.stats['score'];
     if (started == null || score is! int) return;
     setState(() => _busy = true);
-    final ok = await bridge.sendScore(started, score);
+    final how = await logNight(night);
     if (mounted) setState(() => _busy = false);
-    _say(ok
+    _say(how != null
         ? 'Added to your Breathe Strong log for the night of '
-            '${formatDate(started.subtract(const Duration(hours: 12)))}'
-        : 'Couldn’t add it automatically. In the program, open Log and '
-            'enter $score with Breathe Strong recorder as the source.');
+            '${formatDate(nightDay(started))}'
+        : 'Couldn’t reach your log just now. It will be added by itself '
+            'next time the program is open, or enter $score in Log.');
   }
 
   Future<void> _delete() async {
@@ -510,11 +578,32 @@ class _SummaryScreenState extends State<SummaryScreen> {
             const SizedBox(height: 10),
           ],
           if (!night.inProgress && minutes > 0) ...[
-            FilledButton.tonalIcon(
-              onPressed: _busy ? null : _addToLog,
-              icon: const Icon(Icons.playlist_add_check),
-              label: const Text('Add score to my Breathe Strong log'),
-            ),
+            if (night.summary['logged'] == 'sent')
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.check_circle_outline),
+                title: Text('In your Breathe Strong log'),
+              )
+            else ...[
+              if (night.summary['logged'] == 'kept')
+                Text(
+                    'Your log already had a score from another source for '
+                    'this night, so it was left as it was.',
+                    style: theme.textTheme.bodySmall)
+              else if (minutes < autoLogMinMinutes)
+                Text(
+                    'Short recordings are treated as tests and are not added '
+                    'to your log by themselves.',
+                    style: theme.textTheme.bodySmall),
+              const SizedBox(height: 6),
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : _addToLog,
+                icon: const Icon(Icons.playlist_add_check),
+                label: Text(night.summary['logged'] == 'kept'
+                    ? 'Replace it with this score'
+                    : 'Add score to my Breathe Strong log'),
+              ),
+            ],
             const SizedBox(height: 10),
           ],
           OutlinedButton.icon(

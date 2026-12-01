@@ -962,7 +962,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  return`<h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
- <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()?`<button class="btn2" data-act="nativerec">Open the sleep recorder</button>`:''}
+ <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()?`<div class="grid2"><button class="btn2" data-act="nativerec">Sleep recorder</button><button class="btn2" data-act="nativenights">My recorded nights</button></div>${n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See this night in detail: timeline and clips</button>`:''}`:''}
  <label for="snore" class="t1" style="font-size:15px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">Copy it from SnoreLab’s morning report. The built-in recorder will fill this in automatically once it’s ready.</span></div></div>
  <div class="card">${sl('partner','Partner rating (how bad was it?)',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
  <div class="grid3">
@@ -996,7 +996,7 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  const tile=(lab,now,first,unit,better)=>{const d=now!=null&&first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:32px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:16px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
  return`<div class="small mut">${ks.length} night${ks.length===1?'':'s'} logged</div>${Y52?yearLinks():''}
- <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>
+ <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])}. Scores from different apps aren’t mixed, because they measure differently.</p>
  ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
  <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · clean nights':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
@@ -1704,9 +1704,13 @@ function tester(){const L=(S.tests||[]).slice().reverse(),row=(lab,k,opts)=>`<di
 
 /* ---------- installed app: the built-in sleep recorder hands over a night's score ----------
    Called by the Breathe Strong phone app, which shows this page and records the night natively (a web page
-   cannot record with the screen off). d is the night's date, n the recorder's score from 0 to 100.
+   cannot record with the screen off). d is the night's date, n the recorder's score from 0 to 100. With
+   {auto:true} (the app sending a night by itself) a score entered from another source is left alone.
    Only the score and its source are set; anything already logged for that night is kept. */
-window.bsRecorder={v:1,score(d,n){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||typeof n!=='number'||!(n>=0&&n<=100)||d>TODAY())return'no';
+window.bsRecorder={v:2,score(d,n,opt){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||typeof n!=='number'||!(n>=0&&n<=100)||d>TODAY())return'no';
+ /* sent automatically after a night: never replace a score the user entered from another source */
+ if(opt&&opt.auto&&S.nights[d]&&S.nights[d].snore!=null&&S.nights[d].src!=='app')return'kept';
+ if(opt&&opt.auto&&S.nights[d]&&S.nights[d].src==='app'&&S.nights[d].snore===Math.round(n))return'ok';
  /* nothing scored from another source yet: make the recorder the score source, so its nights count */
  if(!Object.values(S.nights).some(x=>x&&x.src!=='app'&&x.snore!=null))S.profile.scoreSrc='app';
  S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n)});save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
@@ -1846,6 +1850,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
    catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
  if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#aside');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>ASIDE.includes(x.dataset.v))?'':'none';return}
  if(a==='nativerec'){if(INAPP())window.BSNative.postMessage('recorder');return}
+ if(a==='nativenights'){if(INAPP())window.BSNative.postMessage('nights');return}
+ if(a==='nativenight'){if(INAPP())window.BSNative.postMessage('night:'+v);return}
  if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:$('#cph')?num($('#cph').value):null,ahi:$('#cpa')?num($('#cpa').value):null,seal:$('#cps')?($('#cps').value||null):null,offs:$('#cpo')?num($('#cpo').value):null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:null,sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};save();toast('Night saved');V.date=null;go('today');return}
  if(a==='saveweek'){const w='w'+Math.max(0,weekOf(t)),ah=$('#ahi');S.weekly[w]={bolt:$('#bolt')?num($('#bolt').value):(S.weekly[w]||{}).bolt??null,neck:num($('#neck').value),waist:num($('#waist').value),ahi:ah?num(ah.value):null,imt:S.imtLevel};save();toast('Weekly check saved');return}
  if(a==='csv'){copy(csv());return}
