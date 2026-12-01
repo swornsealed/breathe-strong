@@ -1698,6 +1698,13 @@ function tester(){const L=(S.tests||[]).slice().reverse(),row=(lab,k,opts)=>`<di
   ${x.out&&x.out.length?`<div class="tiny mut">Left out: ${x.out.map(o=>esc(o.n)).join(', ')}</div>`:''}</div>`).join(''):`<p class="small mut">None yet. Open a workout, fill in your sets and tap Finish.</p>`}
  <p class="tiny mut">Tester mode is on for this device only. Open the app with ?tester=0 on the end of the address to hide it. Saved test sessions are kept.</p>`}
 
+/* ---------- installed app: the built-in sleep recorder hands over a night's score ----------
+   Called by the Breathe Strong phone app, which shows this page and records the night natively (a web page
+   cannot record with the screen off). d is the night's date, n the recorder's score from 0 to 100.
+   Only the score and its source are set; anything already logged for that night is kept. */
+window.bsRecorder={v:1,score(d,n){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||typeof n!=='number'||!(n>=0&&n<=100)||d>TODAY())return'no';
+ S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n)});save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act,v=b.dataset.v,t=TODAY();
  if(V.test&&TSON()&&TESTD[V.s]){const sv=(kind,note)=>{S.tests.push({date:t,type:'D',kind,wk:TS.wk,ex:[],note});R=I=G=null;T=null;V.tev=null;save();toast('Test session saved');go('tester')};
