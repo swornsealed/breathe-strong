@@ -69,6 +69,11 @@ class _ProgramShellState extends State<ProgramShell> {
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF17181B))
+      // Its presence tells the program it is running inside the app, which
+      // switches on the built-in recorder option. 'recorder' opens it.
+      ..addJavaScriptChannel('BSNative', onMessageReceived: (message) {
+        if (message.message == 'recorder' && mounted) _openRecorder();
+      })
       ..setNavigationDelegate(NavigationDelegate(
         onPageStarted: (_) {
           bridge.pageReady = false;

@@ -385,7 +385,9 @@ const WATCH={
  other:{n:'Another watch or ring',hr:'Its app: resting heart rate',br:'Its app: sleep breathing or respiratory rate',ox:'Its app: blood oxygen during sleep',sync:'Apple Health or Health Connect, if it shares there'},
  none:{n:'No watch'}};
 const NOWATCH='Before you get out of bed, count your pulse at the wrist for 30 seconds and double it. Then count your breaths for 60 seconds while lying still. Same time every morning.';
-const srcOpts=()=>[['snorelab','SnoreLab app','Free on iPhone and Android. Record each night, type the score in here each morning.'],['app','Breathe Strong recorder','Built-in overnight recording, no second app. Coming with the phone app.',true]];
+/* inside the installed phone app the page is given a BSNative channel; in a browser the built-in recorder is not available */
+const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
+const srcOpts=()=>[['snorelab','SnoreLab app','Free on iPhone and Android. Record each night, type the score in here each morning.'],['app','Breathe Strong recorder',INAPP()?'Built into this app. Tap Sleep recorder at the top of the screen to record a night.':'Built-in overnight recording, no second app. Only in the Breathe Strong phone app.',!INAPP()]];
 const equipOpts=()=>Object.entries(EQUIP).map(([k,l])=>[k,l,EQX[k]]);
 const imtOpts=()=>[['yes','I have a breathing trainer','A handheld IMT device, such as POWERbreathe'],['no','Not yet','Until it arrives: straw breathing. Pinch your nose and breathe in hard through a drinking straw']];
 function swaps(){const eqs=['gym','db','home','bw'];return`<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">See every exercise swap</summary>
@@ -958,7 +960,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  return`<h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
- <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · soon':''}</label>`).join('')}</div>
+ <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()?`<button class="btn2" data-act="nativerec">Open the sleep recorder</button>`:''}
  <label for="snore" class="t1" style="font-size:15px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">Copy it from SnoreLab’s morning report. The built-in recorder will fill this in automatically once it’s ready.</span></div></div>
  <div class="card">${sl('partner','Partner rating (how bad was it?)',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
  <div class="grid3">
@@ -1703,6 +1705,8 @@ function tester(){const L=(S.tests||[]).slice().reverse(),row=(lab,k,opts)=>`<di
    cannot record with the screen off). d is the night's date, n the recorder's score from 0 to 100.
    Only the score and its source are set; anything already logged for that night is kept. */
 window.bsRecorder={v:1,score(d,n){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||typeof n!=='number'||!(n>=0&&n<=100)||d>TODAY())return'no';
+ /* nothing scored from another source yet: make the recorder the score source, so its nights count */
+ if(!Object.values(S.nights).some(x=>x&&x.src!=='app'&&x.snore!=null))S.profile.scoreSrc='app';
  S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n)});save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
 
 /* ---------- events ---------- */
@@ -1833,6 +1837,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   (async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',uid));delete rwS().post;V.pf=null;save();toast('Entry removed');render()}
    catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
  if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#aside');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>ASIDE.includes(x.dataset.v))?'':'none';return}
+ if(a==='nativerec'){if(INAPP())window.BSNative.postMessage('recorder');return}
  if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:$('#cph')?num($('#cph').value):null,ahi:$('#cpa')?num($('#cpa').value):null,seal:$('#cps')?($('#cps').value||null):null,offs:$('#cpo')?num($('#cpo').value):null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:null,sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};save();toast('Night saved');V.date=null;go('today');return}
  if(a==='saveweek'){const w='w'+Math.max(0,weekOf(t)),ah=$('#ahi');S.weekly[w]={bolt:$('#bolt')?num($('#bolt').value):(S.weekly[w]||{}).bolt??null,neck:num($('#neck').value),waist:num($('#waist').value),ahi:ah?num(ah.value):null,imt:S.imtLevel};save();toast('Weekly check saved');return}
  if(a==='csv'){copy(csv());return}

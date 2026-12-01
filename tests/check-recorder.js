@@ -28,6 +28,20 @@ const call = (app, d, n) => app.page.evaluate(([d, n]) => window.bsRecorder.scor
   assert.strictEqual(await call(app, today, 0), 'ok');
   ok('bad dates, future nights and out-of-range scores are refused and change nothing');
 
+  assert.strictEqual(await app.ev('S.profile.scoreSrc'), 'app'); ok('with no other scores logged, the recorder becomes the score source');
+
+  // in a browser the recorder option is disabled; inside the phone app it is live
+  const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
+  await app.ev("go('log')"); let t = await text(); assert.ok(t.includes('phone app only') && !t.includes('Open the sleep recorder'));
+  assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), true);
+  await app.ev("go('settings')"); assert.ok((await text()).includes('Only in the Breathe Strong phone app'));
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.ev("go('settings')"); t = await text(); assert.ok(t.includes('Built into this app') && !/coming/i.test(t.split('Breathe Strong recorder')[1].slice(0, 120)));
+  await app.ev("go('log')"); t = await text(); assert.ok(!t.includes('phone app only'));
+  assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), false);
+  await app.page.click('[data-act=nativerec]'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
+  ok('the recorder option is off in a browser and on inside the phone app, where a button opens it');
+
   await app.ev("go('log')"); await app.ev("go('progress')"); await app.ev("go('today')");
   assert.deepStrictEqual(app.errors, []); ok('the log, progress and home screens open with a recorder night in the record');
   await app.close();
