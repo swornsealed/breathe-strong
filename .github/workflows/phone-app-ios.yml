@@ -32,7 +32,7 @@ jobs:
       run:
         working-directory: phone-app
     env:
-      HAS_SIGNING: ${{ secrets.ASC_KEY_ID != '' && secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+      HAS_SIGNING: ${{ secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
       BUILD_NUMBER: ${{ github.run_number }}
 
     steps:
@@ -49,6 +49,21 @@ jobs:
       # Proves the app compiles for iPhone and prepares the Xcode workspace.
       - name: Compile (unsigned)
         run: flutter build ios --release --no-codesign --build-number "$BUILD_NUMBER"
+
+      # Says which signing secrets this repository has, never their values.
+      - name: Signing secrets present
+        working-directory: .
+        env:
+          HAS_TEAM: ${{ secrets.APPLE_TEAM_ID != '' }}
+          HAS_KEY_ID: ${{ secrets.ASC_KEY_ID != '' }}
+          HAS_ISSUER: ${{ secrets.ASC_ISSUER_ID != '' }}
+          HAS_P8: ${{ secrets.ASC_KEY_P8 != '' }}
+        run: |
+          echo "APPLE_TEAM_ID set: $HAS_TEAM"
+          echo "ASC_KEY_ID set: $HAS_KEY_ID"
+          echo "ASC_ISSUER_ID set: $HAS_ISSUER"
+          echo "ASC_KEY_P8 set: $HAS_P8"
+          echo "Signing will run: $HAS_SIGNING"
 
       - name: Write App Store Connect key
         if: env.HAS_SIGNING == 'true'
