@@ -47,6 +47,19 @@
 			</array>
 		</dict>
 	</dict>
+	<key>GIDClientID</key>
+	<string>830158514136-2as5osaue4imuq498809luihhn64rkcr.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.830158514136-2as5osaue4imuq498809luihhn64rkcr</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>

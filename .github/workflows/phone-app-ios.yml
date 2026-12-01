@@ -26,7 +26,9 @@ concurrency:
 jobs:
   ios:
     name: Build iPhone app
-    runs-on: macos-latest
+    # GitHub's Xcode 27 image. Apple requires the iOS 27 SDK for uploads from April 2027, and warns on every
+    # upload until then; macos-latest still ships Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 45
     defaults:
       run:

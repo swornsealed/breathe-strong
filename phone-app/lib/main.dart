@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_analyzer.dart';
+import 'night_analysis.dart';
+import 'night_calendar.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'storage/night_store.dart';
@@ -66,6 +68,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<Night> _nights = [];
+  DateTime? _month;
   bool _starting = false;
   bool _batteryExempt = true;
 
@@ -85,6 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _nights = nights;
       _batteryExempt = exempt;
+      // Open on the month of the most recent night.
+      final latest = nights.isEmpty ? null : nights.first.started;
+      _month ??= latest == null ? DateTime.now() : nightDay(latest);
     });
   }
 
@@ -108,6 +114,21 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final month = _month ?? DateTime.now();
+    // Nights with no readable start date are listed under every month so
+    // they can still be opened.
+    final inMonth = _nights.where((n) {
+      final s = n.started;
+      if (s == null) return true;
+      final d = nightDay(s);
+      return d.year == month.year && d.month == month.month;
+    }).toList();
+    Future<void> openNight(Night night) async {
+      await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => SummaryScreen(night: night)));
+      _refresh();
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Sleep recorder')),
       body: ListView(
@@ -150,27 +171,32 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('Nights', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           if (_nights.isEmpty)
-            Text('No nights recorded yet.', style: theme.textTheme.bodyMedium),
-          for (final night in _nights)
-            Card(
-              child: ListTile(
-                title: Text(night.started == null
-                    ? night.id
-                    : '${formatDate(night.started!)}, '
-                        '${formatClock(night.started!)}'),
-                subtitle: Text(night.inProgress
-                    ? 'Ended unexpectedly - partial data'
-                    : '${night.stats['label'] ?? ''} - '
-                        '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
-                trailing: Text('${night.stats['score'] ?? '-'}',
-                    style: theme.textTheme.headlineSmall),
-                onTap: () async {
-                  await Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => SummaryScreen(night: night)));
-                  _refresh();
-                },
-              ),
+            Text('No nights recorded yet.', style: theme.textTheme.bodyMedium)
+          else ...[
+            NightCalendar(
+              nights: _nights,
+              month: month,
+              onMonth: (m) => setState(() => _month = m),
+              onOpen: openNight,
             ),
+            const SizedBox(height: 16),
+            for (final night in inMonth)
+              Card(
+                child: ListTile(
+                  title: Text(night.started == null
+                      ? night.id
+                      : '${formatDate(nightDay(night.started!))}, '
+                          'from ${formatClock(night.started!)}'),
+                  subtitle: Text(night.inProgress
+                      ? 'Ended unexpectedly - partial data'
+                      : '${night.stats['label'] ?? ''} - '
+                          '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
+                  trailing: Text('${night.stats['score'] ?? '-'}',
+                      style: theme.textTheme.headlineSmall),
+                  onTap: () => openNight(night),
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -474,8 +500,17 @@ class _SummaryScreenState extends State<SummaryScreen> {
           if (lost > 0)
             line('Microphone unavailable', formatDuration((lost / 60).ceil())),
           const SizedBox(height: 24),
-          if (!night.inProgress && minutes > 0) ...[
+          if (minutes > 0) ...[
             FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => NightAnalysisScreen(night: night))),
+              icon: const Icon(Icons.insights),
+              label: const Text('See the night in detail'),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (!night.inProgress && minutes > 0) ...[
+            FilledButton.tonalIcon(
               onPressed: _busy ? null : _addToLog,
               icon: const Icon(Icons.playlist_add_check),
               label: const Text('Add score to my Breathe Strong log'),

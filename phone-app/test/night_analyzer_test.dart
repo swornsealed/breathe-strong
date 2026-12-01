@@ -99,6 +99,13 @@ void main() {
     expect(stats.score, 50);
   });
 
+  test('by default clips can cover a whole night, ten minutes apart', () {
+    const c = AnalyzerConfig();
+    expect(c.maxClips * c.clipMinSpacingSeconds, greaterThanOrEqualTo(8 * 3600));
+    // 48 clips of ten seconds at 16 kHz mono is about 15 MB.
+    expect(c.maxClips * c.clipSeconds * c.sampleRate * 2, lessThan(16 * 1024 * 1024));
+  });
+
   test('saves a ten second clip that contains the snore', () {
     final sim = Sim()
       ..warmUp()
@@ -111,8 +118,9 @@ void main() {
     expect(peak, greaterThan(1500));
   });
 
-  test('never keeps more than ten clips and spaces them out', () {
-    final sim = Sim(config: const AnalyzerConfig(clipMinSpacingSeconds: 20))
+  test('never keeps more than the clip limit and spaces them out', () {
+    final sim = Sim(
+        config: const AnalyzerConfig(maxClips: 10, clipMinSpacingSeconds: 20))
       ..warmUp()
       ..snores(150);
     expect(sim.clips.length, 10);

@@ -387,6 +387,8 @@ const WATCH={
 const NOWATCH='Before you get out of bed, count your pulse at the wrist for 30 seconds and double it. Then count your breaths for 60 seconds while lying still. Same time every morning.';
 /* inside the installed phone app the page is given a BSNative channel; in a browser the built-in recorder is not available */
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
+/* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */
+const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
 const srcOpts=()=>[['snorelab','SnoreLab app','Free on iPhone and Android. Record each night, type the score in here each morning.'],['app','Breathe Strong recorder',INAPP()?'Built into this app. Tap Sleep recorder at the top of the screen to record a night.':'Built-in overnight recording, no second app. Only in the Breathe Strong phone app.',!INAPP()]];
 const equipOpts=()=>Object.entries(EQUIP).map(([k,l])=>[k,l,EQX[k]]);
 const imtOpts=()=>[['yes','I have a breathing trainer','A handheld IMT device, such as POWERbreathe'],['no','Not yet','Until it arrives: straw breathing. Pinch your nose and breathe in hard through a drinking straw']];
@@ -1709,6 +1711,12 @@ window.bsRecorder={v:1,score(d,n){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||t
  if(!Object.values(S.nights).some(x=>x&&x.src!=='app'&&x.snore!=null))S.profile.scoreSrc='app';
  S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n)});save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
 
+/* ---------- installed app: Google sign-in done by the phone app ----------
+   The app passes the Google ID token; this signs in to the same Firebase account the website uses. */
+window.bsAuth={v:1,google(idToken){if(!FB||typeof idToken!=='string'||!idToken)return'no';
+ FB.Au.signInWithCredential(FB.auth,FB.Au.GoogleAuthProvider.credential(idToken)).catch(err=>toast('Sign-in didn’t finish'+(err&&err.code?' ('+err.code+')':'')+'. Try again.'));return'ok'},
+ fail(msg){toast(typeof msg==='string'&&msg?msg.slice(0,120):'Sign-in didn’t finish. Try again.')}};
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;unlock();const a=b.dataset.act,v=b.dataset.v,t=TODAY();
  if(V.test&&TSON()&&TESTD[V.s]){const sv=(kind,note)=>{S.tests.push({date:t,type:'D',kind,wk:TS.wk,ex:[],note});R=I=G=null;T=null;V.tev=null;save();toast('Test session saved');go('tester')};
@@ -1730,7 +1738,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='aadd'){const d=$('#adate').value;if(!d){toast('Add the date');return}HL().appts.push({date:d,who:$('#awho').value,why:$('#awhy').value});save();render();return}
  if(a==='qadd'){const q=$('#qnew').value.trim();if(q){HL().qs.push(q);save();render()}return}
  if(a==='hdel'){const[k,i]=v.split(':');HL()[k].splice(+i,1);save();render();return}
- if(a==='glogin'){if(!FB)return;if(!$('#consent').checked){toast('Please tick the box first');return}const p=new FB.Au.GoogleAuthProvider();FB.Au.signInWithPopup(FB.auth,p).catch(err=>{if(err&&/popup/.test(err.code||''))FB.Au.signInWithRedirect(FB.auth,p);else toast('Sign-in didn’t finish. Try again.')});return}
+ if(a==='glogin'){if(!FB)return;if(!$('#consent').checked){toast('Please tick the box first');return}if(NATIVEAUTH()){window.BSNativeAuth.postMessage('google');return}const p=new FB.Au.GoogleAuthProvider();FB.Au.signInWithPopup(FB.auth,p).catch(err=>{if(err&&/popup/.test(err.code||''))FB.Au.signInWithRedirect(FB.auth,p);else toast('Sign-in didn’t finish. Try again.')});return}
  if(a==='localonly'){LOCAL=true;try{localStorage.setItem('bs-local','1')}catch(e){}LKEY='bs-state';S=blank();loadLocal();V={s:'today'};render();return}
  if(a==='tocloud'){PEND=S;LOCAL=false;try{localStorage.removeItem('bs-local')}catch(e){}USER=null;V={s:'today'};render();toast('Sign in to move your logs to the cloud');return}
  if(a==='tolocal'){const keep=JSON.stringify(S);LOCAL=true;try{localStorage.setItem('bs-local','1');localStorage.setItem('bs-state',keep)}catch(e){}toast('Kept on this phone. Your cloud copy stays until you delete it.');if(FB)FB.Au.signOut(FB.auth);return}

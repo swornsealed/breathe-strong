@@ -54,3 +54,5 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   test what a phone does with the sound (mixing with other apps, earphones, the iPhone ring switch).
 - `node tests/check-recorder.js` covers the hand-over from the phone app's sleep recorder (`window.bsRecorder`): a
   score is saved for its night with the recorder as source, other logged fields are kept, and bad input is refused.
+- `node tests/check-appauth.js` covers Google sign-in inside the phone app (`window.bsAuth`): the button hands over to
+  the app instead of opening a pop-up, the app's token signs in, bad tokens are refused, and a browser is unchanged.
