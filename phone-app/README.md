@@ -4,11 +4,17 @@ The installed Breathe Strong app for iPhone and Android (Flutter). It has two pa
 
 - **The program:** the Breathe Strong web app (`swornsealed/breathe-strong`), shown inside the app from
   `https://swornsealed.github.io/breathe-strong/`. It needs an internet connection to open.
-- **The sleep recorder:** a native overnight snore recorder, opened from the "Sleep recorder" button at the top.
+- **The sleep recorder:** a native overnight snore recorder, opened from the "Record" button at the top.
   A web page cannot record with the screen off, which is why this part is native.
 
-After a night, "Add score to my Breathe Strong log" writes the score into the program's nightly log through
-`window.bsRecorder.score(date, score)`. If the program page is not loaded, the app shows the number to enter by hand.
+A finished night's score goes into the program's nightly log by itself, through
+`window.bsRecorder.score(date, score, {auto: true})`: when the night ends, and again whenever the program page
+loads or the app comes back to the front, until it has been taken. A recording under two hours is treated as a
+test and is only added with the button on its results. An automatic score never replaces one the user entered
+from another source.
+
+Recorded nights have their own screen, "My nights" (a calendar, then each night's timeline and clips). It opens
+from the bar at the top of the app and from the program's Log and Progress screens.
 
 Bundle ID / application ID: `com.breathestrong.app`. Data logged in the installed app is kept apart from data
 logged in a browser; move it across with the program's backup and restore. Google sign-in may be blocked inside
