@@ -1,0 +1,46 @@
+name: Build Breathe Strong for Android
+
+# Builds the Android app in phone-app/ and attaches the APK to
+# the run. Read-only: no secrets, no pushes.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'phone-app/**'
+      - '.github/workflows/phone-app-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: phone-app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-app-apk
+          path: phone-app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

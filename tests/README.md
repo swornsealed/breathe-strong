@@ -52,3 +52,5 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-chime.js` covers the rest chime in a workout: one chime scheduled on the audio clock, restarting,
   no second sound when the timer ends, coming back after the page was suspended, and leaving the workout. It cannot
   test what a phone does with the sound (mixing with other apps, earphones, the iPhone ring switch).
+- `node tests/check-recorder.js` covers the hand-over from the phone app's sleep recorder (`window.bsRecorder`): a
+  score is saved for its night with the recorder as source, other logged fields are kept, and bad input is refused.
