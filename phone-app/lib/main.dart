@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_analyzer.dart';
+import 'night_analysis.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'storage/night_store.dart';
@@ -474,8 +475,17 @@ class _SummaryScreenState extends State<SummaryScreen> {
           if (lost > 0)
             line('Microphone unavailable', formatDuration((lost / 60).ceil())),
           const SizedBox(height: 24),
-          if (!night.inProgress && minutes > 0) ...[
+          if (minutes > 0) ...[
             FilledButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => NightAnalysisScreen(night: night))),
+              icon: const Icon(Icons.insights),
+              label: const Text('See the night in detail'),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (!night.inProgress && minutes > 0) ...[
+            FilledButton.tonalIcon(
               onPressed: _busy ? null : _addToLog,
               icon: const Icon(Icons.playlist_add_check),
               label: const Text('Add score to my Breathe Strong log'),

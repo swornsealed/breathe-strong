@@ -18,7 +18,7 @@ The rest of this document describes the sleep recorder.
 
 Tap **Start night**, lay the phone face down and plugged in. It listens all
 night with the screen off, writes one CSV line per second, flags possible
-snores with the v1 rules, keeps up to ten 10-second clips, and shows a score
+snores with the v1 rules, keeps short 10-second clips, and shows a score
 in the morning. The full night of audio is never stored: sound passes through
 a rolling 10-second buffer in memory and is discarded.
 
@@ -38,8 +38,12 @@ a row, each starting 2 to 10 s after the previous one**. All of these numbers
 live in `AnalyzerConfig` at the top of `lib/analysis/night_analyzer.dart`.
 
 Clips: when a run is confirmed the last 10 s of audio is saved as a WAV
-(16 kHz mono). At most 10 per night, at least 5 minutes apart so they spread
-across the night.
+(16 kHz mono). At most 48 per night, at least 10 minutes apart, so they cover
+a whole night of snoring (about 15 MB at most).
+
+Night in detail: the results screen opens a timeline of the night, with snores
+and the loudest sound in every five minutes, an hour-by-hour table, and a flag
+for each saved clip. Tapping a flag, or a clip in the list, plays it.
 
 Score: the percent of recorded minutes that contained a flagged snore
 (0-100). Under 5 quiet, under 20 light, under 50 moderate, otherwise heavy.
