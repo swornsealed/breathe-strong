@@ -1928,8 +1928,8 @@ function hubHome(){const h=hubInfo();
  ${muCard()}${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong is a fitness program, not a medical service. Always follow your doctor’s advice, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 /* Breathe Strong recorder score: 100 = very loud snoring every minute of the night, so real nights sit low on
-   the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (under professional
-   review, item A2). Only for recorder nights: SnoreLab's score is on its own scale. */
+   the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (set by the owner,
+   2026-12-02). Only for recorder nights: SnoreLab's score is on its own scale. */
 const SBANDS=[[5,'Quiet night','quiet','#7FB7A4'],[15,'Light snoring','light','#E8B04B'],[30,'Moderate snoring','moderate','#FF7A45'],[Infinity,'Heavy snoring','heavy','#FF5A1F']];
 const sband=v=>SBANDS.find(b=>v<b[0]);
 const SWHY='100 would mean very loud snoring all night, so most snorers score well under 50.';
