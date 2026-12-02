@@ -22,6 +22,10 @@ Bundle ID / application ID: `com.breathestrong.app`. Data logged in the installe
 logged in a browser; move it across with the program's backup and restore. Google sign-in may be blocked inside
 the app's web view; "keep on this phone" works.
 
+The native screens use the program's own look, defined in `lib/bs_theme.dart` from the program's stylesheet:
+iron background, steel cards, plate-orange for the one main action on a screen, amber for snore scores, in
+Barlow and Barlow Condensed (bundled in `assets/fonts`, SIL Open Font License).
+
 The rest of this document describes the sleep recorder.
 
 Tap **Start night**, lay the phone face down and plugged in. It listens all

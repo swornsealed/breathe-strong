@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'bs_theme.dart';
+
 import 'storage/night_store.dart';
 
 /// The calendar day a night belongs to: the date it began, counting a start
@@ -59,8 +61,9 @@ class NightCalendar extends StatelessWidget {
     return out;
   }
 
+  /// One hue, light to strong: amber, the program's colour for snore scores.
   static Color bandFill(ColorScheme c, int band) =>
-      c.primary.withValues(alpha: const [0.12, 0.28, 0.5, 0.85][band]);
+      BS.amb.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +86,7 @@ class NightCalendar extends StatelessWidget {
       final isToday =
           now.year == month.year && now.month == month.month && now.day == day;
       final band = score is int ? scoreBand(score) : null;
-      final ink = band == 3 ? c.onPrimary : c.onSurface;
+      final ink = band == 3 ? BS.bg : c.onSurface;
       return Semantics(
         button: night != null,
         label: night == null
@@ -97,7 +100,7 @@ class NightCalendar extends StatelessWidget {
             margin: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               color: band == null
-                  ? (night == null ? null : c.surfaceContainerHighest)
+                  ? (night == null ? null : BS.card)
                   : bandFill(c, band),
               borderRadius: BorderRadius.circular(10),
               border: isToday ? Border.all(color: c.onSurface, width: 1.5) : null,
