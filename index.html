@@ -499,6 +499,15 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const tdn=cnt(t),nxt=d?(()=>{const i=info(d.m,d.p,d.row);const L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']];const f=L.find(x=>!done[x[0]]);return f?f[1]:null})():null;
  const logged=!!S.nights[addD(t,-1)];
  const tile=(v,l)=>`<div class="card" style="margin:0;padding:14px 12px;text-align:center"><div class="cond" style="font-size:30px;line-height:1">${v}</div><div class="tiny mut" style="margin-top:4px">${l}</div></div>`;
+ /* rows layout: this screen is "This week" under Progress, and keeps only what no other screen shows:
+    the week strip, the three counts and where he is in the program */
+ if(ROWS){const line=(a,b,v)=>`<div class="check"><span class="grow"><span class="t1">${a}</span><span class="t2">${b}</span></span><span class="cond" style="font-size:30px;white-space:nowrap">${v}</span></div>`;
+  return`${hband('prog','This week',di<0?'Starts '+fmt(S.profile.start):'Week '+w+(w>TOTAL()?'':' of '+TOTAL())+(Y52&&stageOf(w)?' · '+stageOf(w).n:''),'hprog','Progress')}
+  ${di>=0?`<div class="card" style="padding:16px"><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">${wk.map((k,j)=>{const c=cnt(k),fut=k>t;return`<div style="text-align:center"><div class="${k===t?'':'mut'}" style="${k===t?'color:var(--acct);font-weight:700':''}">${DAYN[j][0]}</div><div style="margin:6px auto 0;width:36px;height:36px;border-radius:18px;${fut?'border:2px dashed var(--line)':c>=4||(rw&&cDay(k))?'background:var(--air)':c>0?'background:conic-gradient(var(--air) '+(c*25)+'%,var(--card2) 0)':'background:var(--card2)'}"></div></div>`}).join('')}</div>
+   <div class="mut" style="margin-top:12px">${rw?(wc>=5?'Week counted: '+wc+' days.':wc+' of 5 days counted. '+(miss>2?'No reserve days left.':(2-miss)+' reserve day'+(2-miss===1?'':'s')+' in hand.')):'A full circle is a day with all four sessions done.'}</div></div>`:`<div class="card mut">Your program starts ${fmt(S.profile.start)}. Log your snore score each morning until then.</div>`}
+  <div class="card" style="padding:4px 16px">${line('Sessions this week','Out of four a day so far',wkAll?wkDone+'/'+wkAll:'–')}${rw?line('Days counted','In the last 30 days',c30+'/30'):line('Day streak','Days in a row with a session',streak)}${line('Nights logged','Since you started',nights)}</div>
+  ${Y52?`<div class="card" style="padding:16px"><div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--acc)':w>g.b?'background:var(--air)':''}"></div>`).join('')}</div>
+   <div style="margin-top:10px">Week ${Math.min(w,52)} of 52${stageOf(w)?' · '+stageOf(w).n+' stage':''}</div><div class="mut">${w>52?'Year complete':'Next review at week '+[13,26,39,52].find(x=>x>=w)}</div></div>`:`<div class="card" style="padding:16px"><div>Week ${Math.min(w,24)} of 24</div><div class="mut">Retest around week 24</div></div>`}`}
  return`<div class="top"><span class="small mut">${fmt(t)}</span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
  <h1 style="margin-top:2px">${di<0?'Baseline time':'Week '+w+(w>TOTAL()?'':' of '+TOTAL())}</h1>
  <div class="small mut" style="margin:-6px 0 12px">${di<0?'Program starts '+fmt(S.profile.start)+'. Log your snore score each morning until then.':(Y52&&stageOf(w)?stageOf(w).n+' stage · ':'')+PH[p].n+' phase'+(weekRow(w).lite?' · lighter review week':'')}</div>${Y52&&di>=0?lvLine():''}
@@ -1731,7 +1740,7 @@ const HCOL={sleep:'#7FB7A4',train:'#FF7A45',prog:'#F2F0EC',me:'#B9B6B0'};
 const HICO={sleep:'<path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/>',train:'<path d="M3 9 V15 M7 6 V18 M17 6 V18 M21 9 V15 M7 12 H17"/>',prog:'<path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/>'};
 const hico=k=>`<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO[k]}</svg>`;
 /* which list each tab-era screen now sits under: [screen to go back to, its name] */
-const HPAR={plan:['day','Train'],log:['hsleep','Sleep'],progress:['hprog','Progress'],overview:['hprog','Progress'],retest:['hme','Me']};
+const HPAR={plan:['day','Train'],log:['hsleep','Sleep'],progress:['hprog','Progress'],retest:['hme','Me']};
 const hrow=(k,name,sub,act,v)=>`<button class="hrow" style="background:${HCOL[k]}" data-act="${act}"${v?` data-v="${v}"`:''}>${hico(k)}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`;
 const hlink=(name,sub,act,v)=>`<button class="hrow dark" data-act="${act}"${v?` data-v="${v}"`:''}><span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`;
 const hband=(k,title,sub,to,toName)=>`<div class="hband" style="background:${HCOL[k]}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
@@ -1771,7 +1780,7 @@ function hubProg(){const h=hubInfo(),rw=RWON();
  ${hlink('Snore score',esc(h.prog),'tab','progress')}
  ${rw?`<button class="hrow dark" data-act="tab" data-v="missions">${emblem(40)}<span><span class="hn">Rank and goals</span><span class="hs">${esc(rkStepName())}</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  ${Y52?hlink('My year','The four stages and your reviews','year'):''}
- ${hlink('Overview','Your week, tips and anything due','tab','overview')}`}
+ ${hlink('This week','Days counted, sessions and your stage','tab','overview')}`}
 function hubMe(){const lv=Y52?lvName(lvOf('s'),lvOf('c')):'';
  return`${hband('me','Me',esc(lv||'Your details'))}
  ${Y52?hlink('Training level',esc(lv),'go','level'):''}
