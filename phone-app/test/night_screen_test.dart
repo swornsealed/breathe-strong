@@ -76,9 +76,13 @@ void main() {
     expect(find.text('Quiet'), findsOneWidget);
     expect(find.text('Very loud'), findsOneWidget);
     expect(find.text('THROUGH THE NIGHT'), findsOneWidget);
-    expect(find.text('1 possible pause in snoring'), findsOneWidget);
-    expect(find.textContaining('a phone cannot tell whether breathing'),
+    expect(find.text('Once, snoring stopped and restarted loudly'),
         findsOneWidget);
+    expect(find.textContaining('A phone cannot tell whether breathing'),
+        findsOneWidget);
+    expect(find.textContaining('dB louder than the snoring before'),
+        findsOneWidget);
+    expect(find.text('Your quiet room'), findsNothing); // folded away
     expect(find.text('In your Breathe Strong log'), findsOneWidget);
 
     // Only the worst clips at first; the rest on request.

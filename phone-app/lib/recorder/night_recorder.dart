@@ -134,6 +134,7 @@ class NightRecorder extends ChangeNotifier {
       _micInterrupted = false;
       _silentRun = 0;
       _pool = ClipPool(config.maxClips);
+      _pauseClips.clear();
       _runClip = null;
       _analyzer = NightAnalyzer(
         startMs: started.millisecondsSinceEpoch,
@@ -141,6 +142,7 @@ class NightRecorder extends ChangeNotifier {
         onRow: _onRow,
         onClip: _onClip,
         onRun: _onRun,
+        onPauseClip: _onPauseClip,
       );
       _recorder = recorder;
       _stateSub = recorder.onStateChanged().listen((s) => _state = s);
@@ -197,6 +199,30 @@ class NightRecorder extends ChangeNotifier {
       _runClip = (runId: clip.runId, file: name, startMs: clip.startMs);
     } catch (e) {
       debugPrint('clip write failed: $e');
+    }
+  }
+
+  /// The end of a silence in the snoring, and the sound that broke it. The
+  /// [maxPauseClips] with the loudest such sounds are kept.
+  static const maxPauseClips = 10;
+  final List<({String file, double margin})> _pauseClips = [];
+
+  void _onPauseClip(AudioClip clip) {
+    final dir = _dir;
+    if (dir == null) return;
+    final t = DateTime.fromMillisecondsSinceEpoch(clip.startMs);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final name = 'gasp_${two(t.hour)}${two(t.minute)}${two(t.second)}.wav';
+    try {
+      NightStore.writeWav(
+          File('${dir.path}/$name'), clip.samples, config.sampleRate);
+      _pauseClips.add((file: name, margin: clip.peakDb));
+      if (_pauseClips.length > maxPauseClips) {
+        _pauseClips.sort((a, b) => b.margin.compareTo(a.margin));
+        _deleteClip(_pauseClips.removeLast().file);
+      }
+    } catch (e) {
+      debugPrint('pause clip write failed: $e');
     }
   }
 

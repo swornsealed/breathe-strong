@@ -436,18 +436,59 @@ class _NightScreenState extends State<NightScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                    '${report.pauses.length} possible '
-                    '${report.pauses.length == 1 ? 'pause' : 'pauses'} in snoring',
+                    report.pauses.length == 1
+                        ? 'Once, snoring stopped and restarted loudly'
+                        : '${report.pauses.length} times, snoring stopped '
+                            'and restarted loudly',
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                    'Times when steady snoring stopped for ten seconds or '
-                    'more and came back louder. This often has ordinary '
-                    'causes, and a phone cannot tell whether breathing '
-                    'stopped. If you see this often, wake unrefreshed, or '
-                    'someone has noticed you stop breathing, mention it to '
-                    'your GP.',
+                    'Steady snoring, then silence, then a sound much louder '
+                    'than the snoring before it. A phone cannot tell whether '
+                    'breathing stopped.'
+                    '${report.pauses.any((p) => p.clip != null) ? ' Listen: a gasp, snort or choking sound after the silence is worth mentioning to your GP.' : ' If someone has heard you gasp or choke in your sleep, or you wake unrefreshed, mention it to your GP.'}',
                     style: muted),
+                for (final p in report.pauses)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (p.clip != null)
+                          IconButton(
+                            onPressed: () => _toggle(p.clip!),
+                            iconSize: 40,
+                            padding: EdgeInsets.zero,
+                            tooltip: _playing == p.clip!.path
+                                ? 'Stop'
+                                : 'Play the sound from '
+                                    '${_clock(p.restartElapsed)}',
+                            icon: Icon(
+                                _playing == p.clip!.path
+                                    ? Icons.stop_circle
+                                    : Icons.play_circle,
+                                color: theme.colorScheme.primary),
+                          )
+                        else
+                          const SizedBox(width: 40),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_clock(p.restartElapsed),
+                                  style: theme.textTheme.titleMedium),
+                              Text(
+                                  'Silent for ${p.seconds - 1} s, then '
+                                  '${(p.restartDb - p.usualDb).round()} dB '
+                                  'louder than the snoring before',
+                                  style: muted),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -501,8 +542,10 @@ class _NightScreenState extends State<NightScreen> {
               fact('Loud sounds heard', '${night.stats['candidate_events'] ?? '-'}'),
               fact('Loudest sound',
                   '${report.maxPeakDb.toStringAsFixed(0)} dB above the room'),
-              fact('Room noise floor',
-                  '${night.summary['noise_floor_dbfs'] ?? '-'} dBFS'),
+              // The quiet room is the zero every loudness here is counted
+              // from. The microphone's own raw figure for it means nothing
+              // to a reader, so it stays in the exported file only.
+              fact('Your quiet room', '0 dB: the starting point'),
               if (lost > 0)
                 fact('Microphone unavailable', _span((lost / 60).ceil())),
               const SizedBox(height: 14),

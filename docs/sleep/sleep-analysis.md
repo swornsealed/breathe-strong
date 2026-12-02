@@ -16,7 +16,7 @@ Nothing on it is a setting. Anything most people will not need is folded under "
 | 2 | How loud: one bar of quiet, light, loud and very loud time | Always |
 | 3 | Through the night: one line, with a flag for each kept clip | Always |
 | 4 | Listen: the worst clips, with "Show all" | When clips exist |
-| 5 | Possible pauses in snoring | Only when any were found |
+| 5 | Snoring that stopped and restarted loudly, with recordings | Only when any were found |
 | 6 | In your log | Always |
 | 7 | More detail: facts, hour by hour, save and share | Folded |
 
@@ -71,21 +71,34 @@ so the app and the log always show one scale. `score_version` in a night's summa
 - **What makes it worse:** already in the program's Progress screen, from the tags logged each morning. It now
   has recorder nights to work with, because scores reach the log by themselves.
 
-## 6. Possible pauses in snoring
+## 6. Snoring that stops and restarts loudly
 
-Counted when all of these hold:
+One rule (`phone-app/lib/analysis/pause_rule.dart`), used both while recording and when a night is read back.
+A moment is counted when all of these hold:
 - steady snoring beforehand: at least four snores in the previous minute;
-- then 10 to 90 seconds with nothing reaching the snore threshold;
-- then a snore at least 3 dB louder than the usual snore before the gap.
+- then silence: 10 to 90 seconds with nothing reaching the snore threshold, and at least 2.5 of the sleeper's own
+  breaths (the usual gap between his snores), so slow regular snoring is not mistaken for a silence;
+- then a sound, a snore or not, at least 6 dB louder than the usual snore before the silence;
+- no hole in the recording during the silence.
 
-The card appears only when the count is above zero and always reads:
+While recording, each such moment saves ten seconds of audio (`gasp_HHMMSS.wav`): about six seconds of the
+silence, the sound that ended it and three seconds after. The ten with the loudest restarts are kept. They are
+listed apart from the snoring clips and are not part of the "20 clips".
 
-> Times when steady snoring stopped for ten seconds or more and came back louder. This often has ordinary causes,
-> and a phone cannot tell whether breathing stopped. If you see this often, wake unrefreshed, or someone has
-> noticed you stop breathing, mention it to your GP.
+The card appears only when the count is above zero. It lists each moment with its time, the length of the silence
+and how much louder the restart was, with a play button where a recording exists, and always reads:
+
+> Steady snoring, then silence, then a sound much louder than the snoring before it. A phone cannot tell whether
+> breathing stopped. Listen: a gasp, snort or choking sound after the silence is worth mentioning to your GP.
+
+(Nights recorded before the recordings were kept end instead with: "If someone has heard you gasp or choke in your
+sleep, or you wake unrefreshed, mention it to your GP.")
 
 It is never part of the score, never called an apnoea or an event count per hour, and never used to suggest
-changing treatment.
+changing treatment. The app does not label a sound as choking; the listener decides.
+
+The quiet room is the zero for every loudness figure. The microphone's raw reading of it (for example −53 dBFS)
+is kept in the exported files only and is not shown in the app.
 
 ## 7. For professional review
 
@@ -94,7 +107,7 @@ changing treatment.
 | A1 | The loudness levels (15 and 25 dB above the room) and the 1 : 2 : 3 weighting |
 | A2 | The score words and their boundaries (5, 15, 30) |
 | A3 | Whether a phone's level above its own noise floor is a fair measure across rooms and phones |
-| A4 | The possible-pause rule: gap length, the four-snore lead-in, the 3 dB restart |
+| A4 | The stop-and-restart rule: silence length (10 to 90 s and 2.5 breaths), the four-snore lead-in, the 6 dB restart |
 | A5 | **The possible-pause wording, and whether it should be shown at all before validation** |
 | A6 | Whether a high count should prompt more strongly, and at what number |
 | A7 | Treating recordings under two hours as tests |

@@ -181,7 +181,9 @@ class _NightsScreenState extends State<NightsScreen> {
         NightStore.upgrade(n);
         final marked = NightStore.readFeedback(n);
         if (marked.isNotEmpty) {
-          clips += n.clips.length;
+          clips += n.clips
+              .where((f) => !f.uri.pathSegments.last.startsWith('gasp_'))
+              .length;
           wrong += marked.values.where((v) => v == 'not_snoring').length;
         }
       }
