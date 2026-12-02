@@ -15,6 +15,7 @@ class Sim {
       onRow: rows.add,
       onClip: clips.add,
       onRun: runs.add,
+      onPauseClip: pauseClips.add,
     );
   }
 
@@ -22,6 +23,7 @@ class Sim {
   final rows = <SecondRow>[];
   final clips = <AudioClip>[];
   final runs = <SnoreRun>[];
+  final pauseClips = <AudioClip>[];
 
   /// Loudness of the snore tone; 2000 is about 32 dB above the room.
   double amp = 2000;
@@ -176,6 +178,47 @@ void main() {
       ..skip(8000)
       ..feed(5);
     expect(sim.runs.single.snores, 4);
+  });
+
+  test('steady snoring, a silence, then a much louder sound: recorded', () {
+    final sim = Sim()..warmUp();
+    sim.snores(8, loudness: 300); // steady, quiet snoring
+    sim.feed(20); // silence
+    sim.amp = 4000;
+    sim.feed(1, burst: true); // a loud sound ends it
+    sim.feed(6);
+    expect(sim.pauseClips.length, 1);
+    final c = sim.pauseClips.single;
+    expect(c.samples.length, 10 * sr);
+    expect(c.peakDb, greaterThan(6)); // how much louder than the snoring
+    // The clip holds the end of the silence and the sound: its last few
+    // seconds are much louder than its first few.
+    double rms(int from, int to) {
+      var e = 0.0;
+      for (var i = from * sr; i < to * sr; i++) {
+        e += c.samples[i] * c.samples[i];
+      }
+      return math.sqrt(e / ((to - from) * sr));
+    }
+
+    expect(rms(0, 4), lessThan(100));
+    expect(rms(5, 9), greaterThan(500));
+  });
+
+  test('a silence that ends no louder than the snoring is not recorded', () {
+    final sim = Sim()..warmUp();
+    sim.snores(8, loudness: 300);
+    sim.feed(20);
+    sim.feed(1, burst: true);
+    sim.feed(6);
+    expect(sim.pauseClips, isEmpty);
+  });
+
+  test('ordinary steady snoring records no silences', () {
+    final sim = Sim()..warmUp();
+    sim.snores(40);
+    sim.feed(40);
+    expect(sim.pauseClips, isEmpty);
   });
 
   test('ignores two isolated sounds', () {

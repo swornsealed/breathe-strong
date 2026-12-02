@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'pause_rule.dart';
+
 /// Tunable detection rules (v1 spec). Everything the detector decides is
 /// driven by these numbers, so a v2 spec is a change here and nowhere else.
 class AnalyzerConfig {
@@ -121,6 +123,11 @@ class SecondRow {
 class AudioClip {
   AudioClip(this.runId, this.startMs, this.samples, this.peakDb);
 
+  /// The end of a silence in the snoring and the sound that broke it; see
+  /// [PauseRule]. [peakDb] is then how much louder that sound was than the
+  /// snoring before the silence.
+  AudioClip.pause(this.startMs, this.samples, this.peakDb) : runId = 0;
+
   /// The run of snoring this clip belongs to.
   final int runId;
   final int startMs;
@@ -232,6 +239,7 @@ class NightAnalyzer {
     this.onRow,
     this.onClip,
     this.onRun,
+    this.onPauseClip,
   })  : _anchorMs = startMs.toDouble(),
         _ring = Int16List(config.sampleRate * config.clipSeconds),
         _lp1 = _Biquad.lowPass(
@@ -245,6 +253,10 @@ class NightAnalyzer {
 
   /// Called when a run of snoring ends, after any clip of it.
   final void Function(SnoreRun run)? onRun;
+
+  /// Called with ten seconds of audio around the sound that ended a silence
+  /// in the snoring, when [PauseRule] counts it.
+  final void Function(AudioClip clip)? onPauseClip;
   final NightStats stats = NightStats();
 
   AnalyzerPhase get phase => _phase;
@@ -312,6 +324,19 @@ class NightAnalyzer {
   int _epSnores = 0;
   double _epPeak = 0;
   double? _epClipPeak;
+
+  // Silences in the snoring: the last few minutes, second by second.
+  static const _histSecs = 256;
+  final Float32List _peakHist = Float32List(_histSecs);
+  final List<int> _recentSnoreSecs = [];
+  int _quietSecs = -1;
+  int? _restartSec;
+  int _restartQuiet = 0;
+  int? _pauseCountdown;
+  double _pauseMargin = 0;
+
+  /// Audio kept after the sound that ended a silence.
+  static const _pauseTailSeconds = 3;
 
   final _Biquad _lp1, _lp2;
 
@@ -397,6 +422,9 @@ class NightAnalyzer {
     _runStart = null;
     _runTooLong = false;
     _clipCountdown = null;
+    _pauseCountdown = null;
+    _restartSec = null;
+    _quietSecs = -1; // a hole in the recording is not a silence
     _endEpisode();
     _chain.clear();
   }
@@ -420,6 +448,15 @@ class NightAnalyzer {
         _emitClip();
       } else {
         _clipCountdown = countdown - 1;
+      }
+    }
+    final pause = _pauseCountdown;
+    if (pause != null) {
+      if (pause <= 1) {
+        _pauseCountdown = null;
+        _emitPauseClip();
+      } else {
+        _pauseCountdown = pause - 1;
       }
     }
   }
@@ -542,6 +579,62 @@ class NightAnalyzer {
     stats.snoreEvents++;
     stats._snoreMinutes.add(sec ~/ 60);
     _snoresBySec[sec] = (_snoresBySec[sec] ?? 0) + 1;
+    if (_recentSnoreSecs.isEmpty || _recentSnoreSecs.last != sec) {
+      _recentSnoreSecs.add(sec);
+    }
+  }
+
+  /// Second [sec] has just ended with [peakRel] as its loudest moment.
+  /// Watches for steady snoring, a silence, then a clearly louder sound.
+  void _watchForPause(int sec, double peakRel) {
+    _peakHist[sec % _histSecs] = peakRel;
+    final onset = _restartSec;
+    if (onset != null) {
+      // The second after the sound that broke the silence: judge the two.
+      _restartSec = null;
+      final a = onset - _restartQuiet - 1;
+      _recentSnoreSecs.removeWhere((x) => sec - x > _histSecs - 2);
+      final before = [
+        for (final x in _recentSnoreSecs)
+          if (x <= a && a - x <= PauseRule.lookBack) x
+      ];
+      final restart = math.max(_peakHist[onset % _histSecs], peakRel);
+      final usual = PauseRule.usualIfCounted(
+          quiet: _restartQuiet,
+          snoreSecs: before,
+          snorePeaks: [for (final x in before) _peakHist[x % _histSecs]],
+          restartDb: restart.toDouble(),
+          quietPeaks: [
+            for (var x = a + 1; x < onset; x++) _peakHist[x % _histSecs]
+          ]);
+      if (usual != null && _pauseCountdown == null) {
+        _pauseMargin = restart - usual;
+        // One second has already passed since the sound.
+        _pauseCountdown = (_pauseTailSeconds - 1) * config.sampleRate;
+      }
+    }
+    if (peakRel < PauseRule.quietBelowDb) {
+      if (_quietSecs >= 0) _quietSecs++;
+      return;
+    }
+    if (_quietSecs >= PauseRule.minQuiet && _quietSecs <= PauseRule.maxQuiet) {
+      _restartSec = sec;
+      _restartQuiet = _quietSecs;
+    }
+    _quietSecs = 0;
+  }
+
+  void _emitPauseClip() {
+    if (_ringCount < _ring.length) return;
+    final out = Int16List(_ring.length);
+    final tail = _ring.length - _ringPos;
+    out.setRange(0, tail, _ring, _ringPos);
+    out.setRange(tail, _ring.length, _ring, 0);
+    final samplesInSec = _frameInSec * config.frameSamples + _frameFill;
+    final endMs =
+        _anchorMs + _sec * 1000 + samplesInSec * 1000 / config.sampleRate;
+    onPauseClip?.call(AudioClip.pause(
+        (endMs - config.clipSeconds * 1000).round(), out, _pauseMargin));
   }
 
   void _scheduleClip(double peakDb) {
@@ -619,6 +712,7 @@ class NightAnalyzer {
       stats.okSeconds++;
       stats._okMinutes.add(_sec ~/ 60);
       if (peakRel > stats.loudestDbRel) stats.loudestDbRel = peakRel;
+      _watchForPause(_sec, peakRel);
     }
     _pending.add(out);
 

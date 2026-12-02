@@ -181,7 +181,9 @@ class _NightsScreenState extends State<NightsScreen> {
         NightStore.upgrade(n);
         final marked = NightStore.readFeedback(n);
         if (marked.isNotEmpty) {
-          clips += n.clips.length;
+          clips += n.clips
+              .where((f) => !f.uri.pathSegments.last.startsWith('gasp_'))
+              .length;
           wrong += marked.values.where((v) => v == 'not_snoring').length;
         }
       }
@@ -208,7 +210,7 @@ class _NightsScreenState extends State<NightsScreen> {
         NightPoint(d, byDay[d]!.stats['score'] as int, [
           for (final h in (byDay[d]!.stats['hours'] as List?) ?? const [])
             if (h is Map) h.cast<String, dynamic>()
-        ])
+        ], pauses: (byDay[d]!.stats['possible_pauses'] as num?)?.toInt() ?? 0)
     ]);
     if (!mounted) return;
     setState(() {
@@ -274,6 +276,10 @@ class _NightsScreenState extends State<NightsScreen> {
                     child: Text('No nights recorded yet.',
                         style: theme.textTheme.bodyMedium),
                   ),
+                if (_trend.attention) ...[
+                  AttentionCard(trend: _trend),
+                  const SizedBox(height: 14),
+                ],
                 if (_trend.points.isNotEmpty) ...[
                   TrendCard(
                       trend: _trend,
@@ -303,8 +309,19 @@ class _NightsScreenState extends State<NightsScreen> {
                           ? 'Ended unexpectedly - partial data'
                           : '${night.stats['label'] ?? ''} - '
                               '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
-                      trailing: Text('${night.stats['score'] ?? '-'}',
-                          style: theme.textTheme.headlineSmall),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        if (((night.stats['possible_pauses'] ?? 0) as num) > 0)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 8),
+                            child: Icon(Icons.warning_amber_rounded,
+                                color: BS.amb,
+                                size: 26,
+                                semanticLabel:
+                                    'Snoring stopped and restarted loudly'),
+                          ),
+                        Text('${night.stats['score'] ?? '-'}',
+                            style: theme.textTheme.headlineSmall),
+                      ]),
                       onTap: () => openNight(night),
                     ),
                   ),

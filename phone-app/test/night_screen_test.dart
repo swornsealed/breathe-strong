@@ -76,9 +76,13 @@ void main() {
     expect(find.text('Quiet'), findsOneWidget);
     expect(find.text('Very loud'), findsOneWidget);
     expect(find.text('THROUGH THE NIGHT'), findsOneWidget);
-    expect(find.text('1 possible pause in snoring'), findsOneWidget);
-    expect(find.textContaining('a phone cannot tell whether breathing'),
+    expect(find.text('Once, snoring stopped and restarted loudly'),
         findsOneWidget);
+    expect(find.textContaining('A phone cannot tell whether breathing'),
+        findsOneWidget);
+    expect(find.textContaining('dB louder'),
+        findsOneWidget);
+    expect(find.text('Your quiet room'), findsNothing); // folded away
     expect(find.text('In your Breathe Strong log'), findsOneWidget);
 
     // Only the worst clips at first; the rest on request.
@@ -123,6 +127,7 @@ void main() {
           'stats': {
             'score': score,
             'recorded_minutes': 420,
+            'possible_pauses': day <= 3 ? 2 : 0,
             'label': scoreLabel(score),
             'hours': [
               {'hour': 23, 'minutes': 60, 'load': 20},
@@ -136,6 +141,10 @@ void main() {
         NightsScreen(
             nights: [for (var d = 8; d >= 1; d--) n(d, 20 + d * 2)]));
     expect(find.text('YOUR TREND'), findsOneWidget);
+    // Days 1 to 3 had the stop-and-restart pattern, but only day 2 and 3 are
+    // among the last seven nights: no warning yet.
+    expect(find.text('Worth telling your GP'), findsNothing);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNWidgets(3));
     expect(find.text('Average of your last 7 nights'), findsOneWidget);
     expect(find.textContaining('your first nights'), findsOneWidget);
     expect(find.text('YOUR USUAL NIGHT'), findsOneWidget);

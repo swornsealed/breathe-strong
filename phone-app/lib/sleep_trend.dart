@@ -272,3 +272,60 @@ class UsualNight extends StatelessWidget {
     );
   }
 }
+
+/// Raised on the Sleep screen when the stop-and-restart pattern keeps coming
+/// back. A prompt to talk to a doctor: never a score, never a diagnosis.
+class AttentionCard extends StatelessWidget {
+  const AttentionCard({super.key, required this.trend});
+
+  final Trend trend;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: BS.amb, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(top: 2, right: 10),
+                child: Icon(Icons.warning_amber_rounded,
+                    color: BS.amb, size: 34, semanticLabel: 'Attention'),
+              ),
+              Expanded(
+                child: Text('Worth telling your GP',
+                    style: theme.textTheme.titleMedium),
+              ),
+            ],
+          ),
+          for (final line in [
+            'On ${trend.pauseNights} of your last ${trend.pauseWindow} '
+                'nights, snoring stopped in silence and restarted loudly.',
+            'A phone cannot tell whether breathing stopped. A sleep study '
+                'can.',
+          ])
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('•  ', style: muted),
+                  Expanded(child: Text(line, style: muted)),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

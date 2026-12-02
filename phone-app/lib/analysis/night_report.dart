@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'clip_pool.dart';
+import 'pause_rule.dart';
 
 class TimeBin {
   TimeBin(this.startElapsed);
@@ -66,9 +67,25 @@ class ClipMark {
 /// sound. A pattern worth mentioning to a doctor if it is frequent; never a
 /// measurement of breathing.
 class Pause {
-  Pause(this.elapsed, this.seconds);
+  Pause(this.elapsed, this.seconds, {this.usualDb = 0, this.restartDb = 0});
+
+  /// The last sound before the silence, in seconds since Start night.
   final int elapsed;
+
+  /// From that sound to the one that ended the silence.
   final int seconds;
+
+  /// The usual snore before the silence and the sound that ended it, in dB
+  /// above the room.
+  final double usualDb;
+  final double restartDb;
+
+  /// When the silence ended.
+  int get restartElapsed => elapsed + seconds;
+
+  /// A recording of the end of the silence and the sound after it, on
+  /// nights recorded since these were kept.
+  ClipMark? clip;
 }
 
 /// How loud a minute's snoring was, in dB above the quiet room.
@@ -93,6 +110,10 @@ class NightReport {
 
   /// Which way of scoring this is. Version 2 counts loudness.
   static const scoreVersion = 2;
+
+  /// Raised when the stop-and-restart rule changes, so the count each night
+  /// keeps in its summary is worked out again. It does not touch the score.
+  static const pauseVersion = 2;
 
   final DateTime start;
   final int totalSeconds;
@@ -285,33 +306,42 @@ class NightReport {
     return best;
   }
 
-  /// Rhythmic snoring that stops for 10 to 90 seconds with nothing loud in
-  /// between, then restarts with a snore clearly louder than those before.
-  static List<Pause> _findPauses(List<bool> snore, List<double> peak) {
-    const minGap = 10, maxGap = 90, lookBack = 60, louderBy = 3.0;
+  /// Steady snoring, then a real silence, then a sound clearly louder than
+  /// the snoring before it. See [PauseRule].
+  static List<Pause> _findPauses(
+      List<bool> snore, List<double> peak, List<bool> ok) {
     final out = <Pause>[];
     final at = [for (var t = 0; t < snore.length; t++) if (snore[t]) t];
-    for (var i = 1; i < at.length; i++) {
-      final a = at[i - 1], b = at[i], gap = b - a;
-      if (gap < minGap || gap > maxGap) continue;
-      // Steady snoring beforehand: at least four snores in the last minute.
-      final before = [
-        for (var k = i - 1; k >= 0 && a - at[k] <= lookBack; k--) peak[at[k]]
-      ];
-      if (before.length < 4) continue;
-      // Silence in between: nothing reaching the snore threshold.
-      var silent = true;
-      for (var t = a + 2; t < b - 1; t++) {
-        if (peak[t] >= 8) {
-          silent = false;
-          break;
-        }
+    var quiet = 0;
+    for (var t = 0; t < peak.length; t++) {
+      if (!ok[t]) {
+        quiet = -1; // a hole in the recording is not a silence
+        continue;
       }
-      if (!silent) continue;
-      final sorted = [...before]..sort();
-      final usual = sorted[sorted.length ~/ 2];
-      final restart = math.max(peak[b], b + 1 < peak.length ? peak[b + 1] : 0);
-      if (restart >= usual + louderBy) out.add(Pause(a, gap));
+      if (peak[t] < PauseRule.quietBelowDb) {
+        if (quiet >= 0) quiet++;
+        continue;
+      }
+      final q = quiet;
+      quiet = 0;
+      if (q < PauseRule.minQuiet) continue;
+      final a = t - q - 1;
+      if (a < 0 || !ok[a]) continue;
+      final before = [
+        for (final x in at)
+          if (x <= a && a - x <= PauseRule.lookBack) x
+      ];
+      final restart =
+          math.max(peak[t], t + 1 < peak.length && ok[t + 1] ? peak[t + 1] : 0.0);
+      final usual = PauseRule.usualIfCounted(
+          quiet: q,
+          snoreSecs: before,
+          snorePeaks: [for (final x in before) peak[x]],
+          restartDb: restart,
+          quietPeaks: peak.sublist(a + 1, t));
+      if (usual != null) {
+        out.add(Pause(a, t - a, usualDb: usual, restartDb: restart));
+      }
     }
     return out;
   }
@@ -368,11 +398,13 @@ class NightReport {
     final secondSnore = List<bool>.filled(total, false);
     report.minutePeak.addAll(List.filled(minutes, 0.0));
     final secondPeak = List<double>.filled(total, 0.0);
+    final secondOk = List<bool>.filled(total, false);
     final snoresByMinute = <int, int>{};
 
     for (final f in rows) {
       final elapsed = int.parse(f[iElapsed]);
       if (iStatus >= 0 && f[iStatus] != 'ok') continue;
+      secondOk[elapsed] = true;
       final bin = report.bins[elapsed ~/ binSeconds];
       final snores = iSnores >= 0 ? int.tryParse(f[iSnores]) ?? 0 : 0;
       final peak = iPeak >= 0 ? double.tryParse(f[iPeak]) : null;
@@ -430,6 +462,7 @@ class NightReport {
       i = j + 1;
     }
 
+    final pauseClips = <ClipMark>[];
     for (final path in clipPaths) {
       final name = path.split('/').last;
       final m = RegExp(r'_(\d\d)(\d\d)(\d\d)\.wav$').firstMatch(name);
@@ -441,10 +474,21 @@ class NightReport {
       if (t.isBefore(s.subtract(const Duration(minutes: 1)))) {
         t = t.add(const Duration(days: 1));
       }
-      report.clips.add(ClipMark(path, name, t.difference(s).inSeconds));
+      final mark = ClipMark(path, name, t.difference(s).inSeconds);
+      // Recordings of a silence ending are kept apart from the snoring clips.
+      (name.startsWith('gasp_') ? pauseClips : report.clips).add(mark);
     }
     report.clips.sort((a, b) => a.elapsed.compareTo(b.elapsed));
-    report.pauses.addAll(_findPauses(secondSnore, secondPeak));
+    report.pauses.addAll(_findPauses(secondSnore, secondPeak, secondOk));
+    for (final p in report.pauses) {
+      for (final c in pauseClips) {
+        // The ten seconds must contain the sound that ended the silence.
+        if (c.elapsed <= p.restartElapsed && p.restartElapsed < c.elapsed + 10) {
+          p.clip = c;
+          break;
+        }
+      }
+    }
 
     // What each clip is. Newer nights carry an index written as they were
     // recorded; for older ones the loudness is read back from the CSV.

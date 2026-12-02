@@ -156,6 +156,75 @@ void main() {
       expect(r.pauses, isEmpty);
     });
 
+    test('the sound that ends the silence need not be a snore', () {
+      final r = NightReport.parse(night(12, steady, extra: {
+        for (var s = 301; s < 320; s++) s: null,
+        320: (0, 22.0),
+      }));
+      expect(r.pauses.length, 1);
+      expect(r.pauses.single.restartElapsed, 320);
+      expect(r.pauses.single.usualDb, 12);
+      expect(r.pauses.single.restartDb, 22);
+    });
+
+    test('must be clearly louder: 6 dB or more above the usual snore', () {
+      expect(
+          NightReport.parse(night(12, steady,
+                  extra: silence(301, 320, restart: 17)))
+              .pauses,
+          isEmpty);
+      expect(
+          NightReport.parse(night(12, steady,
+                  extra: silence(301, 320, restart: 18)))
+              .pauses
+              .length,
+          1);
+    });
+
+    test('a slow breather: two missed breaths is not a silence', () {
+      // A snore every 8 s; 16 quiet seconds is only two breaths.
+      final extra = <int, (int, double)?>{
+        for (var s = 0; s <= 592; s++) s: s % 8 == 0 ? (1, 12.0) : null,
+        609: (1, 25.0), // 16 quiet seconds after the snore at 592
+      };
+      expect(NightReport.parse(night(12, (_) => null, extra: extra)).pauses,
+          isEmpty);
+      // The same sleeper, silent for 24 seconds: three breaths missed.
+      final longer = {...extra}
+        ..remove(609)
+        ..[617] = (1, 25.0);
+      expect(
+          NightReport.parse(night(12, (_) => null, extra: longer))
+              .pauses
+              .length,
+          1);
+    });
+
+    test('a recording of the moment is attached, not listed as a snore clip',
+        () {
+      // Night starts 23:00:00; the silence ends at second 320 = 23:05:20.
+      final r = NightReport.parse(night(12, steady, extra: silence(301, 320)),
+          clipPaths: ['/n/gasp_230514.wav', '/n/clip_r001_230200.wav']);
+      expect(r.pauses.single.clip?.name, 'gasp_230514.wav');
+      expect(r.clips.map((c) => c.name), ['clip_r001_230200.wav']);
+    });
+
+    test('soft breathing heard in the silence: he was only not snoring', () {
+      // The same silence, but with a soft sound every 4 s through it.
+      final extra = {
+        ...silence(301, 320),
+        for (var s = 304; s < 320; s += 4) s: (0, 4.0),
+      };
+      expect(NightReport.parse(night(12, steady, extra: extra)).pauses, isEmpty);
+      // One stray soft sound does not undo it.
+      expect(
+          NightReport.parse(
+                  night(12, steady, extra: {...silence(301, 320), 310: (0, 4.0)}))
+              .pauses
+              .length,
+          1);
+    });
+
     test('ordinary steady snoring has none', () {
       expect(NightReport.parse(night(30, (_) => 15)).pauses, isEmpty);
     });
