@@ -83,7 +83,7 @@ class TrendCard extends StatelessWidget {
                               const TextStyle())
                           .copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
-                              fontSize: 11),
+                              fontSize: 14),
                     ),
                   ),
                 ),
@@ -258,7 +258,7 @@ class UsualNight extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text('$h', style: muted?.copyWith(fontSize: 11)),
+                      Text('$h', style: muted?.copyWith(fontSize: 14)),
                     ],
                   ),
                 ),
