@@ -147,8 +147,30 @@ class NightStore {
   /// Brings a night's summary up to the current way of scoring, from its own
   /// per-second data. Returns true if anything changed. A night that changes
   /// is sent to the log again, so the log shows the same score as the app.
+  /// Recounts a night's stop-and-restart moments under the current rule.
+  /// The score is untouched, so the night is not sent to the log again.
+  static bool _upgradePauses(Night night) {
+    if (night.summary['pause_version'] == NightReport.pauseVersion) {
+      return false;
+    }
+    if (night.inProgress || !night.csvFile.existsSync()) return false;
+    final report = readReport(night);
+    if (report == null) return false;
+    night.summary['stats'] = Map<String, dynamic>.from(night.stats)
+      ..['possible_pauses'] = report.pauses.length;
+    night.summary['pause_version'] = NightReport.pauseVersion;
+    try {
+      writeSummary(night.dir, night.summary);
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+
   static bool upgrade(Night night) {
-    if (night.summary['score_version'] == NightReport.scoreVersion) return false;
+    if (night.summary['score_version'] == NightReport.scoreVersion) {
+      return _upgradePauses(night);
+    }
     final csv = night.csvFile;
     if (!csv.existsSync()) return false;
     // Leave a night alone while it is still being written.
@@ -162,6 +184,7 @@ class NightStore {
       ..addAll(report.summaryStats());
     night.summary['stats'] = stats;
     night.summary['score_version'] = NightReport.scoreVersion;
+    night.summary['pause_version'] = NightReport.pauseVersion;
     night.summary.remove('logged');
     try {
       writeSummary(night.dir, night.summary);

@@ -111,6 +111,10 @@ class NightReport {
   /// Which way of scoring this is. Version 2 counts loudness.
   static const scoreVersion = 2;
 
+  /// Raised when the stop-and-restart rule changes, so the count each night
+  /// keeps in its summary is worked out again. It does not touch the score.
+  static const pauseVersion = 2;
+
   final DateTime start;
   final int totalSeconds;
   final int binSeconds;

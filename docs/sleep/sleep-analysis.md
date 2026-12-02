@@ -90,7 +90,6 @@ listed apart from the snoring clips and are not part of the "20 clips".
 The card appears only when the count is above zero. It lists each moment with its time, the length of the silence
 and how much louder the restart was, with a play button where a recording exists, and always reads:
 
-> - Snoring, then 10 seconds or more of silence, then a much louder sound.
 > - A phone cannot tell whether breathing stopped.
 > - Listen. If you hear a gasp or choke, tell your GP.
 
@@ -105,6 +104,13 @@ oxygen, and quiet breathing is silent to it. Published acoustic studies treat si
 and report moderate accuracy at best. On the recorded night of 1 December 2026 the rule gives 2 moments (04:04
 and 04:10, with 15 and 18 silent seconds); three other gaps were dropped because soft sounds continued through
 them.
+
+**The attention sign.** A yellow warning triangle marks the card on any night with at least one such moment, and
+that night in the list. When the pattern shows on three or more of the last seven recorded nights, the Sleep screen
+opens with a bordered card: "Worth telling your GP · On N of your last 7 nights, snoring stopped in silence and
+restarted loudly. · A phone cannot tell whether breathing stopped. A sleep study can." It is a prompt to see a
+doctor. There is deliberately no apnoea score: a number would read as a measurement the phone cannot make, and a
+low one would reassure people it should not.
 
 It is never part of the score, never called an apnoea or an event count per hour, and never used to suggest
 changing treatment. The app does not label a sound as choking; the listener decides.

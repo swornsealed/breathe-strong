@@ -127,6 +127,7 @@ void main() {
           'stats': {
             'score': score,
             'recorded_minutes': 420,
+            'possible_pauses': day <= 3 ? 2 : 0,
             'label': scoreLabel(score),
             'hours': [
               {'hour': 23, 'minutes': 60, 'load': 20},
@@ -140,6 +141,10 @@ void main() {
         NightsScreen(
             nights: [for (var d = 8; d >= 1; d--) n(d, 20 + d * 2)]));
     expect(find.text('YOUR TREND'), findsOneWidget);
+    // Days 1 to 3 had the stop-and-restart pattern, but only day 2 and 3 are
+    // among the last seven nights: no warning yet.
+    expect(find.text('Worth telling your GP'), findsNothing);
+    expect(find.byIcon(Icons.warning_amber_rounded), findsNWidgets(3));
     expect(find.text('Average of your last 7 nights'), findsOneWidget);
     expect(find.textContaining('your first nights'), findsOneWidget);
     expect(find.text('YOUR USUAL NIGHT'), findsOneWidget);

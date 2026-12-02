@@ -73,4 +73,35 @@ void main() {
     expect([0, 3, 12, 15, 23].map(hourName),
         ['midnight', '3 am', 'noon', '3 pm', '11 pm']);
   });
+
+  group('attention', () {
+    Trend withPauses(List<int> pauses) => Trend([
+          for (var i = 0; i < pauses.length; i++)
+            NightPoint(DateTime(2026, 12, 1 + i), 20, const [],
+                pauses: pauses[i])
+        ]);
+
+    test('raised when three of the last seven nights show the pattern', () {
+      final t = withPauses([0, 2, 0, 1, 0, 0, 4]);
+      expect(t.pauseNights, 3);
+      expect(t.pauseWindow, 7);
+      expect(t.attention, isTrue);
+    });
+
+    test('two nights are not enough, however many times each', () {
+      expect(withPauses([0, 9, 0, 0, 0, 0, 9]).attention, isFalse);
+    });
+
+    test('nights older than the last seven do not count', () {
+      final t = withPauses([3, 3, 3, 0, 0, 0, 0, 0, 0, 1]);
+      expect(t.pauseNights, 1);
+      expect(t.attention, isFalse);
+    });
+
+    test('with only three nights recorded, all three must show it', () {
+      expect(withPauses([1, 1, 1]).attention, isTrue);
+      expect(withPauses([1, 0, 1]).attention, isFalse);
+      expect(withPauses([1, 0, 1]).pauseWindow, 3);
+    });
+  });
 }

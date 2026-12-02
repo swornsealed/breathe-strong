@@ -3,7 +3,11 @@
 library;
 
 class NightPoint {
-  NightPoint(this.day, this.score, this.hours);
+  NightPoint(this.day, this.score, this.hours, {this.pauses = 0});
+
+  /// Times that night that snoring stopped in complete silence and came
+  /// back with a much louder sound.
+  final int pauses;
 
   /// The evening the night began.
   final DateTime day;
@@ -43,6 +47,26 @@ class Trend {
     final end = points.length - 7;
     return _mean(points.sublist(end < 7 ? 0 : end - 7, end).map((p) => p.score));
   }
+
+  /// How many nights the warning looks back over, and how many of them
+  /// must show the stop-and-restart pattern before it is raised.
+  static const attentionWindow = 7;
+  static const attentionNights = 3;
+
+  /// Of the latest nights (up to [attentionWindow]), how many had the
+  /// stop-and-restart pattern at least once.
+  int get pauseNights => points
+      .skip(points.length > attentionWindow ? points.length - attentionWindow : 0)
+      .where((p) => p.pauses > 0)
+      .length;
+
+  /// How many nights that count is out of.
+  int get pauseWindow =>
+      points.length > attentionWindow ? attentionWindow : points.length;
+
+  /// The pattern keeps coming back: worth raising with a doctor. A sound
+  /// pattern on several nights, not a measure of breathing.
+  bool get attention => pauseNights >= attentionNights;
 
   NightPoint? get best => points.isEmpty
       ? null

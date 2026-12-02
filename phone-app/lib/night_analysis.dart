@@ -435,16 +435,26 @@ class _NightScreenState extends State<NightScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                    report.pauses.length == 1
-                        ? 'Once, snoring stopped and restarted loudly'
-                        : '${report.pauses.length} times, snoring stopped '
-                            'and restarted loudly',
-                    style: theme.textTheme.titleMedium),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2, right: 10),
+                      child: Icon(Icons.warning_amber_rounded,
+                          color: BS.amb, size: 30, semanticLabel: 'Attention'),
+                    ),
+                    Expanded(
+                      child: Text(
+                          report.pauses.length == 1
+                              ? 'Once, snoring stopped and restarted loudly'
+                              : '${report.pauses.length} times, snoring '
+                                  'stopped and restarted loudly',
+                          style: theme.textTheme.titleMedium),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 4),
                 for (final line in [
-                  'Snoring, then 10 seconds or more of silence, then a much '
-                      'louder sound.',
                   'A phone cannot tell whether breathing stopped.',
                   report.pauses.any((p) => p.clip != null)
                       ? 'Listen. If you hear a gasp or choke, tell your GP.'
