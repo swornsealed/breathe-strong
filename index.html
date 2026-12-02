@@ -335,11 +335,11 @@ if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
   const app=A.initializeApp(FBC),auth=Au.getAuth(app);FB={auth,Au,F,db:F.getFirestore(app)};
   Au.getRedirectResult(auth).catch(()=>{});
   Au.onAuthStateChanged(auth,async u=>{USER=u;W=R=I=N=null;
-   if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();return}
+   if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();sendConsents();return}
    if(LOCAL&&!PEND){USER=null;Au.signOut(auth);return}
    const prev=PEND;PEND=null;LKEY='bs-state-'+u.uid;S=blank();loadLocal();if(prev&&prev.profile&&(!S.profile||(prev.at||0)>(S.at||0))){S=prev;S.at=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}dbRef=F.doc(FB.db,'users',u.uid);
    try{const snap=await F.getDoc(dbRef);if(snap.exists())adopt(snap.data());else if(S.profile){dirty=true;flush()}mode='account'}catch(e){toast('Can’t reach the server. Saving on this phone for now.')}
-   render()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
+   render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
 else(async()=>{const C=window.claude;if(!C||!C.use)return;
  try{const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const uid=user?await user.id():null;
   if(db&&uid){dbRef=db.doc('data/users/'+uid+'/state');const snap=await dbRef.get();
@@ -1888,11 +1888,32 @@ const SAFETY=[
  ['Your readings','Snore scores, recordings and watch readings come from consumer devices. They show trends, not a diagnosis, and they can be wrong. A better score does not mean you don’t have sleep apnoea.'],
  ['Your choice','You take part at your own risk. You decide how hard to train, so listen to your body and ease off when you need to.']];
 const safetyBody=()=>SAFETY.map(([h,x])=>`<h2>${h}</h2><p style="margin:0 2px 6px">${x}</p>`).join('');
+/* Consent log. Every acceptance is kept in S.ackLog (append only) and sent to the Firestore collection
+   `consents`, whose rules allow create only: nobody can edit or delete an entry from the app, and the server
+   stamps the time. Phone-only users are logged under an anonymous install id (no name or email). Entries that
+   can't be sent yet (offline, rules not deployed) stay queued and go on the next start.
+   The exact text of each version is kept in docs/legal/. Bump APPV with each release. */
+const APPV='2026.12.02';
+const ACKTXT='I’ve read this. I understand Breathe Strong is not medical advice and doesn’t replace my doctor or my treatment.';
+const safetyText=()=>SAFETY.map(([h,x])=>h+'\n'+x).join('\n\n')+'\n\n'+ACKTXT;
+async function sha256(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'unavailable'}}
+function installId(){let id=S.install;try{id=id||localStorage.getItem('bs-install')}catch(e){}
+ if(!id)id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ S.install=id;try{localStorage.setItem('bs-install',id)}catch(e){}return id}
+const devKind=()=>INAPP()?'ios-app':/iPhone|iPad/.test(navigator.userAgent)?'ios-web':/Android/.test(navigator.userAgent)?'android-web':'web';
+async function logConsent(kind,v,text){const e={kind,v,hash:await sha256(text),install:installId(),clientAt:new Date().toISOString(),app:APPV,dev:devKind(),sent:false};
+ if(!Array.isArray(S.ackLog))S.ackLog=[];S.ackLog.push(e);save();sendConsents()}
+let CSENDING=false;
+async function sendConsents(){if(!FB||CSENDING||!Array.isArray(S.ackLog))return;CSENDING=true;
+ try{for(const e of S.ackLog.filter(x=>!x.sent)){
+  try{const r=await FB.F.addDoc(FB.F.collection(FB.db,'consents'),{kind:e.kind,v:e.v,hash:e.hash,uid:USER?USER.uid:null,install:e.install,at:FB.F.serverTimestamp(),clientAt:e.clientAt,app:e.app,dev:e.dev});
+   e.sent=true;e.id=r.id;save()}catch(err){break}}}
+ finally{CSENDING=false}}
 function ackScr(){return`<div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Before you start</h1>
  <p class="mut">Please read this once. You can find it again any time in Me.</p>
  ${safetyBody()}
- <label class="check" style="border:0;align-items:flex-start;margin-top:18px"><input type="checkbox" id="ackok" style="margin-top:3px"><span class="small" id="acktxt">I’ve read this. I understand Breathe Strong is not medical advice and doesn’t replace my doctor or my treatment.</span></label>
+ <label class="check" style="border:0;align-items:flex-start;margin-top:18px"><input type="checkbox" id="ackok" style="margin-top:3px"><span class="small" id="acktxt">${ACKTXT}</span></label>
  <button class="btn" data-act="ack">I understand</button>`}
 function safetyScr(){return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from||'today'}" aria-label="Back">${back}</button><span class="small mut">Safety</span><span style="width:44px"></span></div>
  <h1>Safety and disclaimer</h1>${safetyBody()}${S.ack?`<p class="tiny mut" style="margin-top:22px">You read and accepted this on ${fmt(S.ack.date)}.</p>`:''}`}
@@ -1968,7 +1989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='sing'){G=null;T=null;keepAwake();go('sing',{test:1});return}
   if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
- if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};save();render();window.scrollTo(0,0);return}
+ if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
  if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
