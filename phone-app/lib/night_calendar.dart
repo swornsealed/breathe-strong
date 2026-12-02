@@ -63,7 +63,7 @@ class NightCalendar extends StatelessWidget {
 
   /// One hue, light to strong: amber, the program's colour for snore scores.
   static Color bandFill(ColorScheme c, int band) =>
-      BS.amb.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
+      BS.data.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
 
   @override
   Widget build(BuildContext context) {

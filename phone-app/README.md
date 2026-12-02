@@ -62,7 +62,7 @@ and shaded by how heavy the snoring was. Tapping a day opens it.
 
 Night in detail: a timeline of the night. The lines show snores a minute and
 loudness, averaged over about ten minutes so they follow the shape of the
-night, and can be stretched to scroll sideways. A flag marks each kept clip
+night. A flag marks each kept clip
 (red for the worst); tapping one plays it. An hour-by-hour table sits below.
 
 Score: the percent of recorded minutes that contained a flagged snore

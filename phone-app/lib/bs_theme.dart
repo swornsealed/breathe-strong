@@ -18,6 +18,9 @@ class BS {
   static const line = Color(0xFF3A3D43);
   static const edge = Color(0xFF4A4E55);
 
+  /// The colour of sleep data: the chart lines and the calendar shading.
+  static Color data = amb;
+
   /// For the few worst events of a night. Redder than the action orange,
   /// and always shown with words as well.
   static const worst = Color(0xFFFF3B3B);
