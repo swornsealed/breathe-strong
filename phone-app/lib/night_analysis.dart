@@ -285,7 +285,8 @@ class _NightScreenState extends State<NightScreen> {
           padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(children: [
             Expanded(child: Text(label, style: muted)),
-            Text(value),
+            const SizedBox(width: 12),
+            Flexible(child: Text(value, textAlign: TextAlign.end)),
           ]),
         );
 
@@ -615,10 +616,14 @@ class _LoudnessBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
+          // Two rows of two, so each time has room at a size older eyes read.
+          for (var r = 0; r < 4; r += 2)
+            Padding(
+              padding: EdgeInsets.only(top: r == 0 ? 0 : 8),
+              child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (var i = 0; i < 4; i++)
+              for (var i = r; i < r + 2; i++)
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -643,7 +648,7 @@ class _LoudnessBar extends StatelessWidget {
                   ),
                 ),
             ],
-          ),
+          )),
         ],
       ),
     );
@@ -710,15 +715,21 @@ class _ClipRow extends StatelessWidget {
                     ],
                   ),
                   if (detail.isNotEmpty) Text(detail, style: muted),
+                  // Under the details, not beside them: at this text size the
+                  // two do not fit on one line of a phone.
+                  TextButton(
+                    onPressed: () => onMark(!notSnoring),
+                    style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                        foregroundColor: notSnoring
+                            ? BS.ink
+                            : theme.colorScheme.onSurfaceVariant),
+                    child: Text(
+                        notSnoring ? 'Not snoring · undo' : 'Not snoring?'),
+                  ),
                 ],
               ),
-            ),
-            TextButton(
-              onPressed: () => onMark(!notSnoring),
-              style: TextButton.styleFrom(
-                  foregroundColor:
-                      notSnoring ? BS.ink : theme.colorScheme.onSurfaceVariant),
-              child: Text(notSnoring ? 'Not snoring · undo' : 'Not snoring?'),
             ),
           ],
         ),
@@ -775,7 +786,7 @@ class _Timeline extends StatelessWidget {
     final height = top + plotHeight + axisRow;
     final yTop = niceTop(values.fold(0.0, math.max));
     final labelStyle = (theme.textTheme.labelSmall ?? const TextStyle())
-        .copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11);
+        .copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 14);
 
     return Semantics(
       label: semantics,

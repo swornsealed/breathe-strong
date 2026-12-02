@@ -62,6 +62,22 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('[data-act=gpok]'); assert.ok(!(await text()).includes('needs a doctor'));
   ok('a sign that needs a doctor is shown on Home until he has acted on it');
 
+  // long screens fold into named sections, and text is at a size older eyes can read
+  await app.ev("go('settings')");
+  const folds = await app.page.$$eval('#view details.hfold > summary', a => a.map(e => e.textContent));
+  assert.ok(folds.includes('Where you train') && folds.includes('Your data') && folds.length >= 8);
+  assert.strictEqual(await app.page.$('#view > h2'), null);
+  assert.strictEqual(await app.page.isVisible('input[name=equip]'), false);
+  await app.page.click('details.hfold > summary:text-is("Where you train")');
+  assert.strictEqual(await app.page.isVisible('input[name=equip]'), true);
+  assert.strictEqual(await app.page.isVisible('#view > .btn'), true);                    // Save stays in view, outside the folds
+  await app.ev('render()');
+  assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent === 'Where you train').open), true);
+  ok('Settings is a short list of sections; one opens on a tap and stays open');
+  const sizes = await app.page.evaluate(() => [getComputedStyle(document.body).fontSize, ...['small', 'tiny', 't2'].map(c => { const e = document.createElement('span'); e.className = c; document.body.appendChild(e); const z = getComputedStyle(e).fontSize; e.remove(); return z; })].map(parseFloat));
+  assert.ok(sizes[0] >= 20 && sizes.slice(1).every(z => z >= 17), 'text sizes ' + sizes);
+  ok('body text is 20 px and nothing in the text styles is under 17 px');
+
   assert.deepStrictEqual(app.errors, []);
   await app.close();
 
