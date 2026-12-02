@@ -492,7 +492,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  <div class="small mut" style="margin:-6px 0 12px">${di<0?'Program starts '+fmt(S.profile.start)+'. Log your snore score each morning until then.':(Y52&&stageOf(w)?stageOf(w).n+' stage · ':'')+PH[p].n+' phase'+(weekRow(w).lite?' · lighter review week':'')}</div>${Y52&&di>=0?lvLine():''}
  ${must}
  ${rw?rkCard('missions'):''}
- <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null?'#24272C':ch>=.1?'#213530':ch>-.1?'#3a321f':'#3a261f'},#24272C 70%)" aria-label="${rw?'Avg. snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
+ <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null?'#24272C':ch>-.1?'#213530':'#3a261f'},#24272C 70%)" aria-label="${rw?'Avg. snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
   <div class="between" style="align-items:flex-end">
    <div>${tag(rw?'Avg. snore score':'Snore score',ch==null?null:stc)}<div class="cond" style="font-size:64px;line-height:1;margin-top:4px">${lastV!=null?Math.round(lastV):'–'}</div>
     <div style="font-weight:700;color:${ch==null?'var(--ink)':stc}">${word}</div><div class="small mut">${sub}</div></div>
