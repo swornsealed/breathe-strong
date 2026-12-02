@@ -43,7 +43,7 @@ class TrendCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text('${recent.round()}',
-                    style: theme.textTheme.displayLarge?.copyWith(fontSize: 60)),
+                    style: theme.textTheme.displayLarge?.copyWith(fontSize: 64)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

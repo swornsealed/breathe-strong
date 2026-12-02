@@ -35,7 +35,7 @@ class BS {
     foregroundColor: ink,
     minimumSize: const Size.fromHeight(50),
     textStyle: const TextStyle(
-        fontFamily: 'Barlow', fontWeight: FontWeight.w600, fontSize: 19),
+        fontFamily: 'Barlow', fontWeight: FontWeight.w600, fontSize: 20),
   );
 
   static const _heading = TextStyle(
@@ -75,19 +75,19 @@ class BS {
     final text = base.textTheme
         .apply(bodyColor: ink, displayColor: ink)
         .copyWith(
-          displayLarge: _heading.copyWith(fontSize: 96, height: 1),
-          headlineMedium: _heading.copyWith(fontSize: 34),
+          displayLarge: _heading.copyWith(fontSize: 64, height: 1),
+          headlineMedium: _heading.copyWith(fontSize: 30),
           headlineSmall: _heading.copyWith(fontSize: 30),
-          titleLarge: _heading.copyWith(fontSize: 26),
+          titleLarge: _heading.copyWith(fontSize: 24),
           titleMedium: base.textTheme.titleMedium
               ?.copyWith(color: ink, fontWeight: FontWeight.w600, fontSize: 20),
           bodyLarge: base.textTheme.bodyLarge?.copyWith(color: ink, fontSize: 20),
           bodyMedium:
-              base.textTheme.bodyMedium?.copyWith(color: ink, fontSize: 18.5),
+              base.textTheme.bodyMedium?.copyWith(color: ink, fontSize: 17),
           bodySmall:
               base.textTheme.bodySmall?.copyWith(color: mut, fontSize: 17),
           labelLarge: base.textTheme.labelLarge?.copyWith(fontSize: 17),
-          labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 15),
+          labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 17),
           labelSmall: base.textTheme.labelSmall?.copyWith(fontSize: 14),
         );
     return base.copyWith(
@@ -99,7 +99,7 @@ class BS {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: _heading.copyWith(fontSize: 26),
+        titleTextStyle: _heading.copyWith(fontSize: 24),
       ),
       cardTheme: CardThemeData(
         color: card,
@@ -126,7 +126,7 @@ class BS {
           side: const BorderSide(color: edge),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(
-              fontFamily: 'Barlow', fontWeight: FontWeight.w600, fontSize: 19),
+              fontFamily: 'Barlow', fontWeight: FontWeight.w600, fontSize: 20),
         ),
       ),
       textButtonTheme:
@@ -140,18 +140,18 @@ class BS {
         side: const BorderSide(color: edge),
         shape: const StadiumBorder(),
         labelStyle: const TextStyle(
-            color: ink, fontFamily: 'Barlow', fontSize: 18, fontWeight: FontWeight.w500),
+            color: ink, fontFamily: 'Barlow', fontSize: 17, fontWeight: FontWeight.w500),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: acc),
       dialogTheme: DialogThemeData(
         backgroundColor: card,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        titleTextStyle: _heading.copyWith(fontSize: 26),
+        titleTextStyle: _heading.copyWith(fontSize: 24),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: card2,
-        contentTextStyle: TextStyle(color: ink, fontFamily: 'Barlow', fontSize: 18),
+        contentTextStyle: TextStyle(color: ink, fontFamily: 'Barlow', fontSize: 17),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -173,7 +173,7 @@ class BsLabel extends StatelessWidget {
           child: Text(
             text.toUpperCase(),
             style: const TextStyle(
-                fontSize: 16,
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.7,
                 color: BS.dim),

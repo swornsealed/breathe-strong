@@ -19,12 +19,12 @@ html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:520px;margin:0 auto;padding:20px 16px 120px}
 .wrap.full{padding-bottom:40px}
-h1{font:800 clamp(32px,8.5vw,40px)/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px;text-wrap:balance}
-h2{font:700 16px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 2px 10px}
+h1{font:800 30px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px;text-wrap:balance}
+h2{font:700 17px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 2px 10px}
 .cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
-.mut{color:var(--mut)}.small{font-size:18px}.tiny{font-size:17px}
+.mut{color:var(--mut)}.small{font-size:17px}.tiny{font-size:17px}
 .card{background:var(--card);border-radius:20px;padding:16px;margin:10px 0}
-.warn{border:1px solid var(--amb);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:18px}
+.warn{border:1px solid var(--amb);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px}
 .row{display:flex;align-items:center;gap:12px}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -32,7 +32,7 @@ h2{font:700 16px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transf
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:var(--acc);color:#17181B;border:0;font:800 24px 'Barlow Condensed',sans-serif;text-transform:uppercase;width:100%;margin:10px 0;padding:0 18px}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:28px;background:transparent;color:var(--ink);border:1px solid var(--edge);font-weight:600;width:100%;margin:8px 0;padding:0 16px}
-.chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:18px}
+.chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:17px}
 .chip[aria-pressed=true]{border-color:var(--air);background:#24332F}
 .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:14px 16px;margin:8px 0;min-height:64px}
 .dot{width:28px;height:28px;border-radius:14px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center}
@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--acct);height:32px}
 input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;height:22px;flex:none}
 .check{display:flex;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}
 .check:last-child{border-bottom:0}
-.lab{font-size:16px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.lab{font-size:17px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .big{font:800 64px/1 'Barlow Condensed',sans-serif}
 .huge{font:800 88px/1 'Barlow Condensed',sans-serif}
 .bars{display:flex;align-items:flex-end;gap:6px;height:64px}
@@ -62,22 +62,22 @@ nav button{background:none;border:0;color:var(--dim);font-size:13px;font-weight:
 nav button[aria-current=page]{color:var(--acct)}
 /* ---------- rows layout: one short list of large coloured rows on every level, for older eyes and thumbs ---------- */
 .hrow{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;border-radius:22px;padding:18px;margin:12px 0;min-height:88px;color:#17181B}
-.hrow svg{flex:none}.hrow .hn{display:block;font-weight:700;font-size:24px;line-height:1.2}.hrow .hs{display:block;font-size:19px;opacity:.78}
-.hrow .hc{margin-left:auto;font-size:28px;opacity:.55}
+.hrow svg{flex:none}.hrow .hn{display:block;font-weight:700;font-size:24px;line-height:1.2}.hrow .hs{display:block;font-size:20px;opacity:.78}
+.hrow .hc{margin-left:auto;font-size:30px;opacity:.55}
 .hrow.dark{background:var(--card);color:var(--ink);min-height:76px;margin:10px 0;padding:16px 18px}.hrow.dark .hs{color:var(--mut);opacity:1}.hrow.dark .hc{color:var(--dim);opacity:1}
 .hband{margin:-20px -16px 14px;padding:14px 18px 18px;color:#17181B}
-.hband h1{margin:8px 0 2px;font-size:38px}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:19px;color:inherit}
-.hname{font:800 clamp(30px,9vw,38px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--acc);letter-spacing:.3px}
-.hfold{background:var(--card);border-radius:20px;margin:10px 0}.hfold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:0 18px;font-weight:700;font-size:22px;cursor:pointer}
+.hband h1{margin:8px 0 2px;font-size:40px}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:20px;color:inherit}
+.hname{font:800 40px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--acc);letter-spacing:.3px}
+.hfold{background:var(--card);border-radius:20px;margin:10px 0}.hfold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:0 18px;font-weight:700;font-size:24px;cursor:pointer}
 .hfold>summary::-webkit-details-marker{display:none}.hfold>summary::after{content:'+';font-size:30px;font-weight:400;color:var(--acct)}.hfold[open]>summary::after{content:'–'}
 .hfold>div{padding:0 12px 12px}.hfold .card{background:var(--card2)}
-.hbtn{min-height:68px;border-radius:34px;font-size:26px}
+.hbtn{min-height:68px;border-radius:34px;font-size:24px}
 nav.six{grid-template-columns:repeat(6,minmax(0,1fr))}nav.six button{font-size:12px}
 /* seven tabs (inside the phone app, with Missions on): a wider bar, and two shorter names so every label has room */
 nav.seven{grid-template-columns:repeat(7,minmax(0,1fr));left:6px;right:6px}nav.seven button{font-size:12px}nav.seven span[data-s]{font-size:0}nav.seven span[data-s]::after{content:attr(data-s);font-size:12px}
 .setrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
 summary{list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:' +';color:var(--acct)}details[open] summary::after{content:' −'}
-textarea{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
+textarea{width:100%;min-height:200px;font:17px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#17181B;padding:10px 16px;border-radius:20px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -498,7 +498,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const c30=rw?cDays().filter(k=>k>addD(t,-30)).length:0,wc=rw?wk.filter(cDay).length:0,miss=rw?wk.filter(k=>k<t&&k>=S.profile.start&&!cDay(k)).length:0,wm=rw?wkM(mon):null;
  const tdn=cnt(t),nxt=d?(()=>{const i=info(d.m,d.p,d.row);const L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']];const f=L.find(x=>!done[x[0]]);return f?f[1]:null})():null;
  const logged=!!S.nights[addD(t,-1)];
- const tile=(v,l)=>`<div class="card" style="margin:0;padding:14px 12px;text-align:center"><div class="cond" style="font-size:32px;line-height:1">${v}</div><div class="tiny mut" style="margin-top:4px">${l}</div></div>`;
+ const tile=(v,l)=>`<div class="card" style="margin:0;padding:14px 12px;text-align:center"><div class="cond" style="font-size:30px;line-height:1">${v}</div><div class="tiny mut" style="margin-top:4px">${l}</div></div>`;
  return`<div class="top"><span class="small mut">${fmt(t)}</span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
  <h1 style="margin-top:2px">${di<0?'Baseline time':'Week '+w+(w>TOTAL()?'':' of '+TOTAL())}</h1>
  <div class="small mut" style="margin:-6px 0 12px">${di<0?'Program starts '+fmt(S.profile.start)+'. Log your snore score each morning until then.':(Y52&&stageOf(w)?stageOf(w).n+' stage · ':'')+PH[p].n+' phase'+(weekRow(w).lite?' · lighter review week':'')}</div>${Y52&&di>=0?lvLine():''}
@@ -516,7 +516,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px">${wk.map((k,j)=>{const c=cnt(k),fut=k>t;return`<div style="text-align:center"><div class="tiny ${k===t?'':'mut'}" style="${k===t?'color:var(--acct);font-weight:700':''}">${DAYN[j][0]}</div><div style="margin:6px auto 0;width:30px;height:30px;border-radius:15px;${fut?'border:2px dashed var(--line)':c>=4||(rw&&cDay(k))?'background:var(--air)':c>0?'background:conic-gradient(var(--air) '+(c*25)+'%,var(--card2) 0)':'background:var(--card2)'}"></div></div>`}).join('')}</div>${rw?`<div class="small mut" style="margin-top:12px">${wc>=5?'Week counted: '+wc+' days.':wc+' of 5 days counted. '+(miss>2?'No reserve days left.':(2-miss)+' reserve day'+(2-miss===1?'':'s')+' in hand.')}</div>`:''}</div>`:''}
  ${di>=0?`<div class="card" style="padding:18px;background:linear-gradient(160deg,#33261F,#24272C 62%);border:1px solid #4a3328">
   ${tag('Today · '+tdn+' of 4 done','var(--acct)')}
-  <div style="font-size:22px;font-weight:700;margin:6px 0 2px">${!logged?'Start by logging last night':nxt?'Next: '+esc(nxt):'All done for today'}</div>
+  <div style="font-size:24px;font-weight:700;margin:6px 0 2px">${!logged?'Start by logging last night':nxt?'Next: '+esc(nxt):'All done for today'}</div>
   <div class="small mut" style="margin-bottom:6px">${esc(info(d.m,d.p,d.row).day)}</div>
   <button class="btn" data-act="tab" data-v="${!logged?'log':'day'}" style="margin-bottom:0">${!logged?'Log last night':'Go to today'}</button>${!logged?`<button class="btn2" data-act="tab" data-v="day" style="margin-bottom:0">See today’s sessions</button>`:''}</div>`
  :`<button class="btn" data-act="tab" data-v="log">Log last night</button>`}
@@ -583,10 +583,10 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  </button>
  ${hero?`<div class="card" style="padding:18px;background:linear-gradient(160deg,#33261F,#24272C 62%);border:1px solid #4a3328">
   ${tag(hero.tag,'var(--acct)')}
-  <h1 style="margin:6px 0 4px;font-size:34px">${esc(hero.t)}</h1>
+  <h1 style="margin:6px 0 4px;font-size:30px">${esc(hero.t)}</h1>
   <div class="small mut" style="margin-bottom:6px">${esc(hero.s)}</div>
   <button class="btn" data-act="${hero.act}" style="margin-bottom:0">${hero.btn}</button></div>`
- :`<div class="card" style="padding:18px;background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${tag('All done','var(--air)')}<h1 style="margin:6px 0 4px;font-size:34px">Day complete</h1><div class="small mut">Every session ticked off. Sleep well, and log your score in the morning.</div></div>`}
+ :`<div class="card" style="padding:18px;background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${tag('All done','var(--air)')}<h1 style="margin:6px 0 4px;font-size:30px">Day complete</h1><div class="small mut">Every session ticked off. Sleep well, and log your score in the morning.</div></div>`}
  ${muCard()}
  <div style="margin:20px 0 8px">${tag('Today · '+nd+' of '+SES.length+' done')}</div>
  <div class="card" style="padding:2px 16px">${SES.filter(x=>!hero||x.k!==hero.act).map((x,j,arr)=>`<button data-act="${x.k}" class="row" style="width:100%;background:none;border:0;${j<arr.length-1?'border-bottom:1px solid var(--line);':''}min-height:58px;padding:8px 0;text-align:left"><span class="dot${done[x.k]?' on':''}">${done[x.k]?checkSvg:''}</span><span class="grow" style="${done[x.k]?'color:var(--dim);text-decoration:line-through':''}">${esc(x.t)}</span><span class="tiny ${done[x.k]?'':'mut'}" style="${done[x.k]?'color:var(--air)':''}">${done[x.k]?'Done':x.m+' min'}</span></button>`).join('')}</div>
@@ -624,7 +624,7 @@ function daySum(k){const t=TODAY(),i=dayIdx(k),past=k<t,isT=k===t,dn0=S.done[k]|
  const L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',dn0.sing?'Singing session':'Airway routine'],['main',inf.t],['evening','Evening wind-down']];
  const rows=L.map(([key,l])=>`<div class="row" style="min-height:40px"><span class="dot${dn0[key]?' on':''}" style="width:22px;height:22px">${dn0[key]?checkSvg:''}</span><span class="grow small" style="${past&&!dn0[key]?'color:var(--dim)':''}">${esc(l)}</span>${key==='main'?`<span class="tiny mut">${inf.min} min</span>`:''}</div>`).join('');
  return`<div class="card">${head}
-  <div style="font-size:22px;font-weight:700;margin:6px 0 2px">${esc(inf.day)}</div>
+  <div style="font-size:24px;font-weight:700;margin:6px 0 2px">${esc(inf.day)}</div>
   <div class="small mut">Week ${d.w} · ${PH[d.p].n} phase${d.m.k==='w'?' · '+esc(PH[d.p].lift):''}</div>
   ${n&&num(n.snore)!=null?`<div class="small" style="margin-top:8px">Snore score that night: <b>${Math.round(n.snore)}</b></div>`:''}
   <div style="margin-top:8px">${rows}</div>
@@ -637,7 +637,7 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
  const keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
  const cells=[...Array(lead)].map(()=>'<div></div>').concat([...Array(dim)].map((_,j)=>{const k=mo+'-'+pad(j+1),i=dayIdx(k),ms=msOn(k).length,c=cnt(k),inP=i>=0&&i<TOTAL()*7,isT=k===t,isS=k===sel;
   const dot=k<=t&&inP?(c>=4?'var(--air)':c>0?'var(--amb)':'var(--edge)'):'transparent';
-  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:18px;padding:0">${j+1}
+  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:17px;padding:0">${j+1}
    ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--amb);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
  const up=msAll().filter(m=>m.d>di).slice(0,2);
  return`<div class="top"><span></span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
@@ -891,10 +891,10 @@ function routine(){const p=dayPlan(TODAY()).p,M=myMoves(p);if(!R)R={i:0,rep:1,ph
  <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
  ${ciNeckNote()}${stripView(m)}
  <h1 style="margin-top:14px">${m.n}</h1>${m.focus?'<div class="tiny" style="color:var(--air);margin-top:-6px">Your focus move: extra reps</div>':''}
- ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 14px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
+ ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 17px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 #E8B04B"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
  ${R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
- <div class="card between"><div><div class="small mut">${R.ph==='rest'?'Rest':m.rest?'Hold':'Pace'}</div><div class="big" data-tmr style="color:${R.ph==='rest'?'var(--ink)':'var(--acc)'}">${T?mmss(T.left):mmss(m.hold)}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:22px;color:var(--dim)">/ ${m.reps}</span></div></div></div>
+ <div class="card between"><div><div class="small mut">${R.ph==='rest'?'Rest':m.rest?'Hold':'Pace'}</div><div class="big" data-tmr style="color:${R.ph==='rest'?'var(--ink)':'var(--acc)'}">${T?mmss(T.left):mmss(m.hold)}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:24px;color:var(--dim)">/ ${m.reps}</span></div></div></div>
  <div class="grid2">${R.ph==='ready'?`<button class="btn" data-act="rgo">Start</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="rnext">${R.i===M.length-1?'Finish':'Next move'}</button></div>
  <p class="tiny mut" style="text-align:center">A beep marks each hold and rep. Turn your volume up.</p>`}
 
@@ -921,7 +921,7 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
   <div style="position:absolute;text-align:center">${I.ph==='rest'?`<div class="huge" data-tmr>${T?mmss(T.left):'1:00'}</div><div class="small mut">before set ${I.set+1}</div>`:`<div class="huge">${(I.set-1)*6+I.b}</div><div class="small mut">of 30 · set ${I.set} of 5</div>`}</div>
  </div>
  ${I.ph==='rest'?`<button class="btn2" data-act="imtskip">Skip rest</button>`:`<button class="btn" data-act="breath" style="min-height:72px;font-size:24px">Tap for each breath</button>`}`}
- ${has?`<div class="card between"><span class="small">Trainer level</span><span class="row"><button class="chip" data-act="lvl" data-v="-1" aria-label="Lower level">−</button><span class="cond" style="font-size:26px">${S.imtLevel}</span><button class="chip" data-act="lvl" data-v="1" aria-label="Raise level">+</button></span></div>
+ ${has?`<div class="card between"><span class="small">Trainer level</span><span class="row"><button class="chip" data-act="lvl" data-v="-1" aria-label="Lower level">−</button><span class="cond" style="font-size:24px">${S.imtLevel}</span><button class="chip" data-act="lvl" data-v="1" aria-label="Raise level">+</button></span></div>
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}`}
 
@@ -935,7 +935,7 @@ function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{})
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
  <p class="small mut" style="margin-top:0">Fluid pools in your legs during the day, then moves up to your neck when you lie down and narrows your airway. In a trial, walking twice a day for a week cut sleep apnoea events by 30%, partly by reducing this.</p>
- <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:18px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:28px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
+ <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:17px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
  <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple. Measure again on waking to see how much fluid moved overnight.</span></div></label>
  <div class="card tiny mut">Long day sitting? Compression socks worn during the day reduced overnight fluid shift in trials. Check with your GP first if you have diabetes or poor circulation.</div>
  <button class="btn" data-act="evdone">Save wind-down</button>`}
@@ -970,7 +970,7 @@ function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
  <div class="warn small">Not the same thing: “lung flutter” devices such as AirPhysio train breathing <i>out</i> with vibration (OPEP). They aren’t IMT trainers. Prices and stock change, so check before you buy.</div>`}
 
 function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Math.max(0,weekOf(t)),wk=S.weekly['w'+w]||{},rt=S.profile.path==='retest',tags=n.tags||[];
- const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:18px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
+ const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:17px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
  const tagCard=`<div class="card"><div class="lab">That night</div><div class="row" style="flex-wrap:wrap;gap:8px">${TAGS.map(g=>`<button class="chip" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}">${g}</button>`).join('')}</div>
 </div>`;
  const aside=`<div class="card small" id="aside" style="border:1px solid var(--line);background:transparent;${tags.some(g=>ASIDE.includes(g))?'':'display:none'}"><b>This night is set aside.</b> <span class="mut">Nights tagged ${ASIDE.join(', ')} stay out of your avg. snore score. They still count as logged and never cost you a day.</span></div>`;
@@ -978,24 +978,24 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See this night in detail: timeline and clips</button>`:''}
- <label for="snore" class="t1" style="font-size:18px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div></div>
+ <label for="snore" class="t1" style="font-size:17px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div></div>
  <div class="card">${sl('partner','Partner rating (how bad was it?)',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
  <div class="grid3">
   <label class="card" style="margin:0;padding:10px"><div class="lab">Resting HR</div><input id="hr" type="number" inputmode="numeric" value="${esc(n.hr??'')}"></label>
   <label class="card" style="margin:0;padding:10px"><div class="lab">Breaths/min</div><input id="br" type="number" inputmode="decimal" value="${esc(n.br??'')}"></label>
   <label class="card" style="margin:0;padding:10px"><div class="lab">Drinks</div><input id="dr" type="number" inputmode="numeric" value="${esc(n.drinks??'')}"></label>
  </div>
- <div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Last drink before bed</div><select id="dgap" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px">${DGAP.map(([k,l])=>`<option value="${k}" ${(n.dgap||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
+ <div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Last drink before bed</div><select id="dgap" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px">${DGAP.map(([k,l])=>`<option value="${k}" ${(n.dgap||'')===k?'selected':''}>${l}</option>`).join('')}</select></label>
  <label class="card" style="margin:0;padding:10px"><div class="lab">Neck on waking (cm)</div><input id="neckam" type="number" inputmode="decimal" value="${esc(n.neckAM??'')}"></label></div>
  ${(S.pm||{})[dsel]!=null?`<div class="tiny mut" style="margin:4px 2px 8px">Bedtime neck that night: ${S.pm[dsel]} cm${num(n.neckAM)!=null?' · change '+(n.neckAM-S.pm[dsel]>0?'+':'')+r1(n.neckAM-S.pm[dsel])+' cm':''}</div>`:''}
  ${(()=>{const w=WATCH[S.profile.watch];if(!w)return`<button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">Where do I find these?</span><span class="t2">Tell us your watch, or measure by hand</span></span><span class="small" style="color:var(--acct)">Set up</span></button>`;
   if(S.profile.watch==='none')return`<div class="card tiny mut">${NOWATCH}</div>`;
   return`<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Where to find these on your ${esc(w.n)}</summary><p class="small"><b>Resting HR:</b> ${esc(w.hr)}</p><p class="small"><b>Breathing rate:</b> ${esc(w.br)}</p><p class="small"><b>Blood oxygen:</b> ${esc(w.ox)}</p>${w.bd?`<p class="small"><b>Breathing disturbances:</b> ${esc(w.bd)}</p>`:''}<p class="tiny mut">Automatic sync through ${esc(w.sync)} is coming in the phone app.</p></details>`})()}
- ${S.profile.watch&&S.profile.watch!=='none'?`<div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Blood oxygen avg (%)</div><input id="ox" type="number" inputmode="decimal" value="${esc(n.ox??'')}"></label>${S.profile.watch==='apple'?`<label class="card" style="margin:0;padding:10px"><div class="lab">Breathing disturbances</div><select id="bd" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">Not shown</option><option value="no" ${n.bd==='no'?'selected':''}>Not elevated</option><option value="yes" ${n.bd==='yes'?'selected':''}>Elevated</option></select></label>`:''}</div>`:''}
+ ${S.profile.watch&&S.profile.watch!=='none'?`<div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Blood oxygen avg (%)</div><input id="ox" type="number" inputmode="decimal" value="${esc(n.ox??'')}"></label>${S.profile.watch==='apple'?`<label class="card" style="margin:0;padding:10px"><div class="lab">Breathing disturbances</div><select id="bd" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">Not shown</option><option value="no" ${n.bd==='no'?'selected':''}>Not elevated</option><option value="yes" ${n.bd==='yes'?'selected':''}>Elevated</option></select></label>`:''}</div>`:''}
  ${RWON()?'':tagCard}
  ${onCPAP()?`<div class="card"><div class="lab">CPAP last night</div><p class="tiny mut" style="margin-top:0">From myAir, DreamMapper or your machine’s screen.</p>
   <div class="grid2"><label><div class="lab">Hours used</div><input id="cph" type="number" inputmode="decimal" value="${esc(n.cpapH??'')}"></label><label><div class="lab">Events per hour (AHI)</div><input id="cpa" type="number" inputmode="decimal" value="${esc(n.ahi??'')}"></label>
-  <label><div class="lab">Mask seal</div><select id="cps" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">–</option>${['good','fair','poor'].map(x=>`<option value="${x}" ${n.seal===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label><div class="lab">Mask off (times)</div><input id="cpo" type="number" inputmode="numeric" value="${esc(n.offs??'')}"></label></div></div>`:''}
+  <label><div class="lab">Mask seal</div><select id="cps" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">–</option>${['good','fair','poor'].map(x=>`<option value="${x}" ${n.seal===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label><div class="lab">Mask off (times)</div><input id="cpo" type="number" inputmode="numeric" value="${esc(n.offs??'')}"></label></div></div>`:''}
  <button class="btn" data-act="savenight">Save night</button>
  <h2>Weekly check · week ${w||'0'}</h2>
  <div class="card">
@@ -1008,7 +1008,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
 function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.change:st.change,pts=weekly(),ks=scored(),wks=Object.keys(S.weekly).sort((a,b)=>+a.slice(1)-+b.slice(1));
  const avg=(f,from)=>{const v=Object.keys(S.nights).sort().filter(k=>from?k>=addD(TODAY(),-7):true).map(k=>num(S.nights[k][f])).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
  const firstOf=f=>{const k=Object.keys(S.nights).sort().find(k=>num(S.nights[k][f])!=null);return k?num(S.nights[k][f]):null};
- const tile=(lab,now,first,unit,better)=>{const d=now!=null&&first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:32px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:19px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
+ const tile=(lab,now,first,unit,better)=>{const d=now!=null&&first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:30px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:20px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
  return`<div class="small mut">${ks.length} night${ks.length===1?'':'s'} logged</div>${Y52?yearLinks():''}
  <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
@@ -1030,7 +1030,7 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  </div>
  ${(()=>{const b=Object.values(S.nights).filter(n=>n.bd);if(!b.length)return'';const y=b.filter(n=>n.bd==='yes').length;return`<div class="card small">Breathing disturbances elevated on <b>${y}</b> of ${b.length} logged nights.${y/b.length>=.3?' <span style="color:var(--acct)">That’s often: please talk to your GP.</span>':''}</div>`})()}
  <div class="card small">Workouts and cardio logged: <b>${Object.values(S.done).filter(d=>d.main).length}</b> · Routines: <b>${Object.values(S.done).filter(d=>d.routine).length}</b> (singing ${Object.values(S.done).filter(d=>d.sing).length}) · Breathing sessions: <b>${Object.values(S.done).filter(d=>d.imt).length}</b> · Wind-downs: <b>${Object.values(S.done).filter(d=>d.evening).length}</b></div>
- ${(()=>{const L=[];const tr=(k,f,lab,unit,lower)=>{const a=(S.checks&&S.checks[k])||[];const v=a.map(x=>typeof f==='function'?f(x.a):num(x.a[f])).filter(x=>x!=null);if(!v.length)return;const d=v.length>1?r1(v[v.length-1]-v[0]):null;L.push(`<div class="check"><span class="grow"><span class="t1" style="font-size:18px">${lab}</span><span class="t2">${v.length} check${v.length>1?'s':''}</span></span><span class="small">${r1(v[v.length-1])} ${unit}${d!=null&&d!==0?` <span style="color:${(lower?d<0:d>0)?'var(--air)':'var(--acc)'}">(${d>0?'+':''}${d})</span>`:''}</span></div>`)};
+ ${(()=>{const L=[];const tr=(k,f,lab,unit,lower)=>{const a=(S.checks&&S.checks[k])||[];const v=a.map(x=>typeof f==='function'?f(x.a):num(x.a[f])).filter(x=>x!=null);if(!v.length)return;const d=v.length>1?r1(v[v.length-1]-v[0]):null;L.push(`<div class="check"><span class="grow"><span class="t1" style="font-size:17px">${lab}</span><span class="t2">${v.length} check${v.length>1?'s':''}</span></span><span class="small">${r1(v[v.length-1])} ${unit}${d!=null&&d!==0?` <span style="color:${(lower?d<0:d>0)?'var(--air)':'var(--acc)'}">(${d>0?'+':''}${d})</span>`:''}</span></div>`)};
  tr('alert',x=>Object.values(x).reduce((s,v)=>s+(+v||0),0),'Energy score','/ 15',true);tr('tongue','secs','Tongue hold','s',false);tr('forward','secs','Tongue forward','s',false);tr('fitness','push','Push-ups','reps',false);tr('fitness','plank','Plank','s',false);tr('body','w','Weight','kg',true);tr('body','neck','Neck','cm',true);
  return L.length?`<h2>Checkpoints</h2><div class="card" style="padding:4px 14px">${L.join('')}</div>`:''})()}
  <button class="btn2" data-act="csv">Copy my nights as CSV</button>
@@ -1084,7 +1084,7 @@ const alertCard=a=>`<div class="card" style="border-left:0;box-shadow:inset 3px 
 function insights(){const T=triggers().filter(x=>Math.abs(x.d)>=.15),U=unusual(),E=effort(),A=alerts(),c=cpapStats(30),pi=posInsight();
  return`<h2>Insights</h2>
  ${A.length?A.map(alertCard).join(''):`<div class="card small">No warning signs in your recent logs.</div>`}
- ${onCPAP()&&c.n?`<div class="card"><div class="lab">CPAP, last 30 days</div><div class="grid3"><div><div class="cond" style="font-size:28px">${c.good}/${c.n}</div><div class="tiny mut">nights 4 h+</div></div><div><div class="cond" style="font-size:28px">${c.avgH!=null?r1(c.avgH):'–'} h</div><div class="tiny mut">average use</div></div><div><div class="cond" style="font-size:28px">${c.ahi!=null?r1(c.ahi):'–'}</div><div class="tiny mut">events / hr</div></div></div></div>`:''}
+ ${onCPAP()&&c.n?`<div class="card"><div class="lab">CPAP, last 30 days</div><div class="grid3"><div><div class="cond" style="font-size:30px">${c.good}/${c.n}</div><div class="tiny mut">nights 4 h+</div></div><div><div class="cond" style="font-size:30px">${c.avgH!=null?r1(c.avgH):'–'} h</div><div class="tiny mut">average use</div></div><div><div class="cond" style="font-size:30px">${c.ahi!=null?r1(c.ahi):'–'}</div><div class="tiny mut">events / hr</div></div></div></div>`:''}
  <div class="card"><div class="lab">Your triggers and what helps</div>${T.length?T.slice(0,5).map(x=>`<div class="between small" style="padding:4px 0"><span>${esc(x.g)} <span class="mut">(${x.n} nights)</span></span><b style="color:${x.d>0?'var(--acc)':'var(--air)'}">${x.d>0?'+':''}${Math.round(x.d*100)}% snoring</b></div>`).join(''):`<div class="small mut">${triggers().length?'No clear triggers yet: none of your tags changes snoring by 15% or more.':'Tag your nights in the Log. After 3 nights with and without a tag, you’ll see its effect here.'}</div>`}${pi?`<div class="small" style="margin-top:6px">${esc(pi)}</div>`:''}</div>
  ${U.length?`<div class="card"><div class="lab">Unusual nights this week</div>${U.map(u=>`<div class="small" style="padding:4px 0">${fmt(u.k)}: ${u.l} ${u.x}${u.u} <span class="mut">(your usual ${u.m})</span>${u.tags.length?' · '+esc(u.tags.join(', ')):''}</div>`).join('')}</div>`:''}
  ${E.length?`<div class="card"><div class="lab">Effort vs results</div>${E.map(e=>`<div class="between small" style="padding:3px 0"><span>Week ${e.w}</span><span>${e.s} session${e.s===1?'':'s'}</span><span>${e.v!=null?'score '+Math.round(e.v):'–'}</span></div>`).join('')}</div>`:''}`}
@@ -1100,13 +1100,13 @@ function health(){const t=TODAY(),rt=S.profile.path==='retest',H=HL(),w=Math.max
  <button class="item" data-act="go" data-v="record"><span class="grow"><span class="t1">${!H.status&&!H.treatment&&rt?'Add your diagnosis and treatment':esc(STATUS[H.status]||STATUS[''])}</span><span class="t2">${last?'Last study '+fmt(last.date)+(last.ahi!=null&&last.ahi!==''?' · AHI '+esc(last.ahi):''):'No sleep study entered'} · ${esc(TREAT[H.treatment]||TREAT[''])}</span></span><span class="small" style="color:var(--acct)">Edit</span></button>
  <h2>${rt?(Y52?'Your 12-month road':'Your 6-month road'):'Getting tested'}</h2>
  ${rt?`<p class="small mut" style="margin-top:0">${Y52?'Muscle and fitness changes take months at our age, so the program runs for a year, with a review every 13 weeks. Some people end up needing less treatment. Your doctor makes that call, with testing.':'Muscle and fitness changes take months at our age, so this runs for 24 weeks before a repeat sleep study. Some people end up needing less treatment. Your doctor makes that call.'}</p>`:''}
- <div class="card">${steps.map((s,k)=>{const cur=w>=s[0]&&(k===steps.length-1||w<steps[k+1][0]),past=k<steps.length-1&&w>=steps[k+1][0];return`<div class="row" style="align-items:flex-start;padding:8px 0"><span class="dot${past?' on':''}" style="${cur?'border-color:var(--acct);border-width:3px':''}">${past?checkSvg:''}</span><span class="grow"><span class="tiny" style="color:${cur?'var(--acc)':'var(--mut)'}">${s[1]}${cur?' · now':''}</span><span class="t1" style="font-size:18px">${s[2]}</span></span></div>`}).join('')}</div>
+ <div class="card">${steps.map((s,k)=>{const cur=w>=s[0]&&(k===steps.length-1||w<steps[k+1][0]),past=k<steps.length-1&&w>=steps[k+1][0];return`<div class="row" style="align-items:flex-start;padding:8px 0"><span class="dot${past?' on':''}" style="${cur?'border-color:var(--acct);border-width:3px':''}">${past?checkSvg:''}</span><span class="grow"><span class="tiny" style="color:${cur?'var(--acc)':'var(--mut)'}">${s[1]}${cur?' · now':''}</span><span class="t1" style="font-size:17px">${s[2]}</span></span></div>`}).join('')}</div>
  <button class="btn" data-act="go" data-v="report">${rt?'Doctor summary':'GP visit summary'}</button>
  <button class="btn2" data-act="go" data-v="record">Appointments and questions</button>
  <p class="tiny mut" style="text-align:center">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p>`}
 
-function record(){const H=HL(),sel=(id,obj,cur)=>`<select id="${id}" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px">${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>`;
- const inp=(id,ph,ty,v)=>`<input id="${id}" type="${ty||'text'}" ${ty==='number'?'inputmode="decimal"':''} placeholder="${ph}" value="${esc(v??'')}" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%">`;
+function record(){const H=HL(),sel=(id,obj,cur)=>`<select id="${id}" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px">${Object.entries(obj).map(([k,l])=>`<option value="${k}" ${cur===k?'selected':''}>${l}</option>`).join('')}</select>`;
+ const inp=(id,ph,ty,v)=>`<input id="${id}" type="${ty||'text'}" ${ty==='number'?'inputmode="decimal"':''} placeholder="${ph}" value="${esc(v??'')}" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%">`;
  return`<div class="top"><button class="icon" data-act="tab" data-v="retest" aria-label="Close">${back}</button><span class="small mut">Sleep health record</span><span style="width:44px"></span></div>
  <h1>Your record</h1>
  <div class="card"><label><div class="lab">Diagnosis</div>${sel('hstatus',STATUS,H.status)}</label>
@@ -1302,7 +1302,7 @@ function level(){const p=S.profile,rs=lvRaw('s'),rc=lvRaw('c'),rec=p.rec,w=Math.
 /* ---------- stage reviews, goals and the year view (shown only with weeks 25-52 switched on) ---------- */
 const REVIEWS=[{k:'base',n:'Baseline',w:0},{k:'w13',n:'Awaken review',w:13,a:1,b:13},{k:'w26',n:'Build review',w:26,a:14,b:26},{k:'w39',n:'Reclaim review',w:39,a:27,b:39},{k:'w52',n:'Year-end review',w:52,a:40,b:52}];
 const REVNOTE='<div class="warn small"><b>Read these numbers for what they are.</b> They are your own records and consumer-device readings. They show trends, not a diagnosis. A lower snore score, lower machine readings or feeling better do not show that sleep apnoea has improved or gone. If you use CPAP or a mouthguard, keep using it: this review never recommends changing your treatment. If your numbers have changed meaningfully, take your summary to your doctor and ask whether reassessment or repeat sleep testing is appropriate.</div>';
-const SL=(id,lab,v)=>`<div style="margin:10px 0"><div class="between"><label for="${id}" class="t1" style="font-size:18px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
+const SL=(id,lab,v)=>`<div style="margin:10px 0"><div class="between"><label for="${id}" class="t1" style="font-size:17px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
 const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function span(a,b){const s0=addD(S.profile.start,(a-1)*7),s1=addD(S.profile.start,b*7-1),t=TODAY(),end=s1<t?s1:t;
  const ks=Object.keys(S.nights).filter(k=>k>=s0&&k<=s1).sort(),val=f=>ks.map(k=>num(S.nights[k][f])).filter(v=>v!=null);
@@ -1328,7 +1328,7 @@ function reviewCard(){const due=reviewDue(),out=[];
 function goals(){const g=S.goals;return`<div class="top"><button class="icon" data-act="review" data-v="${V.back||'base'}" aria-label="Back">${back}</button><span class="small mut">Your goals</span><span style="width:44px"></span></div>
  <h1>What do you want back?</h1>
  <p class="mut">Up to three things, in your own words. For example: climb the stairs at work without stopping, walk the dog for an hour, stay awake through a film.</p>
- ${[0,1,2].map(i=>`<label class="card"><div class="lab">Goal ${i+1}${i?' (optional)':''}</div><input id="g${i}" type="text" maxlength="80" value="${esc(g[i]?g[i].t:'')}" style="font:inherit;font-size:19px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%"></label>`).join('')}
+ ${[0,1,2].map(i=>`<label class="card"><div class="lab">Goal ${i+1}${i?' (optional)':''}</div><input id="g${i}" type="text" maxlength="80" value="${esc(g[i]?g[i].t:'')}" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%"></label>`).join('')}
  <button class="btn" data-act="goalsave">Save goals</button>
  <p class="tiny mut">These are yours. You rate them yourself at each review. There is no pass or fail.</p>`}
 function review(){const r=REVIEWS.find(x=>x.k===V.k)||REVIEWS[0],was=S.reviews[r.k],i=REVIEWS.indexOf(r),prev=REVIEWS.slice(0,i).reverse().map(x=>S.reviews[x.k]).find(Boolean)||null;
@@ -1421,7 +1421,7 @@ function rkCard(to){const t=TODAY(),n=cTotal(),r=rankOf(n),hold=rwHold(),c=hold?
  const line=hold?'On hold after 14 days without a counted day. Five counted days in one week bring it back.':cDay(t)?'Today is counted. '+need+' more day'+(need===1?'':'s')+' to the next bar.':need===1?'Count today to earn your next bar: airway routine and breathing session.':need+' counted days to the next bar.';
  return`<button data-act="${to==='missions'?'tab':'go'}" data-v="${to}" class="card" style="display:block;width:100%;text-align:left;border:0" aria-label="Your rank: ${name}, ${r.bars} of 5 bars${hold?', on hold':''}. Open ${to==='missions'?'Missions':'the rank ladder'}">
   <div class="between">${rwTag('Your rank'+(hold?' · on hold':''))}<span class="tiny" style="color:${c};font-weight:700">${ROWS&&!r.full?'Step '+(r.bars+1)+' of 5':r.bars+' of 5 bars'}</span></div>
-  <div class="row" style="margin:10px 0 12px">${ROWS?emblem(46).replace(/<span aria-hidden="true" style="font:800[^]*?<\/span>(?=<\/span>$)/,''):''}<span class="cond" aria-hidden="true" style="${ROWS?'display:none;':''}flex:none;width:48px;height:48px;border:2px solid ${c};border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;color:${c}">${r.full&&r.stars?'★':r.i+1}</span>
+  <div class="row" style="margin:10px 0 12px">${ROWS?emblem(46).replace(/<span aria-hidden="true" style="font:800[^]*?<\/span>(?=<\/span>$)/,''):''}<span class="cond" aria-hidden="true" style="flex:none;width:48px;height:48px;border:2px solid ${c};border-radius:12px;display:${ROWS?'none':'flex'};align-items:center;justify-content:center;font-size:30px;color:${c}">${r.full&&r.stars?'★':r.i+1}</span>
    <span class="grow"><span class="cond" style="font-size:30px;line-height:1;text-transform:uppercase;color:${c}">${name}${ROWS&&!r.full?' '+(r.bars+1):''}</span><span class="tiny mut">${sub}</span></span></div>
   <div class="seg">${[0,1,2,3,4].map(j=>`<div style="flex:1;${j<r.bars?'background:'+c:'background:transparent;border:2px solid '+(j===r.bars?c:'var(--edge)')}"></div>`).join('')}</div>
   <div class="small mut" style="margin-top:10px">${n} day${n===1?'':'s'} counted. ${line}</div></button>`}
@@ -1448,7 +1448,7 @@ function rankScr(){const n=cTotal(),r=rankOf(n),hold=rwHold();
  <p class="tiny mut" style="margin:6px 2px">30 bars over ${RKALL} counted days: about one stage at five days a week.</p>
  <h2>Prestige</h2>
  <div class="card"><div class="small">After Diamond, every further ${RKALL} counted days earns a star. That is about one stage, and the stars keep coming for as long as you train.</div>
-  ${r.full?`<div class="row" style="margin-top:12px"><span aria-hidden="true" style="color:var(--amb);font-size:22px">${r.stars?'★'.repeat(Math.min(r.stars,12)):'☆'}</span><span class="small"><b>${r.stars} star${r.stars===1?'':'s'}</b> <span class="mut">· next in ${RKALL-(n-RKALL)%RKALL} counted days</span></span></div>`:''}</div>
+  ${r.full?`<div class="row" style="margin-top:12px"><span aria-hidden="true" style="color:var(--amb);font-size:24px">${r.stars?'★'.repeat(Math.min(r.stars,12)):'☆'}</span><span class="small"><b>${r.stars} star${r.stars===1?'':'s'}</b> <span class="mut">· next in ${RKALL-(n-RKALL)%RKALL} counted days</span></span></div>`:''}</div>
  <h2>The rules</h2>
  <div class="card small"><ul style="margin:0;padding-left:20px"><li style="margin:6px 0">A day counts when your airway routine and your breathing session are both done.</li><li style="margin:6px 0">A breathing session held by your health check is excused.</li><li style="margin:6px 0">Bars, ranks and stars are never taken away.</li><li style="margin:6px 0">After 14 days with no counted day your rank goes on hold. Five counted days in one week bring it back.</li><li style="margin:6px 0">Rank never changes your training level or your plan.</li></ul></div>
  <p class="tiny mut" style="margin:6px 2px">A rank is a training record. It is not a health measure.</p>`}
@@ -1459,7 +1459,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
  const sess=ds.reduce((a,k)=>a+['imt','routine','main','evening'].filter(z=>(S.done[k]||{})[z]).length,0);
  const sn=ds.filter(k=>S.nights[k]&&num(S.nights[k].snore)!=null),as=sn.filter(isAside).length;
  const pr=ds.map(k=>S.nights[k]?num(S.nights[k].partner):null).filter(v=>v!=null),pa=pr.length?r1(pr.reduce((a,b)=>a+b,0)/pr.length):null;
- const bonus=R.wk[mon]||0,row=(a,b,v,c)=>`<div class="check"><span class="grow"><span class="t1">${a}</span><span class="t2">${b}</span></span><span class="cond" style="font-size:26px;white-space:nowrap${c?';color:'+c:''}">${v}</span></div>`;
+ const bonus=R.wk[mon]||0,row=(a,b,v,c)=>`<div class="check"><span class="grow"><span class="t1">${a}</span><span class="t2">${b}</span></span><span class="cond" style="font-size:24px;white-space:nowrap${c?';color:'+c:''}">${v}</span></div>`;
  const mk=[[10,'10% below'],[20,'20% below'],[33,'33% target']];
  return`${head}<h1>Week ${Math.max(1,weekOf(mon))} summary</h1>
  ${onCPAP()?CPAPNOTE:''}
@@ -1534,7 +1534,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
  return`${head}<div class="small mut">Your choice</div><h1>${P?'Your rankings entry':'Post to the world rankings?'}</h1>
  ${onCPAP()?CPAPNOTE:''}
  <div class="card"><div class="lab">Exactly what others will see</div>
-  <div class="between" style="margin-top:8px"><span><span class="t1" id="pvwho" style="display:block">${esc(d.i||'··')} · ${esc(rkPlace(d.c,d.t))}</span><span class="cond" style="font-size:22px;text-transform:uppercase;color:${e.p?'var(--amb)':RANKS[e.r][1]}">${rkLabel(e)}</span></span>
+  <div class="between" style="margin-top:8px"><span><span class="t1" id="pvwho" style="display:block">${esc(d.i||'··')} · ${esc(rkPlace(d.c,d.t))}</span><span class="cond" style="font-size:24px;text-transform:uppercase;color:${e.p?'var(--amb)':RANKS[e.r][1]}">${rkLabel(e)}</span></span>
    <span style="text-align:right"><span class="cond" style="display:block;font-size:40px;line-height:1">${e.s}</span><span class="tiny mut">Score</span></span></div>
   <p class="tiny mut" style="margin:10px 0 0">Your rank and Score come straight from the app. They can’t be typed in or changed here.</p></div>
  <div class="card">
@@ -1736,7 +1736,7 @@ function rkStep(){const r=rankOf(cTotal());return{i:r.i,step:Math.min(5,r.bars+1
 function rkStepName(){const k=rkStep();return k.name+' '+k.step+(k.stars?' · '+k.stars+' star'+(k.stars===1?'':'s'):'')}
 function emblem(size){if(!RWON())return'';const k=rkStep(),[c1,c2]=RKMETAL[k.i],h=Math.round(size*76/60),id='rk'+k.i+size;
  const stars=k.stars?(k.stars<=3?[...Array(k.stars)].map((_,j)=>`<path transform="translate(${30-6*k.stars+12*j},-10) scale(.5)" d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="${c1}"/>`).join(''):`<text x="30" y="-1" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="11" fill="${c1}">★ ${k.stars}</text>`):'';
- return`<span role="img" aria-label="Your rank: ${rkStepName()}${k.hold?', on hold':''}" style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;${k.hold?'opacity:.5':''}"><svg width="${size}" height="${h}" viewBox="0 -10 60 76" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>${stars}<path d="M30 3 L54 12 V32 C54 47 44 58 30 63 C16 58 6 47 6 32 V12 Z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M30 9 L49 16 V32 C49 44 41 53 30 57 C19 53 11 44 11 32 V16 Z" fill="none" stroke="rgba(23,24,27,.35)" stroke-width="1.5"/><text x="30" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="36" fill="#17181B">${k.step}</text></svg><span aria-hidden="true" style="font:800 ${Math.max(12,Math.round(size/4.6))}px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;color:${c1}">${k.hold?'On hold':k.name+' '+k.step}</span></span>`}
+ return`<span role="img" aria-label="Your rank: ${rkStepName()}${k.hold?', on hold':''}" style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;${k.hold?'opacity:.5':''}"><svg width="${size}" height="${h}" viewBox="0 -10 60 76" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>${stars}<path d="M30 3 L54 12 V32 C54 47 44 58 30 63 C16 58 6 47 6 32 V12 Z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M30 9 L49 16 V32 C49 44 41 53 30 57 C19 53 11 44 11 32 V16 Z" fill="none" stroke="rgba(23,24,27,.35)" stroke-width="1.5"/><text x="30" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="36" fill="#17181B">${k.step}</text></svg><span aria-hidden="true" style="font:800 17px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;color:${c1}">${k.hold?'On hold':k.name+' '+k.step}</span></span>`}
 /* the one line of status each Home row carries */
 function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.done[t]||{},y=S.nights[addD(t,-1)],last=y?num(y.snore):null;
  const keys=['imt','routine','main','evening'],tdn=keys.filter(k=>done[k]).length;let nxt=null;
