@@ -78,7 +78,8 @@ nav button[aria-current=page]{color:var(--acct)}
 .hmain{display:flex;flex-direction:column;flex:1 0 auto;max-height:660px;margin:6px 0}
 .hmain>.hrow{flex:1 1 auto;max-height:150px;margin:6px 0}
 .hdlink{display:block;margin:2px auto 0;min-height:44px;padding:0 12px;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.hdisc{margin:auto 0 0;padding-top:16px;text-align:center;line-height:1.35}
+/* the one deliberate exception to the 20 px minimum: fine print, like other apps' footers */
+.tiny.hdisc{margin:auto 0 0;padding-top:16px;text-align:center;font-size:15px;line-height:1.4}
 .hname.haslogo{font-size:clamp(26px,calc((100vw - 102px) / 7.8),40px)}
 .hname{font:800 40px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--acc);letter-spacing:.3px}
 .hfold{background:var(--card);border-radius:20px;margin:10px 0}.hfold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:0 18px;font-weight:700;font-size:24px;cursor:pointer}
@@ -1923,7 +1924,7 @@ function hubHome(){const h=hubInfo();
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
  ${muCard()}${Y52?levelCards()+reviewCard():''}
- <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong doesn’t diagnose sleep apnoea or replace your doctor or treatment.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
+ <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong doesn’t diagnose sleep apnoea or replace your doctor. Keep using your current treatment until your doctor changes it.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP();
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
