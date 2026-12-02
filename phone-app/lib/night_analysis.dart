@@ -442,13 +442,25 @@ class _NightScreenState extends State<NightScreen> {
                             'and restarted loudly',
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text(
-                    'Steady snoring, then ten seconds or more with no sound '
-                    'at all, then a sound much louder than the snoring '
-                    'before it. A phone cannot tell whether breathing '
-                    'stopped.'
-                    '${report.pauses.any((p) => p.clip != null) ? ' Listen: a gasp, snort or choking sound after the silence is worth mentioning to your GP.' : ' If someone has heard you gasp or choke in your sleep, or you wake unrefreshed, mention it to your GP.'}',
-                    style: muted),
+                for (final line in [
+                  'Snoring, then 10 seconds or more of silence, then a much '
+                      'louder sound.',
+                  'A phone cannot tell whether breathing stopped.',
+                  report.pauses.any((p) => p.clip != null)
+                      ? 'Listen. If you hear a gasp or choke, tell your GP.'
+                      : 'Been heard gasping or choking in your sleep? Tell '
+                          'your GP.',
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('•  ', style: muted),
+                        Expanded(child: Text(line, style: muted)),
+                      ],
+                    ),
+                  ),
                 for (final p in report.pauses)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -480,9 +492,9 @@ class _NightScreenState extends State<NightScreen> {
                               Text(_clock(p.restartElapsed),
                                   style: theme.textTheme.titleMedium),
                               Text(
-                                  'Silent for ${p.seconds - 1} s, then '
+                                  'Silent ${p.seconds - 1} s, then '
                                   '${(p.restartDb - p.usualDb).round()} dB '
-                                  'louder than the snoring before',
+                                  'louder',
                                   style: muted),
                             ],
                           ),

@@ -90,11 +90,12 @@ listed apart from the snoring clips and are not part of the "20 clips".
 The card appears only when the count is above zero. It lists each moment with its time, the length of the silence
 and how much louder the restart was, with a play button where a recording exists, and always reads:
 
-> Steady snoring, then silence, then a sound much louder than the snoring before it. A phone cannot tell whether
-> breathing stopped. Listen: a gasp, snort or choking sound after the silence is worth mentioning to your GP.
+> - Snoring, then 10 seconds or more of silence, then a much louder sound.
+> - A phone cannot tell whether breathing stopped.
+> - Listen. If you hear a gasp or choke, tell your GP.
 
-(Nights recorded before the recordings were kept end instead with: "If someone has heard you gasp or choke in your
-sleep, or you wake unrefreshed, mention it to your GP.")
+(Nights recorded before the recordings were kept end instead with: "Been heard gasping or choking in your sleep?
+Tell your GP.")
 
 What the numbers rest on. Sleep laboratories score an apnoea when airflow falls by 90% or more for at least 10
 seconds (AASM Scoring Manual); measured events average about 20 to 25 seconds and run from 10 seconds to over a

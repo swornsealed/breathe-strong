@@ -80,7 +80,7 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('A phone cannot tell whether breathing'),
         findsOneWidget);
-    expect(find.textContaining('dB louder than the snoring before'),
+    expect(find.textContaining('dB louder'),
         findsOneWidget);
     expect(find.text('Your quiet room'), findsNothing); // folded away
     expect(find.text('In your Breathe Strong log'), findsOneWidget);
