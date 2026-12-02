@@ -70,6 +70,8 @@ nav button[aria-current=page]{color:var(--acct)}
 .hrow .hc{margin-left:auto;font-size:30px;opacity:.55}
 .hrow.dark{background:var(--card);color:var(--ink);min-height:76px;margin:10px 0;padding:16px 18px}.hrow.dark .hs{color:var(--mut);opacity:1}.hrow.dark .hc{color:var(--dim);opacity:1}
 .hband{margin:-20px -16px 14px;padding:14px 18px 18px;color:#17181B}
+/* Train uses the brand orange; its second line is less faded so dark text keeps 4.5:1 contrast */
+.hrow.h-train .hs{opacity:.92}.hband.h-train>div{opacity:.92!important}
 .hband h1{margin:8px 0 2px;font-size:40px}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:20px;color:inherit}
 .hlogo{width:.9em;height:.9em;vertical-align:-.1em;margin-right:.22em}
 /* logo + name stay on one line next to the rank shield on narrow phones */
@@ -1846,14 +1848,14 @@ function maintWeek(){const t=TODAY(),mon=monOf(t),w=Math.max(1,weekOf(t)),mini=S
    Home is the app name, the rank emblem and four large rows; each row opens a short list of large rows. No tab bar.
    On by default. localStorage 'bs-rows' = '0' brings back the tab layout (kept for testing and as a fallback). */
 let ROWS=true;try{ROWS=localStorage.getItem('bs-rows')!=='0'}catch(e){}
-const HCOL={sleep:'#7FB7A4',train:'#FF7A45',prog:'#F2F0EC',me:'#B9B6B0'};
+const HCOL={sleep:'#7FB7A4',train:'#FF5A1F',prog:'#F2F0EC',me:'#B9B6B0'};
 const HICO={sleep:'<path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/>',train:'<path d="M3 9 V15 M7 6 V18 M17 6 V18 M21 9 V15 M7 12 H17"/>',prog:'<path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/>'};
 const hico=k=>`<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO[k]}</svg>`;
 /* which list each tab-era screen now sits under: [screen to go back to, its name] */
 const HPAR={plan:['day','Train'],log:['hsleep','Sleep'],progress:['hprog','Progress'],retest:['hme','Me']};
-const hrow=(k,name,sub,act,v)=>`<button class="hrow" style="background:${HCOL[k]}" data-act="${act}"${v?` data-v="${v}"`:''}>${hico(k)}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`;
+const hrow=(k,name,sub,act,v)=>`<button class="hrow h-${k}" style="background:${HCOL[k]}" data-act="${act}"${v?` data-v="${v}"`:''}>${hico(k)}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`;
 const hlink=(name,sub,act,v)=>`<button class="hrow dark" data-act="${act}"${v?` data-v="${v}"`:''}><span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`;
-const hband=(k,title,sub,to,toName)=>`<div class="hband" style="background:${HCOL[k]}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
+const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}" style="background:${HCOL[k]}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
 /* The rank emblem: a shield in the rank's metal. The number is the step inside the rank, 1 to 5: a man starts at
    Iron 1 and reaches Iron 2 with his first bar. Prestige stars sit above the Diamond shield. */
 const RKMETAL=[['#C9CED6','#6F757D'],['#E0A777','#8A5A36'],['#E6E9EE','#9097A0'],['#F1C96A','#A8782A'],['#F4F2ED','#A9A6A0'],['#B5E6F5','#4F9DB8']];
