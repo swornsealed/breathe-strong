@@ -1,0 +1,421 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:record/record.dart';
+
+import 'dart:convert';
+
+import '../analysis/clip_pool.dart';
+import '../analysis/night_analyzer.dart';
+import '../storage/night_store.dart';
+
+class StartFailure implements Exception {
+  StartFailure(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
+
+/// Owns one night: microphone stream, background keep-alive, analysis and
+/// the files on disk. Audio only ever passes through the analyzer's rolling
+/// ten-second buffer; nothing but the CSV and the short clips is written.
+class NightRecorder extends ChangeNotifier {
+  NightRecorder({this.config = const AnalyzerConfig()});
+
+  final AnalyzerConfig config;
+
+  bool get isRunning => _analyzer != null;
+  NightAnalyzer? get analyzer => _analyzer;
+  DateTime? get startedAt => _startedAt;
+  bool get micInterrupted => _micInterrupted;
+  int get interruptions => _interruptions;
+  Directory? get nightDir => _dir;
+
+  static const _watchdogPeriod = Duration(seconds: 5);
+  static const _stallAfter = Duration(seconds: 6);
+  static const _restartAfter = Duration(seconds: 20);
+
+  AudioRecorder? _recorder;
+  StreamSubscription<Uint8List>? _audioSub;
+  StreamSubscription<RecordState>? _stateSub;
+  NightAnalyzer? _analyzer;
+  RandomAccessFile? _csv;
+  ClipPool _pool = ClipPool(const AnalyzerConfig().maxClips);
+  ({int runId, String file, int startMs})? _runClip;
+  Directory? _dir;
+  DateTime? _startedAt;
+  Timer? _watchdog;
+  DateTime _lastAudioAt = DateTime.now();
+  DateTime? _stallSince;
+  bool _micInterrupted = false;
+  bool _recovering = false;
+  int _interruptions = 0;
+  int _silentRun = 0;
+  int _ticks = 0;
+  RecordState _state = RecordState.stop;
+
+  static void initForegroundService() {
+    FlutterForegroundTask.init(
+      androidNotificationOptions: AndroidNotificationOptions(
+        channelId: 'night_recording',
+        channelName: 'Night recording',
+        channelDescription: 'Shown while a night is being recorded.',
+        onlyAlertOnce: true,
+      ),
+      iosNotificationOptions:
+          const IOSNotificationOptions(showNotification: false),
+      foregroundTaskOptions: ForegroundTaskOptions(
+        eventAction: ForegroundTaskEventAction.nothing(),
+        allowWakeLock: true,
+        allowAutoRestart: false,
+        stopWithTask: true,
+      ),
+    );
+  }
+
+  RecordConfig get _recordConfig => RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: config.sampleRate,
+        numChannels: 1,
+        // Level measurements need the raw microphone signal.
+        autoGain: false,
+        echoCancel: false,
+        noiseSuppress: false,
+        androidConfig: const AndroidRecordConfig(
+          audioSource: AndroidAudioSource.unprocessed,
+          manageBluetooth: false,
+        ),
+        iosConfig: const IosRecordConfig(categoryOptions: []),
+        // Android mutes the mic during a call and un-mutes it afterwards, so
+        // the stream is left alone there (taking audio focus would let any
+        // notification sound pause the night). iOS stops the session, so the
+        // plugin is asked to pause and resume it.
+        audioInterruption: Platform.isIOS
+            ? AudioInterruptionMode.pauseResume
+            : AudioInterruptionMode.none,
+        audioRouteChange: AudioRouteChangeMode.follow,
+      );
+
+  Future<void> start() async {
+    if (isRunning) return;
+    final recorder = AudioRecorder();
+    if (!await recorder.hasPermission()) {
+      await recorder.dispose();
+      throw StartFailure('Microphone permission is needed to record the '
+          'night. Allow it in the system settings for this app.');
+    }
+
+    if (Platform.isAndroid) {
+      // The notification is how Android shows that the mic is in use; the
+      // service still runs if the user declines it.
+      await FlutterForegroundTask.requestNotificationPermission();
+      final result = await FlutterForegroundTask.startService(
+        serviceTypes: [ForegroundServiceTypes.microphone],
+        notificationTitle: 'Breathe Strong Recorder',
+        notificationText: 'Recording the night',
+      );
+      if (result is ServiceRequestFailure &&
+          !await FlutterForegroundTask.isRunningService) {
+        await recorder.dispose();
+        throw StartFailure(
+            'Could not start background recording: ${result.error}');
+      }
+    }
+
+    final started = DateTime.now();
+    try {
+      _dir = await NightStore.createNightDir(started);
+      _csv = File('${_dir!.path}/night.csv').openSync(mode: FileMode.write)
+        ..writeStringSync('${SecondRow.csvHeader}\n');
+      _startedAt = started;
+      _interruptions = 0;
+      _micInterrupted = false;
+      _silentRun = 0;
+      _pool = ClipPool(config.maxClips);
+      _pauseClips.clear();
+      _runClip = null;
+      _analyzer = NightAnalyzer(
+        startMs: started.millisecondsSinceEpoch,
+        config: config,
+        onRow: _onRow,
+        onClip: _onClip,
+        onRun: _onRun,
+        onPauseClip: _onPauseClip,
+      );
+      _recorder = recorder;
+      _stateSub = recorder.onStateChanged().listen((s) => _state = s);
+      await _openStream();
+    } catch (e) {
+      await _teardown();
+      throw StartFailure('Could not start the microphone: $e');
+    }
+
+    _writeSummary(inProgress: true);
+    _watchdog = Timer.periodic(_watchdogPeriod, (_) => _tick());
+    notifyListeners();
+  }
+
+  Future<void> _openStream() async {
+    await _audioSub?.cancel();
+    final stream = await _recorder!.startStream(_recordConfig);
+    _lastAudioAt = DateTime.now();
+    _audioSub = stream.listen(
+      _onAudio,
+      onError: (Object e) => debugPrint('audio stream error: $e'),
+      cancelOnError: false,
+    );
+  }
+
+  void _onAudio(Uint8List bytes) {
+    final now = DateTime.now();
+    _lastAudioAt = now;
+    _stallSince = null;
+    _analyzer?.addPcm16(bytes, now.millisecondsSinceEpoch);
+  }
+
+  void _onRow(SecondRow row) {
+    _csv?.writeStringSync('${row.toCsv()}\n');
+    // Push each line to disk so a dead battery loses seconds, not the night.
+    _csv?.flushSync();
+  }
+
+  /// The clip of the run of snoring in progress. A louder snore later in
+  /// the same run replaces it.
+  void _onClip(AudioClip clip) {
+    final dir = _dir;
+    if (dir == null) return;
+    final t = DateTime.fromMillisecondsSinceEpoch(clip.startMs);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final name = 'clip_r${clip.runId.toString().padLeft(3, '0')}_'
+        '${two(t.hour)}${two(t.minute)}${two(t.second)}.wav';
+    try {
+      final old = _runClip;
+      if (old != null) _deleteClip(old.file);
+      _runClip = null;
+      NightStore.writeWav(
+          File('${dir.path}/$name'), clip.samples, config.sampleRate);
+      _runClip = (runId: clip.runId, file: name, startMs: clip.startMs);
+    } catch (e) {
+      debugPrint('clip write failed: $e');
+    }
+  }
+
+  /// The end of a silence in the snoring, and the sound that broke it. The
+  /// [maxPauseClips] with the loudest such sounds are kept.
+  static const maxPauseClips = 10;
+  final List<({String file, double margin})> _pauseClips = [];
+
+  void _onPauseClip(AudioClip clip) {
+    final dir = _dir;
+    if (dir == null) return;
+    final t = DateTime.fromMillisecondsSinceEpoch(clip.startMs);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final name = 'gasp_${two(t.hour)}${two(t.minute)}${two(t.second)}.wav';
+    try {
+      NightStore.writeWav(
+          File('${dir.path}/$name'), clip.samples, config.sampleRate);
+      _pauseClips.add((file: name, margin: clip.peakDb));
+      if (_pauseClips.length > maxPauseClips) {
+        _pauseClips.sort((a, b) => b.margin.compareTo(a.margin));
+        _deleteClip(_pauseClips.removeLast().file);
+      }
+    } catch (e) {
+      debugPrint('pause clip write failed: $e');
+    }
+  }
+
+  /// A run of snoring has ended: its clip either earns one of the places
+  /// (the loudest and the longest runs of the night) or is deleted.
+  void _onRun(SnoreRun run) {
+    final clip = _runClip;
+    if (clip == null || clip.runId != run.id) return;
+    _runClip = null;
+    final dropped = _pool.add(ClipEntry(
+      file: clip.file,
+      startMs: clip.startMs,
+      peakDb: run.peakDb,
+      runSeconds: run.seconds,
+      snores: run.snores,
+    ));
+    for (final d in dropped) {
+      _deleteClip(d.file);
+    }
+    _analyzer?.stats.clips = _pool.entries.length;
+    _writeClipIndex();
+  }
+
+  void _deleteClip(String name) {
+    final dir = _dir;
+    if (dir == null) return;
+    try {
+      final f = File('${dir.path}/$name');
+      if (f.existsSync()) f.deleteSync();
+    } catch (e) {
+      debugPrint('clip delete failed: $e');
+    }
+  }
+
+  /// clips.json: what each kept clip is, for the app and for export.
+  void _writeClipIndex() {
+    final dir = _dir;
+    if (dir == null) return;
+    try {
+      final tmp = File('${dir.path}/clips.json.tmp');
+      tmp.writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert({'clips': _pool.toJson()}),
+          flush: true);
+      tmp.renameSync('${dir.path}/clips.json');
+    } catch (e) {
+      debugPrint('clip index write failed: $e');
+    }
+  }
+
+  /// Runs every few seconds: notices a stalled or muted microphone, tries to
+  /// get it back, and keeps the on-disk summary fresh.
+  Future<void> _tick() async {
+    final analyzer = _analyzer;
+    if (analyzer == null) return;
+    _ticks++;
+
+    final now = DateTime.now();
+    final stalled = now.difference(_lastAudioAt) > _stallAfter;
+    final silenced = analyzer.stats.silencedSeconds > _silentRun;
+    _silentRun = analyzer.stats.silencedSeconds;
+
+    final interrupted = stalled || silenced;
+    if (interrupted && !_micInterrupted) _interruptions++;
+    if (interrupted != _micInterrupted) {
+      _micInterrupted = interrupted;
+      _updateNotification();
+    }
+
+    if (stalled && !_recovering) {
+      _stallSince ??= now;
+      _recovering = true;
+      try {
+        if (_state == RecordState.pause &&
+            now.difference(_stallSince!) < _restartAfter) {
+          await _recorder?.resume();
+        } else {
+          // Covers a stream that ended, a resume that did not take, and a
+          // call that iOS never reported as finished.
+          try {
+            await _recorder?.stop();
+          } catch (_) {}
+          await _openStream();
+        }
+      } catch (e) {
+        // Still held by the phone call or another app; try again next tick.
+        debugPrint('mic recovery failed: $e');
+      } finally {
+        _recovering = false;
+      }
+    }
+
+    if (_ticks % 12 == 0) {
+      _writeSummary(inProgress: true);
+      _updateNotification();
+    }
+    notifyListeners();
+  }
+
+  void _updateNotification() {
+    if (!Platform.isAndroid) return;
+    final stats = _analyzer?.stats;
+    if (stats == null) return;
+    FlutterForegroundTask.updateService(
+      notificationText: _micInterrupted
+          ? 'Microphone in use elsewhere - waiting to resume'
+          : 'Recording the night - ${stats.snoreEvents} snores flagged',
+    );
+  }
+
+  void _writeSummary({required bool inProgress}) {
+    final dir = _dir;
+    final analyzer = _analyzer;
+    if (dir == null || analyzer == null) return;
+    try {
+      NightStore.writeSummary(dir, {
+        'app': 'Breathe Strong Recorder',
+        'rules_version': 'v1',
+        'platform': Platform.operatingSystem,
+        'started': _startedAt?.toIso8601String(),
+        'ended': inProgress ? null : DateTime.now().toIso8601String(),
+        'in_progress': inProgress,
+        'noise_floor_dbfs': analyzer.noiseFloorDbFs == null
+            ? null
+            : double.parse(analyzer.noiseFloorDbFs!.toStringAsFixed(1)),
+        'mic_interruptions': _interruptions,
+        'rules': {
+          'threshold_db_above_floor': config.thresholdDb,
+          'event_seconds': [config.minEventSeconds, config.maxEventSeconds],
+          'spacing_seconds': [
+            config.minSpacingSeconds,
+            config.maxSpacingSeconds
+          ],
+          'min_events_in_run': config.minEventsInRun,
+          'noise_floor_check_seconds': config.calibrationSeconds,
+          'settle_seconds': config.settleSeconds,
+          'low_freq_cutoff_hz': config.lowFreqCutoffHz,
+          'sample_rate': config.sampleRate,
+        },
+        'stats': analyzer.stats.toJson(),
+      });
+    } catch (e) {
+      debugPrint('summary write failed: $e');
+    }
+  }
+
+  /// Ends the night and returns it, ready for the morning screen.
+  Future<Night?> stop() async {
+    if (!isRunning) return null;
+    _watchdog?.cancel();
+    _watchdog = null;
+    await _audioSub?.cancel();
+    _audioSub = null;
+    try {
+      await _recorder?.stop();
+    } catch (_) {}
+    _analyzer?.finish();
+    // A clip whose run never got to finish (the mic dropped out) is not kept.
+    final orphan = _runClip;
+    if (orphan != null) _deleteClip(orphan.file);
+    _runClip = null;
+    _writeSummary(inProgress: false);
+    final dir = _dir;
+    await _teardown();
+    notifyListeners();
+    if (dir == null) return null;
+    // The finished night is scored from its own per-second data, the same
+    // way any night is read back later.
+    final night = NightStore.load(dir);
+    if (night != null) NightStore.upgrade(night);
+    return night;
+  }
+
+  Future<void> _teardown() async {
+    _watchdog?.cancel();
+    _watchdog = null;
+    await _audioSub?.cancel();
+    _audioSub = null;
+    await _stateSub?.cancel();
+    _stateSub = null;
+    try {
+      await _recorder?.dispose();
+    } catch (_) {}
+    _recorder = null;
+    try {
+      _csv?.closeSync();
+    } catch (_) {}
+    _csv = null;
+    _analyzer = null;
+    _dir = null;
+    _startedAt = null;
+    _micInterrupted = false;
+    if (Platform.isAndroid) {
+      await FlutterForegroundTask.stopService();
+    }
+  }
+}

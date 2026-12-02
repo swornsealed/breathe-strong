@@ -17,6 +17,7 @@ function appHtml() {
 }
 
 // opts.rawState: exact string to place in saved data (for upgrade tests). opts.year52:false gives the original 24-week behaviour.
+// opts.rows:true gives the rows layout (the default in the app); without it tests run on the tab layout they were written for.
 async function open(profile, checks, opts) {
   opts = opts || {};
   const html = appHtml();
@@ -27,7 +28,7 @@ async function open(profile, checks, opts) {
   await ctx.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort()); // no network: fonts, sign-in
   const state = { v: 1, at: 1, health: null, nights: {}, done: {}, sessions: [], weekly: {}, imtLevel: 4, imtEasy: 0,
     checks: checks || {}, profile: Object.assign({ start: START, scoreSrc: 'snorelab', path: 'snorer', equip: 'gym', imt: 'yes', quickFlag: null, gpOk: false }, profile || {}) };
-  await ctx.addInitScript(([st, raw, y52, now]) => {
+  await ctx.addInitScript(([st, raw, y52, now, rows]) => {
     const D = Date; window.__bsNow = now;
     class F extends D { constructor(...a) { a.length ? super(...a) : super(window.__bsNow); } static now() { return window.__bsNow; } }
     window.Date = F;
@@ -36,9 +37,10 @@ async function open(profile, checks, opts) {
         localStorage.setItem('bs-local', '1');
         if (raw !== '') localStorage.setItem('bs-state', raw == null ? JSON.stringify(st) : raw);
         if (y52 === false) localStorage.setItem('bs-year52', '0'); // original 24-week behaviour
+        if (!rows) localStorage.setItem('bs-rows', '0');           // the tab layout, unless a test asks for the rows layout
       }
     } catch (e) {}
-  }, [state, opts.rawState === undefined ? null : opts.rawState, opts.year52 === false ? false : true, new Date(2026, 0, 5, 12).getTime() + (opts.day || 0) * 864e5]);
+  }, [state, opts.rawState === undefined ? null : opts.rawState, opts.year52 === false ? false : true, new Date(2026, 0, 5, 12).getTime() + (opts.day || 0) * 864e5, opts.rows === true]);
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:' + server.address().port + '/');

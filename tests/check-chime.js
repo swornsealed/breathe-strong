@@ -12,7 +12,7 @@ const tick = (app, ms) => app.page.evaluate(n => { window.__bsNow += n; }, ms).t
 (async () => {
   const app = await open({ level: { s: 'S', c: 'S' } }); await app.ev(SPY);
   await app.ev("W=null;go('workout',{x:'A'})");
-  assert.ok((await app.page.innerText('#view')).includes('one chime when the rest ends'));
+  assert.ok((await app.page.innerText('#view')).includes('One chime ends each rest'));
   await app.page.click('[data-act=rest][data-v="90"]');
   let r = await app.ev('({n:REST.nodes.length,at:REST.at-ac.currentTime,end:REST.end-Date.now(),state:ac.state,calls:__ch.length})');
   assert.strictEqual(r.n, 3); assert.strictEqual(r.state, 'running'); assert.strictEqual(r.calls, 1); near(r.at, 90, 1, 'audio-clock time'); assert.strictEqual(r.end, 90000);
