@@ -1064,7 +1064,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See this night in detail: timeline and clips</button>`:''}
- <label for="snore" class="t1" style="font-size:20px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div></div>
+ <label for="snore" class="t1" style="font-size:20px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div>${recNight(n.src?n:{src:S.profile.scoreSrc})?`<p class="tiny mut" style="margin:8px 0 0">${n.snore!=null&&n.snore!==''&&num(n.snore)!=null?'<b>'+sband(num(n.snore))[1]+'.</b> ':''}Scores run from 0 to 100. ${SWHY} ${SKEY}.</p>`:''}</div>
  <div class="card">${sl('partner','Partner rating (how bad was it?)',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
  <div class="grid3">
   <label class="card" style="margin:0;padding:10px"><div class="lab">Resting HR</div><input id="hr" type="number" inputmode="numeric" value="${esc(n.hr??'')}"></label>
@@ -1098,7 +1098,7 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
  return`<div class="small mut">${ks.length} night${ks.length===1?'':'s'} logged</div>${Y52?yearLinks():''}
  <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
- <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])}. Scores from different apps aren’t mixed, because they measure differently.</p>
+ <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])}. Scores from different apps aren’t mixed, because they measure differently.${(S.profile.scoreSrc||'snorelab')==='app'?' '+SWHY+' '+SKEY+'.':''}</p>
  ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
  <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · clean nights':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
  ${rw?rwProgress():''}
@@ -1870,7 +1870,7 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
  if(di>=0){const d=dayPlan(t),i=info(d.m,d.p,d.row),L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']],f=L.find(x=>!done[x[0]]);nxt=f?f[1]:null}
  const st=stats(),rs=RWON()&&di>=0?rstats():null,ch=rs?rs.change:st.change;
  return{t,di,w,last,logged:!!y,tdn,nxt,
-  sleep:last!=null?'Last night: '+Math.round(last):y?'Last night is logged':'Log last night',
+  sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':'Log last night',
   train:di<0?'Starts '+fmt(S.profile.start):nxt?'Next: '+nxt:'All done for today',
   prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Up '+Math.round(-ch*100)+'% on baseline'}}
 function hubMust(){const P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[],urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
@@ -1927,8 +1927,22 @@ function hubHome(){const h=hubInfo();
  <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
  ${muCard()}${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong is a fitness program, not a medical service. Always follow your doctor’s advice, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
-function hubSleep(){const h=hubInfo(),app=INAPP();
+/* Breathe Strong recorder score: 100 = very loud snoring every minute of the night, so real nights sit low on
+   the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (under professional
+   review, item A2). Only for recorder nights: SnoreLab's score is on its own scale. */
+const SBANDS=[[5,'Quiet night','quiet','#7FB7A4'],[15,'Light snoring','light','#E8B04B'],[30,'Moderate snoring','moderate','#FF7A45'],[Infinity,'Heavy snoring','heavy','#FF5A1F']];
+const sband=v=>SBANDS.find(b=>v<b[0]);
+const SWHY='100 would mean very loud snoring all night, so most snorers score well under 50.';
+const SKEY='Quiet under 5 · Light 5–14 · Moderate 15–29 · Heavy 30+';
+const recNight=n=>!!n&&(n.src||(S.profile&&S.profile.scoreSrc)||'snorelab')==='app';
+function scoreBar(v){const pos=Math.min(Math.max(v,0),50)/50*100,b=sband(v);
+ return`<div style="position:relative;margin:16px 0 6px" aria-hidden="true"><div style="display:flex;height:12px;border-radius:6px;overflow:hidden">${SBANDS.map((x,i)=>{const lo=i?SBANDS[i-1][0]:0,hi=Math.min(x[0],50);return`<span style="flex:${hi-lo};background:${x[3]};opacity:${x===b?1:.4}"></span>`}).join('')}</div><span style="position:absolute;left:calc(${pos}% - 2px);top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink)"></span></div><div class="between tiny mut"><span>0</span><span>50+</span></div>`}
+function scoreCard(v){const b=sband(v);
+ return`<div class="card"><div class="lab">Last night’s score</div><div class="row" style="align-items:baseline;gap:12px"><span class="cond" style="font-size:44px;line-height:1">${Math.round(v)}</span><span class="t1" style="font-size:22px;color:${b[3]}">${b[1]}</span></div>${scoreBar(v)}
+ <p class="small" style="margin:10px 0 4px">${SWHY}</p><p class="tiny mut" style="margin:0">${SKEY}</p></div>`}
+function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
  return`${hband('sleep','Sleep',esc(h.sleep))}
+ ${h.last!=null&&recNight(yn)?scoreCard(h.last):''}
  ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
  ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
  ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
