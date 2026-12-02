@@ -20,11 +20,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Barlow,system
 .wrap{max-width:520px;margin:0 auto;padding:20px 16px 120px}
 .wrap.full{padding-bottom:40px}
 h1{font:800 30px/1.05 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:6px 0 12px;text-wrap:balance}
-h2{font:700 17px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 2px 10px}
+h2{font:700 20px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);margin:26px 2px 10px}
 .cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
-.mut{color:var(--mut)}.small{font-size:17px}.tiny{font-size:17px}
+.mut{color:var(--mut)}.small{font-size:20px}.tiny{font-size:20px}
 .card{background:var(--card);border-radius:20px;padding:16px;margin:10px 0}
-.warn{border:1px solid var(--amb);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:17px}
+.warn{border:1px solid var(--amb);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:20px}
 .row{display:flex;align-items:center;gap:12px}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -32,13 +32,13 @@ h2{font:700 17px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transf
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:var(--acc);color:#17181B;border:0;font:800 24px 'Barlow Condensed',sans-serif;text-transform:uppercase;width:100%;margin:10px 0;padding:0 18px}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:28px;background:transparent;color:var(--ink);border:1px solid var(--edge);font-weight:600;width:100%;margin:8px 0;padding:0 16px}
-.chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:17px}
+.chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:20px}
 .chip[aria-pressed=true]{border-color:var(--air);background:#24332F}
 .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:14px 16px;margin:8px 0;min-height:64px}
 .dot{width:28px;height:28px;border-radius:14px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center}
 .dot.on{background:var(--air);border-color:var(--air)}
 .grow{flex:1;display:flex;flex-direction:column}
-.t1{font-weight:600}.t2{font-size:17px;color:var(--mut)}
+.t1{font-weight:600}.t2{font-size:20px;color:var(--mut)}
 label{display:block}
 input[type=number],input[type=date]{font:inherit;font-size:20px;background:#1B1D21;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:54px;padding:0 10px;width:100%}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
@@ -46,7 +46,7 @@ input[type=range]{width:100%;accent-color:var(--acct);height:32px}
 input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;height:22px;flex:none}
 .check{display:flex;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}
 .check:last-child{border-bottom:0}
-.lab{font-size:17px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.lab{font-size:20px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
 .big{font:800 64px/1 'Barlow Condensed',sans-serif}
 .huge{font:800 88px/1 'Barlow Condensed',sans-serif}
 .bars{display:flex;align-items:flex-end;gap:6px;height:64px}
@@ -77,7 +77,7 @@ nav.six{grid-template-columns:repeat(6,minmax(0,1fr))}nav.six button{font-size:1
 nav.seven{grid-template-columns:repeat(7,minmax(0,1fr));left:6px;right:6px}nav.seven button{font-size:12px}nav.seven span[data-s]{font-size:0}nav.seven span[data-s]::after{content:attr(data-s);font-size:12px}
 .setrow{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
 summary{list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:' +';color:var(--acct)}details[open] summary::after{content:' −'}
-textarea{width:100%;min-height:200px;font:17px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
+textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#17181B;padding:10px 16px;border-radius:20px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -636,13 +636,13 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
  const keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
  const cells=[...Array(lead)].map(()=>'<div></div>').concat([...Array(dim)].map((_,j)=>{const k=mo+'-'+pad(j+1),i=dayIdx(k),ms=msOn(k).length,c=cnt(k),inP=i>=0&&i<TOTAL()*7,isT=k===t,isS=k===sel;
   const dot=k<=t&&inP?(c>=4?'var(--air)':c>0?'var(--amb)':'var(--edge)'):'transparent';
-  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:17px;padding:0">${j+1}
+  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:20px;padding:0">${j+1}
    ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--amb);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
  const up=msAll().filter(m=>m.d>di).slice(0,2);
  return`<div class="top"><span></span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
  <h1>Your plan</h1>
  ${Y52?`<div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--acc)':w>g.b?'background:var(--air)':''}"></div>`).join('')}</div>
-  <div class="seg" style="margin-top:2px">${STAGES.map(g=>`<button data-act="stage" data-v="${g.k}" style="flex:1;min-height:48px;background:none;border:0;padding:6px 0;text-align:left;font-size:17px;line-height:1.3;color:${w>=g.a&&w<=g.b?'var(--acct)':'var(--mut)'};font-weight:${w>=g.a&&w<=g.b?600:400}">${g.n}<br>wk ${g.a}–${g.b}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:2px">${STAGES.map(g=>`<button data-act="stage" data-v="${g.k}" style="flex:1;min-height:48px;background:none;border:0;padding:6px 0;text-align:left;font-size:20px;line-height:1.3;color:${w>=g.a&&w<=g.b?'var(--acct)':'var(--mut)'};font-weight:${w>=g.a&&w<=g.b?600:400}">${g.n}<br>wk ${g.a}–${g.b}</button>`).join('')}</div>
   <p class="tiny mut" style="margin:0">${PH[p].n} phase${weekRow(w).lite?' · lighter review week':''}. Tap a stage to see its weeks.</p>`:`<div class="seg">${segs.map(s=>`<div style="flex:${s[3]};${s[0]===p?'background:var(--acc)':('FBSR'.indexOf(s[0])<('FBSR'.indexOf(p)<0?4:'FBSR'.indexOf(p))?'background:var(--air)':'')}"></div>`).join('')}</div>
  <div class="seg tiny mut" style="margin-top:6px">${segs.map(s=>`<div style="flex:${s[3]};height:auto;background:none;${s[0]===p?'color:var(--acct);font-weight:600':''}">${s[1]}<br>${s[2]}</div>`).join('')}</div>`}
  <h2>Calendar</h2>
@@ -890,7 +890,7 @@ function routine(){const p=dayPlan(TODAY()).p,M=myMoves(p);if(!R)R={i:0,rep:1,ph
  <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
  ${ciNeckNote()}${stripView(m)}
  <h1 style="margin-top:14px">${m.n}</h1>${m.focus?'<div class="tiny" style="color:var(--air);margin-top:-6px">Your focus move: extra reps</div>':''}
- ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 17px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
+ ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 20px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 #E8B04B"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
  ${R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
  <div class="card between"><div><div class="small mut">${R.ph==='rest'?'Rest':m.rest?'Hold':'Pace'}</div><div class="big" data-tmr style="color:${R.ph==='rest'?'var(--ink)':'var(--acc)'}">${T?mmss(T.left):mmss(m.hold)}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:24px;color:var(--dim)">/ ${m.reps}</span></div></div></div>
@@ -934,7 +934,7 @@ function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{})
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
  <p class="small mut" style="margin-top:0">Fluid pools in your legs by day, then moves to your neck when you lie down and narrows your airway. These steps reduce it.</p>
- <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:17px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
+ <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:20px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
  <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple.</span></div></label>
  <div class="card tiny mut">Long day sitting? Compression socks can help. Check with your GP first if you have diabetes or poor circulation.</div>
  <button class="btn" data-act="evdone">Save wind-down</button>`}
@@ -969,7 +969,7 @@ function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
  <div class="warn small">Not the same thing: “lung flutter” devices such as AirPhysio train breathing <i>out</i> with vibration (OPEP). They aren’t IMT trainers. Prices and stock change, so check before you buy.</div>`}
 
 function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Math.max(0,weekOf(t)),wk=S.weekly['w'+w]||{},rt=S.profile.path==='retest',tags=n.tags||[];
- const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:17px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
+ const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:20px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
  const tagCard=`<div class="card"><div class="lab">That night</div><div class="row" style="flex-wrap:wrap;gap:8px">${TAGS.map(g=>`<button class="chip" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}">${g}</button>`).join('')}</div>
 </div>`;
  const aside=`<div class="card small" id="aside" style="border:1px solid var(--line);background:transparent;${tags.some(g=>ASIDE.includes(g))?'':'display:none'}"><b>This night is set aside.</b> <span class="mut">Nights tagged ${ASIDE.join(', ')} stay out of your avg. snore score. They still count as logged and never cost you a day.</span></div>`;
@@ -977,7 +977,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See this night in detail: timeline and clips</button>`:''}
- <label for="snore" class="t1" style="font-size:17px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div></div>
+ <label for="snore" class="t1" style="font-size:20px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div></div>
  <div class="card">${sl('partner','Partner rating (how bad was it?)',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
  <div class="grid3">
   <label class="card" style="margin:0;padding:10px"><div class="lab">Resting HR</div><input id="hr" type="number" inputmode="numeric" value="${esc(n.hr??'')}"></label>
@@ -1029,20 +1029,20 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  </div>
  ${(()=>{const b=Object.values(S.nights).filter(n=>n.bd);if(!b.length)return'';const y=b.filter(n=>n.bd==='yes').length;return`<div class="card small">Breathing disturbances elevated on <b>${y}</b> of ${b.length} logged nights.${y/b.length>=.3?' <span style="color:var(--acct)">That’s often: please talk to your GP.</span>':''}</div>`})()}
  <div class="card small">Workouts and cardio logged: <b>${Object.values(S.done).filter(d=>d.main).length}</b> · Routines: <b>${Object.values(S.done).filter(d=>d.routine).length}</b> (singing ${Object.values(S.done).filter(d=>d.sing).length}) · Breathing sessions: <b>${Object.values(S.done).filter(d=>d.imt).length}</b> · Wind-downs: <b>${Object.values(S.done).filter(d=>d.evening).length}</b></div>
- ${(()=>{const L=[];const tr=(k,f,lab,unit,lower)=>{const a=(S.checks&&S.checks[k])||[];const v=a.map(x=>typeof f==='function'?f(x.a):num(x.a[f])).filter(x=>x!=null);if(!v.length)return;const d=v.length>1?r1(v[v.length-1]-v[0]):null;L.push(`<div class="check"><span class="grow"><span class="t1" style="font-size:17px">${lab}</span><span class="t2">${v.length} check${v.length>1?'s':''}</span></span><span class="small">${r1(v[v.length-1])} ${unit}${d!=null&&d!==0?` <span style="color:${(lower?d<0:d>0)?'var(--air)':'var(--acc)'}">(${d>0?'+':''}${d})</span>`:''}</span></div>`)};
+ ${(()=>{const L=[];const tr=(k,f,lab,unit,lower)=>{const a=(S.checks&&S.checks[k])||[];const v=a.map(x=>typeof f==='function'?f(x.a):num(x.a[f])).filter(x=>x!=null);if(!v.length)return;const d=v.length>1?r1(v[v.length-1]-v[0]):null;L.push(`<div class="check"><span class="grow"><span class="t1" style="font-size:20px">${lab}</span><span class="t2">${v.length} check${v.length>1?'s':''}</span></span><span class="small">${r1(v[v.length-1])} ${unit}${d!=null&&d!==0?` <span style="color:${(lower?d<0:d>0)?'var(--air)':'var(--acc)'}">(${d>0?'+':''}${d})</span>`:''}</span></div>`)};
  tr('alert',x=>Object.values(x).reduce((s,v)=>s+(+v||0),0),'Energy score','/ 15',true);tr('tongue','secs','Tongue hold','s',false);tr('forward','secs','Tongue forward','s',false);tr('fitness','push','Push-ups','reps',false);tr('fitness','plank','Plank','s',false);tr('body','w','Weight','kg',true);tr('body','neck','Neck','cm',true);
  return L.length?`<h2>Checkpoints</h2><div class="card" style="padding:4px 14px">${L.join('')}</div>`:''})()}
  <button class="btn2" data-act="csv">Copy my nights as CSV</button>
  <textarea id="copytext" readonly aria-label="CSV of your nights">${esc(csv())}</textarea>`}
 function csv(){return'date,source,snore_score,partner,tiredness,drinks,resting_hr,breaths_per_min,blood_oxygen,breathing_disturbances,cpap_hours,cpap_events_per_hr,mask_seal,mask_off,last_drink_gap,neck_bed,neck_wake,evening_winddown,tags'+(Y52?',sleep_quality':'')+'\n'+Object.keys(S.nights).sort().map(k=>{const n=S.nights[k];return[k,n.src||'snorelab',n.snore??'',n.partner??'',n.tired??'',n.drinks??'',n.hr??'',n.br??'',n.ox??'',n.bd??'',n.cpapH??'',n.ahi??'',n.seal??'',n.offs??'',n.dgap??'',(S.pm||{})[k]??'',n.neckAM??'',S.done[k]&&S.done[k].evening?1:'','"'+(n.tags||[]).join('; ')+'"'].concat(Y52?[n.sleepQ??'']:[]).join(',')}).join('\n')}
 function drawChart(){const s=$('#chart');if(!s)return;const pts=weekly(RWON()),st=stats(),W=s.clientWidth,H=s.clientHeight;
- if(!pts.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#B9B6B0" text-anchor="middle" font-size="14">Your weekly scores will appear here</text>`;return}
+ if(!pts.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#B9B6B0" text-anchor="middle" font-size="20">Your weekly scores will appear here</text>`;return}
  const mx=Math.max(...pts.map(p=>p.v),st.base||0)*1.18||10,x=i=>pts.length===1?W/2:28+i*(W-56)/(pts.length-1),y=v=>H-30-(v/mx)*(H-56);let h='';
- if(st.base){const yb=y(st.base),yt=y(st.base*2/3);h+=`<line x1="10" x2="${W-10}" y1="${yb}" y2="${yb}" stroke="#5A5E66" stroke-dasharray="4 5"/><text x="${W-10}" y="${yb-6}" fill="#B9B6B0" font-size="12" text-anchor="end">baseline ${Math.round(st.base)}</text><line x1="10" x2="${W-10}" y1="${yt}" y2="${yt}" stroke="#FF5A1F" stroke-dasharray="4 5"/><text x="${W-10}" y="${yt+16}" fill="#FF5A1F" font-size="12" text-anchor="end">target −33%</text>`}
+ if(st.base){const yb=y(st.base),yt=y(st.base*2/3);h+=`<line x1="10" x2="${W-10}" y1="${yb}" y2="${yb}" stroke="#5A5E66" stroke-dasharray="4 5"/><text x="${W-10}" y="${yb-6}" fill="#B9B6B0" font-size="20" text-anchor="end">baseline ${Math.round(st.base)}</text><line x1="10" x2="${W-10}" y1="${yt}" y2="${yt}" stroke="#FF5A1F" stroke-dasharray="4 5"/><text x="${W-10}" y="${yt+22}" fill="#FF5A1F" font-size="20" text-anchor="end">target −33%</text>`}
  h+=`<polyline points="${pts.map((p,i)=>x(i)+','+y(p.v)).join(' ')}" fill="none" stroke="#7FB7A4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
- const step=Math.ceil(pts.length/(W<400?5:8));
- pts.forEach((p,i)=>{h+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===pts.length-1?6:4}" fill="#7FB7A4"/>`;if(i%step===0||i===pts.length-1)h+=`<text x="${x(i)}" y="${H-8}" fill="#B9B6B0" font-size="12" text-anchor="middle">${p.label}</text>`});
- const L=pts[pts.length-1],up=st.base&&L.v<st.base*5/6;/* near the target line the number sits above the point, so it does not run into the target label */h+=`<text x="${x(pts.length-1)-12}" y="${y(L.v)+(up?-12:24)}" fill="#F2F0EC" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="20" text-anchor="end">${Math.round(L.v)}</text>`;
+ const step=Math.ceil(pts.length/(W<400?4:8));
+ pts.forEach((p,i)=>{h+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="${i===pts.length-1?6:4}" fill="#7FB7A4"/>`;if(i%step===0||i===pts.length-1)h+=`<text x="${x(i)}" y="${H-8}" fill="#B9B6B0" font-size="20" text-anchor="middle">${p.label}</text>`});
+ const L=pts[pts.length-1],up=st.base&&L.v<st.base*5/6;/* near the target line the number sits above the point, so it does not run into the target label */h+=`<text x="${x(pts.length-1)-12}" y="${y(L.v)+(up?-12:28)}" fill="#F2F0EC" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" text-anchor="end">${Math.round(L.v)}</text>`;
  s.innerHTML=h}
 
 /* ---------- Phase 1: health record, CPAP, insights, alerts, doctor summary ---------- */
@@ -1099,7 +1099,7 @@ function health(){const t=TODAY(),rt=S.profile.path==='retest',H=HL(),w=Math.max
  <button class="item" data-act="go" data-v="record"><span class="grow"><span class="t1">${!H.status&&!H.treatment&&rt?'Add your diagnosis and treatment':esc(STATUS[H.status]||STATUS[''])}</span><span class="t2">${last?'Last study '+fmt(last.date)+(last.ahi!=null&&last.ahi!==''?' · AHI '+esc(last.ahi):''):'No sleep study entered'} · ${esc(TREAT[H.treatment]||TREAT[''])}</span></span><span class="small" style="color:var(--acct)">Edit</span></button>
  <h2>${rt?(Y52?'Your 12-month road':'Your 6-month road'):'Getting tested'}</h2>
  ${rt?`<p class="small mut" style="margin-top:0">${Y52?'Muscle and fitness changes take months at our age, so the program runs for a year, with a review every 13 weeks. Some people end up needing less treatment. Your doctor makes that call, with testing.':'Muscle and fitness changes take months at our age, so this runs for 24 weeks before a repeat sleep study. Some people end up needing less treatment. Your doctor makes that call.'}</p>`:''}
- <div class="card">${steps.map((s,k)=>{const cur=w>=s[0]&&(k===steps.length-1||w<steps[k+1][0]),past=k<steps.length-1&&w>=steps[k+1][0];return`<div class="row" style="align-items:flex-start;padding:8px 0"><span class="dot${past?' on':''}" style="${cur?'border-color:var(--acct);border-width:3px':''}">${past?checkSvg:''}</span><span class="grow"><span class="tiny" style="color:${cur?'var(--acc)':'var(--mut)'}">${s[1]}${cur?' · now':''}</span><span class="t1" style="font-size:17px">${s[2]}</span></span></div>`}).join('')}</div>
+ <div class="card">${steps.map((s,k)=>{const cur=w>=s[0]&&(k===steps.length-1||w<steps[k+1][0]),past=k<steps.length-1&&w>=steps[k+1][0];return`<div class="row" style="align-items:flex-start;padding:8px 0"><span class="dot${past?' on':''}" style="${cur?'border-color:var(--acct);border-width:3px':''}">${past?checkSvg:''}</span><span class="grow"><span class="tiny" style="color:${cur?'var(--acc)':'var(--mut)'}">${s[1]}${cur?' · now':''}</span><span class="t1" style="font-size:20px">${s[2]}</span></span></div>`}).join('')}</div>
  <button class="btn" data-act="go" data-v="report">${rt?'Doctor summary':'GP visit summary'}</button>
  <button class="btn2" data-act="go" data-v="record">Appointments and questions</button>
  <p class="tiny mut" style="text-align:center">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p>`}
@@ -1301,7 +1301,7 @@ function level(){const p=S.profile,rs=lvRaw('s'),rc=lvRaw('c'),rec=p.rec,w=Math.
 /* ---------- stage reviews, goals and the year view (shown only with weeks 25-52 switched on) ---------- */
 const REVIEWS=[{k:'base',n:'Baseline',w:0},{k:'w13',n:'Awaken review',w:13,a:1,b:13},{k:'w26',n:'Build review',w:26,a:14,b:26},{k:'w39',n:'Reclaim review',w:39,a:27,b:39},{k:'w52',n:'Year-end review',w:52,a:40,b:52}];
 const REVNOTE='<div class="warn small"><b>Read these numbers for what they are.</b> They are your own records and consumer-device readings. They show trends, not a diagnosis. A lower snore score, lower machine readings or feeling better do not show that sleep apnoea has improved or gone. If you use CPAP or a mouthguard, keep using it: this review never recommends changing your treatment. If your numbers have changed meaningfully, take your summary to your doctor and ask whether reassessment or repeat sleep testing is appropriate.</div>';
-const SL=(id,lab,v)=>`<div style="margin:10px 0"><div class="between"><label for="${id}" class="t1" style="font-size:17px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
+const SL=(id,lab,v)=>`<div style="margin:10px 0"><div class="between"><label for="${id}" class="t1" style="font-size:20px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
 const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function span(a,b){const s0=addD(S.profile.start,(a-1)*7),s1=addD(S.profile.start,b*7-1),t=TODAY(),end=s1<t?s1:t;
  const ks=Object.keys(S.nights).filter(k=>k>=s0&&k<=s1).sort(),val=f=>ks.map(k=>num(S.nights[k][f])).filter(v=>v!=null);
@@ -1478,7 +1478,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
   ${row('Score',((m.c+bonus)*10)+' added by this week’s counted days',sc.total)}
   ${row('Missions',bonus?'Bonus counted day earned':'Clear all three for a bonus counted day',m.got+' of 3')}
  </div>
- ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of clean nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:17px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
+ ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of clean nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
  <button class="btn2" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'GP visit summary'}</button>
  ${REVNOTE}`}
 /* What Progress adds when rewards are on: clean and set-aside figures for the last 14 nights, and the marks. Shown only once a mark is reached. */
@@ -1486,7 +1486,7 @@ function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% be
  return`<div class="grid2"><div class="card" style="margin:0"><div class="tiny mut">Last 14 nights · ${rs.clean} clean</div><div class="cond" style="font-size:40px;line-height:1.1">${rs.v!=null?Math.round(rs.v):'–'}</div>${rs.v==null?'<div class="tiny mut">Needs 5 clean nights</div>':''}</div>
   <div class="card" style="margin:0"><div class="tiny mut">${rs.aside} set aside</div><div class="cond" style="font-size:40px;line-height:1.1;color:var(--mut)">${rs.av!=null?Math.round(rs.av):'–'}</div></div></div>
  <p class="tiny mut" style="margin:8px 2px">Nights tagged ${ASIDE.join(', ')} are set aside from your avg. snore score. They stay in your log and your triggers.</p>
- ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of clean nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:17px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
+ ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of clean nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.</p>`:''}`}
 
 /* ---------- missed sessions: do one on a later day ---------- */

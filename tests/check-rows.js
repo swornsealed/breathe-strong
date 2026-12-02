@@ -78,12 +78,12 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent === 'Where you train').open), true);
   ok('Settings is a short list of sections; one opens on a tap and stays open');
   const sizes = await app.page.evaluate(() => [getComputedStyle(document.body).fontSize, ...['small', 'tiny', 't2'].map(c => { const e = document.createElement('span'); e.className = c; document.body.appendChild(e); const z = getComputedStyle(e).fontSize; e.remove(); return z; })].map(parseFloat));
-  assert.ok(sizes[0] >= 20 && sizes.slice(1).every(z => z >= 17), 'text sizes ' + sizes);
-  ok('body text is 20 px and nothing in the text styles is under 17 px');
+  assert.ok(sizes.every(z => z >= 20), 'text sizes ' + sizes);
+  ok('no text style is under 20 px');
   // one short scale of sizes, so the screens look of a piece (the old tab bar and the calendar star marker are outside it)
   const used = await app.page.evaluate(() => { const src = document.documentElement.outerHTML.split('\n').filter(l => !l.startsWith('nav')).join('\n'); return [...new Set([...src.matchAll(/font(?:-size)?:[^;"'}]*?(\d+(?:\.\d+)?)px/g)].map(m => +m[1]))].sort((a, b) => a - b); });
-  assert.deepStrictEqual(used.filter(z => z > 11), [17, 20, 24, 30, 40, 64, 88], 'sizes in use: ' + used);
-  ok('the program uses seven text sizes: 17, 20, 24, 30, 40, 64 and 88');
+  assert.deepStrictEqual(used.filter(z => z > 11), [20, 24, 30, 40, 64, 88], 'sizes in use: ' + used);
+  ok('the program uses six text sizes: 20, 24, 30, 40, 64 and 88');
 
   assert.deepStrictEqual(app.errors, []);
   await app.close();
