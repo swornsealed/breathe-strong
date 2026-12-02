@@ -443,9 +443,10 @@ class _NightScreenState extends State<NightScreen> {
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                    'Steady snoring, then silence, then a sound much louder '
-                    'than the snoring before it. A phone cannot tell whether '
-                    'breathing stopped.'
+                    'Steady snoring, then ten seconds or more with no sound '
+                    'at all, then a sound much louder than the snoring '
+                    'before it. A phone cannot tell whether breathing '
+                    'stopped.'
                     '${report.pauses.any((p) => p.clip != null) ? ' Listen: a gasp, snort or choking sound after the silence is worth mentioning to your GP.' : ' If someone has heard you gasp or choke in your sleep, or you wake unrefreshed, mention it to your GP.'}',
                     style: muted),
                 for (final p in report.pauses)

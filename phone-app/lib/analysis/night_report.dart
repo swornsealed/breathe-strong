@@ -333,7 +333,8 @@ class NightReport {
           quiet: q,
           snoreSecs: before,
           snorePeaks: [for (final x in before) peak[x]],
-          restartDb: restart);
+          restartDb: restart,
+          quietPeaks: peak.sublist(a + 1, t));
       if (usual != null) {
         out.add(Pause(a, t - a, usualDb: usual, restartDb: restart));
       }

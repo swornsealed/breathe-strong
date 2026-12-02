@@ -603,7 +603,10 @@ class NightAnalyzer {
           quiet: _restartQuiet,
           snoreSecs: before,
           snorePeaks: [for (final x in before) _peakHist[x % _histSecs]],
-          restartDb: restart.toDouble());
+          restartDb: restart.toDouble(),
+          quietPeaks: [
+            for (var x = a + 1; x < onset; x++) _peakHist[x % _histSecs]
+          ]);
       if (usual != null && _pauseCountdown == null) {
         _pauseMargin = restart - usual;
         // One second has already passed since the sound.

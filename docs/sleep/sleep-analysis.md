@@ -78,6 +78,8 @@ A moment is counted when all of these hold:
 - steady snoring beforehand: at least four snores in the previous minute;
 - then silence: 10 to 90 seconds with nothing reaching the snore threshold, and at least 2.5 of the sleeper's own
   breaths (the usual gap between his snores), so slow regular snoring is not mistaken for a silence;
+- nothing heard in that silence: no more than one second (after the first two) reaches 3 dB above the room. Soft,
+  regular sounds there mean breathing went on without the snore, and the moment is not counted;
 - then a sound, a snore or not, at least 6 dB louder than the usual snore before the silence;
 - no hole in the recording during the silence.
 
@@ -93,6 +95,15 @@ and how much louder the restart was, with a play button where a recording exists
 
 (Nights recorded before the recordings were kept end instead with: "If someone has heard you gasp or choke in your
 sleep, or you wake unrefreshed, mention it to your GP.")
+
+What the numbers rest on. Sleep laboratories score an apnoea when airflow falls by 90% or more for at least 10
+seconds (AASM Scoring Manual); measured events average about 20 to 25 seconds and run from 10 seconds to over a
+minute (MESA cohort: mean 23.9 s; a 511-patient clinic cohort: mean 25 s, interquartile range about 20 to 30 s).
+The 10 to 90 second window follows from that. A microphone measures none of this: it hears sound, not airflow or
+oxygen, and quiet breathing is silent to it. Published acoustic studies treat silence and loud gasps as signals
+and report moderate accuracy at best. On the recorded night of 1 December 2026 the rule gives 2 moments (04:04
+and 04:10, with 15 and 18 silent seconds); three other gaps were dropped because soft sounds continued through
+them.
 
 It is never part of the score, never called an apnoea or an event count per hour, and never used to suggest
 changing treatment. The app does not label a sound as choking; the listener decides.
