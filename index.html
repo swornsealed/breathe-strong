@@ -73,6 +73,12 @@ nav button[aria-current=page]{color:var(--acct)}
 .hband h1{margin:8px 0 2px;font-size:40px}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:20px;color:inherit}
 .hlogo{width:.9em;height:.9em;vertical-align:-.1em;margin-right:.22em}
 /* logo + name stay on one line next to the rank shield on narrow phones */
+/* home fills the screen: the four main rows grow into spare height (capped), the disclaimer sits at the bottom */
+.hhome{display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}
+.hmain{display:flex;flex-direction:column;flex:1 0 auto;max-height:660px;margin:6px 0}
+.hmain>.hrow{flex:1 1 auto;max-height:150px;margin:6px 0}
+.hdlink{display:block;margin:2px auto 0;min-height:44px;padding:0 12px;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.hdisc{margin:auto 0 0;padding-top:16px;text-align:center;line-height:1.35}
 .hname.haslogo{font-size:clamp(26px,calc((100vw - 102px) / 7.8),40px)}
 .hname{font:800 40px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--acc);letter-spacing:.3px}
 .hfold{background:var(--card);border-radius:20px;margin:10px 0}.hfold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;padding:0 18px;font-weight:700;font-size:24px;cursor:pointer}
@@ -329,11 +335,11 @@ if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
   const app=A.initializeApp(FBC),auth=Au.getAuth(app);FB={auth,Au,F,db:F.getFirestore(app)};
   Au.getRedirectResult(auth).catch(()=>{});
   Au.onAuthStateChanged(auth,async u=>{USER=u;W=R=I=N=null;
-   if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();return}
+   if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();sendConsents();return}
    if(LOCAL&&!PEND){USER=null;Au.signOut(auth);return}
    const prev=PEND;PEND=null;LKEY='bs-state-'+u.uid;S=blank();loadLocal();if(prev&&prev.profile&&(!S.profile||(prev.at||0)>(S.at||0))){S=prev;S.at=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}dbRef=F.doc(FB.db,'users',u.uid);
    try{const snap=await F.getDoc(dbRef);if(snap.exists())adopt(snap.data());else if(S.profile){dirty=true;flush()}mode='account'}catch(e){toast('Can’t reach the server. Saving on this phone for now.')}
-   render()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
+   render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
 else(async()=>{const C=window.claude;if(!C||!C.use)return;
  try{const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const uid=user?await user.id():null;
   if(db&&uid){dbRef=db.doc('data/users/'+uid+'/state');const snap=await dbRef.get();
@@ -767,6 +773,7 @@ function settings(){const pr=S.profile;return`
  ${FBC?`<button class="btn2" data-act="backup">Back up to a file</button>
  <label class="btn2" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Restore from a file<input type="file" id="restorefile" accept=".json,application/json" hidden></label>
  <p class="tiny mut">On iPhone, choose <b>Save to Files</b> then <b>iCloud Drive</b>. To restore, pick that file here.</p>`:''}
+ <button class="btn2" data-act="go" data-v="safety">Safety and disclaimer</button>
  ${V.restore?`<div class="warn">Restore the backup from ${esc(V.restore.date)}? It replaces everything in the app now.<button class="btn" data-act="restoreok" data-v="yes">Yes, restore</button><button class="btn2" data-act="restoreok" data-v="no">Cancel</button></div>`:''}
  ${V.confirm?`<div class="warn">This deletes all your logs, workouts and checks. It can’t be undone.<button class="btn" data-act="reset" data-v="yes">Yes, delete everything</button><button class="btn2" data-act="reset" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="reset">Reset all data</button>`}`}
 
@@ -1638,9 +1645,10 @@ function render(){const v=$('#view'),nav=$('#nav');
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
+ if(!S.ack||S.ack.v<ACKV){v.innerHTML=ackScr();nav.style.display='none';v.className='wrap full';return}
  const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum','post'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full')+(V.s==='routine'?' wide':'');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -1864,12 +1872,58 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
   prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Up '+Math.round(-ch*100)+'% on baseline'}}
 function hubMust(){const P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[],urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
  return`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}`}
+/* ---------- safety and disclaimer ----------
+   Every user reads and accepts this once (again whenever ACKV goes up). It stays reachable from Me, Settings
+   and the foot of Home. Keep the app's features and its marketing inside what this says: a wellness program
+   that does not diagnose or treat. */
+const ACKV=1;
+const SAFETY=[
+ ['What Breathe Strong is','A general fitness and wellness program: strength training, breathing exercises and mouth and throat exercises, with a log to track your snoring. It is not a medical device. It is not designed to diagnose, treat, cure or prevent any disease, including sleep apnoea.'],
+ ['Not medical advice','Nothing in this app is medical advice. It doesn’t replace your doctor, a sleep study or any treatment you’ve been given. If anything here differs from what your doctor says, follow your doctor.'],
+ ['Snoring can be a sign of sleep apnoea','Loud snoring with pauses in breathing, gasping or choking in your sleep, or feeling very sleepy in the day can be signs of obstructive sleep apnoea, a serious condition. If any of these apply, see your doctor and ask about a sleep study. Don’t drive or use machinery if you feel drowsy.'],
+ ['If you already have treatment','Keep using your CPAP, mouthguard or other treatment exactly as prescribed. Never stop or change it because of your scores in this app. Only your doctor can decide that.'],
+ ['Before you start','Check with your doctor first, especially if you have a heart or lung condition, high blood pressure, diabetes, joint problems or recent surgery, or if you haven’t exercised for a long time. The health check in this app helps spot risks. It is not a medical clearance.'],
+ ['Stop and get help','Stop at once and get medical help if you have chest pain or tightness, feel faint or dizzy, are unusually short of breath, or your heart races or beats irregularly. In an emergency, call your local emergency number: 000 in Australia, 999 in the UK, 911 in the US and Canada, 112 in Europe.'],
+ ['Breath holds and breathing trainers','Never do breath holds in or near water, while driving, or anywhere a fall could hurt you. Stop if you feel light-headed.'],
+ ['Your readings','Snore scores, recordings and watch readings come from consumer devices. They show trends, not a diagnosis, and they can be wrong. A better score does not mean you don’t have sleep apnoea.'],
+ ['Your choice','You take part at your own risk. You decide how hard to train, so listen to your body and ease off when you need to.']];
+const safetyBody=()=>SAFETY.map(([h,x])=>`<h2>${h}</h2><p style="margin:0 2px 6px">${x}</p>`).join('');
+/* Consent log. Every acceptance is kept in S.ackLog (append only) and sent to the Firestore collection
+   `consents`, whose rules allow create only: nobody can edit or delete an entry from the app, and the server
+   stamps the time. Phone-only users are logged under an anonymous install id (no name or email). Entries that
+   can't be sent yet (offline, rules not deployed) stay queued and go on the next start.
+   The exact text of each version is kept in docs/legal/. Bump APPV with each release. */
+const APPV='2026.12.02';
+const ACKTXT='I’ve read this. I understand Breathe Strong is not medical advice and doesn’t replace my doctor or my treatment.';
+const safetyText=()=>SAFETY.map(([h,x])=>h+'\n'+x).join('\n\n')+'\n\n'+ACKTXT;
+async function sha256(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'unavailable'}}
+function installId(){let id=S.install;try{id=id||localStorage.getItem('bs-install')}catch(e){}
+ if(!id)id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+ S.install=id;try{localStorage.setItem('bs-install',id)}catch(e){}return id}
+const devKind=()=>INAPP()?'ios-app':/iPhone|iPad/.test(navigator.userAgent)?'ios-web':/Android/.test(navigator.userAgent)?'android-web':'web';
+async function logConsent(kind,v,text){const e={kind,v,hash:await sha256(text),install:installId(),clientAt:new Date().toISOString(),app:APPV,dev:devKind(),sent:false};
+ if(!Array.isArray(S.ackLog))S.ackLog=[];S.ackLog.push(e);save();sendConsents()}
+let CSENDING=false;
+async function sendConsents(){if(!FB||CSENDING||!Array.isArray(S.ackLog))return;CSENDING=true;
+ try{for(const e of S.ackLog.filter(x=>!x.sent)){
+  try{const r=await FB.F.addDoc(FB.F.collection(FB.db,'consents'),{kind:e.kind,v:e.v,hash:e.hash,uid:USER?USER.uid:null,install:e.install,at:FB.F.serverTimestamp(),clientAt:e.clientAt,app:e.app,dev:e.dev});
+   e.sent=true;e.id=r.id;save()}catch(err){break}}}
+ finally{CSENDING=false}}
+function ackScr(){return`<div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
+ <h1>Before you start</h1>
+ <p class="mut">Please read this once. You can find it again any time in Me.</p>
+ ${safetyBody()}
+ <label class="check" style="border:0;align-items:flex-start;margin-top:18px"><input type="checkbox" id="ackok" style="margin-top:3px"><span class="small" id="acktxt">${ACKTXT}</span></label>
+ <button class="btn" data-act="ack">I understand</button>`}
+function safetyScr(){return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from||'today'}" aria-label="Back">${back}</button><span class="small mut">Safety</span><span style="width:44px"></span></div>
+ <h1>Safety and disclaimer</h1>${safetyBody()}${S.ack?`<p class="tiny mut" style="margin-top:22px">You read and accepted this on ${fmt(S.ack.date)}.</p>`:''}`}
 function hubHome(){const h=hubInfo();
- return`<div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
+ return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
  ${hubMust()}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
- ${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}
- ${muCard()}${Y52?levelCards()+reviewCard():''}`}
+ <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
+ ${muCard()}${Y52?levelCards()+reviewCard():''}
+ <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong doesn’t diagnose sleep apnoea or replace your doctor or treatment.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP();
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
@@ -1888,7 +1942,8 @@ function hubMe(){const lv=Y52?lvName(lvOf('s'),lvOf('c')):'';
  return`${hband('me','Me',esc(lv||'Your details'))}
  ${Y52?hlink('Training level',esc(lv),'go','level'):''}
  ${hlink('Health','Checks and doctor summary','tab','retest')}
- ${hlink('Settings','Equipment, reminders, backup','go','settings')}`}
+ ${hlink('Settings','Equipment, reminders, backup','go','settings')}
+ ${hlink('Safety and disclaimer','What this app is and isn’t','go','safety')}`}
 /* Long screens fold: each headed section becomes one large row that opens. A man sees a short list of names first,
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
@@ -1934,6 +1989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='sing'){G=null;T=null;keepAwake();go('sing',{test:1});return}
   if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
+ if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
  if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
