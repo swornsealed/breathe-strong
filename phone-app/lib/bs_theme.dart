@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Breathe Strong look, taken from the program's own stylesheet: iron
 /// background, steel cards, chalk text, plate-orange actions, air-green
-/// progress and amber for snore scores, set in Barlow and Barlow Condensed.
+/// for progress and sleep data, set in Barlow and Barlow Condensed.
 class BS {
   static const bg = Color(0xFF17181B);
   static const card = Color(0xFF24272C);
@@ -19,7 +19,8 @@ class BS {
   static const edge = Color(0xFF4A4E55);
 
   /// The colour of sleep data: the chart lines and the calendar shading.
-  static Color data = amb;
+  /// Air green, the same as the snore score card on the program's Home.
+  static const data = air;
 
   /// For the few worst events of a night. Redder than the action orange,
   /// and always shown with words as well.

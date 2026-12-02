@@ -61,7 +61,7 @@ class NightCalendar extends StatelessWidget {
     return out;
   }
 
-  /// One hue, light to strong: amber, the program's colour for snore scores.
+  /// One hue, light to strong: air green, the colour of sleep data.
   static Color bandFill(ColorScheme c, int band) =>
       BS.data.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
 

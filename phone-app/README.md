@@ -23,7 +23,7 @@ logged in a browser; move it across with the program's backup and restore. Googl
 the app's web view; "keep on this phone" works.
 
 The native screens use the program's own look, defined in `lib/bs_theme.dart` from the program's stylesheet:
-iron background, steel cards, plate-orange for the one main action on a screen, amber for snore scores, in
+iron background, steel cards, plate-orange for the one main action on a screen, air green for sleep data, in
 Barlow and Barlow Condensed (bundled in `assets/fonts`, SIL Open Font License).
 
 The rest of this document describes the sleep recorder.

@@ -472,7 +472,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const moreBox=more.length?`<details class="card" style="padding:4px 14px"><summary class="t1" style="cursor:pointer;min-height:48px;display:flex;align-items:center">More for you (${more.length})</summary>${more.join('')}</details>`:'';
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
  const w=Math.max(1,weekOf(t)),p=phaseOf(w),d=di>=0?dayPlan(t):null,done=S.done[t]||{};
- const rw=RWON()&&di>=0,rs=rw?rstats():null,ch=rs?rs.change:st.change,lastV=rs?rs.v:st.last,thin=!!rs&&!!st.base&&rs.v==null,stc=ch==null?'var(--edge)':ch>=.1?'var(--air)':ch>-.1?'var(--amb)':'var(--acc)';
+ const rw=RWON()&&di>=0,rs=rw?rstats():null,ch=rs?rs.change:st.change,lastV=rs?rs.v:st.last,thin=!!rs&&!!st.base&&rs.v==null,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--acc)';
  const word=ch==null?(thin?'Clean nights needed':st.n?'Building baseline':'No score yet'):ch>=.1?'Improving':ch>-.1?'Holding steady':'Worse';
  const sub=ch==null?(thin?rs.clean+' of 5 clean nights in the last 14':st.n?st.n+' of 10 baseline nights logged':'Log your first night to start'):Math.abs(Math.round(ch*100))+'% '+(ch>=0?'below':'above')+' where you started';
  const pts=weekly(rw).slice(-8),pmx=Math.max(...pts.map(x=>x.v),1),pmn=Math.min(...pts.map(x=>x.v),pmx);
@@ -547,7 +547,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  const d=dayPlan(t),i=info(d.m,d.p,d.row),done=S.done[t]||{},y=addD(t,-1),days=[...Array(7)].map((_,k)=>addD(t,k-7));
  const vals=days.map(k=>S.nights[k]?num(S.nights[k].snore):null),mx=Math.max(st.base||0,...vals.filter(v=>v!=null),10);
  const row=(act,key,title,sub,right)=>`<button class="item" data-act="${act}"><span class="dot${done[key]?' on':''}">${done[key]?checkSvg:''}</span><span class="grow"><span class="t1">${title}</span><span class="t2">${sub}</span></span><span class="small ${done[key]?'':'mut'}" style="${done[key]?'color:var(--air)':''}">${done[key]?'Done':right}</span></button>`;
- const ch=st.change,stc=ch==null?'var(--edge)':ch>=.1?'var(--air)':ch>-.1?'var(--amb)':'var(--acc)',stl=ch==null?(st.n?'Building your baseline · '+st.n+' of 10 nights':'Log your first night to start'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Worse · '+Math.round(-ch*100)+'% above baseline';
+ const ch=st.change,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--acc)',stl=ch==null?(st.n?'Building your baseline · '+st.n+' of 10 nights':'Log your first night to start'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Worse · '+Math.round(-ch*100)+'% above baseline';
  const frac=ch==null?(st.n?Math.min(1,st.n/10):0):Math.max(.06,Math.min(1,.5+ch));
  const ring=`<svg viewBox="0 0 200 200" width="188" height="188" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="#2B2E33" stroke-width="16"/><circle cx="100" cy="100" r="84" fill="none" stroke="${stc}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(frac*527.8).toFixed(1)} 527.8"/></svg>`;
  const SES=[
