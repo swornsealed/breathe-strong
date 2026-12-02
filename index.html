@@ -310,13 +310,13 @@ else(async()=>{const C=window.claude;if(!C||!C.use)return;
 function login(){return`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Lift heavy. Breathe strong. Sleep quiet.</h1>
- <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring and sleep health. Choose where your logs are kept. You can switch later in Settings.</p>
+ <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring. Choose where your logs are kept.</p>
  ${FBERR?`<div class="warn">${esc(FBERR)}</div>`:''}
  <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my Google account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
  <button class="btn" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
  <p class="tiny mut" style="margin:2px 0 0">Syncs across your devices and survives a lost phone.</p>
  <button class="btn2" data-act="localonly" style="margin-top:14px">Keep it on this phone only</button>
- <p class="tiny mut" style="margin:2px 0 0">No account. Your logs never leave this phone. Back them up to iCloud Drive or Google Drive from Settings. On iPhone, add the app to your Home Screen first, then open it from there.</p>
+ <p class="tiny mut" style="margin:2px 0 0">No account. Your logs stay on this phone. Back them up from Settings.${INAPP()?'':' On iPhone, add the app to your Home Screen first, then open it from there.'}</p>
  <p class="tiny mut">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p></div>`}
 
 /* ---------- sound + timers ---------- */
@@ -390,7 +390,7 @@ const CPAPNOTE='<div class="warn" style="background:var(--acc);color:#17181B;bor
 const radios=(name,opts,cur)=>`<div class="card" style="padding:4px 14px">${opts.map(([v,l,s,dis])=>`<label class="check" style="${dis?'opacity:.55':''}"><input type="radio" name="${name}" value="${v}" ${cur===v&&!dis?'checked':''} ${dis?'disabled':''}><span class="grow"><span>${l}</span>${s?`<span class="t2">${s}</span>`:''}</span></label>`).join('')}</div>`;
 const gear='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-const EQX={gym:'Barbells, a trap bar, a bench and a pull-up bar.',db:'A pair of adjustable dumbbells. Bench press becomes a floor press; pull-ups become dumbbell rows.',home:'Water jugs (10 L ≈ 10 kg), a backpack filled with books, a sturdy table. Deadlifts use jugs; pull-ups become table rows.',bw:'No equipment. Push-ups, split squats, table rows and single-leg deadlifts, made harder with slow lowering.'};
+const EQX={gym:'Barbells, a trap bar, a bench and a pull-up bar.',db:'A pair of adjustable dumbbells.',home:'Water jugs, a loaded backpack, a sturdy table.',bw:'No equipment needed.'};
 const SRC={snorelab:'SnoreLab',app:'Breathe Strong recorder'};
 const WATCH={
  apple:{n:'Apple Watch',hr:'Health app › Browse › Heart › Resting Heart Rate',br:'Health app › Browse › Respiratory › Respiratory Rate › Show More Data, then the Sleep entry',ox:'Health app › Browse › Respiratory › Blood Oxygen (overnight readings)',bd:'Health app › Browse › Respiratory › Breathing Disturbances (turn on Sleep Apnoea Notifications)',sync:'Apple Health'},
@@ -404,9 +404,9 @@ const NOWATCH='Before you get out of bed, count your pulse at the wrist for 30 s
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
 /* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */
 const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
-const srcOpts=()=>[['snorelab','SnoreLab app','Free on iPhone and Android. Record each night, type the score in here each morning.'],['app','Breathe Strong recorder',INAPP()?'Built into this app. Open the Sleep tab to record a night.':'Built-in overnight recording, no second app. Only in the Breathe Strong phone app.',!INAPP()]];
+const srcOpts=()=>[['snorelab','SnoreLab app','Free app. Type its score in here each morning.'],['app','Breathe Strong recorder',INAPP()?'Built into this app. It fills in your score for you.':'Only in the Breathe Strong phone app.',!INAPP()]];
 const equipOpts=()=>Object.entries(EQUIP).map(([k,l])=>[k,l,EQX[k]]);
-const imtOpts=()=>[['yes','I have a breathing trainer','A handheld IMT device, such as POWERbreathe'],['no','Not yet','Until it arrives: straw breathing. Pinch your nose and breathe in hard through a drinking straw']];
+const imtOpts=()=>[['yes','I have a breathing trainer','A handheld device, such as POWERbreathe'],['no','Not yet','Straw breathing until it arrives']];
 function swaps(){const eqs=['gym','db','home','bw'];return`<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">See every exercise swap</summary>
  ${['A','B'].map(x=>`<div class="lab" style="margin-top:12px">${WK[x].t}</div>${WK[x].ex.filter(e=>e.alt&&e.alt!==NECK).map(e=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="small t1">${esc(e.n)}</div><div class="tiny mut">Dumbbells: ${esc(e.alt.db[0])} · Household: ${esc(e.alt.home[0])} · Bodyweight: ${esc(e.alt.bw[0])}</div></div>`).join('')}`).join('')}
 </details>`}
@@ -419,7 +419,7 @@ const imtInfo='<details class="card"><summary class="t1" style="cursor:pointer;m
 function setup2(){return`
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong · new options</div>
  <h1>Two quick questions</h1>
- <p class="mut small">We’ve added home workouts and a no-trainer option. Pick what suits you; you can change it later in Settings.</p>
+ <p class="mut small">Pick what suits you. You can change it later in Settings.</p>
  <h2>Where you’ll train</h2>
  ${radios('equip',equipOpts(),S.profile.equip||'gym')}
  ${swaps()}
@@ -431,9 +431,9 @@ function setup2(){return`
 function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Let’s set you up</h1>
- <p class="mut small">Five quick choices and you’re in. You can change any of them later in Settings.</p>
+ <p class="mut small">Five quick choices. You can change them later in Settings.</p>
  <h2>1 · Your path</h2>
- ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring, plus help getting tested if you need it'],['retest','I already use CPAP or a mouthguard',Y52?'The same 12-month program, with a review every 13 weeks. Your doctor decides any change to treatment':'The same 6-month program, then a repeat sleep study. Your doctor decides any change to treatment']],pth)}
+ ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring'],['retest','I already use CPAP or a mouthguard',Y52?'The same 12-month program, with a review every 13 weeks. Your doctor decides any change to treatment':'The same 6-month program, then a repeat sleep study. Your doctor decides any change to treatment']],pth)}
  <div id="cpapnote" ${pth==='retest'?'':'hidden'}>${CPAPNOTE}</div>
  <div id="quickq" ${pth==='retest'?'hidden':''}>
   <h2>Safety question</h2>
@@ -448,10 +448,10 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  ${imtInfo}
  <h2>4 · Snore score</h2>
  <p class="mut small" style="margin-top:0">Where your nightly snore score comes from.</p>
- ${radios('src',srcOpts(),'snorelab')}
+ ${radios('src',srcOpts(),INAPP()?'app':'snorelab')}
  <h2>5 · Start date</h2>
  <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${t}"></label>
- <p class="tiny mut">Tip: log your snore score for a week or two before you start, so you have a baseline.</p>
+ <p class="tiny mut">Tip: log your snore score for a week or two first, for a baseline.</p>
  <button class="btn" data-act="setup" data-v="go">Start now</button>
  <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>`}
 
