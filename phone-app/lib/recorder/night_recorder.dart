@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:record/record.dart';
 
+import 'dart:convert';
+
+import '../analysis/clip_pool.dart';
 import '../analysis/night_analyzer.dart';
 import '../storage/night_store.dart';
 
@@ -39,6 +42,8 @@ class NightRecorder extends ChangeNotifier {
   StreamSubscription<RecordState>? _stateSub;
   NightAnalyzer? _analyzer;
   RandomAccessFile? _csv;
+  ClipPool _pool = ClipPool(const AnalyzerConfig().maxClips);
+  ({int runId, String file, int startMs})? _runClip;
   Directory? _dir;
   DateTime? _startedAt;
   Timer? _watchdog;
@@ -128,11 +133,14 @@ class NightRecorder extends ChangeNotifier {
       _interruptions = 0;
       _micInterrupted = false;
       _silentRun = 0;
+      _pool = ClipPool(config.maxClips);
+      _runClip = null;
       _analyzer = NightAnalyzer(
         startMs: started.millisecondsSinceEpoch,
         config: config,
         onRow: _onRow,
         onClip: _onClip,
+        onRun: _onRun,
       );
       _recorder = recorder;
       _stateSub = recorder.onStateChanged().listen((s) => _state = s);
@@ -171,18 +179,70 @@ class NightRecorder extends ChangeNotifier {
     _csv?.flushSync();
   }
 
+  /// The clip of the run of snoring in progress. A louder snore later in
+  /// the same run replaces it.
   void _onClip(AudioClip clip) {
     final dir = _dir;
     if (dir == null) return;
     final t = DateTime.fromMillisecondsSinceEpoch(clip.startMs);
     String two(int n) => n.toString().padLeft(2, '0');
-    final name = 'clip_${two(clip.index)}_'
+    final name = 'clip_r${clip.runId.toString().padLeft(3, '0')}_'
         '${two(t.hour)}${two(t.minute)}${two(t.second)}.wav';
     try {
+      final old = _runClip;
+      if (old != null) _deleteClip(old.file);
+      _runClip = null;
       NightStore.writeWav(
           File('${dir.path}/$name'), clip.samples, config.sampleRate);
+      _runClip = (runId: clip.runId, file: name, startMs: clip.startMs);
     } catch (e) {
       debugPrint('clip write failed: $e');
+    }
+  }
+
+  /// A run of snoring has ended: its clip either earns one of the places
+  /// (the loudest and the longest runs of the night) or is deleted.
+  void _onRun(SnoreRun run) {
+    final clip = _runClip;
+    if (clip == null || clip.runId != run.id) return;
+    _runClip = null;
+    final dropped = _pool.add(ClipEntry(
+      file: clip.file,
+      startMs: clip.startMs,
+      peakDb: run.peakDb,
+      runSeconds: run.seconds,
+      snores: run.snores,
+    ));
+    for (final d in dropped) {
+      _deleteClip(d.file);
+    }
+    _analyzer?.stats.clips = _pool.entries.length;
+    _writeClipIndex();
+  }
+
+  void _deleteClip(String name) {
+    final dir = _dir;
+    if (dir == null) return;
+    try {
+      final f = File('${dir.path}/$name');
+      if (f.existsSync()) f.deleteSync();
+    } catch (e) {
+      debugPrint('clip delete failed: $e');
+    }
+  }
+
+  /// clips.json: what each kept clip is, for the app and for export.
+  void _writeClipIndex() {
+    final dir = _dir;
+    if (dir == null) return;
+    try {
+      final tmp = File('${dir.path}/clips.json.tmp');
+      tmp.writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert({'clips': _pool.toJson()}),
+          flush: true);
+      tmp.renameSync('${dir.path}/clips.json');
+    } catch (e) {
+      debugPrint('clip index write failed: $e');
     }
   }
 
@@ -293,6 +353,10 @@ class NightRecorder extends ChangeNotifier {
       await _recorder?.stop();
     } catch (_) {}
     _analyzer?.finish();
+    // A clip whose run never got to finish (the mic dropped out) is not kept.
+    final orphan = _runClip;
+    if (orphan != null) _deleteClip(orphan.file);
+    _runClip = null;
     _writeSummary(inProgress: false);
     final dir = _dir;
     await _teardown();

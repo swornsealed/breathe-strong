@@ -18,6 +18,10 @@ class BS {
   static const line = Color(0xFF3A3D43);
   static const edge = Color(0xFF4A4E55);
 
+  /// For the few worst events of a night. Redder than the action orange,
+  /// and always shown with words as well.
+  static const worst = Color(0xFFFF3B3B);
+
   static const condensed = 'Barlow Condensed';
 
   /// A secondary filled button: steel, so orange stays for the one main
@@ -123,6 +127,14 @@ class BS {
       iconTheme: const IconThemeData(color: ink),
       listTileTheme: const ListTileThemeData(iconColor: ink, textColor: ink),
       dividerTheme: const DividerThemeData(color: line),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: const Color(0xFF24332F),
+        side: const BorderSide(color: edge),
+        shape: const StadiumBorder(),
+        labelStyle: const TextStyle(
+            color: ink, fontFamily: 'Barlow', fontSize: 15, fontWeight: FontWeight.w500),
+      ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: acc),
       dialogTheme: DialogThemeData(
         backgroundColor: card,

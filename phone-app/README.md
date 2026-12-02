@@ -49,16 +49,21 @@ A sound is a candidate when it is **at least 8 dB above the noise floor** for
 a row, each starting 2 to 10 s after the previous one**. All of these numbers
 live in `AnalyzerConfig` at the top of `lib/analysis/night_analyzer.dart`.
 
-Clips: when a run is confirmed the last 10 s of audio is saved as a WAV
-(16 kHz mono). At most 48 per night, at least 10 minutes apart, so they cover
-a whole night of snoring (about 15 MB at most).
+Clips: each run of snoring (three or more snores in rhythm, until the rhythm
+breaks) gets one 10 s clip (16 kHz mono WAV), replaced within the run only by
+a snore at least 3 dB louder. When the run ends its clip either earns a place
+or is deleted: at most 20 are kept per night, half for the loudest runs and
+half for the longest. `clips.json` lists what each kept clip is (time, loudest
+level, run length, snores) and marks the worst: the three loudest and the
+three longest.
 
-Calendar: the recorder's home screen shows a month of nights, each day with
-its score and shaded by how heavy the snoring was. Tapping a day opens it.
+Calendar: the Sleep screen shows a month of nights, each day with its score
+and shaded by how heavy the snoring was. Tapping a day opens it.
 
-Night in detail: the results screen opens a timeline of the night, with lines
-for snores and the loudest sound in every five minutes, an hour-by-hour table, and a flag
-for each saved clip. Tapping a flag, or a clip in the list, plays it.
+Night in detail: a timeline of the night. The lines show snores a minute and
+loudness, averaged over about ten minutes so they follow the shape of the
+night, and can be stretched to scroll sideways. A flag marks each kept clip
+(red for the worst); tapping one plays it. An hour-by-hour table sits below.
 
 Score: the percent of recorded minutes that contained a flagged snore
 (0-100). Under 5 quiet, under 20 light, under 50 moderate, otherwise heavy.
