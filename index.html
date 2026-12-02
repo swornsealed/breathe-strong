@@ -170,7 +170,7 @@ const CK=[
   res:a=>{const y=Object.values(a).filter(v=>v==='yes').length,x=scr();if(!y)return{sum:'No concerns identified',ch:'Nothing on this check stops you training. This is not a medical clearance. Redo this check if anything changes. We’ll ask again in 12 weeks.'};
    if(x&&x.state!=='assess')return{sum:'Nothing new since your clinician’s advice',ch:'Your answers match the ones you had assessed, so your plan carries on as you recorded it on '+fmt(x.out.date)+'. If anything has changed since, see your clinician again.'};
    const sc=scopeOf(a);return{sum:'Medical assessment needed before training',ch:'You answered yes to '+y+' question'+(y===1?'':'s')+'. On hold until a doctor or other qualified clinician has assessed you: '+sc.map(k=>SCOPEN[k]).join(', ')+(sc.length===1?', and intervals':'')+'. The tongue and throat routine, the evening wind-down and your morning log carry on'+(sc.length===1?', and so does easy steady cardio':'')+'. If you have chest pain, fainting or severe breathlessness now, stop and call emergency services (000 in Australia).'}}},
- {k:'risk',t:'Sleep risk check',why:'Spots signs that your snoring could be sleep apnoea, so you know if you should see a doctor.',time:'1 min',q:[
+ {k:'risk',t:'Sleep risk check',why:'Checks for signs of sleep apnoea, so you know whether to see a doctor.',time:'1 min',q:[
   ['c','loud','Is your snoring loud enough to hear through a closed door?',YN],
   ['c','pause','Has anyone seen you stop breathing, choke or gasp in your sleep?',YN],
   ['c','drive','Have you felt drowsy while driving in the past month?',YN],
@@ -185,29 +185,29 @@ const CK=[
    const lv=urg?'urgent':y>=4?'high':y>=2?'some':'low';
    return{lv,sum:{urgent:'You have a sign that needs a doctor soon',high:'Several signs of possible sleep apnoea',some:'A few signs to mention to your GP',low:'Few signs right now'}[lv],
     ch:{urgent:'Please see your GP about a sleep study soon. You can still start gently. Don’t drive if you feel drowsy.',high:'Ask your GP about a sleep study. Today will remind you until you confirm.',some:'Mention your snoring at your next GP visit.',low:'Redo this check if anything changes.'}[lv]}}},
- {k:'alert',t:'Daytime energy check',why:'Tracks how alert you feel. Better energy is one of the best signs the program is working.',time:'1 min',every:28,q:[
+ {k:'alert',t:'Daytime energy check',why:'Tracks how alert you feel by day.',time:'1 min',every:28,q:[
   ['c','nap','In the past 2 weeks, how often did you need a nap or lie-down to get through the day?',FREQ],
   ['c','focus','…struggle to concentrate at work or while reading?',FREQ],
   ['c','fresh','…wake up feeling unrefreshed?',FREQ],
   ['c','caff','…lean on caffeine to stay alert?',FREQ],
   ['c','nod','…nod off without meaning to?',FREQ]],
   res:a=>{const s=Object.values(a).reduce((x,v)=>x+(+v||0),0);return{score:s,sum:'Energy score '+s+' out of 15 (lower is better)',ch:s>=10?'That’s a lot of daytime tiredness. Mention it to your GP. We’ll recheck every 4 weeks.':'We’ll recheck every 4 weeks and show the trend in Progress.'}}},
- {k:'nose',t:'Nose check',why:'A blocked nose pushes you to mouth-breathe at night, which makes snoring worse.',time:'30 s',q:[
+ {k:'nose',t:'Nose check',why:'A blocked nose makes snoring worse.',time:'30 s',q:[
   ['c','nose','Press one nostril shut and breathe in through the other. Then swap. How was it?',[['clear','Both clear'],['left','Left blocked'],['right','Right blocked'],['both','Both blocked']]]],
   res:a=>a.nose==='clear'||!a.nose?{sum:'Both sides clear',ch:'No nose changes needed.'}:{sum:(a.nose==='both'?'Both sides':'Your '+a.nose+' side')+' felt blocked',ch:'Added a nose-care tip to your Today screen.'}},
- {k:'mouth',t:'Snore source check',why:'Shows which part of your throat is likely vibrating, so your routine focuses there.',time:'1 min',q:[
+ {k:'mouth',t:'Snore source check',why:'Shows where your snoring likely starts.',time:'1 min',q:[
   ['c','palate','Keep your mouth closed and try to make your snoring sound through your nose. Can you?',[['yes','Yes'],['no','No'],['unsure','Not sure']]],
   ['c','jaw','Push your lower jaw forward and try to snore. Does the sound stop?',[['yes','Yes'],['no','No'],['unsure','Not sure']]],
   ['c','dry','Do you usually wake with a dry mouth?',YN]],
   res:a=>{const f=[];if(a.palate==='yes')f.push('soft palate');if(a.jaw==='yes')f.push('tongue base');
    return{sum:f.length?'Likely source: '+f.join(' and '):'No clear source yet',ch:(f.length?'Your airway routine now has extra reps on the '+f.join(' and ')+' moves. ':'Your routine stays balanced. ')+(a.dry==='yes'?'Added a nose-breathing tip.':'')}}},
- {k:'tongue',art:'press',t:'Tongue strength hold',why:'Sets your hold times and shows your tongue getting stronger.',time:'1 min',every:28,q:[
+ {k:'tongue',art:'press',t:'Tongue strength hold',why:'Sets your tongue hold times.',time:'1 min',every:28,q:[
   ['n','secs','Press your whole tongue hard against the roof of your mouth. How many seconds until it fades?','s',1]],
   res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Tongue press holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s. Retest in 4 weeks.'}}},
- {k:'forward',art:'spoon',t:'Tongue forward strength',why:'The muscle that pushes your tongue forward holds your airway open at night. This sets your spoon-push holds.',time:'1 min',every:28,q:[
+ {k:'forward',art:'spoon',t:'Tongue forward strength',why:'Sets your spoon-push hold times.',time:'1 min',every:28,q:[
   ['n','secs','Stick your tongue straight out and push it hard against a spoon. How many seconds until it fades?','s',1]],
   res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Spoon push holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s. Retest in 4 weeks.'}}},
- {k:'fitness',t:'Starting fitness',why:'Picks your starting level so the first weeks aren’t too easy or too hard.',time:'3 min',every:28,q:[
+ {k:'fitness',t:'Starting fitness',why:'Picks your starting level.',time:'3 min',every:28,q:[
   ['c','days','Over the last 3 months, how many days a week have you been active?',[['0','None'],['1','1–2 days'],['3','3 or more']]],
    ['c','lift','Strength training in the last 6 months?',[['none','None'],['some','Some'],['reg','Twice a week or more']]],
    ['c','away','When did you last train regularly?',[['long','Over a year ago'],['mid','3–12 months ago'],['now','Within 3 months']]],
@@ -220,7 +220,7 @@ const CK=[
    ['c','hours','How many hours a week can you give this?',[['lo','Under 6'],['mid','6 to 8'],['hi','9 or more']]]],
   res:a=>{const ch=[];if(num(a.push)!=null&&num(a.push)<8)ch.push('incline push-ups to start');if(num(a.plank)!=null&&num(a.plank)<30)ch.push('20 s planks to start');if(a.walk==='no')ch.push('20 min walks in weeks 1–2');
    return{sum:[num(a.push)!=null?a.push+' push-ups':null,num(a.plank)!=null?a.plank+' s plank':null].filter(Boolean).join(' · ')||'Saved',ch:(ch.length?'Adjusted: '+ch.join(', ')+'.':'Retest in 4 weeks.')+recTxt(a)}}},
- {k:'body',t:'Body measures',why:'Neck size and weight are linked to snoring, so tracking them shows change.',time:'2 min',every:28,q:[
+ {k:'body',t:'Body measures',why:'Neck size and weight, to show change.',time:'2 min',every:28,q:[
   ['n','h','Height','cm',0],['n','w','Weight','kg',0],['n','neck','Neck, just below the Adam’s apple','cm',0],['n','waist','Waist, at the belly button','cm',0]],
   res:a=>{const h=num(a.h),w=num(a.w),b=h&&w?w/((h/100)**2):null;return{sum:b?'BMI '+r1(b):'Saved',ch:b&&b>=30?'Losing 5–10% of body weight often helps snoring. Added a tip to Today.':'We’ll track these every 4 weeks.'}}}
 ];
@@ -728,7 +728,7 @@ function settings(){const pr=S.profile;return`
 function checks(){return`
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close">${back}</button><span class="small mut">Personalise</span><span style="width:44px"></span></div>
  <h1>Quick checks</h1>
- <p class="mut small">Each one tunes your plan. Do them all now, one at a time, or skip and come back later.</p>
+ <p class="mut small">Each one tunes your plan. Skip any you like.</p>
  ${myChecks().map(c=>{const l=lastCk(c.k);return`<button class="item" data-act="ck" data-v="${c.k}"><span class="dot${l?' on':''}">${l?checkSvg:''}</span><span class="grow"><span class="t1">${c.t} <span class="t2">· ${c.time}</span></span><span class="t2">${esc(c.why)}</span></span></button>`}).join('')}
  <button class="btn" data-act="wiz">${myChecks().some(c=>!lastCk(c.k))?'Go through the rest':'Redo them all'}</button>
  <button class="btn2" data-act="tab" data-v="today">Later, take me to today</button>`}
@@ -778,7 +778,7 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
  </div>`}).join('')}
  ${Y52?(W.easy?`<p class="tiny mut" style="text-align:center">Eased for today: one set fewer on each lift. That still counts.</p>`:`<button class="btn2" data-act="easier">Make today easier</button>`):''}
   <button class="btn" data-act="finish">Finish workout</button>
- <p class="tiny mut" style="margin:10px 2px">Rest timer: one chime when the rest ends, over whatever you’re listening to and through your earphones. Keep this screen open. On an iPhone the ring switch has to be on.</p>
+ <p class="tiny mut" style="margin:10px 2px">One chime ends each rest. Keep this screen open, with the iPhone ring switch on.</p>
   <div style="position:sticky;bottom:0;background:var(--deep);border-top:1px solid var(--card);margin:0 -16px;padding:8px 16px calc(8px + env(safe-area-inset-bottom))" class="row"><span class="cond" style="font-size:30px;width:72px" data-tmr>${T?mmss(T.left):'1:30'}</span><button class="btn2" style="margin:0" data-act="rest" data-v="90">Rest 90 s</button><button class="btn2" style="margin:0" data-act="rest" data-v="180">Rest 3 min</button></div>`}
 
 const TRC=()=>{const ph=trPh('c');return ph&&dayPlan(TODAY()).m.k!=='rest'?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Stepping up to ${LV[lvOf('c')].n} cardio: step ${ph} of 2.</b> ${ph===1?'Your minutes sit halfway between the two levels, with no new intervals yet.':'You are on the new minutes, with fewer interval rounds for now.'} Keep it at a pace you can talk at. Chest symptoms, dizziness or unusual breathlessness mean stop and see your GP before the next session.</div>`:''};
@@ -787,8 +787,8 @@ function cardio(){const t=TODAY(),d=dayPlan(t),i=info(d.m,d.p,d.row);
   <h1>${esc(i.t)}</h1><p class="mut">${esc(i.s)}. Aim for ${i.rng||i.min} minutes.</p>${TRC()}${ciCardioCard(i,false)}
   <div class="card"><div class="lab">Timer</div><div class="huge" data-tmr>${T?mmss(T.left):mmss(i.min*60)}</div></div>
   <button class="btn2" data-act="ctimer" data-v="${i.min*60}">${T?'Restart timer':'Start timer'}</button>
-  ${d.m.k==='rest'?`<div class="card small">Foam roller thoracic extension × 10, wall angels 2 × 10, then your daily routine and IMT.</div>`:`<div class="card small"><b>What’s Zone 2?</b> An easy, steady pace you can hold for a long time: you could chat but not sing, and you can breathe through your nose the whole way. If you have to open your mouth to breathe, slow down. On a watch it’s roughly 60–70% of your maximum heart rate (about 180 minus your age).</div>
-  ${Y52?`<div class="card small"><b>Your choice: ${CARDIO[cardioMode()][0]}.</b> ${CARDIO[cardioMode()][1]}${cardioMode()==='walk'&&d.m.k==='z2long'?' New to the pack? Start without it.':''}<br>Can’t do it in one go? Split it into shorter bouts across the day, for example 3 × 10 minutes. It counts the same.<br><span class="tiny mut">Change your activity any time in Settings.</span></div>`:`<div class="card small"><b>${d.m.k==='z2long'?'Pick one today':'Ways to do it'}:</b><br>• <b>Plain walk:</b> brisk walk, bike or rower at Zone 2 pace.<br>• <b>Loaded walk:</b> the same walk wearing a backpack with 5–10 kg (a few water bottles or books). Stand tall, chin tucked. It adds strength to the cardio.${d.m.k==='z2long'?'<br>New to it? Start without the pack and add weight from week 3.':''}</div>`}`}
+  ${d.m.k==='rest'?`<div class="card small">Foam roller thoracic extension × 10, wall angels 2 × 10, then your daily routine and IMT.</div>`:`<div class="card small"><b>What’s Zone 2?</b> An easy pace you can hold for a long time: you can chat, and breathe through your nose. If you have to mouth-breathe, slow down. On a watch: about 60–70% of your maximum heart rate.</div>
+  ${Y52?`<div class="card small"><b>Your choice: ${CARDIO[cardioMode()][0]}.</b> ${CARDIO[cardioMode()][1]}${cardioMode()==='walk'&&d.m.k==='z2long'?' New to the pack? Start without it.':''}<br>Can’t do it in one go? Split it up, for example 3 × 10 minutes. It counts the same.<br><span class="tiny mut">Change your activity any time in Settings.</span></div>`:`<div class="card small"><b>${d.m.k==='z2long'?'Pick one today':'Ways to do it'}:</b><br>• <b>Plain walk:</b> brisk walk, bike or rower at Zone 2 pace.<br>• <b>Loaded walk:</b> the same walk wearing a backpack with 5–10 kg (a few water bottles or books). Stand tall, chin tucked. It adds strength to the cardio.${d.m.k==='z2long'?'<br>New to it? Start without the pack and add weight from week 3.':''}</div>`}`}
   <button class="btn" data-act="cdone">Mark done</button>`;
  const ix=intRx(d.row.wk);if(!N)N={r:1,ph:'ready',R:ix.R,H:ix.H,E:ix.E,steps:[]};
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Intervals</span><span style="width:44px"></span></div>${TRC()}${ciCardioCard(i,true)}
@@ -924,19 +924,19 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}`}
 
-const EVS=[['walk','Walk 10–20 minutes after dinner','Easy pace. Working your calves pumps fluid out of your legs before you lie down. Already did cardio this evening? Tick it.'],
- ['calf','Calf raises: 2 × 20','Slow and full range, holding a wall or bench.'],
- ['move','Moved every hour today','On long sitting days, stand up and walk for a couple of minutes every hour. Sitting still lets fluid pool in your legs.',],
- ['drink','Last drink 3+ hours before bed, or none','Alcohol relaxes the throat muscles. In one study it doubled breathing events in snorers.'],
+const EVS=[['walk','Walk 10–20 minutes after dinner','Easy pace. Did cardio this evening? Tick it.'],
+ ['calf','Calf raises: 2 × 20','Slow, holding a wall or bench.'],
+ ['move','Moved every hour today','Stand and walk for two minutes each hour.',],
+ ['drink','Last drink 3+ hours before bed, or none','Alcohol relaxes the throat muscles.'],
  ['side','Set up for side-sleeping','A firm pillow behind your back stops you rolling over.']];
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS.filter(e=>e[0]!=='side'||pi);
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
- <p class="small mut" style="margin-top:0">Fluid pools in your legs during the day, then moves up to your neck when you lie down and narrows your airway. In a trial, walking twice a day for a week cut sleep apnoea events by 30%, partly by reducing this.</p>
+ <p class="small mut" style="margin-top:0">Fluid pools in your legs by day, then moves to your neck when you lie down and narrows your airway. These steps reduce it.</p>
  <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:17px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
- <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple. Measure again on waking to see how much fluid moved overnight.</span></div></label>
- <div class="card tiny mut">Long day sitting? Compression socks worn during the day reduced overnight fluid shift in trials. Check with your GP first if you have diabetes or poor circulation.</div>
+ <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple.</span></div></label>
+ <div class="card tiny mut">Long day sitting? Compression socks can help. Check with your GP first if you have diabetes or poor circulation.</div>
  <button class="btn" data-act="evdone">Save wind-down</button>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
@@ -1639,7 +1639,7 @@ function ciApply(ck,eq){W.out=[];if(!ck)return;const keep=[],slots=[];
  if(ck.feel==='tired'||ck.feel==='unwell'){W.ex.forEach(e=>{if(e.log&&e.sets.length>1)e.sets.pop()});W.easy=true}}
 function ciLine(c){const s=Object.keys(c.sore||{}).map(a=>AREAN[a].toLowerCase()+' '+SEVS[c.sore[a]-1][1].toLowerCase());return'Feeling '+FEELS.find(f=>f[0]===c.feel)[1].toLowerCase()+(s.length?' · '+s.join(', '):' · nothing sore')}
 function ciRepeatCard(){const r=ciRepeat();return r.length?`<div class="warn small"><b>Third check-in running with a sore ${r.map(a=>AREAN[a].toLowerCase()).join(' and ')}.</b> Working around it is the right call, but it is time to have it looked at by a physio or your GP. Redo the health check so the plan reflects it.<button class="btn2" data-act="ck" data-v="screen">Health check</button></div>`:''}
-function ciPrompt(kind){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>How are you today?</b> A ten-second check-in adjusts this session if you are tired or a joint is sore.<button class="btn2" data-act="ciopen" data-v="${kind}">Check in</button></div>`}
+function ciPrompt(kind){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>How are you today?</b> Tired, or a sore joint? Check in to adjust this session.<button class="btn2" data-act="ciopen" data-v="${kind}">Check in</button></div>`}
 function ciWorkoutCard(){if(!ciOn())return'';const c=ciToday('s');if(!c)return ciPrompt('s')+(W.out&&W.out.length?`<p class="tiny mut">Left out today: ${W.out.map(o=>esc(o.n)).join(', ')}.</p>`:'');
  const sw=W.ex.filter(e=>e.why),ea=W.ex.filter(e=>e.ease);
  return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.
@@ -1678,10 +1678,10 @@ function checkin(){const kind=V.kind||ciKind()||'s',lv=V.test&&TS?TS.lv:lvOf(kin
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Check-in · ${kind==='s'?'strength':'cardio'}</span><span style="width:44px"></span></div>
  <h1>Before you start</h1>
  <div class="card"><div class="lab">How do you feel today?</div><div class="grid3">${FEELS.map(f=>`<button class="chip" style="padding:0 6px;height:auto;min-height:52px" data-act="cifeel" data-v="${f[0]}" aria-pressed="${D.feel===f[0]}">${f[1]}</button>`).join('')}</div></div>
- <div class="card"><div class="lab">Is a joint sore?</div><p class="tiny mut" style="margin:0 0 8px">Tap any that apply. This is about joints, not muscles that ache from training.</p>
+ <div class="card"><div class="lab">Is a joint sore?</div><p class="tiny mut" style="margin:0 0 8px">Joints only, not muscle ache from training.</p>
   <div class="grid2">${AREAS.map(a=>`<button class="chip" style="padding:0 6px" data-act="ciarea" data-v="${a[0]}" aria-pressed="${!!D.sore[a[0]]}">${a[1]}</button>`).join('')}</div>
   ${Object.keys(D.sore).map(a=>`<div style="margin-top:12px"><div class="small t1">${AREAN[a]}: how sore?</div>${SEVS.map(s=>`<button class="item" style="background:var(--deep);${D.sore[a]===s[0]?'box-shadow:inset 0 0 0 2px var(--air)':''}" data-act="cisev" data-v="${a}:${s[0]}" aria-pressed="${D.sore[a]===s[0]}"><span class="grow"><span class="t1">${s[1]}${D.sore[a]===s[0]?' ✓':''}</span><span class="t2">${s[2]}</span></span></button>`).join('')}</div>`).join('')}</div>
- <div class="card small"><b>What happens:</b> a niggle keeps the exercise but lighter; sore swaps it for one that spares the joint; painful leaves it out. Tired drops a set from each lift. Nothing is changed in your plan or your log.</div>
+ <div class="card small"><b>What happens:</b> a niggle goes lighter, sore swaps the exercise, painful leaves it out. Tired drops a set. Your plan and log are not changed.</div>
  <button class="btn" data-act="cigo">Start session</button>
  ${lv==='F'?'':`<button class="btn2" data-act="ciskip">Skip the check-in</button>`}
  <p class="tiny mut" style="text-align:center">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</p>`}
