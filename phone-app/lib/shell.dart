@@ -246,7 +246,7 @@ class _ProgramShellState extends State<ProgramShell>
     }
     final night = match;
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => NightAnalysisScreen(night: night)),
+      MaterialPageRoute(builder: (_) => NightScreen(night: night)),
     );
   }
 

@@ -1,0 +1,152 @@
+import 'dart:io';
+
+import 'package:breathe_strong_recorder/analysis/night_report.dart';
+import 'package:breathe_strong_recorder/bs_theme.dart';
+import 'package:breathe_strong_recorder/main.dart';
+import 'package:breathe_strong_recorder/night_analysis.dart';
+import 'package:breathe_strong_recorder/storage/night_store.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Three hours from 23:00: loud snoring in the second hour, with one pause.
+String csv({bool snoring = true}) {
+  final b = StringBuffer('timestamp,elapsed_s,status,db_fs,db_rel_floor,'
+      'peak_db_rel_floor,lf_db_rel_floor,lf_ratio,candidate_events,snores\n');
+  final start = DateTime(2026, 12, 1, 23);
+  String two(int n) => n.toString().padLeft(2, '0');
+  for (var s = 0; s < 180 * 60; s++) {
+    final t = start.add(Duration(seconds: s));
+    final m = s ~/ 60;
+    var snore = snoring && m >= 60 && m < 120 && s % 4 == 0;
+    var peak = snore ? 20.0 : 1.0;
+    if (snoring && s > 4000 && s < 4020) snore = false; // silence...
+    if (snoring && s > 4000 && s < 4020) peak = 1.0;
+    if (snoring && s == 4020) {
+      snore = true; // ...then back, louder
+      peak = 30.0;
+    }
+    b.writeln('${t.year}-${two(t.month)}-${two(t.day)} '
+        '${two(t.hour)}:${two(t.minute)}:${two(t.second)},$s,ok,-50.0,0.5,'
+        '$peak,1.0,0.9,${snore ? 1 : 0},${snore ? 1 : 0}');
+  }
+  return b.toString();
+}
+
+void main() {
+  final night = Night(Directory('/none/night'), {
+    'started': '2026-12-01T23:00:00',
+    'in_progress': false,
+    'logged': 'sent',
+    'stats': {'score': 22, 'recorded_minutes': 180},
+  });
+
+  Future<void> open(WidgetTester t, Widget home) async {
+    final binding = TestWidgetsFlutterBinding.ensureInitialized();
+    for (final c in ['xyz.luan/audioplayers', 'xyz.luan/audioplayers.global']) {
+      binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(MethodChannel(c), (c) async => null);
+    }
+    t.view.physicalSize = const Size(390 * 2, 3200 * 2);
+    t.view.devicePixelRatio = 2;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(theme: BS.theme(), home: home));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 300));
+    // The audio plugin has no implementation off a phone; any other
+    // exception (a layout overflow, say) is a real failure.
+    for (Object? e = t.takeException(); e != null; e = t.takeException()) {
+      if (e is! MissingPluginException) throw e;
+    }
+  }
+
+  testWidgets('a night reads as a story, with detail folded away', (t) async {
+    final report = NightReport.parse(csv(), clipPaths: [
+      for (final c in ['000510', '001500', '002500', '003500', '004500'])
+        '/none/night/clip_01_$c.wav'
+    ]);
+    await open(t, NightScreen(night: night, report: report));
+
+    expect(find.text('${report.score}'), findsOneWidget);
+    expect(find.text('Moderate snoring'), findsOneWidget);
+    expect(find.text('Snored for 1 h of 3 h.'), findsOneWidget);
+    expect(find.textContaining('Worst between 00:0'), findsOneWidget);
+    expect(find.textContaining('Longest quiet spell: 1 h'), findsOneWidget);
+    expect(find.text('HOW LOUD'), findsOneWidget);
+    expect(find.text('Quiet'), findsOneWidget);
+    expect(find.text('Very loud'), findsOneWidget);
+    expect(find.text('THROUGH THE NIGHT'), findsOneWidget);
+    expect(find.text('1 possible pause in snoring'), findsOneWidget);
+    expect(find.textContaining('a phone cannot tell whether breathing'),
+        findsOneWidget);
+    expect(find.text('In your Breathe Strong log'), findsOneWidget);
+
+    // Only the worst clips at first; the rest on request.
+    expect(find.text('LISTEN: THE WORST OF THE NIGHT'), findsOneWidget);
+    expect(find.text('Not snoring?'), findsNWidgets(3));
+    await t.tap(find.text('Show all 5 clips'));
+    await t.pump();
+    expect(find.text('Not snoring?'), findsNWidgets(5));
+
+    // Say one wasn't snoring, and take it back.
+    await t.tap(find.text('Not snoring?').first);
+    await t.pump();
+    expect(find.text('Not snoring · undo'), findsOneWidget);
+    expect(find.text('1 of 5 clips marked as not snoring.'), findsOneWidget);
+    await t.tap(find.text('Not snoring · undo'));
+    await t.pump();
+    expect(find.text('Not snoring · undo'), findsNothing);
+
+    // The table and export are folded away until asked for.
+    expect(find.text('Hour by hour'.toUpperCase()), findsNothing);
+    expect(find.text('Share the data'), findsNothing);
+    await t.tap(find.text('More detail'));
+    await t.pumpAndSettle();
+    expect(find.text('HOUR BY HOUR'), findsOneWidget);
+    expect(find.text('Share the data'), findsOneWidget);
+  });
+
+  testWidgets('a quiet night says so and shows nothing alarming', (t) async {
+    await open(t,
+        NightScreen(night: night, report: NightReport.parse(csv(snoring: false))));
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Quiet night'), findsOneWidget);
+    expect(find.text('No snoring flagged in 3 h.'), findsOneWidget);
+    expect(find.textContaining('possible pause'), findsNothing);
+    expect(find.textContaining('LISTEN'), findsNothing);
+  });
+
+  testWidgets('the Sleep screen shows a trend once there are nights', (t) async {
+    Night n(int day, int score) => Night(Directory('/none/$day'), {
+          'started': DateTime(2026, 12, day, 23).toIso8601String(),
+          'in_progress': false,
+          'stats': {
+            'score': score,
+            'recorded_minutes': 420,
+            'label': scoreLabel(score),
+            'hours': [
+              {'hour': 23, 'minutes': 60, 'load': 20},
+              {'hour': 0, 'minutes': 60, 'load': 30},
+              {'hour': 3, 'minutes': 60, 'load': 120},
+            ],
+          },
+        });
+    await open(
+        t,
+        NightsScreen(
+            nights: [for (var d = 8; d >= 1; d--) n(d, 20 + d * 2)]));
+    expect(find.text('YOUR TREND'), findsOneWidget);
+    expect(find.text('Average of your last 7 nights'), findsOneWidget);
+    expect(find.textContaining('your first nights'), findsOneWidget);
+    expect(find.text('YOUR USUAL NIGHT'), findsOneWidget);
+    expect(find.text('Usually worst around 3 am.'), findsOneWidget);
+
+  });
+
+  testWidgets('with no nights the Sleep screen stays simple', (t) async {
+    await open(t, const NightsScreen(nights: []));
+    expect(find.text('YOUR TREND'), findsNothing);
+    expect(find.text('YOUR USUAL NIGHT'), findsNothing);
+    expect(find.text('No nights recorded yet.'), findsOneWidget);
+  });
+}

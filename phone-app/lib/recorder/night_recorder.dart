@@ -361,7 +361,12 @@ class NightRecorder extends ChangeNotifier {
     final dir = _dir;
     await _teardown();
     notifyListeners();
-    return dir == null ? null : NightStore.load(dir);
+    if (dir == null) return null;
+    // The finished night is scored from its own per-second data, the same
+    // way any night is read back later.
+    final night = NightStore.load(dir);
+    if (night != null) NightStore.upgrade(night);
+    return night;
   }
 
   Future<void> _teardown() async {

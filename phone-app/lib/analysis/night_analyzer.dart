@@ -169,8 +169,8 @@ class NightStats {
   static String labelFor(int score, int recordedMinutes) {
     if (recordedMinutes == 0) return 'No data';
     if (score < 5) return 'Quiet night';
-    if (score < 20) return 'Light snoring';
-    if (score < 50) return 'Moderate snoring';
+    if (score < 15) return 'Light snoring';
+    if (score < 30) return 'Moderate snoring';
     return 'Heavy snoring';
   }
 

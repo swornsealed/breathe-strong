@@ -60,21 +60,32 @@ three longest.
 Calendar: the Sleep screen shows a month of nights, each day with its score
 and shaded by how heavy the snoring was. Tapping a day opens it.
 
-Night in detail: a timeline of the night. The lines show snores a minute and
-loudness, averaged over about ten minutes so they follow the shape of the
-night. A flag marks each kept clip
-(red for the worst); tapping one plays it. An hour-by-hour table sits below.
+A night: one screen, read top to bottom. The score with up to three plain
+sentences; one bar of quiet, light, loud and very loud time; one line through
+the night with a flag for each kept clip (red for the worst); the worst clips
+to listen to, each with "Not snoring?"; possible pauses in snoring, only when
+found; and "More detail" for the facts, the hour-by-hour table and export.
 
-Score: the percent of recorded minutes that contained a flagged snore
-(0-100). Under 5 quiet, under 20 light, under 50 moderate, otherwise heavy.
+Sleep screen: Record tonight, your trend across nights, the calendar, and
+your usual night by hour.
+
+Score (version 2): every recorded minute is quiet, light (a snore under 15 dB
+above the room), loud (15 to 25) or very loud (25 or more). The score is
+100 x (light + 2 x loud + 3 x very loud minutes) / (3 x recorded minutes): 0
+for a silent night, 100 for very loud snoring all night. Under 5 quiet, under
+15 light, under 30 moderate, otherwise heavy. A night's summary is rescored
+from its per-second data when it finishes, and older nights once on first
+sight. See `docs/sleep/sleep-analysis.md` for the night screen, the trend,
+the usual night and the possible-pause rule.
 
 ## Files per night
 
 `night_YYYY-MM-DD_HHMMSS/`
 
 - `night.csv`
-- `summary.json` (score, counts, noise floor, the rules used)
-- `clip_NN_HHMMSS.wav`
+- `summary.json` (score, time at each loudness, hours, noise floor, the rules used)
+- `clip_rNNN_HHMMSS.wav` and `clips.json` (what each kept clip is)
+- `feedback.json` (clips marked as not snoring), once any are marked
 
 CSV columns:
 

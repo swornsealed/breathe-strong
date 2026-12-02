@@ -62,8 +62,37 @@ class ClipMark {
   bool get worst => worstFor.isNotEmpty;
 }
 
+/// A moment where snoring stopped for a while and came back with a louder
+/// sound. A pattern worth mentioning to a doctor if it is frequent; never a
+/// measurement of breathing.
+class Pause {
+  Pause(this.elapsed, this.seconds);
+  final int elapsed;
+  final int seconds;
+}
+
+/// How loud a minute's snoring was, in dB above the quiet room.
+const lightBelowDb = 15.0;
+const loudBelowDb = 25.0;
+
+/// The words for a score. Used on every screen that shows one.
+String scoreLabel(int score) => score < 5
+    ? 'Quiet night'
+    : score < 15
+        ? 'Light snoring'
+        : score < 30
+            ? 'Moderate snoring'
+            : 'Heavy snoring';
+
+/// 0 (quiet) to 3 (heavy), for shading.
+int scoreBand(int score) =>
+    score < 5 ? 0 : score < 15 ? 1 : score < 30 ? 2 : 3;
+
 class NightReport {
   NightReport._(this.start, this.totalSeconds, this.binSeconds);
+
+  /// Which way of scoring this is. Version 2 counts loudness.
+  static const scoreVersion = 2;
 
   final DateTime start;
   final int totalSeconds;
@@ -109,6 +138,126 @@ class NightReport {
   /// Loudness through the night, averaged the same way.
   late final List<double> loudness = smooth(minutePeak, 4);
 
+  /// Whether anything was measured in each minute.
+  final List<bool> minuteOk = [];
+
+  /// The loudest flagged snore in each minute, dB above the room (0 = none).
+  final List<double> minuteSnoreDb = [];
+
+  final List<Pause> pauses = [];
+
+  /// 0 quiet, 1 light, 2 loud, 3 very loud.
+  int levelOf(int minute) {
+    final db = minuteSnoreDb[minute];
+    return db <= 0 ? 0 : db < lightBelowDb ? 1 : db < loudBelowDb ? 2 : 3;
+  }
+
+  int _count(bool Function(int minute) test) {
+    var n = 0;
+    for (var m = 0; m < minuteOk.length; m++) {
+      if (minuteOk[m] && test(m)) n++;
+    }
+    return n;
+  }
+
+  late final int recordedMinutes = _count((_) => true);
+  late final int lightMinutes = _count((m) => levelOf(m) == 1);
+  late final int loudMinutes = _count((m) => levelOf(m) == 2);
+  late final int veryLoudMinutes = _count((m) => levelOf(m) == 3);
+  int get snoringMinutes => lightMinutes + loudMinutes + veryLoudMinutes;
+  int get quietMinutes => recordedMinutes - snoringMinutes;
+
+  /// 0 to 100. A minute of light snoring counts once, loud twice and very
+  /// loud three times, against a whole night of very loud snoring as 100.
+  late final int score = recordedMinutes == 0
+      ? 0
+      : (100 *
+              (lightMinutes + 2 * loudMinutes + 3 * veryLoudMinutes) /
+              (3 * recordedMinutes))
+          .round();
+
+  /// Minutes from the start of measuring to the first snoring; null if none.
+  late final int? firstSnoreMinute = () {
+    final first = minuteOk.indexOf(true);
+    for (var m = math.max(0, first); m < minuteOk.length; m++) {
+      if (minuteOk[m] && levelOf(m) > 0) return m - first;
+    }
+    return null;
+  }();
+
+  /// The longest spell with no snoring: (start minute, length in minutes).
+  late final ({int start, int minutes}) longestQuiet = () {
+    var bestStart = 0, best = 0, runStart = 0, run = 0;
+    for (var m = 0; m < minuteOk.length; m++) {
+      if (minuteOk[m] && levelOf(m) == 0) {
+        if (run == 0) runStart = m;
+        run++;
+        if (run > best) {
+          best = run;
+          bestStart = runStart;
+        }
+      } else {
+        run = 0;
+      }
+    }
+    return (start: bestStart, minutes: best);
+  }();
+
+  /// The hour of the night that carried the most snoring, loudness counted:
+  /// (start minute, minutes of snoring in it). Null on a quiet or short night.
+  late final ({int start, int snoring})? worstHour = () {
+    const span = 60;
+    if (minuteOk.length < span + 30 || snoringMinutes < 5) return null;
+    var load = 0, snoring = 0, best = -1, bestStart = 0, bestSnoring = 0;
+    for (var m = 0; m < minuteOk.length; m++) {
+      load += levelOf(m);
+      if (levelOf(m) > 0) snoring++;
+      if (m >= span) {
+        load -= levelOf(m - span);
+        if (levelOf(m - span) > 0) snoring--;
+      }
+      if (m >= span - 1 && load > best) {
+        best = load;
+        bestStart = m - span + 1;
+        bestSnoring = snoring;
+      }
+    }
+    return best <= 0 ? null : (start: bestStart, snoring: bestSnoring);
+  }();
+
+  /// Snoring by clock hour, for the pattern across nights: the hour, minutes
+  /// measured in it, and its load (each minute 0 to 3 by loudness).
+  late final List<Map<String, int>> hourLoads = () {
+    final byHour = <int, List<int>>{};
+    for (var m = 0; m < minuteOk.length; m++) {
+      if (!minuteOk[m]) continue;
+      final e = byHour.putIfAbsent(timeAt(m * 60).hour, () => [0, 0]);
+      e[0]++;
+      e[1] += levelOf(m);
+    }
+    return [
+      for (final e in byHour.entries)
+        {'hour': e.key, 'minutes': e.value[0], 'load': e.value[1]}
+    ];
+  }();
+
+  /// The figures kept in a night's summary, so lists and trends never have
+  /// to re-read the whole night.
+  Map<String, Object?> summaryStats() => {
+        'score': score,
+        'label': scoreLabel(score),
+        'recorded_minutes': recordedMinutes,
+        'snoring_minutes': snoringMinutes,
+        'light_minutes': lightMinutes,
+        'loud_minutes': loudMinutes,
+        'very_loud_minutes': veryLoudMinutes,
+        'quiet_minutes': quietMinutes,
+        'first_snore_minute': firstSnoreMinute,
+        'longest_quiet_minutes': longestQuiet.minutes,
+        'possible_pauses': pauses.length,
+        'hours': hourLoads,
+      };
+
   DateTime timeAt(int elapsed) => start.add(Duration(seconds: elapsed));
 
   int get maxBinSnores =>
@@ -134,6 +283,37 @@ class NightReport {
       }
     }
     return best;
+  }
+
+  /// Rhythmic snoring that stops for 10 to 90 seconds with nothing loud in
+  /// between, then restarts with a snore clearly louder than those before.
+  static List<Pause> _findPauses(List<bool> snore, List<double> peak) {
+    const minGap = 10, maxGap = 90, lookBack = 60, louderBy = 3.0;
+    final out = <Pause>[];
+    final at = [for (var t = 0; t < snore.length; t++) if (snore[t]) t];
+    for (var i = 1; i < at.length; i++) {
+      final a = at[i - 1], b = at[i], gap = b - a;
+      if (gap < minGap || gap > maxGap) continue;
+      // Steady snoring beforehand: at least four snores in the last minute.
+      final before = [
+        for (var k = i - 1; k >= 0 && a - at[k] <= lookBack; k--) peak[at[k]]
+      ];
+      if (before.length < 4) continue;
+      // Silence in between: nothing reaching the snore threshold.
+      var silent = true;
+      for (var t = a + 2; t < b - 1; t++) {
+        if (peak[t] >= 8) {
+          silent = false;
+          break;
+        }
+      }
+      if (!silent) continue;
+      final sorted = [...before]..sort();
+      final usual = sorted[sorted.length ~/ 2];
+      final restart = math.max(peak[b], b + 1 < peak.length ? peak[b + 1] : 0);
+      if (restart >= usual + louderBy) out.add(Pause(a, gap));
+    }
+    return out;
   }
 
   static DateTime? _parseStamp(String s) {
@@ -183,6 +363,9 @@ class NightReport {
     final hourByKey = <int, HourRow>{};
     final minutes = (total / 60).ceil();
     report.minuteSnores.addAll(List.filled(minutes, 0));
+    report.minuteOk.addAll(List.filled(minutes, false));
+    report.minuteSnoreDb.addAll(List.filled(minutes, 0.0));
+    final secondSnore = List<bool>.filled(total, false);
     report.minutePeak.addAll(List.filled(minutes, 0.0));
     final secondPeak = List<double>.filled(total, 0.0);
     final snoresByMinute = <int, int>{};
@@ -206,6 +389,14 @@ class NightReport {
         }
       }
       report.minuteSnores[elapsed ~/ 60] += snores;
+      report.minuteOk[elapsed ~/ 60] = true;
+      if (snores > 0) {
+        secondSnore[elapsed] = true;
+        final db = math.max(peak ?? 0.0, 0.1);
+        if (db > report.minuteSnoreDb[elapsed ~/ 60]) {
+          report.minuteSnoreDb[elapsed ~/ 60] = db;
+        }
+      }
 
       final t = report.timeAt(elapsed);
       final hourStart = DateTime(t.year, t.month, t.day, t.hour);
@@ -253,6 +444,7 @@ class NightReport {
       report.clips.add(ClipMark(path, name, t.difference(s).inSeconds));
     }
     report.clips.sort((a, b) => a.elapsed.compareTo(b.elapsed));
+    report.pauses.addAll(_findPauses(secondSnore, secondPeak));
 
     // What each clip is. Newer nights carry an index written as they were
     // recorded; for older ones the loudness is read back from the CSV.
