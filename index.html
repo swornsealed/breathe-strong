@@ -1924,7 +1924,7 @@ function hubHome(){const h=hubInfo();
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
  ${muCard()}${Y52?levelCards()+reviewCard():''}
- <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong doesn’t diagnose sleep apnoea or replace your doctor. Keep using your current treatment until your doctor changes it.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
+ <p class="tiny mut hdisc"><b>Not medical advice.</b> Breathe Strong is a fitness program, not a medical service. Always follow your doctor, and keep using your current treatment until they change it.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP();
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
