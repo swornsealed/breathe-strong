@@ -83,11 +83,11 @@ class BS {
               ?.copyWith(color: ink, fontWeight: FontWeight.w600, fontSize: 20),
           bodyLarge: base.textTheme.bodyLarge?.copyWith(color: ink, fontSize: 20),
           bodyMedium:
-              base.textTheme.bodyMedium?.copyWith(color: ink, fontSize: 17),
+              base.textTheme.bodyMedium?.copyWith(color: ink, fontSize: 20),
           bodySmall:
-              base.textTheme.bodySmall?.copyWith(color: mut, fontSize: 17),
-          labelLarge: base.textTheme.labelLarge?.copyWith(fontSize: 17),
-          labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 17),
+              base.textTheme.bodySmall?.copyWith(color: mut, fontSize: 20),
+          labelLarge: base.textTheme.labelLarge?.copyWith(fontSize: 20),
+          labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 20),
           labelSmall: base.textTheme.labelSmall?.copyWith(fontSize: 14),
         );
     return base.copyWith(
@@ -140,7 +140,7 @@ class BS {
         side: const BorderSide(color: edge),
         shape: const StadiumBorder(),
         labelStyle: const TextStyle(
-            color: ink, fontFamily: 'Barlow', fontSize: 17, fontWeight: FontWeight.w500),
+            color: ink, fontFamily: 'Barlow', fontSize: 20, fontWeight: FontWeight.w500),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: acc),
       dialogTheme: DialogThemeData(
@@ -151,7 +151,7 @@ class BS {
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: card2,
-        contentTextStyle: TextStyle(color: ink, fontFamily: 'Barlow', fontSize: 17),
+        contentTextStyle: TextStyle(color: ink, fontFamily: 'Barlow', fontSize: 20),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -173,7 +173,7 @@ class BsLabel extends StatelessWidget {
           child: Text(
             text.toUpperCase(),
             style: const TextStyle(
-                fontSize: 17,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.7,
                 color: BS.dim),

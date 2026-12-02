@@ -444,7 +444,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
                   child: OutlinedButton(
                     onPressed: _stopping || analyzer == null ? null : _stop,
                     child: Text(_stopping ? 'Saving...' : 'End night',
-                        style: const TextStyle(fontSize: 17)),
+                        style: const TextStyle(fontSize: 20)),
                   ),
                 ),
               ],
