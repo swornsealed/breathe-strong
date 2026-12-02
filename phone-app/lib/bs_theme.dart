@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Breathe Strong look, taken from the program's own stylesheet: iron
 /// background, steel cards, chalk text, plate-orange actions, air-green
-/// progress and amber for snore scores, set in Barlow and Barlow Condensed.
+/// for progress and sleep data, set in Barlow and Barlow Condensed.
 class BS {
   static const bg = Color(0xFF17181B);
   static const card = Color(0xFF24272C);
@@ -17,6 +17,14 @@ class BS {
   static const air = Color(0xFF7FB7A4);
   static const line = Color(0xFF3A3D43);
   static const edge = Color(0xFF4A4E55);
+
+  /// The colour of sleep data: the chart lines and the calendar shading.
+  /// Air green, the same as the snore score card on the program's Home.
+  static const data = air;
+
+  /// For the few worst events of a night. Redder than the action orange,
+  /// and always shown with words as well.
+  static const worst = Color(0xFFFF3B3B);
 
   static const condensed = 'Barlow Condensed';
 
@@ -123,6 +131,14 @@ class BS {
       iconTheme: const IconThemeData(color: ink),
       listTileTheme: const ListTileThemeData(iconColor: ink, textColor: ink),
       dividerTheme: const DividerThemeData(color: line),
+      chipTheme: ChipThemeData(
+        backgroundColor: Colors.transparent,
+        selectedColor: const Color(0xFF24332F),
+        side: const BorderSide(color: edge),
+        shape: const StadiumBorder(),
+        labelStyle: const TextStyle(
+            color: ink, fontFamily: 'Barlow', fontSize: 15, fontWeight: FontWeight.w500),
+      ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: acc),
       dialogTheme: DialogThemeData(
         backgroundColor: card,

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:breathe_strong_recorder/analysis/night_report.dart';
 import 'package:breathe_strong_recorder/night_calendar.dart';
 import 'package:breathe_strong_recorder/storage/night_store.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +18,12 @@ void main() {
     expect(nightDay(DateTime(2027, 1, 1, 1, 0)), DateTime(2026, 12, 31));
   });
 
-  test('score bands match the results screen labels', () {
-    expect([0, 4, 5, 19, 20, 49, 50, 100].map(scoreBand),
+  test('score bands and their words agree', () {
+    expect([0, 4, 5, 14, 15, 29, 30, 100].map(scoreBand),
         [0, 0, 1, 1, 2, 2, 3, 3]);
+    expect([0, 5, 15, 30].map(scoreLabel),
+        ['Quiet night', 'Light snoring', 'Moderate snoring', 'Heavy snoring']);
+    expect(scoreBandNames.length, 4);
   });
 
   test('nights are placed on their day, longest recording first', () {

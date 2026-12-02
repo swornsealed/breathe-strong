@@ -3,17 +3,28 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_report.dart';
 import 'bs_theme.dart';
 import 'main.dart';
+import 'night_calendar.dart';
+import 'night_sync.dart';
 import 'storage/night_store.dart';
 
-/// A finished night laid out over time: when the snoring happened, how loud
-/// the room got, and the saved clips as flags you can tap to listen.
-class NightAnalysisScreen extends StatefulWidget {
-  const NightAnalysisScreen({super.key, required this.night, this.report});
+String _span(int minutes) => minutes < 60
+    ? '$minutes min'
+    : '${minutes ~/ 60} h ${minutes % 60 == 0 ? '' : '${minutes % 60} min'}'
+        .trim();
+
+/// One finished night, read top to bottom: what happened in a sentence, how
+/// loud it was, when it happened, what it sounded like, and the detail
+/// behind it for anyone who wants it.
+class NightScreen extends StatefulWidget {
+  const NightScreen({super.key, required this.night, this.report});
 
   final Night night;
 
@@ -21,16 +32,21 @@ class NightAnalysisScreen extends StatefulWidget {
   final NightReport? report;
 
   @override
-  State<NightAnalysisScreen> createState() => _NightAnalysisScreenState();
+  State<NightScreen> createState() => _NightScreenState();
 }
 
-class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
+class _NightScreenState extends State<NightScreen> {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<void>? _doneSub;
   NightReport? _report;
   String? _error;
   int? _selected;
   String? _playing;
+  bool _busy = false;
+  bool _allClips = false;
+  Map<String, String> _feedback = {};
+
+  Night get night => widget.night;
 
   @override
   void initState() {
@@ -50,21 +66,24 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
 
   Future<void> _load() async {
     try {
-      final report = widget.report ??
-          NightReport.parse(await widget.night.csvFile.readAsString(),
-              clipPaths: widget.night.clips.map((f) => f.path).toList());
+      final report = widget.report ?? NightStore.readReport(night);
+      if (report == null) throw 'There is no data for this night';
+      final feedback =
+          widget.report == null ? NightStore.readFeedback(night) : <String, String>{};
       if (!mounted) return;
       setState(() {
         _report = report;
-        // Open on the busiest five minutes so there is something to read.
-        if (report.maxBinSnores > 0) {
-          _selected = report.bins
-              .indexWhere((b) => b.snores == report.maxBinSnores);
-        }
+        _feedback = feedback;
       });
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
+  }
+
+  void _say(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _toggle(ClipMark clip) async {
@@ -86,23 +105,105 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _playing = null);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Couldn’t play the clip: $e')));
+      _say('Couldn’t play the clip: $e');
     }
+  }
+
+  void _mark(ClipMark clip, bool notSnoring) {
+    setState(() {
+      if (notSnoring) {
+        _feedback[clip.name] = 'not_snoring';
+      } else {
+        _feedback.remove(clip.name);
+      }
+    });
+    NightStore.writeFeedback(night, _feedback);
+  }
+
+  Future<void> _export({required bool share}) async {
+    setState(() => _busy = true);
+    // iPads anchor the share sheet to a rectangle on screen.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    try {
+      final bytes = NightStore.zip(night);
+      final name = '${night.id}.zip';
+      if (share) {
+        final tmp = File('${(await getTemporaryDirectory()).path}/$name');
+        await tmp.writeAsBytes(bytes, flush: true);
+        await SharePlus.instance.share(ShareParams(
+          files: [XFile(tmp.path, mimeType: 'application/zip')],
+          subject: name,
+          sharePositionOrigin: origin,
+        ));
+      } else {
+        final saved = await FilePicker.saveFile(
+          fileName: name,
+          bytes: bytes,
+          mimeType: 'application/zip',
+        );
+        if (saved != null) _say('Saved $name');
+      }
+    } catch (e) {
+      _say('Export failed: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addToLog() async {
+    final started = night.started;
+    final score = night.stats['score'];
+    if (started == null || score is! int) return;
+    setState(() => _busy = true);
+    final how = await logNight(night);
+    if (mounted) setState(() => _busy = false);
+    _say(how != null
+        ? 'Added to your Breathe Strong log for the night of '
+            '${formatDate(nightDay(started))}'
+        : 'Couldn’t reach your log just now. It will be added by itself '
+            'next time the program is open, or enter $score in Log.');
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const BsCaps('Delete this night?'),
+        content: const Text('Its data and clips are removed from the phone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const BsCaps('Delete')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    NightStore.delete(night);
+    if (mounted) Navigator.of(context).pop();
   }
 
   String _clock(int elapsed) => formatClock(_report!.timeAt(elapsed));
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final report = _report;
-    final started = widget.night.started;
+    final started = night.started;
     return Scaffold(
       appBar: AppBar(
         title: BsCaps(started == null
-            ? 'Night analysis'
-            : 'Night of ${formatDate(started)}'),
+            ? 'Night'
+            : 'Night of ${formatDate(nightDay(started))}'),
+        actions: [
+          IconButton(
+              onPressed: _delete,
+              tooltip: 'Delete night',
+              icon: const Icon(Icons.delete_outline)),
+        ],
       ),
       body: _error != null
           ? Center(
@@ -112,58 +213,141 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
                       textAlign: TextAlign.center)))
           : report == null
               ? const Center(child: CircularProgressIndicator())
-              : report.bins.isEmpty
-                  ? const Center(child: Text('This night has no data.'))
-                  : _body(theme, report),
+              : report.recordedMinutes == 0
+                  ? const Center(
+                      child: Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                              'This recording ended before anything was '
+                              'measured.',
+                              textAlign: TextAlign.center)))
+                  : _body(Theme.of(context), report),
     );
+  }
+
+  /// The night in up to three plain sentences.
+  List<String> _story(NightReport r) {
+    if (r.snoringMinutes == 0) {
+      return ['No snoring flagged in ${_span(r.recordedMinutes)}.'];
+    }
+    final out = [
+      'Snored for ${_span(r.snoringMinutes)} of ${_span(r.recordedMinutes)}.'
+    ];
+    final worst = r.worstHour;
+    if (worst != null) {
+      out.add('Worst between ${_clock(worst.start * 60)} and '
+          '${_clock((worst.start + 60) * 60)}.');
+    }
+    final quiet = r.longestQuiet;
+    if (quiet.minutes >= 20) {
+      out.add('Longest quiet spell: ${_span(quiet.minutes)}, '
+          'from ${_clock(quiet.start * 60)}.');
+    }
+    return out;
   }
 
   Widget _body(ThemeData theme, NightReport report) {
     final muted = theme.textTheme.bodySmall
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final longest = report.longestStretch;
     final sel = _selected == null ? null : report.bins[_selected!];
     final selClip = sel == null
         ? null
         : report.nearestClip(sel.startElapsed + report.binSeconds ~/ 2,
             within: report.binSeconds ~/ 2);
+    final playingElapsed = report.clips
+        .where((c) => c.path == _playing)
+        .map((c) => c.elapsed)
+        .firstOrNull;
+    final anyWorst = report.clips.any((c) => c.worst);
+    final worstClips = report.clips.where((c) => c.worst).toList();
+    final shownClips = _allClips || worstClips.isEmpty ? report.clips : worstClips;
+    final checkedWrong = report.clips
+        .where((c) => _feedback[c.name] == 'not_snoring')
+        .length;
+    final minutes = report.recordedMinutes;
+    final lost = ((night.stats['silenced_seconds'] ?? 0) as int) +
+        ((night.stats['gap_seconds'] ?? 0) as int);
 
     void pick(int index) => setState(() => _selected = index);
 
+    String describe(ClipMark c) {
+      final parts = <String>[
+        if (c.peakDb != null && c.peakDb! > 0)
+          'loudest ${c.peakDb!.toStringAsFixed(0)} dB above the room',
+        if (c.runSeconds != null)
+          'a run of ${c.runSeconds! < 90 ? '${c.runSeconds} s' : '${(c.runSeconds! / 60).round()} min'}',
+      ];
+      final s = parts.join(' · ');
+      return s.isEmpty ? '' : s[0].toUpperCase() + s.substring(1);
+    }
+
+    Widget fact(String label, String value) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(children: [
+            Expanded(child: Text(label, style: muted)),
+            Text(value),
+          ]),
+        );
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
-        Text(
-          '${_clock(0)} to ${_clock(report.totalSeconds)} · '
-          '${report.snores} snores flagged'
-          '${longest == null ? '' : ' · longest stretch ${longest.minutes} min from ${_clock(longest.startElapsed)}'}',
-          style: theme.textTheme.bodyMedium,
+        // 1. What happened.
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Semantics(
+              label: 'Snore score ${report.score}',
+              excludeSemantics: true,
+              child: Text('${report.score}', style: theme.textTheme.displayLarge),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(scoreLabel(report.score),
+                      style: theme.textTheme.titleLarge),
+                  Text('Snore score, 0 to 100', style: muted),
+                ],
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        const BsLabel('Snores every 5 minutes'),
+        const SizedBox(height: 10),
+        for (final line in _story(report))
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Text(line, style: theme.textTheme.bodyLarge),
+          ),
+        const SizedBox(height: 22),
+
+        // 2. How loud.
+        const BsLabel('How loud'),
+        _LoudnessBar(report: report),
+        const SizedBox(height: 24),
+
+        // 3. When.
+        const BsLabel('Through the night'),
         Text(
-          report.clips.isEmpty
-              ? 'Tap or drag along the line to see that time.'
-              : 'Tap or drag along the line to see that time. Tap a flag to hear the clip saved there.',
+          'Tap the line to see a time.'
+          '${report.clips.isEmpty ? '' : ' Tap a flag to listen.'}'
+          '${anyWorst ? ' Red flags are the worst of the night.' : ''}',
           style: muted,
         ),
         const SizedBox(height: 8),
         _Timeline(
           report: report,
-          values: [for (final b in report.bins) b.snores.toDouble()],
-          maxValue: report.maxBinSnores.toDouble(),
+          values: report.snoreRate,
           selected: _selected,
-          playingElapsed: report.clips
-              .where((c) => c.path == _playing)
-              .map((c) => c.elapsed)
-              .firstOrNull,
+          playingElapsed: playingElapsed,
           showFlags: true,
           onBin: pick,
           onClip: _toggle,
-          semantics: 'Line chart of snores in each five minutes of the night',
+          semantics: 'Line chart of snores a minute through the night',
         ),
-        const SizedBox(height: 8),
-        if (sel != null)
+        if (sel != null) ...[
+          const SizedBox(height: 8),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
@@ -177,11 +361,12 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
                   const SizedBox(height: 4),
                   Text(sel.okSeconds == 0
                       ? 'Nothing measured in this time.'
-                      : '${sel.snores} snores in ${sel.snoringMinutes} of these minutes · '
-                          '${sel.loudSounds} loud sounds · '
-                          'loudest ${sel.peakDb?.toStringAsFixed(0) ?? '-'} dB above the room'),
-                  const SizedBox(height: 8),
-                  if (selClip != null)
+                      : sel.snores == 0
+                          ? 'No snoring.'
+                          : '${sel.snores} snores · loudest '
+                              '${sel.peakDb?.toStringAsFixed(0) ?? '-'} dB above the room'),
+                  if (selClip != null) ...[
+                    const SizedBox(height: 8),
                     FilledButton.tonalIcon(
                       style: BS.quiet,
                       onPressed: () => _toggle(selClip),
@@ -191,221 +376,388 @@ class _NightAnalysisScreenState extends State<NightAnalysisScreen> {
                       label: Text(_playing == selClip.path
                           ? 'Stop'
                           : 'Play the clip from ${_clock(selClip.elapsed)}'),
-                    )
-                  else
-                    Text('No clip was saved in these five minutes.',
-                        style: muted),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
+        ],
         const SizedBox(height: 24),
-        const BsLabel('Loudest sound every 5 minutes'),
-        Text('In dB above the quiet room measured at the start.', style: muted),
-        const SizedBox(height: 8),
-        _Timeline(
-          report: report,
-          values: [for (final b in report.bins) math.max(0, b.peakDb ?? 0)],
-          maxValue: report.maxPeakDb,
-          selected: _selected,
-          showFlags: false,
-          unit: ' dB',
-          onBin: pick,
-          semantics: 'Line chart of the loudest sound in each five minutes',
-        ),
-        const SizedBox(height: 24),
-        const BsLabel('Hour by hour'),
-        const SizedBox(height: 4),
-        Table(
-          columnWidths: const {0: FlexColumnWidth(1.4)},
-          children: [
-            TableRow(children: [
-              for (final h in ['Hour', 'Snores', 'Minutes snoring'])
-                Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Text(h, style: muted)),
-            ]),
-            for (final h in report.hours)
-              TableRow(
-                decoration: BoxDecoration(
-                    border: Border(
-                        top: BorderSide(
-                            color: theme.colorScheme.outlineVariant))),
+
+        // 4. What it sounded like.
+        if (report.clips.isNotEmpty) ...[
+          BsLabel(_allClips || worstClips.isEmpty
+              ? 'Listen'
+              : 'Listen: the worst of the night'),
+          Text(
+              'Ten seconds each. If one isn’t snoring, say so: it shows how '
+              'far to trust the numbers.',
+              style: muted),
+          for (final c in shownClips)
+            _ClipRow(
+              time: _clock(c.elapsed),
+              detail: describe(c),
+              worst: c.worst ? 'Among the ${c.worstFor.join(' and ')}' : null,
+              playing: _playing == c.path,
+              notSnoring: _feedback[c.name] == 'not_snoring',
+              onPlay: () => _toggle(c),
+              onMark: (v) => _mark(c, v),
+            ),
+          if (!_allClips && worstClips.isNotEmpty && report.clips.length > worstClips.length)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => setState(() => _allClips = true),
+                child: Text('Show all ${report.clips.length} clips'),
+              ),
+            ),
+          if (checkedWrong > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                  '$checkedWrong of ${report.clips.length} clips marked as not '
+                  'snoring.',
+                  style: muted),
+            ),
+          const SizedBox(height: 24),
+        ],
+
+        // 5. Only when there is something to say.
+        if (report.pauses.isNotEmpty) ...[
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outline),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    '${report.pauses.length} possible '
+                    '${report.pauses.length == 1 ? 'pause' : 'pauses'} in snoring',
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                    'Times when steady snoring stopped for ten seconds or '
+                    'more and came back louder. This often has ordinary '
+                    'causes, and a phone cannot tell whether breathing '
+                    'stopped. If you see this often, wake unrefreshed, or '
+                    'someone has noticed you stop breathing, mention it to '
+                    'your GP.',
+                    style: muted),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+
+        // 6. In the log.
+        if (!night.inProgress)
+          if (night.summary['logged'] == 'sent')
+            Row(children: [
+              const Icon(Icons.check_circle_outline, size: 20, color: BS.air),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: Text('In your Breathe Strong log', style: muted)),
+            ])
+          else ...[
+            if (night.summary['logged'] == 'kept')
+              Text(
+                  'Your log already had a score from another source for '
+                  'this night, so it was left as it was.',
+                  style: muted)
+            else if (minutes < autoLogMinMinutes)
+              Text(
+                  'Short recordings are treated as tests and are not added '
+                  'to your log by themselves.',
+                  style: muted),
+            const SizedBox(height: 6),
+            FilledButton.tonalIcon(
+              style: BS.quiet,
+              onPressed: _busy ? null : _addToLog,
+              icon: const Icon(Icons.playlist_add_check),
+              label: Text(night.summary['logged'] == 'kept'
+                  ? 'Replace it with this score'
+                  : 'Add score to my Breathe Strong log'),
+            ),
+          ],
+        const SizedBox(height: 12),
+
+        // 7. Everything else, out of the way.
+        Theme(
+          data: theme.copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding: const EdgeInsets.only(bottom: 8),
+            title: const Text('More detail'),
+            children: [
+              fact('Recorded', '${_clock(0)} to ${_clock(report.totalSeconds)}'),
+              if (report.firstSnoreMinute != null)
+                fact('First snoring after', _span(report.firstSnoreMinute!)),
+              fact('Snores flagged', '${report.snores}'),
+              fact('Loud sounds heard', '${night.stats['candidate_events'] ?? '-'}'),
+              fact('Loudest sound',
+                  '${report.maxPeakDb.toStringAsFixed(0)} dB above the room'),
+              fact('Room noise floor',
+                  '${night.summary['noise_floor_dbfs'] ?? '-'} dBFS'),
+              if (lost > 0)
+                fact('Microphone unavailable', _span((lost / 60).ceil())),
+              const SizedBox(height: 14),
+              const Align(
+                  alignment: Alignment.centerLeft,
+                  child: BsLabel('Hour by hour')),
+              Table(
+                columnWidths: const {0: FlexColumnWidth(1.4)},
                 children: [
-                  for (final cell in [
-                    '${formatClock(h.hourStart)} to '
-                        '${formatClock(h.hourStart.add(const Duration(hours: 1)))}',
-                    '${h.snores}',
-                    '${h.snoringMinutes} of ${(h.okSeconds / 60).ceil()}',
-                  ])
-                    Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(cell)),
+                  TableRow(children: [
+                    for (final h in ['Hour', 'Snores', 'Minutes snoring'])
+                      Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Text(h, style: muted)),
+                  ]),
+                  for (final h in report.hours)
+                    TableRow(
+                      decoration: BoxDecoration(
+                          border: Border(
+                              top: BorderSide(
+                                  color: theme.colorScheme.outlineVariant))),
+                      children: [
+                        for (final cell in [
+                          '${formatClock(h.hourStart)} to '
+                              '${formatClock(h.hourStart.add(const Duration(hours: 1)))}',
+                          '${h.snores}',
+                          '${h.snoringMinutes} of ${(h.okSeconds / 60).ceil()}',
+                        ])
+                          Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(cell)),
+                      ],
+                    ),
                 ],
               ),
-          ],
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _export(share: false),
+                icon: const Icon(Icons.save_alt),
+                label: const Text('Save the data to this phone'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : () => _export(share: true),
+                icon: const Icon(Icons.ios_share),
+                label: const Text('Share the data'),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                  'A ZIP with one line of measurements a second and the '
+                  'clips. Snoring is flagged by sound pattern only; this is '
+                  'not a medical device.',
+                  style: muted),
+            ],
+          ),
         ),
-        const SizedBox(height: 24),
-        const BsLabel('Clips'),
-        if (report.clips.isEmpty)
-          Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('No clips were saved this night.', style: muted))
-        else ...[
-          Text(
-              'Ten seconds each, saved when a run of snores was confirmed. '
-              'Hold the phone to your ear or use headphones.',
-              style: muted),
-          for (final c in report.clips)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                  _playing == c.path ? Icons.stop_circle : Icons.play_circle,
-                  size: 36,
-                  color: theme.colorScheme.primary),
-              title: Text(_clock(c.elapsed)),
-              subtitle: Text(
-                  '${report.bins[report.binIndexAt(c.elapsed)].snores} snores in that five minutes'),
-              onTap: () => _toggle(c),
-            ),
-        ],
       ],
     );
   }
 }
 
-/// A line across the night, one reading per five minutes, on a clock-time axis. With
-/// [showFlags] a row of flags above the bars marks each saved clip.
+/// The night as one bar: quiet, then light, loud and very loud snoring,
+/// in one hue from pale to strong, with the time in each written out.
+class _LoudnessBar extends StatelessWidget {
+  const _LoudnessBar({required this.report});
+
+  final NightReport report;
+
+  static const names = ['Quiet', 'Light', 'Loud', 'Very loud'];
+
+  static Color colour(int level) => level == 0
+      ? BS.card2
+      : BS.data.withValues(alpha: const [0.0, 0.38, 0.7, 1.0][level]);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final minutes = [
+      report.quietMinutes,
+      report.lightMinutes,
+      report.loudMinutes,
+      report.veryLoudMinutes,
+    ];
+    return Semantics(
+      label: [
+        for (var i = 0; i < 4; i++) '${names[i]} ${_span(minutes[i])}'
+      ].join(', '),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              height: 22,
+              child: Row(
+                children: [
+                  for (var i = 0; i < 4; i++)
+                    if (minutes[i] > 0)
+                      Expanded(
+                        flex: minutes[i],
+                        child: Container(
+                          margin: EdgeInsets.only(left: i == 0 ? 0 : 2),
+                          color: colour(i),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < 4; i++)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(
+                              color: colour(i),
+                              borderRadius: BorderRadius.circular(3)),
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                            child: Text(names[i],
+                                style: muted, overflow: TextOverflow.ellipsis)),
+                      ]),
+                      const SizedBox(height: 2),
+                      Text(_span(minutes[i]),
+                          style: theme.textTheme.titleMedium),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One clip: play it, and say if it wasn't snoring.
+class _ClipRow extends StatelessWidget {
+  const _ClipRow({
+    required this.time,
+    required this.detail,
+    required this.worst,
+    required this.playing,
+    required this.notSnoring,
+    required this.onPlay,
+    required this.onMark,
+  });
+
+  final String time;
+  final String detail;
+  final String? worst;
+  final bool playing;
+  final bool notSnoring;
+  final VoidCallback onPlay;
+  final void Function(bool notSnoring) onMark;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Opacity(
+      opacity: notSnoring ? 0.6 : 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            IconButton(
+              onPressed: onPlay,
+              iconSize: 40,
+              padding: EdgeInsets.zero,
+              tooltip: playing ? 'Stop' : 'Play the clip from $time',
+              icon: Icon(playing ? Icons.stop_circle : Icons.play_circle,
+                  color: theme.colorScheme.primary),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Wraps onto a second line on a narrow screen or with
+                  // large text, instead of running off the edge.
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    children: [
+                      Text(time, style: theme.textTheme.titleMedium),
+                      if (worst != null)
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          const Icon(Icons.flag, size: 16, color: BS.worst),
+                          const SizedBox(width: 3),
+                          Flexible(child: Text(worst!, style: muted)),
+                        ]),
+                    ],
+                  ),
+                  if (detail.isNotEmpty) Text(detail, style: muted),
+                ],
+              ),
+            ),
+            TextButton(
+              onPressed: () => onMark(!notSnoring),
+              style: TextButton.styleFrom(
+                  foregroundColor:
+                      notSnoring ? BS.ink : theme.colorScheme.onSurfaceVariant),
+              child: Text(notSnoring ? 'Not snoring · undo' : 'Not snoring?'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A line across the whole night on a clock-time axis. With [showFlags] a row
+/// of flags above the line marks each kept clip.
 class _Timeline extends StatelessWidget {
   const _Timeline({
     required this.report,
     required this.values,
-    required this.maxValue,
     required this.selected,
     required this.showFlags,
     required this.onBin,
     required this.semantics,
     this.onClip,
     this.playingElapsed,
-    this.unit = '',
   });
 
   final NightReport report;
+
+  /// One value a minute.
   final List<double> values;
-  final double maxValue;
   final int? selected;
   final bool showFlags;
   final void Function(int index) onBin;
   final void Function(ClipMark clip)? onClip;
   final int? playingElapsed;
-  final String unit;
   final String semantics;
 
-  static const double _flagRow = 30;
-  static const double _axisRow = 22;
-  static const double _left = 30;
+  static const double flagRow = 32;
+  static const double axisRow = 22;
+  static const double scaleWidth = 30;
+  static const double plotHeight = 150;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final flags = showFlags && report.clips.isNotEmpty;
-    final height = 150.0 + (flags ? _flagRow : 0);
-    return LayoutBuilder(builder: (context, box) {
-      final plotW = box.maxWidth - _left;
-      double xOf(int elapsed) =>
-          _left + plotW * elapsed / math.max(1, report.totalSeconds);
-
-      void tap(Offset p) {
-        if (flags && p.dy <= _flagRow && onClip != null) {
-          // Flags are small: take the nearest one within a thumb's width.
-          ClipMark? best;
-          for (final c in report.clips) {
-            final d = (xOf(c.elapsed) - p.dx).abs();
-            if (d <= 24 &&
-                (best == null || d < (xOf(best.elapsed) - p.dx).abs())) {
-              best = c;
-            }
-          }
-          if (best != null) {
-            onClip!(best);
-            return;
-          }
-        }
-        final t = ((p.dx - _left) / plotW).clamp(0.0, 0.9999);
-        onBin((t * report.totalSeconds).floor() ~/ report.binSeconds);
-      }
-
-      return Semantics(
-        label: semantics,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => tap(d.localPosition),
-          onHorizontalDragUpdate: (d) {
-            if (d.localPosition.dy > (flags ? _flagRow : 0)) {
-              tap(d.localPosition);
-            }
-          },
-          child: SizedBox(
-            height: height,
-            width: double.infinity,
-            child: CustomPaint(
-              painter: _TimelinePainter(
-                report: report,
-                values: values,
-                maxValue: maxValue,
-                selected: selected,
-                flags: flags,
-                playingElapsed: playingElapsed,
-                unit: unit,
-                // Amber is the program's colour for snore scores.
-                bar: BS.amb,
-                barSelected: theme.colorScheme.onSurface,
-                surface: theme.colorScheme.surface,
-                grid: theme.colorScheme.outlineVariant,
-                labelStyle: (theme.textTheme.labelSmall ?? const TextStyle())
-                    .copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontSize: 11),
-                flag: theme.colorScheme.onSurface,
-                flagPlaying: BS.acc,
-              ),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
-
-class _TimelinePainter extends CustomPainter {
-  _TimelinePainter({
-    required this.report,
-    required this.values,
-    required this.maxValue,
-    required this.selected,
-    required this.flags,
-    required this.playingElapsed,
-    required this.unit,
-    required this.bar,
-    required this.barSelected,
-    required this.surface,
-    required this.grid,
-    required this.labelStyle,
-    required this.flag,
-    required this.flagPlaying,
-  });
-
-  final NightReport report;
-  final List<double> values;
-  final double maxValue;
-  final int? selected;
-  final bool flags;
-  final int? playingElapsed;
-  final String unit;
-  final Color bar, barSelected, surface, grid, flag, flagPlaying;
-  final TextStyle labelStyle;
-
-  /// A round number at or above [v] for the top of the axis.
+  /// A round number at or above [v] for the top of the scale.
   static double niceTop(double v) {
     if (v <= 0) return 1;
     final mag = math.pow(10, (math.log(v) / math.ln10).floor()).toDouble();
@@ -415,15 +767,155 @@ class _TimelinePainter extends CustomPainter {
     return 10 * mag;
   }
 
-  void _label(Canvas canvas, String s, Offset at,
-      {bool right = false, bool center = false}) {
-    final tp = TextPainter(
-      text: TextSpan(text: s, style: labelStyle),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final dx = right ? at.dx - tp.width : center ? at.dx - tp.width / 2 : at.dx;
-    tp.paint(canvas, Offset(dx, at.dy - tp.height / 2));
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final flags = showFlags && report.clips.isNotEmpty;
+    final top = flags ? flagRow : 8.0;
+    final height = top + plotHeight + axisRow;
+    final yTop = niceTop(values.fold(0.0, math.max));
+    final labelStyle = (theme.textTheme.labelSmall ?? const TextStyle())
+        .copyWith(color: theme.colorScheme.onSurfaceVariant, fontSize: 11);
+
+    return Semantics(
+      label: semantics,
+      child: SizedBox(
+        height: height,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: scaleWidth,
+              child: CustomPaint(
+                painter: _ScalePainter(
+                  yTop: yTop,
+                  top: top,
+                  labelStyle: labelStyle,
+                ),
+              ),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final width = box.maxWidth;
+                  double xOf(int elapsed) =>
+                      width * elapsed / math.max(1, report.totalSeconds);
+
+                  void tap(Offset p) {
+                    if (flags && p.dy <= flagRow && onClip != null) {
+                      // Flags are small: take the nearest within a thumb's
+                      // width, preferring a red one when two are as close.
+                      ClipMark? best;
+                      var bestD = 26.0;
+                      for (final c in report.clips) {
+                        final d = (xOf(c.elapsed) - p.dx).abs();
+                        if (d < bestD || (d == bestD && c.worst)) {
+                          best = c;
+                          bestD = d;
+                        }
+                      }
+                      if (best != null) return onClip!(best);
+                    }
+                    final t = (p.dx / width).clamp(0.0, 0.9999);
+                    onBin(
+                      (t * report.totalSeconds).floor() ~/ report.binSeconds,
+                    );
+                  }
+
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => tap(d.localPosition),
+                    child: SizedBox(
+                      width: width,
+                      height: height,
+                      child: CustomPaint(
+                        painter: _PlotPainter(
+                          report: report,
+                          values: values,
+                          yTop: yTop,
+                          top: top,
+                          selected: selected,
+                          flags: flags,
+                          playingElapsed: playingElapsed,
+                          labelStyle: labelStyle,
+                          line: BS.data,
+                          marker: theme.colorScheme.onSurface,
+                          surface: theme.colorScheme.surface,
+                          grid: theme.colorScheme.outlineVariant,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+/// The value scale, drawn apart from the line so it stays in view.
+class _ScalePainter extends CustomPainter {
+  _ScalePainter({
+    required this.yTop,
+    required this.top,
+    required this.labelStyle,
+  });
+
+  final double yTop;
+  final double top;
+  final TextStyle labelStyle;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bottom = size.height - _Timeline.axisRow;
+    for (final f in [0.0, 0.5, 1.0]) {
+      final v = yTop * f;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: v == v.roundToDouble()
+              ? v.toStringAsFixed(0)
+              : v.toStringAsFixed(1),
+          style: labelStyle,
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final y = bottom - (bottom - top) * f;
+      tp.paint(canvas, Offset(size.width - 6 - tp.width, y - tp.height / 2));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScalePainter old) => old.yTop != yTop || old.top != top;
+}
+
+class _PlotPainter extends CustomPainter {
+  _PlotPainter({
+    required this.report,
+    required this.values,
+    required this.yTop,
+    required this.top,
+    required this.selected,
+    required this.flags,
+    required this.playingElapsed,
+    required this.labelStyle,
+    required this.line,
+    required this.marker,
+    required this.surface,
+    required this.grid,
+  });
+
+  final NightReport report;
+  final List<double> values;
+  final double yTop;
+  final double top;
+  final int? selected;
+  final bool flags;
+  final int? playingElapsed;
+  final TextStyle labelStyle;
+  final Color line, marker, surface, grid;
 
   /// Slopes for a smooth curve through [p] that keeps every peak and dip
   /// exactly where the data puts it (monotone cubic, Fritsch-Carlson).
@@ -432,7 +924,7 @@ class _TimelinePainter extends CustomPainter {
     if (n < 2) return List.filled(n, 0.0);
     final d = [
       for (var i = 0; i + 1 < n; i++)
-        (p[i + 1].dy - p[i].dy) / math.max(1e-6, p[i + 1].dx - p[i].dx)
+        (p[i + 1].dy - p[i].dy) / math.max(1e-6, p[i + 1].dx - p[i].dx),
     ];
     final m = List<double>.filled(n, 0.0);
     m[0] = d[0];
@@ -459,14 +951,10 @@ class _TimelinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = _Timeline._left;
-    final top = flags ? _Timeline._flagRow : 6.0;
-    final bottom = size.height - _Timeline._axisRow;
-    final plotW = size.width - left;
+    final bottom = size.height - _Timeline.axisRow;
     final plotH = bottom - top;
-    final yTop = niceTop(maxValue);
     final total = math.max(1, report.totalSeconds);
-    double xOf(num elapsed) => left + plotW * elapsed / total;
+    double xOf(num elapsed) => size.width * elapsed / total;
 
     // Recessive grid: baseline, a midline and the top value.
     final gridPaint = Paint()
@@ -474,103 +962,129 @@ class _TimelinePainter extends CustomPainter {
       ..strokeWidth = 1;
     for (final f in [0.0, 0.5, 1.0]) {
       final y = bottom - plotH * f;
-      canvas.drawLine(Offset(left, y), Offset(size.width, y), gridPaint);
-      final v = yTop * f;
-      _label(canvas, v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1),
-          Offset(left - 6, y),
-          right: true);
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
     // Clock labels on whole hours, thinned so they never collide.
     final first = report.start;
-    var hour = DateTime(first.year, first.month, first.day, first.hour)
-        .add(const Duration(hours: 1));
-    final hoursShown = total / 3600;
-    final step = hoursShown * 34 > plotW ? 2 : 1;
+    var hour = DateTime(
+      first.year,
+      first.month,
+      first.day,
+      first.hour,
+    ).add(const Duration(hours: 1));
+    final step = (total / 3600) * 40 > size.width ? 2 : 1;
     var k = 0;
     while (hour.difference(first).inSeconds < total) {
       final x = xOf(hour.difference(first).inSeconds);
       canvas.drawLine(Offset(x, bottom), Offset(x, bottom + 4), gridPaint);
-      if (k % step == 0 && x > left + 12 && x < size.width - 12) {
-        _label(canvas, '${hour.hour.toString().padLeft(2, '0')}:00',
-            Offset(x, bottom + 13),
-            center: true);
+      if (k % step == 0 && x > 16 && x < size.width - 16) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '${hour.hour.toString().padLeft(2, '0')}:00',
+            style: labelStyle,
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, Offset(x - tp.width / 2, bottom + 13 - tp.height / 2));
       }
       hour = hour.add(const Duration(hours: 1));
       k++;
     }
 
-    // A smooth line through every five-minute reading, with a soft fill
-    // beneath it. The curve passes through each value and never swings
-    // above or below the readings either side of it.
-    final slot = plotW * report.binSeconds / total;
+    // The line: one point a minute, already averaged, joined smoothly.
     final pts = <Offset>[
       for (var i = 0; i < values.length; i++)
         Offset(
-            math.min(size.width, xOf(report.bins[i].startElapsed) + slot / 2),
-            bottom - plotH * (values[i] / yTop).clamp(0.0, 1.0)),
+          math.min(size.width, xOf((i + 0.5) * 60)),
+          bottom - plotH * (values[i] / yTop).clamp(0.0, 1.0),
+        ),
     ];
     if (pts.isNotEmpty) {
-      final line = Path()..moveTo(left, pts.first.dy);
-      line.lineTo(pts.first.dx, pts.first.dy);
+      final path = Path()..moveTo(0, pts.first.dy);
+      path.lineTo(pts.first.dx, pts.first.dy);
       final m = _monotoneSlopes(pts);
       for (var i = 0; i + 1 < pts.length; i++) {
         final dx = (pts[i + 1].dx - pts[i].dx) / 3;
-        line.cubicTo(pts[i].dx + dx, pts[i].dy + m[i] * dx, pts[i + 1].dx - dx,
-            pts[i + 1].dy - m[i + 1] * dx, pts[i + 1].dx, pts[i + 1].dy);
+        path.cubicTo(
+          pts[i].dx + dx,
+          pts[i].dy + m[i] * dx,
+          pts[i + 1].dx - dx,
+          pts[i + 1].dy - m[i + 1] * dx,
+          pts[i + 1].dx,
+          pts[i + 1].dy,
+        );
       }
-      line.lineTo(pts.last.dx, pts.last.dy);
-      line.lineTo(size.width, pts.last.dy);
-      final area = Path.from(line)
+      path.lineTo(size.width, pts.last.dy);
+      final area = Path.from(path)
         ..lineTo(size.width, bottom)
-        ..lineTo(left, bottom)
+        ..lineTo(0, bottom)
         ..close();
-      canvas.drawPath(area, Paint()..color = bar.withValues(alpha: 0.18));
+      canvas.drawPath(area, Paint()..color = line.withValues(alpha: 0.18));
       canvas.drawPath(
-          line,
-          Paint()
-            ..color = bar
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2
-            ..strokeJoin = StrokeJoin.round
-            ..strokeCap = StrokeCap.round);
+        path,
+        Paint()
+          ..color = line
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeJoin = StrokeJoin.round
+          ..strokeCap = StrokeCap.round,
+      );
     }
 
-    // The selected time: a hairline down the plot and a ringed dot on the line.
+    // The selected five minutes: a soft band, and a ringed dot on the line.
     final sel = selected;
-    if (sel != null && sel < pts.length) {
-      final p = pts[sel];
-      canvas.drawLine(Offset(p.dx, top), Offset(p.dx, bottom),
-          Paint()
-            ..color = barSelected.withValues(alpha: 0.55)
-            ..strokeWidth = 1);
+    if (sel != null && sel < report.bins.length && pts.isNotEmpty) {
+      final start = report.bins[sel].startElapsed;
+      final end = math.min(start + report.binSeconds, total);
+      canvas.drawRect(
+        Rect.fromLTRB(xOf(start), top, xOf(end), bottom),
+        Paint()..color = marker.withValues(alpha: 0.10),
+      );
+      final p = pts[(((start + end) / 2) ~/ 60).clamp(0, pts.length - 1)];
       canvas.drawCircle(p, 6.5, Paint()..color = surface);
-      canvas.drawCircle(p, 4.5, Paint()..color = barSelected);
+      canvas.drawCircle(p, 4.5, Paint()..color = marker);
     }
 
     if (flags) {
-      for (final c in report.clips) {
+      // Ordinary flags first, so a red one is never hidden behind them.
+      final ordered = [...report.clips]
+        ..sort((a, b) => (a.worst ? 1 : 0).compareTo(b.worst ? 1 : 0));
+      for (final c in ordered) {
         final x = xOf(c.elapsed);
-        final on = c.elapsed == playingElapsed;
+        final colour = c.worst ? BS.worst : marker.withValues(alpha: 0.8);
+        final h = c.worst ? 12.0 : 9.0;
         final p = Paint()
-          ..color = on ? flagPlaying : flag
-          ..strokeWidth = 1.5;
-        canvas.drawLine(Offset(x, 6), Offset(x, top), p);
+          ..color = colour
+          ..strokeWidth = c.worst ? 2 : 1.5;
+        canvas.drawLine(Offset(x, 4), Offset(x, top), p);
         canvas.drawPath(
-            Path()
-              ..moveTo(x, 6)
-              ..lineTo(x + 9, 10.5)
-              ..lineTo(x, 15)
-              ..close(),
-            p..style = PaintingStyle.fill);
+          Path()
+            ..moveTo(x, 4)
+            ..lineTo(x + h, 4 + h / 2)
+            ..lineTo(x, 4 + h)
+            ..close(),
+          Paint()..color = colour,
+        );
+        if (c.elapsed == playingElapsed) {
+          canvas.drawCircle(
+            Offset(x + h / 2, 4 + h / 2),
+            h,
+            Paint()
+              ..color = marker
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5,
+          );
+        }
       }
     }
   }
 
   @override
-  bool shouldRepaint(_TimelinePainter old) =>
+  bool shouldRepaint(_PlotPainter old) =>
       old.selected != selected ||
       old.playingElapsed != playingElapsed ||
       old.report != report ||
-      old.values != values;
+      old.values != values ||
+      old.yTop != yTop;
 }

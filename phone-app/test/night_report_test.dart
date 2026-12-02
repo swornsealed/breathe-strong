@@ -78,6 +78,60 @@ void main() {
     expect(report.binIndexAt(665), 2);
   });
 
+  test('per-minute series, and a smoothed line that keeps the total', () {
+    expect(report.minuteSnores.length, 60);
+    expect(report.minuteSnores[5], 15);
+    expect(report.minuteSnores[10], 0);
+    expect(report.minutePeak[5], 20.0);
+    expect(report.snoreRate.length, 60);
+    // Smoothing spreads a peak out: lower at the top, wider at the sides.
+    expect(report.snoreRate[6], lessThan(15));
+    expect(report.snoreRate[6], greaterThan(report.snoreRate[15]));
+    expect(report.snoreRate[10], greaterThan(0));
+    final raw = report.minuteSnores.reduce((a, b) => a + b);
+    expect(report.snoreRate.reduce((a, b) => a + b), closeTo(raw, raw * 0.08));
+    expect(NightReport.smooth([4, 4, 4, 4], 2), everyElement(closeTo(4, 1e-9)));
+    expect(NightReport.smooth([], 4), isEmpty);
+  });
+
+  test('older nights: clip loudness is read from the csv, three marked', () {
+    expect(report.clips[0].peakDb, 20.0); // inside the snoring at minute 5
+    expect(report.clips[1].peakDb, 2.0); // a quiet stretch
+    expect(report.clips.any((c) => c.worst), isFalse); // only two clips
+    final many = NightReport.parse(sampleCsv(), clipPaths: [
+      for (final t in ['235510', '235610', '235710', '000010', '002010', '002040'])
+        '/n/clip_01_$t.wav'
+    ]);
+    expect(many.clips.where((c) => c.worst).length, 3);
+    expect(many.clips.where((c) => c.worst).every((c) => c.peakDb == 20.0), isTrue);
+    expect(many.clips.first.worstFor, ['loudest']);
+    expect(many.clips.first.runSeconds, isNull);
+  });
+
+  test('newer nights: the clip index says what each clip is', () {
+    final index = '''{"clips":[
+      {"file":"clip_r001_235530.wav","start":"2026-12-01T23:55:30","peak_db_above_floor":31.5,"run_seconds":40,"snores":9},
+      {"file":"clip_r002_000105.wav","start":"2026-12-02T00:01:05","peak_db_above_floor":18.0,"run_seconds":600,"snores":140},
+      {"file":"clip_r003_000505.wav","start":"2026-12-02T00:05:05","peak_db_above_floor":12.0,"run_seconds":30,"snores":7},
+      {"file":"clip_r004_001005.wav","start":"2026-12-02T00:10:05","peak_db_above_floor":11.0,"run_seconds":25,"snores":6},
+      {"file":"clip_r005_001505.wav","start":"2026-12-02T00:15:05","peak_db_above_floor":10.0,"run_seconds":20,"snores":5}
+    ]}''';
+    final r = NightReport.parse(sampleCsv(), clipIndex: index, clipPaths: [
+      for (final n in ['r001_235530', 'r002_000105', 'r003_000505', 'r004_001005', 'r005_001505'])
+        '/n/clip_$n.wav'
+    ]);
+    expect(r.clips.map((c) => c.peakDb), [31.5, 18.0, 12.0, 11.0, 10.0]);
+    expect(r.clips[1].runSeconds, 600);
+    expect(r.clips[1].snores, 140);
+    expect(r.clips[0].worstFor, ['loudest', 'longest']);
+    expect(r.clips[1].worstFor, ['loudest', 'longest']);
+    expect(r.clips[2].worstFor, ['loudest', 'longest']);
+    expect(r.clips[3].worst, isFalse);
+    expect(r.clips[4].worst, isFalse);
+    // A broken index falls back to the csv.
+    expect(NightReport.parse(sampleCsv(), clipIndex: 'not json', clipPaths: ['/n/clip_01_235530.wav']).clips.single.peakDb, 20.0);
+  });
+
   test('an empty or broken file gives an empty report', () {
     expect(NightReport.parse('').bins, isEmpty);
     expect(NightReport.parse('nonsense\n1,2,3\n').totalSeconds, 0);

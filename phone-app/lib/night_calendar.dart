@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'analysis/night_report.dart';
 import 'bs_theme.dart';
 
 import 'storage/night_store.dart';
@@ -10,11 +11,6 @@ DateTime nightDay(DateTime started) {
   final d = started.subtract(const Duration(hours: 12));
   return DateTime(d.year, d.month, d.day);
 }
-
-/// How heavy a score is, 0 (quiet) to 3 (heavy). Same bands as the label
-/// shown on the results screen.
-int scoreBand(int score) =>
-    score < 5 ? 0 : score < 20 ? 1 : score < 50 ? 2 : 3;
 
 const scoreBandNames = ['Quiet', 'Light', 'Moderate', 'Heavy'];
 
@@ -61,9 +57,9 @@ class NightCalendar extends StatelessWidget {
     return out;
   }
 
-  /// One hue, light to strong: amber, the program's colour for snore scores.
+  /// One hue, light to strong: air green, the colour of sleep data.
   static Color bandFill(ColorScheme c, int band) =>
-      BS.amb.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
+      BS.data.withValues(alpha: const [0.12, 0.28, 0.5, 0.9][band]);
 
   @override
   Widget build(BuildContext context) {

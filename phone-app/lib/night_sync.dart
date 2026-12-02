@@ -64,7 +64,12 @@ Future<int> syncNights() async {
   _syncing = true;
   var sent = 0;
   try {
-    for (final night in nightsToLog(await NightStore.list())) {
+    final nights = await NightStore.list();
+    // Older nights are rescored first, so the log gets today's score.
+    for (final night in nights) {
+      NightStore.upgrade(night);
+    }
+    for (final night in nightsToLog(nights)) {
       if (await logNight(night, auto: true) == null) break;
       sent++;
     }

@@ -14,12 +14,17 @@ class Sim {
       config: config,
       onRow: rows.add,
       onClip: clips.add,
+      onRun: runs.add,
     );
   }
 
   late final NightAnalyzer analyzer;
   final rows = <SecondRow>[];
   final clips = <AudioClip>[];
+  final runs = <SnoreRun>[];
+
+  /// Loudness of the snore tone; 2000 is about 32 dB above the room.
+  double amp = 2000;
   final _rng = math.Random(7);
   int nowMs = 1700000000000;
   double _phase = 0;
@@ -35,7 +40,7 @@ class Sim {
         var v = (_rng.nextDouble() * 2 - 1) * 60;
         if (burst) {
           _phase += 2 * math.pi * 150 / sr;
-          v += 2000 * math.sin(_phase);
+          v += amp * math.sin(_phase);
         }
         chunk[i] = v.round();
       }
@@ -49,7 +54,9 @@ class Sim {
 
   void warmUp() => feed(25); // 15 s settle + 10 s calibration
 
-  void snores(int count, {double length = 1.0, double period = 4.0}) {
+  void snores(int count,
+      {double length = 1.0, double period = 4.0, double? loudness}) {
+    if (loudness != null) amp = loudness;
     for (var i = 0; i < count; i++) {
       feed(length, burst: true);
       feed(period - length);
@@ -99,13 +106,6 @@ void main() {
     expect(stats.score, 50);
   });
 
-  test('by default clips can cover a whole night, ten minutes apart', () {
-    const c = AnalyzerConfig();
-    expect(c.maxClips * c.clipMinSpacingSeconds, greaterThanOrEqualTo(8 * 3600));
-    // 48 clips of ten seconds at 16 kHz mono is about 15 MB.
-    expect(c.maxClips * c.clipSeconds * c.sampleRate * 2, lessThan(16 * 1024 * 1024));
-  });
-
   test('saves a ten second clip that contains the snore', () {
     final sim = Sim()
       ..warmUp()
@@ -114,21 +114,68 @@ void main() {
     expect(sim.clips.length, 1);
     final clip = sim.clips.single;
     expect(clip.samples.length, 10 * sr);
+    expect(clip.runId, 1);
+    expect(clip.peakDb, closeTo(32, 3));
     final peak = clip.samples.map((s) => s.abs()).reduce(math.max);
     expect(peak, greaterThan(1500));
   });
 
-  test('never keeps more than the clip limit and spaces them out', () {
-    final sim = Sim(
-        config: const AnalyzerConfig(maxClips: 10, clipMinSpacingSeconds: 20))
+  test('a run of snoring is reported when its rhythm breaks', () {
+    final sim = Sim()
       ..warmUp()
-      ..snores(150);
-    expect(sim.clips.length, 10);
-    final gaps = [
-      for (var i = 1; i < sim.clips.length; i++)
-        sim.clips[i].startMs - sim.clips[i - 1].startMs
-    ];
-    expect(gaps.every((g) => g >= 20000), isTrue);
+      ..snores(6) // starts at 25 s, one every 4 s
+      ..feed(20);
+    expect(sim.runs, isEmpty); // still open: nothing has broken the rhythm
+    sim
+      ..snores(3)
+      ..feed(3);
+    expect(sim.runs.length, 1);
+    final run = sim.runs.single;
+    expect(run.id, 1);
+    expect(run.snores, 6);
+    expect(run.seconds, 21); // first snore to the start of the sixth, plus one
+    expect(run.peakDb, closeTo(32, 3));
+    expect(run.startMs - 1700000000000, closeTo(25000, 1500));
+    sim.analyzer.finish();
+    expect(sim.runs.length, 2);
+    expect(sim.runs.last.snores, 3);
+  });
+
+  test('one clip per run, replaced only by a clearly louder snore', () {
+    final sim = Sim()..warmUp();
+    sim.snores(30); // a long, even run
+    expect(sim.clips.length, 1, reason: 'same loudness: no new clip');
+    sim.snores(3, loudness: 2400); // +1.6 dB: not enough
+    expect(sim.clips.length, 1);
+    sim.snores(3, loudness: 6000); // +9.5 dB over the first
+    expect(sim.clips.length, 2);
+    expect(sim.clips.map((c) => c.runId), [1, 1]);
+    expect(sim.clips.last.peakDb, greaterThan(sim.clips.first.peakDb + 6));
+    sim.feed(20);
+    sim.analyzer.finish();
+    expect(sim.runs.single.snores, 36);
+    expect(sim.runs.single.peakDb, closeTo(sim.clips.last.peakDb, 0.5));
+  });
+
+  test('each run gets its own clip', () {
+    final sim = Sim()..warmUp();
+    for (var i = 0; i < 4; i++) {
+      sim
+        ..snores(4)
+        ..feed(20);
+    }
+    sim.analyzer.finish();
+    expect(sim.runs.map((r) => r.id), [1, 2, 3, 4]);
+    expect(sim.clips.map((c) => c.runId), [1, 2, 3, 4]);
+  });
+
+  test('a run cut short by a hole in the stream still ends', () {
+    final sim = Sim()
+      ..warmUp()
+      ..snores(4)
+      ..skip(8000)
+      ..feed(5);
+    expect(sim.runs.single.snores, 4);
   });
 
   test('ignores two isolated sounds', () {

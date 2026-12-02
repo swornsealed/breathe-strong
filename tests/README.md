@@ -53,6 +53,7 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   no second sound when the timer ends, coming back after the page was suspended, and leaving the workout. It cannot
   test what a phone does with the sound (mixing with other apps, earphones, the iPhone ring switch).
 - `node tests/check-recorder.js` covers the hand-over from the phone app's sleep recorder (`window.bsRecorder`): a
+- `node tests/check-rows.js` covers the rows layout: Home with the name, rank emblem and four rows, the list each row opens, Back, the status lines, and that the tab layout is unchanged with `bs-rows` set to `0`. Other suites run on the tab layout unless they pass `{ rows: true }`.
   score is saved for its night with the recorder as source, other logged fields are kept, and bad input is refused.
 - `node tests/check-appauth.js` covers Google sign-in inside the phone app (`window.bsAuth`): the button hands over to
   the app instead of opening a pop-up, the app's token signs in, bad tokens are refused, and a browser is unchanged.

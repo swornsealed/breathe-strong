@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../analysis/night_report.dart';
+
 /// One recorded night on disk: `night.csv`, `summary.json`, `clip_NN.wav`.
 class Night {
   Night(this.dir, this.summary);
@@ -122,6 +124,72 @@ class NightStore {
       archive.addFile(ArchiveFile('${night.id}/$name', bytes.length, bytes));
     }
     return Uint8List.fromList(ZipEncoder().encode(archive));
+  }
+
+  static String? _read(Night night, String name) {
+    final f = File('${night.dir.path}/$name');
+    try {
+      return f.existsSync() ? f.readAsStringSync() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The whole night read back from its files. Null if there is no data.
+  static NightReport? readReport(Night night) {
+    final csv = _read(night, 'night.csv');
+    if (csv == null) return null;
+    return NightReport.parse(csv,
+        clipPaths: night.clips.map((f) => f.path).toList(),
+        clipIndex: _read(night, 'clips.json'));
+  }
+
+  /// Brings a night's summary up to the current way of scoring, from its own
+  /// per-second data. Returns true if anything changed. A night that changes
+  /// is sent to the log again, so the log shows the same score as the app.
+  static bool upgrade(Night night) {
+    if (night.summary['score_version'] == NightReport.scoreVersion) return false;
+    final csv = night.csvFile;
+    if (!csv.existsSync()) return false;
+    // Leave a night alone while it is still being written.
+    if (night.inProgress &&
+        DateTime.now().difference(csv.lastModifiedSync()).inMinutes < 10) {
+      return false;
+    }
+    final report = readReport(night);
+    if (report == null || report.recordedMinutes == 0) return false;
+    final stats = Map<String, dynamic>.from(night.stats)
+      ..addAll(report.summaryStats());
+    night.summary['stats'] = stats;
+    night.summary['score_version'] = NightReport.scoreVersion;
+    night.summary.remove('logged');
+    try {
+      writeSummary(night.dir, night.summary);
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+
+  /// What the user said about each clip after listening: file name ->
+  /// 'not_snoring'. Clips left alone are taken as snoring.
+  static Map<String, String> readFeedback(Night night) {
+    try {
+      final text = _read(night, 'feedback.json');
+      if (text == null) return {};
+      return (jsonDecode(text) as Map)
+          .map((k, v) => MapEntry('$k', '$v'));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static void writeFeedback(Night night, Map<String, String> feedback) {
+    try {
+      File('${night.dir.path}/feedback.json').writeAsStringSync(
+          const JsonEncoder.withIndent('  ').convert(feedback),
+          flush: true);
+    } catch (_) {}
   }
 
   static void delete(Night night) {

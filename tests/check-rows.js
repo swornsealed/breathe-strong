@@ -1,0 +1,77 @@
+// The rows layout: Home is the app name, the rank emblem and four large rows; each row opens a short list. No tab bar.
+//   node tests/check-rows.js
+const assert = require('assert');
+const { open } = require('./harness');
+const ok = m => console.log('  ok  ' + m);
+
+(async () => {
+  const app = await open({ equip: 'gym', level: { s: 'F', c: 'F' } }, null, { rows: true });
+  const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
+  const tap = async name => app.page.click(`.hrow:has(.hn:text-is("${name}"))`);
+  await app.setDay(9 * 7 + 1); await app.ev("V={s:'today'};render()");
+
+  let t = await text();
+  assert.ok(/^BREATHE STRONG/i.test(t));
+  assert.deepStrictEqual(await app.page.$$eval('#view > .hrow .hn', a => a.map(e => e.textContent)), ['Sleep', 'Train', 'Progress', 'Me']);
+  assert.strictEqual(await app.page.isVisible('#nav'), false);
+  ok('Home is the name and four rows, with no tab bar');
+
+  // the emblem: the number is the step inside the rank, starting at Iron 1
+  const label = () => app.page.getAttribute('#view [role=img]', 'aria-label');
+  assert.strictEqual(await label(), 'Your rank: Iron 1');
+  const per = await app.ev('rankOf(0).per');
+  for (const [bars, want] of [[1, 'Iron 2'], [4, 'Iron 5'], [5, 'Bronze 1'], [7, 'Bronze 2']]) {
+    const k = await app.ev(`(()=>{const real=cTotal;cTotal=()=>${bars}*${per};const k=rkStep();cTotal=real;return k.name+' '+k.step})()`);
+    assert.strictEqual(k, want);
+  }
+  ok('a new man is Iron 1; each bar is a step, and five steps reach the next rank at step 1');
+
+  // each row opens its list, and Home brings him back
+  await tap('Sleep'); t = await text(); assert.ok(/‹ Home SLEEP/.test(t) && t.includes('Log last night') && !t.includes('Record tonight'));
+  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'today');
+  await tap('Progress'); t = await text(); assert.ok(t.includes('Snore score') && t.includes('Rank and goals') && t.includes('Iron 1'));
+  await tap('Rank and goals'); assert.strictEqual(await app.ev('V.s'), 'missions');
+  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
+  await app.page.click('.hback');
+  await tap('Me'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
+  await tap('Health'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
+  await app.page.click('.hback');
+  await tap('Train'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(t.includes('This week’s plan'));
+  await tap('This week’s plan'); assert.strictEqual(await app.ev('V.s'), 'plan');
+  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
+  ok('every row opens its list, every list leads on, and Back returns one step');
+
+  // the status line on each row follows what he has done
+  await app.ev("V={s:'today'};render()"); t = await text();
+  assert.ok(t.includes('Log last night') && t.includes('Next: Breathing trainer'));
+  await app.ev("S.nights[addD(TODAY(),-1)]={snore:31,tags:[]};S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};render()"); t = await text();
+  assert.ok(t.includes('Last night: 31') && t.includes('All done for today'));
+  ok('Sleep shows last night’s score and Train shows what is next, then that the day is done');
+
+  // inside the phone app the Sleep list carries the recorder
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.ev("V={s:'hsleep'};render()"); t = await text(); assert.ok(/record tonight/i.test(t) && t.includes('My nights'));
+  await app.page.click('[data-act=nativerec]'); await tap('My nights');
+  assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);
+  await app.page.evaluate(() => { delete window.BSNative; });
+  ok('in the phone app, Sleep opens the recorder and the recorded nights');
+
+  // safety notices stay on Home
+  await app.ev("S.profile.flags=['choke'];S.profile.gpOk=false;V={s:'today'};render()"); t = await text();
+  assert.ok(t.includes('needs a doctor'));
+  await app.page.click('[data-act=gpok]'); assert.ok(!(await text()).includes('needs a doctor'));
+  ok('a sign that needs a doctor is shown on Home until he has acted on it');
+
+  assert.deepStrictEqual(app.errors, []);
+  await app.close();
+
+  // the tab layout is still there behind the switch
+  const old = await open({ equip: 'gym' });
+  await old.setDay(9 * 7); await old.ev("V={s:'today'};render()");
+  assert.strictEqual(await old.page.isVisible('#nav'), true);
+  assert.strictEqual(await old.page.$('.hrow'), null);
+  await old.ev("V={s:'hsleep'};render()"); assert.strictEqual(await old.ev('V.s'), 'today');
+  await old.close();
+  ok('with the switch off the tab layout is unchanged');
+  console.log('rows layout: all checks passed');
+})().catch(e => { console.error(e); process.exit(1); });

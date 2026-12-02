@@ -15,10 +15,10 @@ class AnalyzerConfig {
     this.minSpacingSeconds = 2.0,
     this.maxSpacingSeconds = 10.0,
     this.minEventsInRun = 3,
-    this.maxClips = 48,
+    this.maxClips = 20,
     this.clipSeconds = 10,
     this.clipTailSeconds = 2,
-    this.clipMinSpacingSeconds = 600,
+    this.clipRecaptureDb = 3.0,
     this.rowDelaySeconds = 30,
     this.lowFreqCutoffHz = 500.0,
     this.gapThresholdMs = 2000,
@@ -49,8 +49,9 @@ class AnalyzerConfig {
   /// Audio kept after the triggering snore so it is not cut off.
   final int clipTailSeconds;
 
-  /// Clips are at least this far apart so they spread across the night.
-  final int clipMinSpacingSeconds;
+  /// Within one run of snoring, a new clip replaces the run's earlier one
+  /// only when a snore is at least this much louder than the one it caught.
+  final double clipRecaptureDb;
 
   /// Rows are held this long so a snore can be flagged retroactively once
   /// the third sound of its run arrives.
@@ -115,11 +116,31 @@ class SecondRow {
   }
 }
 
+/// Ten seconds of audio from one run of snoring. A run can produce more
+/// than one clip; each later one caught a louder snore and replaces the last.
 class AudioClip {
-  AudioClip(this.index, this.startMs, this.samples);
-  final int index;
+  AudioClip(this.runId, this.startMs, this.samples, this.peakDb);
+
+  /// The run of snoring this clip belongs to.
+  final int runId;
   final int startMs;
   final Int16List samples;
+
+  /// Loudest snore in the clip, dB above the room.
+  final double peakDb;
+}
+
+/// A finished run of snoring: three or more snores in rhythm, until the
+/// rhythm broke.
+class SnoreRun {
+  SnoreRun(this.id, this.startMs, this.seconds, this.snores, this.peakDb);
+  final int id;
+  final int startMs;
+  final int seconds;
+  final int snores;
+
+  /// Loudest snore of the run, dB above the room.
+  final double peakDb;
 }
 
 class NightStats {
@@ -148,8 +169,8 @@ class NightStats {
   static String labelFor(int score, int recordedMinutes) {
     if (recordedMinutes == 0) return 'No data';
     if (score < 5) return 'Quiet night';
-    if (score < 20) return 'Light snoring';
-    if (score < 50) return 'Moderate snoring';
+    if (score < 15) return 'Light snoring';
+    if (score < 30) return 'Moderate snoring';
     return 'Heavy snoring';
   }
 
@@ -172,8 +193,9 @@ class NightStats {
 }
 
 class _Event {
-  _Event(this.startFrame);
+  _Event(this.startFrame, this.peakDb);
   final int startFrame;
+  final double peakDb;
 }
 
 class _Biquad {
@@ -201,7 +223,7 @@ class _Biquad {
 }
 
 /// Turns a live stream of 16-bit mono PCM into per-second rows, flagged
-/// snores and a handful of short clips. Only the last [AnalyzerConfig.clipSeconds]
+/// snores, runs of snoring and a short clip of each run. Only the last [AnalyzerConfig.clipSeconds]
 /// of audio is ever held, in memory.
 class NightAnalyzer {
   NightAnalyzer({
@@ -209,6 +231,7 @@ class NightAnalyzer {
     this.config = const AnalyzerConfig(),
     this.onRow,
     this.onClip,
+    this.onRun,
   })  : _anchorMs = startMs.toDouble(),
         _ring = Int16List(config.sampleRate * config.clipSeconds),
         _lp1 = _Biquad.lowPass(
@@ -219,6 +242,9 @@ class NightAnalyzer {
   final AnalyzerConfig config;
   final void Function(SecondRow row)? onRow;
   final void Function(AudioClip clip)? onClip;
+
+  /// Called when a run of snoring ends, after any clip of it.
+  final void Function(SnoreRun run)? onRun;
   final NightStats stats = NightStats();
 
   AnalyzerPhase get phase => _phase;
@@ -261,6 +287,7 @@ class NightAnalyzer {
 
   // Event detection.
   int? _runStart;
+  double _burstPeak = 0;
   int _runLastActive = 0;
   bool _runTooLong = false;
   final List<_Event> _chain = [];
@@ -275,7 +302,16 @@ class NightAnalyzer {
   int _ringPos = 0;
   int _ringCount = 0;
   int? _clipCountdown;
-  int? _lastClipSec;
+  double _clipPendingPeak = 0;
+
+  // The run of snoring in progress, once three snores have confirmed it.
+  int _runCount = 0;
+  int? _epId;
+  int _epStartFrame = 0;
+  int _epLastFrame = 0;
+  int _epSnores = 0;
+  double _epPeak = 0;
+  double? _epClipPeak;
 
   final _Biquad _lp1, _lp2;
 
@@ -310,6 +346,7 @@ class NightAnalyzer {
   /// Write out every row still being held. Call once when the night ends.
   void finish() {
     _endRun();
+    _endEpisode();
     _flushRows(all: true);
   }
 
@@ -359,8 +396,9 @@ class NightAnalyzer {
   void _resetDetection() {
     _runStart = null;
     _runTooLong = false;
-    _chain.clear();
     _clipCountdown = null;
+    _endEpisode();
+    _chain.clear();
   }
 
   void _addSample(int s) {
@@ -413,7 +451,12 @@ class NightAnalyzer {
   void _detect(int frame, double dbRel) {
     const hangoverFrames = 2;
     if (dbRel >= config.thresholdDb) {
-      _runStart ??= frame;
+      if (_runStart == null) {
+        _runStart = frame;
+        _burstPeak = dbRel;
+      } else if (dbRel > _burstPeak) {
+        _burstPeak = dbRel;
+      }
       _runLastActive = frame;
       if (frame - _runStart! + 1 > config.maxEventFrames) _runTooLong = true;
     } else if (_runStart != null && frame - _runLastActive > hangoverFrames) {
@@ -430,7 +473,7 @@ class NightAnalyzer {
         length <= config.maxEventFrames;
     _runStart = null;
     _runTooLong = false;
-    if (valid) _onEvent(_Event(start));
+    if (valid) _onEvent(_Event(start, _burstPeak));
   }
 
   void _onEvent(_Event ev) {
@@ -450,6 +493,7 @@ class NightAnalyzer {
       return;
     }
     if (spacing > config.maxSpacingSeconds) {
+      _endEpisode();
       _chain
         ..clear()
         ..add(ev);
@@ -459,11 +503,38 @@ class NightAnalyzer {
     if (_chain.length == config.minEventsInRun) {
       stats.snoreRuns++;
       _chain.forEach(_flagSnore);
-      _maybeScheduleClip();
+      _epId = ++_runCount;
+      _epStartFrame = _chain.first.startFrame;
+      _epSnores = _chain.length;
+      _epPeak = _chain.fold(0.0, (m, e) => e.peakDb > m ? e.peakDb : m);
+      _epLastFrame = ev.startFrame;
+      _epClipPeak = null;
+      _scheduleClip(_epPeak);
     } else if (_chain.length > config.minEventsInRun) {
       _flagSnore(ev);
-      _maybeScheduleClip();
+      _epSnores++;
+      _epLastFrame = ev.startFrame;
+      if (ev.peakDb > _epPeak) _epPeak = ev.peakDb;
+      // Only a clearly louder snore is worth replacing the run's clip for.
+      final caught = _epClipPeak;
+      if (caught == null || ev.peakDb >= caught + config.clipRecaptureDb) {
+        _scheduleClip(ev.peakDb);
+      }
     }
+  }
+
+  void _endEpisode() {
+    final id = _epId;
+    if (id == null) return;
+    _epId = null;
+    final fps = config.framesPerSecond;
+    onRun?.call(SnoreRun(
+      id,
+      (_anchorMs + _epStartFrame * 1000 / fps).round(),
+      ((_epLastFrame - _epStartFrame) / fps).round() + 1,
+      _epSnores,
+      _epPeak,
+    ));
   }
 
   void _flagSnore(_Event ev) {
@@ -473,26 +544,28 @@ class NightAnalyzer {
     _snoresBySec[sec] = (_snoresBySec[sec] ?? 0) + 1;
   }
 
-  void _maybeScheduleClip() {
-    if (stats.clips >= config.maxClips || _clipCountdown != null) return;
-    final last = _lastClipSec;
-    if (last != null && _sec - last < config.clipMinSpacingSeconds) return;
+  void _scheduleClip(double peakDb) {
+    if (_clipCountdown != null) {
+      if (peakDb > _clipPendingPeak) _clipPendingPeak = peakDb;
+      return;
+    }
+    _clipPendingPeak = peakDb;
     _clipCountdown = config.clipTailSeconds * config.sampleRate;
   }
 
   void _emitClip() {
-    if (_ringCount < _ring.length) return;
+    final id = _epId;
+    if (id == null || _ringCount < _ring.length) return;
     final out = Int16List(_ring.length);
     final tail = _ring.length - _ringPos;
     out.setRange(0, tail, _ring, _ringPos);
     out.setRange(tail, _ring.length, _ring, 0);
-    stats.clips++;
-    _lastClipSec = _sec;
+    _epClipPeak = _clipPendingPeak;
     final samplesInSec = _frameInSec * config.frameSamples + _frameFill;
     final endMs =
         _anchorMs + _sec * 1000 + samplesInSec * 1000 / config.sampleRate;
-    onClip?.call(
-        AudioClip(stats.clips, (endMs - config.clipSeconds * 1000).round(), out));
+    onClip?.call(AudioClip(
+        id, (endMs - config.clipSeconds * 1000).round(), out, _clipPendingPeak));
   }
 
   void _endSecond() {

@@ -1,19 +1,18 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_analyzer.dart';
+import 'analysis/trends.dart';
 import 'bs_theme.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
+import 'sleep_trend.dart';
 import 'storage/night_store.dart';
 
 void main() {
@@ -163,6 +162,9 @@ class NightsScreen extends StatefulWidget {
 class _NightsScreenState extends State<NightsScreen> {
   List<Night>? _nights;
   DateTime? _month;
+  Trend _trend = Trend([]);
+  int _clipsChecked = 0;
+  int _clipsNotSnoring = 0;
 
   @override
   void initState() {
@@ -172,8 +174,47 @@ class _NightsScreenState extends State<NightsScreen> {
 
   Future<void> _refresh() async {
     final nights = widget.nights ?? await NightStore.list();
+    var clips = 0, wrong = 0;
+    if (widget.nights == null) {
+      for (final n in nights) {
+        // Older nights are rescored once, so every night is on one scale.
+        NightStore.upgrade(n);
+        final marked = NightStore.readFeedback(n);
+        if (marked.isNotEmpty) {
+          clips += n.clips.length;
+          wrong += marked.values.where((v) => v == 'not_snoring').length;
+        }
+      }
+    }
+    // One point per evening: the calendar's choice of the longest recording.
+    final byDay = <DateTime, Night>{};
+    for (final n in nights) {
+      final s = n.started;
+      if (s == null || n.stats['score'] is! int) continue;
+      if (((n.stats['recorded_minutes'] ?? 0) as int) < autoLogMinMinutes) {
+        continue;
+      }
+      final day = nightDay(s);
+      final has = byDay[day];
+      if (has == null ||
+          ((n.stats['recorded_minutes'] ?? 0) as int) >
+              ((has.stats['recorded_minutes'] ?? 0) as int)) {
+        byDay[day] = n;
+      }
+    }
+    final days = byDay.keys.toList()..sort();
+    final trend = Trend([
+      for (final d in days)
+        NightPoint(d, byDay[d]!.stats['score'] as int, [
+          for (final h in (byDay[d]!.stats['hours'] as List?) ?? const [])
+            if (h is Map) h.cast<String, dynamic>()
+        ])
+    ]);
     if (!mounted) return;
     setState(() {
+      _trend = trend;
+      _clipsChecked = clips;
+      _clipsNotSnoring = wrong;
       _nights = nights;
       // Open on the month of the most recent night.
       final latest = nights.isEmpty ? null : nights.first.started;
@@ -188,7 +229,7 @@ class _NightsScreenState extends State<NightsScreen> {
     final month = _month ?? DateTime.now();
     Future<void> openNight(Night night) async {
       await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => SummaryScreen(night: night)));
+          MaterialPageRoute(builder: (_) => NightScreen(night: night)));
       _refresh();
     }
 
@@ -233,13 +274,24 @@ class _NightsScreenState extends State<NightsScreen> {
                     child: Text('No nights recorded yet.',
                         style: theme.textTheme.bodyMedium),
                   ),
+                if (_trend.points.isNotEmpty) ...[
+                  TrendCard(
+                      trend: _trend,
+                      clipsChecked: _clipsChecked,
+                      clipsNotSnoring: _clipsNotSnoring),
+                  const SizedBox(height: 18),
+                ],
                 NightCalendar(
                   nights: nights,
                   month: month,
                   onMonth: (m) => setState(() => _month = m),
                   onOpen: openNight,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 22),
+                if (_trend.usualHours.isNotEmpty) ...[
+                  UsualNight(trend: _trend),
+                  const SizedBox(height: 22),
+                ],
                 for (final night in inMonth)
                   Card(
                     child: ListTile(
@@ -322,7 +374,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       // Read it back so the results show whether it reached the log.
       final shown = NightStore.load(night.dir) ?? night;
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => SummaryScreen(night: shown)));
+          MaterialPageRoute(builder: (_) => NightScreen(night: shown)));
     }
   }
 
@@ -399,228 +451,6 @@ class _RecordingScreenState extends State<RecordingScreen> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ------------------------------------------------------------- Summary
-
-class SummaryScreen extends StatefulWidget {
-  const SummaryScreen({super.key, required this.night});
-
-  final Night night;
-
-  @override
-  State<SummaryScreen> createState() => _SummaryScreenState();
-}
-
-class _SummaryScreenState extends State<SummaryScreen> {
-  bool _busy = false;
-
-  Night get night => widget.night;
-
-  void _say(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _export({required bool share}) async {
-    setState(() => _busy = true);
-    // iPads anchor the share sheet to a rectangle on screen.
-    final box = context.findRenderObject() as RenderBox?;
-    final origin =
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    try {
-      final bytes = NightStore.zip(night);
-      final name = '${night.id}.zip';
-      if (share) {
-        final tmp = File('${(await getTemporaryDirectory()).path}/$name');
-        await tmp.writeAsBytes(bytes, flush: true);
-        await SharePlus.instance.share(ShareParams(
-          files: [XFile(tmp.path, mimeType: 'application/zip')],
-          subject: name,
-          sharePositionOrigin: origin,
-        ));
-      } else {
-        final saved = await FilePicker.saveFile(
-          fileName: name,
-          bytes: bytes,
-          mimeType: 'application/zip',
-        );
-        if (saved != null) _say('Saved $name');
-      }
-    } catch (e) {
-      _say('Export failed: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _addToLog() async {
-    final started = night.started;
-    final score = night.stats['score'];
-    if (started == null || score is! int) return;
-    setState(() => _busy = true);
-    final how = await logNight(night);
-    if (mounted) setState(() => _busy = false);
-    _say(how != null
-        ? 'Added to your Breathe Strong log for the night of '
-            '${formatDate(nightDay(started))}'
-        : 'Couldn’t reach your log just now. It will be added by itself '
-            'next time the program is open, or enter $score in Log.');
-  }
-
-  Future<void> _delete() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete this night?'),
-        content: const Text('The CSV and clips are removed from the phone.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const BsCaps('Delete')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    NightStore.delete(night);
-    if (mounted) Navigator.of(context).pop();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final stats = night.stats;
-    final score = stats['score'];
-    final minutes = (stats['recorded_minutes'] ?? 0) as int;
-    final clips = night.clips;
-    final lost = ((stats['silenced_seconds'] ?? 0) as int) +
-        ((stats['gap_seconds'] ?? 0) as int);
-
-    Widget line(String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-              Text(value, style: theme.textTheme.titleMedium),
-            ],
-          ),
-        );
-
-    return Scaffold(
-      appBar: AppBar(
-        title: BsCaps(night.started == null
-            ? 'Night'
-            : 'Night of ${formatDate(night.started!)}'),
-        actions: [
-          IconButton(
-              onPressed: _delete,
-              tooltip: 'Delete night',
-              icon: const Icon(Icons.delete_outline)),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Center(
-            child: Text('${score ?? '-'}',
-                style: theme.textTheme.displayLarge
-                    ?.copyWith(fontWeight: FontWeight.w600)),
-          ),
-          Center(
-            child: Text(
-              night.inProgress
-                  ? 'Recording ended unexpectedly'
-                  : '${stats['label'] ?? 'No data'}',
-              style: theme.textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Center(
-            child: Text(
-              'Snore score: percent of minutes with snoring',
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-          const SizedBox(height: 24),
-          line('Recorded', formatDuration(minutes)),
-          line('Minutes with snoring', '${stats['snoring_minutes'] ?? 0}'),
-          // Sounds that were loud and long enough; a snore needs three in rhythm.
-          line('Loud sounds heard', '${stats['candidate_events'] ?? 0}'),
-          line('Snores flagged', '${stats['snore_events'] ?? 0}'),
-          line('Snores per hour', '${stats['snores_per_hour'] ?? 0}'),
-          line('Loudest sound',
-              '${stats['loudest_db_above_floor'] ?? 0} dB above room'),
-          line('Room noise floor',
-              '${night.summary['noise_floor_dbfs'] ?? '-'} dBFS'),
-          line('Clips saved', '${clips.length}'),
-          if (lost > 0)
-            line('Microphone unavailable', formatDuration((lost / 60).ceil())),
-          const SizedBox(height: 24),
-          if (minutes > 0) ...[
-            FilledButton.icon(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => NightAnalysisScreen(night: night))),
-              icon: const Icon(Icons.insights),
-              label: const BsCaps('See the night in detail'),
-            ),
-            const SizedBox(height: 10),
-          ],
-          if (!night.inProgress && minutes > 0) ...[
-            if (night.summary['logged'] == 'sent')
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.check_circle_outline),
-                title: Text('In your Breathe Strong log'),
-              )
-            else ...[
-              if (night.summary['logged'] == 'kept')
-                Text(
-                    'Your log already had a score from another source for '
-                    'this night, so it was left as it was.',
-                    style: theme.textTheme.bodySmall)
-              else if (minutes < autoLogMinMinutes)
-                Text(
-                    'Short recordings are treated as tests and are not added '
-                    'to your log by themselves.',
-                    style: theme.textTheme.bodySmall),
-              const SizedBox(height: 6),
-              FilledButton.tonalIcon(
-                style: BS.quiet,
-                onPressed: _busy ? null : _addToLog,
-                icon: const Icon(Icons.playlist_add_check),
-                label: Text(night.summary['logged'] == 'kept'
-                    ? 'Replace it with this score'
-                    : 'Add score to my Breathe Strong log'),
-              ),
-            ],
-            const SizedBox(height: 10),
-          ],
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _export(share: false),
-            icon: const Icon(Icons.save_alt),
-            label: const Text('Save ZIP to phone storage'),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _export(share: true),
-            icon: const Icon(Icons.ios_share),
-            label: const Text('Share ZIP'),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'The ZIP holds night.csv (one line per second), summary.json and '
-            'the clips. Possible snores are flagged by sound pattern only; '
-            'this is a test tool, not a medical device.',
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
       ),
     );
   }
