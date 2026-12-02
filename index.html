@@ -1572,7 +1572,7 @@ function render(){const v=$('#view'),nav=$('#nav');
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum','post'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{hsleep:hubSleep,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -1732,6 +1732,34 @@ function tester(){const L=(S.tests||[]).slice().reverse(),row=(lab,k,opts)=>`<di
   ${x.out&&x.out.length?`<div class="tiny mut">Left out: ${x.out.map(o=>esc(o.n)).join(', ')}</div>`:''}</div>`).join(''):`<p class="small mut">None yet. Open a workout, fill in your sets and tap Finish.</p>`}
  <p class="tiny mut">Tester mode is on for this device only. Open the app with ?tester=0 on the end of the address to hide it. Saved test sessions are kept.</p>`}
 
+/* ---------- the year completed, and the week that keeps it ----------
+   After week 52 the plan carries on as the Maintain block (AFTER), in a Full or a Minimum week: nothing here changes
+   the plan. The shield marks a year done properly, by counted days and never by snore score. Its name is in one
+   place so it can be changed. */
+const Y1NAME='Year One',Y1DAYS=200;
+function y1(){const w=S.profile?weekOf(TODAY()):0,n=S.profile?cDays().length:0,over=Y52&&w>52;return{w,n,over,earned:over&&n>=Y1DAYS,left:Math.max(0,Y1DAYS-n)}}
+function y1Shield(size,big,bare){const h=Math.round(size*70/60);
+ return`<span role="img" aria-label="${Y1NAME} shield" style="display:inline-flex;flex-direction:column;align-items:center;gap:1px"><svg width="${size}" height="${h}" viewBox="0 -4 60 70" aria-hidden="true"><defs><linearGradient id="y1s${size}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F2ED"/><stop offset="1" stop-color="#A9A6A0"/></linearGradient></defs><path d="M30 3 L54 12 V32 C54 47 44 58 30 63 C16 58 6 47 6 32 V12 Z" fill="url(#y1s${size})" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M30 9 L49 16 V32 C49 44 41 53 30 57 C19 53 11 44 11 32 V16 Z" fill="none" stroke="rgba(23,24,27,.35)" stroke-width="1.5"/><path d="M19 33 L27 41 L42 24" fill="none" stroke="#17181B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>${bare?'':`<span aria-hidden="true" style="font:800 ${big?30:20}px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;color:#F4F2ED">${Y1NAME}</span>`}</span>`}
+function yearDone(){const y=y1(),st=stats(),rs=rstats(),now=rs.v!=null?rs.v:st.last,done=Object.values(S.done),line=(a,v)=>`<div class="between" style="margin-top:6px"><span>${a}</span><b>${v}</b></div>`;
+ if(y.earned&&!S.y1At){S.y1At=TODAY();save()}
+ return`${hband('prog','Year one complete','52 weeks · '+y.n+' days counted',ROWS?'hprog':'progress','Progress')}
+ ${onCPAP()?CPAPNOTE:''}
+ ${y.earned?`<div class="card" style="text-align:center;padding:20px 16px">${y1Shield(104,1)}<div class="mut">Yours to keep</div></div>`
+ :`<div class="card"><div class="t1">${y.left} more counted day${y.left===1?' earns':'s earn'} your ${Y1NAME} shield</div><div class="mut">${y.n} of ${Y1DAYS} so far. A day counts with your airway routine and breathing session done.</div><div style="height:8px;border-radius:4px;background:var(--line);margin-top:12px"><div style="height:8px;border-radius:4px;background:var(--air);width:${Math.round(Math.min(1,y.n/Y1DAYS)*100)}%"></div></div></div>`}
+ <div class="card"><div class="lab">Your year</div>
+  ${st.base&&now!=null?line('Snore score',Math.round(st.base)+' → '+Math.round(now)):''}${line('Days counted',y.n)}${line('Nights logged',scored().length)}${line('Main sessions done',done.filter(d=>d.main).length)}</div>
+ <button class="btn" data-act="go" data-v="maint">Maintenance week</button>
+ <button class="btn2" data-act="year">Look back over the year</button>
+ <p class="mut" style="text-align:center">A lower snore score does not show that sleep apnoea has improved.</p>`}
+function maintWeek(){const t=TODAY(),mon=monOf(t),w=Math.max(1,weekOf(t)),mini=S.profile.weekPlan==='min',p=phaseOf(w);
+ const days=[...Array(7)].map((_,j)=>{const k=addD(mon,j),d=dayPlan(k),i=info(d.m,d.p,d.row),rest=d.m.k==='rest';
+  return`<div class="row" style="padding:12px 0;align-items:flex-start;${j<6?'border-bottom:1px solid var(--line)':''}"><span class="cond" style="flex:none;width:58px;font-size:24px;text-transform:uppercase;color:${k===t?'var(--acct)':'var(--dim)'}">${DAYN[j]}</span><span class="grow"><span class="t1">Airway + breathing</span><span class="mut">${rest?'Rest and mobility':esc(i.t)+(i.min?' · '+i.min+' min':'')}</span></span></div>`}).join('');
+ return`${hband('train',y1().over?'Maintenance week':'This week','Week '+w+' · '+PH[p].n,'day','Train')}
+ <div class="card" style="padding:4px 16px">${days}</div>
+ <div class="card"><div class="lab">Your week</div><div class="grid2" style="margin-top:8px"><button class="chip" data-act="weekplan" data-v="full" aria-pressed="${!mini}">Full week</button><button class="chip" data-act="weekplan" data-v="min" aria-pressed="${mini}">Minimum week</button></div>
+  <div class="mut" style="margin-top:10px">${mini?'2 strength and 2 cardio sessions.':'All of your level’s strength and cardio sessions.'} The daily routines are the same in both.</div></div>
+ <div class="card"><div class="lab">In maintenance</div><div style="margin-top:6px">• Lifts: ${PH.MT.lift}</div><div>• Airway and breathing: every day, as now</div><div>• Evening wind-down: every day</div><div>• Log your snore score each morning</div></div>`}
+
 /* ---------- rows layout ----------
    Home is the app name, the rank emblem and four large rows; each row opens a short list of large rows. No tab bar.
    On by default. localStorage 'bs-rows' = '0' brings back the tab layout (kept for testing and as a fallback). */
@@ -1764,8 +1792,9 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
 function hubMust(){const P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[],urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
  return`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}`}
 function hubHome(){const h=hubInfo();
- return`<div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname">Breathe Strong</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div>${emblem(58)}</div>
+ return`<div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname"${y1().earned?' style="font-size:30px"':''}>Breathe Strong</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
  ${hubMust()}
+ ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  ${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}
  ${muCard()}${Y52?levelCards()+reviewCard():''}`}
 function hubSleep(){const h=hubInfo(),app=INAPP();
@@ -1777,6 +1806,7 @@ function hubSleep(){const h=hubInfo(),app=INAPP();
  ${app?'':`<p class="small mut" style="margin-top:14px">Recording your night is in the Breathe Strong phone app.</p>`}`}
 function hubProg(){const h=hubInfo(),rw=RWON();
  return`${hband('prog','Progress',h.di<0?'Before the program':'Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL()))}
+ ${y1().over?hlink('Year one',y1().earned?'Complete · shield earned':y1().left+' counted days to your shield','go','yeardone'):''}
  ${hlink('Snore score',esc(h.prog),'tab','progress')}
  ${rw?`<button class="hrow dark" data-act="tab" data-v="missions">${emblem(40)}<span><span class="hn">Rank and goals</span><span class="hs">${esc(rkStepName())}</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  ${Y52?hlink('My year','The four stages and your reviews','year'):''}
@@ -1797,7 +1827,7 @@ function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
   else if(box){if(el.matches('.btn,.top'))box=null;else box.appendChild(el)}})}
 /* what the rows layout adds around a screen from the tab era: a way back, and on today's sessions a way to the week */
 function rowsWrap(html){const par=HPAR[V.s];
- return(par?`<div class="top" style="margin-bottom:4px"><button class="hback" data-act="tab" data-v="${par[0]}"><span aria-hidden="true">‹</span> ${par[1]}</button></div>`:'')+html+(V.s==='day'?hlink('This week’s plan','Every day of the week, and the year','tab','plan'):'')}
+ return(par?`<div class="top" style="margin-bottom:4px"><button class="hback" data-act="tab" data-v="${par[0]}"><span aria-hidden="true">‹</span> ${par[1]}</button></div>`:'')+html+(V.s==='day'?(y1().over?hlink('Maintenance week','Your seven days, full or minimum','go','maint'):'')+hlink('This week’s plan','Every day of the week, and the year','tab','plan'):'')}
 
 /* ---------- installed app: the built-in sleep recorder hands over a night's score ----------
    Called by the Breathe Strong phone app, which shows this page and records the night natively (a web page
@@ -1884,6 +1914,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='ckclose'){SW=null;go(V.from==='settings'?'settings':'today');return}
  if(a==='reset'){if(!V.confirm&&!v){V.confirm=true;render();return}if(v==='yes'){S=blank();try{localStorage.removeItem('bs-state')}catch(e){}W=R=I=N=null;save();V={s:'today'};render();window.scrollTo(0,0);toast('All data deleted');return}V.confirm=false;render();return}
  if(a==='gpok'){S.profile.gpOk=true;save();render();return}
+ if(a==='y1open'){S.y1Seen=TODAY();save();go('yeardone');return}
+ if(a==='weekplan'){S.profile.weekPlan=v==='min'?'min':'full';save();render();return}
  if(a==='saveplan'){S.profile.start=$('#start').value||S.profile.start;S.profile.path=document.querySelector('[name=path]:checked').value;S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;const sr=document.querySelector('[name=src]:checked');if(sr)S.profile.scoreSrc=sr.value;const em=document.querySelector('[name=emstq]:checked');if(em)S.profile.emst=em.value;const cq=document.querySelector('[name=cardioq]:checked');if(cq)S.profile.cardioMode=cq.value;const wq=document.querySelector('[name=weekq]:checked');if(wq)S.profile.weekPlan=wq.value;W=null;save();toast('Settings saved');V.confirm=false;render();window.scrollTo(0,0);return}
  if(a==='buy'){go('buy',{from:V.s});return}
  if(a==='gotimt'){S.profile.imt='yes';save();toast('Trainer sessions on');I=null;render();return}
