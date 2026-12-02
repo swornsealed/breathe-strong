@@ -1022,7 +1022,7 @@ function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{})
  <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:20px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
  <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple.</span></div></label>
  <div class="card tiny mut">Long day sitting? Compression socks can help. Check with your GP first if you have diabetes or poor circulation.</div>
- <button class="btn" data-act="evdone">Save wind-down</button>`}
+ <button class="btn" data-act="evdone">Done</button>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
  ['“Kah-Gah”','Say “kah-gah-kah-gah” loud, crisp and fast. Works the back of the tongue and the soft palate.',90],
@@ -2058,7 +2058,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='evening'){T=null;go('evening');return}
  if(a==='evtick'){const d=dn(t);d.ev=d.ev||{};d.ev[v]=!d.ev[v];save();render();return}
  if(a==='evtimer'){keepAwake();startT(+v,()=>{beep(990,.5);render()});render();return}
- if(a==='evdone'){const n=num($('#neckpm').value);S.pm=S.pm||{};if(n!=null)S.pm[t]=n;else delete S.pm[t];const d=dn(t);d.evening=Object.values(d.ev||{}).some(Boolean)||n!=null;T=null;save();toast('Wind-down saved');go('day');return}
+ if(a==='evdone'){const n=num($('#neckpm').value);S.pm=S.pm||{};if(n!=null)S.pm[t]=n;else delete S.pm[t];const d=dn(t);/* pressing the button is the record that it was done; ticks and the neck size are optional detail */d.evening=true;T=null;save();toast('Wind-down done');go('day');return}
  if(a==='ciopen'){V={s:'checkin',kind:v,test:V.test};render();window.scrollTo(0,0);return}
  if(a==='cifeel'){V.ci.feel=v;render();return}
  if(a==='ciarea'){if(V.ci.sore[v])delete V.ci.sore[v];else V.ci.sore[v]=1;render();return}
