@@ -123,7 +123,7 @@ is kept in the exported files only and is not shown in the app.
 | # | Item |
 |---|---|
 | A1 | The loudness levels (15 and 25 dB above the room) and the 1 : 2 : 3 weighting |
-| A2 | The score words and their boundaries (5, 15, 30) |
+| A2 | ~~The score words and their boundaries (5, 15, 30)~~ Decided by the owner on 2026-12-02: kept as they are, no professional sign-off needed |
 | A3 | Whether a phone's level above its own noise floor is a fair measure across rooms and phones |
 | A4 | The stop-and-restart rule: silence length (10 to 90 s and 2.5 breaths), the four-snore lead-in, the 6 dB restart |
 | A5 | **The possible-pause wording, and whether it should be shown at all before validation** |
