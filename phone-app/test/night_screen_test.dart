@@ -107,7 +107,7 @@ void main() {
                 find.byType(DropdownButton<SoundLabel>))
             .value,
         SoundLabel.mixed);
-    await t.tap(find.text('SAVE'));
+    await t.tap(find.text('SAVE AND UPDATE SCORE'));
     await t.pump();
     expect(find.text('Labels changed, not saved yet.'), findsNothing);
     expect(find.text('1 of 5 clips marked as not snoring.'), findsOneWidget);

@@ -510,14 +510,18 @@ class _NightScreenState extends State<NightScreen> {
           if (_unsaved)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Row(children: [
-                Expanded(
-                    child: Text('Labels changed, not saved yet.',
-                        style: theme.textTheme.bodyLarge)),
-                const SizedBox(width: 12),
-                FilledButton(
-                    onPressed: _save, child: const BsCaps('Save')),
-              ]),
+              // The program's buttons are full width, so the button sits
+              // under the note, not beside it.
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Labels changed, not saved yet.',
+                        style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                        onPressed: _save,
+                        child: const BsCaps('Save and update score')),
+                  ]),
             ),
           const SizedBox(height: 24),
         ],
