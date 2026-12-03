@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../analysis/night_report.dart';
+import '../analysis/sound_labels.dart';
 
 /// One recorded night on disk: `night.csv`, `summary.json`, `clip_NN.wav`.
 class Night {
@@ -142,12 +143,30 @@ class NightStore {
     return NightReport.parse(csv,
         clipPaths: night.clips.map((f) => f.path).toList(),
         clipIndex: _read(night, 'clips.json'),
-        notSnoring: notSnoringOf(readFeedback(night)));
+        labels: readFeedback(night));
   }
 
-  /// The clips marked as not snoring in [feedback].
-  static Set<String> notSnoringOf(Map<String, String> feedback) =>
-      {for (final e in feedback.entries) if (e.value == 'not_snoring') e.key};
+  /// The phone's suggestion for each clip, by file name, once worked out.
+  /// Null when the clips have not been through the classifier yet.
+  static Map<String, Suggestion?>? readSuggestions(Night night) {
+    try {
+      final text = _read(night, 'suggestions.json');
+      if (text == null) return null;
+      return (jsonDecode(text) as Map)
+          .map((k, v) => MapEntry('$k', Suggestion.fromJson(v)));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static void writeSuggestions(Night night, Map<String, Suggestion?> s) {
+    try {
+      File('${night.dir.path}/suggestions.json').writeAsStringSync(
+          const JsonEncoder.withIndent('  ')
+              .convert({for (final e in s.entries) e.key: e.value?.toJson()}),
+          flush: true);
+    } catch (_) {}
+  }
 
   /// Works the night's score out again from its data and the clips marked
   /// as not snoring, and saves it. Returns the new report, or null if the
@@ -218,8 +237,9 @@ class NightStore {
     return true;
   }
 
-  /// What the user said about each clip after listening: file name ->
-  /// 'not_snoring'. Clips left alone are taken as snoring.
+  /// What the user said about each clip after listening: file name -> a
+  /// [SoundLabel] key ('cough', 'noise' and so on; the first version saved
+  /// 'not_snoring'). Clips left alone are taken as snoring.
   static Map<String, String> readFeedback(Night night) {
     try {
       final text = _read(night, 'feedback.json');

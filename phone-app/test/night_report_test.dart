@@ -136,7 +136,7 @@ void main() {
     final paths = ['/n/clip_02_000105.wav', '/n/clip_01_235530.wav'];
     final all = NightReport.parse(sampleCsv(), clipPaths: paths);
     final marked = NightReport.parse(sampleCsv(),
-        clipPaths: paths, notSnoring: {'clip_01_235530.wav'});
+        clipPaths: paths, labels: {'clip_01_235530.wav': 'not_snoring'});
     // The clip at 23:55:30 sits in the run of minutes 5-7: all 45 go.
     expect(marked.notSnoringSnores, 45);
     expect(marked.snores, 15);
@@ -147,9 +147,11 @@ void main() {
     expect(marked.summaryStats()['snores_marked_not_snoring'], 45);
     // A clip with no snoring inside it takes nothing out.
     final none = NightReport.parse(sampleCsv(),
-        clipPaths: paths, notSnoring: {'clip_02_000105.wav'});
+        clipPaths: paths, labels: {'clip_02_000105.wav': 'cough'});
     expect(none.snores, 60);
     expect(none.score, all.score);
+    expect(none.coughClips, 1);
+    expect(marked.noiseClips, 1); // 'not_snoring' from the first version
   });
 
   test('an empty or broken file gives an empty report', () {

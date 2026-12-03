@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:breathe_strong_recorder/analysis/night_report.dart';
+import 'package:breathe_strong_recorder/analysis/sound_labels.dart';
 import 'package:breathe_strong_recorder/bs_theme.dart';
 import 'package:breathe_strong_recorder/main.dart';
 import 'package:breathe_strong_recorder/night_analysis.dart';
@@ -92,14 +93,28 @@ void main() {
     await t.pump();
     expect(find.text('Not snoring?'), findsNWidgets(5));
 
-    // Say one wasn't snoring, and take it back.
+    // Say one wasn't snoring, pick what it was, save, and take it back.
     await t.tap(find.text('Not snoring?').first);
     await t.pump();
-    expect(find.text('Not snoring · undo'), findsOneWidget);
-    expect(find.text('1 of 5 clips marked as not snoring.'), findsOneWidget);
-    await t.tap(find.text('Not snoring · undo'));
+    expect(find.text('Other noise (door, movement)'), findsWidgets);
+    expect(find.text('Labels changed, not saved yet.'), findsOneWidget);
+    await t.tap(find.byType(DropdownButton<SoundLabel>));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Snoring and coughing').last);
+    await t.pumpAndSettle();
+    expect(
+        t.widget<DropdownButton<SoundLabel>>(
+                find.byType(DropdownButton<SoundLabel>))
+            .value,
+        SoundLabel.mixed);
+    await t.tap(find.text('SAVE'));
     await t.pump();
-    expect(find.text('Not snoring · undo'), findsNothing);
+    expect(find.text('Labels changed, not saved yet.'), findsNothing);
+    expect(find.text('1 of 5 clips marked as not snoring.'), findsOneWidget);
+    await t.tap(find.text('Snoring after all'));
+    await t.pump();
+    expect(find.text('Not snoring?'), findsNWidgets(5));
+    expect(find.text('Labels changed, not saved yet.'), findsOneWidget);
 
     // The table and export are folded away until asked for.
     expect(find.text('Hour by hour'.toUpperCase()), findsNothing);
