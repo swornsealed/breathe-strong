@@ -132,6 +132,26 @@ void main() {
     expect(NightReport.parse(sampleCsv(), clipIndex: 'not json', clipPaths: ['/n/clip_01_235530.wav']).clips.single.peakDb, 20.0);
   });
 
+  test('a clip marked not snoring takes its whole run out of the score', () {
+    final paths = ['/n/clip_02_000105.wav', '/n/clip_01_235530.wav'];
+    final all = NightReport.parse(sampleCsv(), clipPaths: paths);
+    final marked = NightReport.parse(sampleCsv(),
+        clipPaths: paths, notSnoring: {'clip_01_235530.wav'});
+    // The clip at 23:55:30 sits in the run of minutes 5-7: all 45 go.
+    expect(marked.notSnoringSnores, 45);
+    expect(marked.snores, 15);
+    expect(marked.bins[1].snores, 0);
+    expect(marked.bins[6].snores, 15); // minute 30 is another run
+    expect(marked.snoringMinutes, 1);
+    expect(marked.score, lessThan(all.score));
+    expect(marked.summaryStats()['snores_marked_not_snoring'], 45);
+    // A clip with no snoring inside it takes nothing out.
+    final none = NightReport.parse(sampleCsv(),
+        clipPaths: paths, notSnoring: {'clip_02_000105.wav'});
+    expect(none.snores, 60);
+    expect(none.score, all.score);
+  });
+
   test('an empty or broken file gives an empty report', () {
     expect(NightReport.parse('').bins, isEmpty);
     expect(NightReport.parse('nonsense\n1,2,3\n').totalSeconds, 0);

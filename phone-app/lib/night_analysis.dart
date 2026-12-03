@@ -109,7 +109,9 @@ class _NightScreenState extends State<NightScreen> {
     }
   }
 
-  void _mark(ClipMark clip, bool notSnoring) {
+  /// Marking a clip as not snoring leaves its whole run out of the score,
+  /// straight away. If the night was in the log, the new score replaces it.
+  Future<void> _mark(ClipMark clip, bool notSnoring) async {
     setState(() {
       if (notSnoring) {
         _feedback[clip.name] = 'not_snoring';
@@ -118,6 +120,24 @@ class _NightScreenState extends State<NightScreen> {
       }
     });
     NightStore.writeFeedback(night, _feedback);
+    // A screen given its data up front (a preview) has nothing to rescore.
+    if (widget.report != null) return;
+    final wasLogged = night.summary['logged'] == 'sent';
+    final before = night.stats['score'];
+    final report = NightStore.rescore(night);
+    if (report == null || !mounted) return;
+    setState(() => _report = report);
+    if (report.score == before) return;
+    if (wasLogged) {
+      final how = await logNight(night, auto: true);
+      if (mounted) setState(() {});
+      _say(how == 'sent'
+          ? 'Score is now ${report.score}. Your log is updated too.'
+          : 'Score is now ${report.score}. Your log will be updated next '
+              'time the program is open.');
+    } else {
+      _say('Score is now ${report.score}.');
+    }
   }
 
   Future<void> _export({required bool share}) async {
@@ -392,8 +412,9 @@ class _NightScreenState extends State<NightScreen> {
               ? 'Listen'
               : 'Listen: the worst of the night'),
           Text(
-              'Ten seconds each. If one isn’t snoring, say so: it shows how '
-              'far to trust the numbers.',
+              'Ten seconds each. If one isn’t snoring, like a door or '
+              'someone moving about, mark it: that run of sounds is taken '
+              'out of the score.',
               style: muted),
           for (final c in shownClips)
             _ClipRow(
@@ -418,7 +439,9 @@ class _NightScreenState extends State<NightScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                   '$checkedWrong of ${report.clips.length} clips marked as not '
-                  'snoring.',
+                  'snoring. ${report.notSnoringSnores} '
+                  '${report.notSnoringSnores == 1 ? 'sound' : 'sounds'} '
+                  'from those runs are left out of the score.',
                   style: muted),
             ),
           const SizedBox(height: 24),
