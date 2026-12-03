@@ -93,17 +93,20 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   assert.strictEqual(await app.ev('rwHold()'), false); t = await text(app); hasnt(t, 'on hold');
   ok('14 days without a counted day puts the rank on hold; five counted days in a week restore it, and nothing is removed');
 
-  // ----- avg. snore score on clean nights
+  // ----- avg. snore score: every night counts, conditions are flagged
   await app.ev(fresh + `_tick(0,30);for(let n=-12;n<0;n++)_night(n,40);for(let n=17;n<=30;n++)_night(n,n%2?30:70,n%2?[]:['Drinks']);1`);
   await app.setDay(31); await app.ev("go('today')");
   let rs = JSON.parse(await app.ev('JSON.stringify(rstats())'));
-  assert.deepStrictEqual([rs.base, rs.v, rs.clean, rs.aside, rs.av], [40, 30, 7, 7, 70]);
+  assert.deepStrictEqual([rs.base, rs.v, rs.nights, rs.clean, rs.flagged, rs.fv, rs.cv], [40, 50, 14, 7, 7, 70, 30]);
+  assert.deepStrictEqual(rs.tally, [['Drinks', 7]]);
   assert.strictEqual(await app.ev('stats().base'), 40); assert.strictEqual(await app.ev('triggers().some(x=>x.g==="Drinks")'), true);
-  t = await text(app); has(t, 'Avg. snore score'); has(t, '25% below where you started');
+  t = await text(app); has(t, 'Avg. snore score'); has(t, '25% above where you started');
   await app.ev(`for(let n=17;n<=30;n++)_night(n,30,n<28?['Slept on back']:[]);go('today');1`);
-  rs = JSON.parse(await app.ev('JSON.stringify(rstats())')); assert.strictEqual(rs.v, null); assert.strictEqual(rs.clean, 3);
-  t = await text(app); has(t, '3 of 5 clean nights');
-  ok('tagged nights are set aside but stay in the log and the triggers; five clean nights are needed before a figure shows');
+  rs = JSON.parse(await app.ev('JSON.stringify(rstats())')); assert.strictEqual(rs.v, 30); assert.strictEqual(rs.clean, 3); assert.strictEqual(rs.flagged, 11);
+  t = await text(app); has(t, '25% below where you started');
+  await app.ev(fresh + `_tick(0,30);for(let n=-12;n<0;n++)_night(n,40);for(let n=27;n<=30;n++)_night(n,30);1`); await app.setDay(31); await app.ev("go('today')");
+  rs = JSON.parse(await app.ev('JSON.stringify(rstats())')); assert.strictEqual(rs.v, null); t = await text(app); has(t, '4 of 5 nights');
+  ok('every night counts in the avg. snore score; nights with a condition are flagged and tallied; five nights are needed before a figure shows');
 
   // ----- screens
   await app.ev(fresh + `_tick(0,43,{main:true,evening:true});for(let n=-12;n<=43;n++)_night(n,n<0?42:Math.round(42-n*0.25),n>0&&n%7===5?['Drinks']:[]);S.nights[_d(30)].partner=4;S.checks={tongue:[{date:_d(1),a:{secs:31}}]};1`);
@@ -120,12 +123,12 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   await app.ev("go('wsum')"); t = await text(app);
   for (const s of ['summary', 'Days counted', 'Nights logged', 'Partner rating', 'They show trends, not a diagnosis', 'never recommends changing your treatment']) has(t, s);
   await shot(app, 'rewards-week');
-  await app.ev("go('progress')"); t = await text(app); has(t, 'clean nights'); has(t, 'set aside'); await shot(app, 'rewards-progress');
+  await app.ev("go('progress')"); t = await text(app); has(t, 'every night counts'); has(t, 'flagged'); await shot(app, 'rewards-progress');
   await app.ev("go('log')"); t = await text(app);
   const tl = t.toLowerCase(); assert.ok(tl.includes('that night') && tl.indexOf('that night') < tl.indexOf('score from'), 'tags come before the score');
-  assert.strictEqual(await app.page.isVisible('#aside'), false);
-  await app.page.click('[data-act=tag][data-v="Drinks"]'); assert.strictEqual(await app.page.isVisible('#aside'), true);
-  await app.page.click('[data-act=tag][data-v="Drinks"]'); await app.page.click('[data-act=tag][data-v="Training day"]'); assert.strictEqual(await app.page.isVisible('#aside'), false);
+  assert.strictEqual(await app.page.isVisible('#flagnote'), false);
+  await app.page.click('[data-act=tag][data-v="Drinks"]'); assert.strictEqual(await app.page.isVisible('#flagnote'), true);
+  await app.page.click('[data-act=tag][data-v="Drinks"]'); await app.page.click('[data-act=tag][data-v="Training day"]'); assert.strictEqual(await app.page.isVisible('#flagnote'), false);
   await shot(app, 'rewards-log');
   for (const s of ['today', 'day', 'missions', 'rank', 'wsum', 'progress', 'log']) {
     await app.ev(`go('${s}')`); const h = await app.page.innerHTML('#view');

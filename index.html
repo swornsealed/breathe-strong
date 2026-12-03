@@ -421,7 +421,7 @@ function scored(){const src=(S.profile&&S.profile.scoreSrc)||'snorelab';return O
 function stats(){const ks=scored(),t=TODAY(),pre=ks.filter(k=>k<S.profile.start),first=(pre.length>=3?pre.slice(-14):ks.slice(0,14)).map(k=>S.nights[k].snore),base=med(first);
  const last=med(ks.filter(k=>k>=addD(t,-7)).map(k=>S.nights[k].snore));
  return{n:ks.length,base,prov:first.length<10,last,change:base&&last!=null?(base-last)/base:null}}
-function weekly(cl){const g={};scored().filter(k=>!cl||!isAside(k)).forEach(k=>{const w=Math.max(0,weekOf(k));(g[w]=g[w]||[]).push(S.nights[k].snore)});
+function weekly(cl){const g={};scored().filter(k=>!cl||!isFlagged(k)).forEach(k=>{const w=Math.max(0,weekOf(k));(g[w]=g[w]||[]).push(S.nights[k].snore)});
  return Object.keys(g).map(Number).sort((a,b)=>a-b).map(w=>({w,label:w?'Wk '+w:'Base',v:med(g[w])}))}
 const dn=s=>S.done[s]||(S.done[s]={});
 
@@ -531,7 +531,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const w=Math.max(1,weekOf(t)),p=phaseOf(w),d=di>=0?dayPlan(t):null,done=S.done[t]||{};
  const rw=RWON()&&di>=0,rs=rw?rstats():null,ch=rs?rs.change:st.change,lastV=rs?rs.v:st.last,thin=!!rs&&!!st.base&&rs.v==null,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--acc)';
  const word=ch==null?(thin?'Clean nights needed':st.n?'Building baseline':'No score yet'):ch>=.1?'Improving':ch>-.1?'Holding steady':'Worse';
- const sub=ch==null?(thin?rs.clean+' of 5 clean nights in the last 14':st.n?st.n+' of 10 baseline nights logged':'Log your first night to start'):Math.abs(Math.round(ch*100))+'% '+(ch>=0?'below':'above')+' where you started';
+ const sub=ch==null?(thin?rs.nights+' of 5 nights in the last 14':st.n?st.n+' of 10 baseline nights logged':'Log your first night to start'):Math.abs(Math.round(ch*100))+'% '+(ch>=0?'below':'above')+' where you started';
  const pts=weekly(rw).slice(-8),pmx=Math.max(...pts.map(x=>x.v),1),pmn=Math.min(...pts.map(x=>x.v),pmx);
  const spark=pts.length>1?`<svg viewBox="0 0 120 44" width="120" height="44" aria-hidden="true"><polyline points="${pts.map((x,k)=>(k*120/(pts.length-1)).toFixed(1)+','+(6+(1-(x.v-pmn)/((pmx-pmn)||1))*32).toFixed(1)).join(' ')}" fill="none" stroke="${stc}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
  const keys=['imt','routine','main','evening'];
@@ -1059,7 +1059,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},w=Ma
  const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:20px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
  const tagCard=`<div class="card"><div class="lab">That night</div><div class="row" style="flex-wrap:wrap;gap:8px">${TAGS.map(g=>`<button class="chip" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}">${g}</button>`).join('')}</div>
 </div>`;
- const aside=`<div class="card small" id="aside" style="border:1px solid var(--line);background:transparent;${tags.some(g=>ASIDE.includes(g))?'':'display:none'}"><b>This night is set aside.</b> <span class="mut">Nights tagged ${ASIDE.join(', ')} stay out of your avg. snore score. They still count as logged and never cost you a day.</span></div>`;
+ const aside=`<div class="card small" id="flagnote" style="border:1px solid #E8B04B;background:transparent;${tags.some(g=>FLAGS.includes(g))?'':'display:none'}"><b>This night counts, and it’s flagged.</b> <span class="mut">${FLAGS.join(', ')} can raise your snore score. Flagged nights stay in your average and show up in your triggers and your GP summary.</span></div>`;
  return`<h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
@@ -1100,7 +1100,7 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])}. Scores from different apps aren’t mixed, because they measure differently.${(S.profile.scoreSrc||'snorelab')==='app'?' '+SWHY+' '+SKEY+'.':''}</p>
  ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
- <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · clean nights':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
+ <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · every night counts':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
  ${rw?rwProgress():''}
  ${insights()}
  <h2>Measures</h2>
@@ -1239,7 +1239,7 @@ ${al?'Daytime energy score: '+ckOf('alert').res(al.a).score+'/15 (higher = more 
 
 SNORING (${SRC[S.profile.scoreSrc||'snorelab']} app score)
 Baseline ${st.base!=null?Math.round(st.base):'n/a'} · last 7 nights ${st.last!=null?Math.round(st.last):'n/a'}${st.change!=null?' · change '+(st.change>=0?'-':'+')+Math.abs(Math.round(st.change*100))+'%':''} · ${st.n} nights logged
-${triggers().filter(x=>Math.abs(x.d)>=.15).slice(0,3).map(x=>(x.d>0?'Worse with ':'Better with ')+x.g.toLowerCase()+': '+(x.d>0?'+':'')+Math.round(x.d*100)+'%').join('\n')}
+${flagTally(scored()).length?'Nights with a condition that can raise the score: '+tallyText(scored())+' (of '+scored().length+' scored nights)\n':''}${triggers().filter(x=>Math.abs(x.d)>=.15).slice(0,3).map(x=>(x.d>0?'Worse with ':'Better with ')+x.g.toLowerCase()+': '+(x.d>0?'+':'')+Math.round(x.d*100)+'%').join('\n')}
 
 WATCH / MORNING MEASURES (7-night average)
 Resting HR ${avg7('hr')??'n/a'} bpm · breathing ${avg7('br')??'n/a'}/min · SpO2 ${avg7('ox')??'n/a'}%${(()=>{const b=nightsSince(addD(t,-14)).map(k=>S.nights[k].bd).filter(Boolean);return b.length?' · breathing disturbances elevated '+b.filter(x=>x==='yes').length+'/'+b.length+' nights':''})()}
@@ -1455,7 +1455,7 @@ function RWON(){return RW&&Y52&&!!S.profile}
 /* name, colour, counted days for each of the rank's five bars */
 const RANKS=[['Iron','#8D9299',1],['Bronze','#C98A5B',2],['Silver','#C9CCD1',3],['Gold','#E8B04B',3],['Platinum','#EDEBE6',3],['Diamond','#8FD3E8',1]];
 const RKALL=RANKS.reduce((a,r)=>a+r[2]*5,0); /* 65 counted days: about one stage at five days a week */
-const ASIDE=['Drinks','Blocked nose','Slept on back']; /* tags that set a night aside from the avg. snore score */
+const FLAGS=['Blocked nose','Drinks','Slept on back']; /* conditions that can raise a night's snore score: the night counts and is flagged */
 const TIER=['Bronze','Silver','Gold','Platinum'],TIERC=['#C98A5B','#C9CCD1','#E8B04B','#EDEBE6'];
 const ckBest=(k,f)=>{const v=((S.checks&&S.checks[k])||[]).map(x=>num(x.a&&x.a[f])).filter(x=>x!=null);return v.length?Math.max(...v):null};
 /* name, unit, the four tier thresholds (placeholders), where the value comes from */
@@ -1473,11 +1473,16 @@ function wkM(mon){const t=TODAY(),ds=[...Array(7)].map((_,i)=>addD(mon,i)).filte
  const plan=ds.filter(k=>{const m=dayPlan0(k).m;return m.k!=='rest'&&!held(m.k==='w'?'s':'c')}),m=plan.filter(muDone).length;
  const L=[['Count 5 days',Math.min(c,5),5],['Log 6 nights',Math.min(n,6),6],['Finish your week’s main sessions',m,plan.length]];
  return{mon,c,n,L,got:L.filter(x=>x[1]>=x[2]).length,all:ds.length>0&&L.every(x=>x[1]>=x[2]),over:addD(mon,6)<t}}
-/* Avg. snore score: the last 14 nights, clean nights only, against the same baseline as stats(). Needs 5 clean nights. */
-const isAside=k=>((S.nights[k]||{}).tags||[]).some(g=>ASIDE.includes(g));
-function rstats(){const st=stats(),t=TODAY(),ks=scored().filter(k=>k>=addD(t,-14)),cl=ks.filter(k=>!isAside(k)),as=ks.filter(isAside);
- const v=cl.length>=5?med(cl.map(k=>S.nights[k].snore)):null;
- return{base:st.base,n:st.n,v,clean:cl.length,aside:as.length,av:as.length?med(as.map(k=>S.nights[k].snore)):null,change:st.base&&v!=null?(st.base-v)/st.base:null}}
+/* Avg. snore score: the last 14 nights, EVERY night counted, against the same baseline as stats(). Needs 5 nights.
+   The owner's decision (2026-12-03): a blocked nose, drinks or a night on the back is part of the picture and useful to a
+   doctor, so those nights are flagged and tallied, not left out. fv / cv are the medians of flagged and unflagged nights. */
+const nightTags=k=>(S.nights[k]||{}).tags||[];
+const isFlagged=k=>nightTags(k).some(g=>FLAGS.includes(g));
+const flagTally=ks=>FLAGS.map(g=>[g,ks.filter(k=>nightTags(k).includes(g)).length]).filter(x=>x[1]);
+const tallyText=ks=>flagTally(ks).map(([g,n])=>g.toLowerCase()+' '+n).join(' · ');
+function rstats(){const st=stats(),t=TODAY(),ks=scored().filter(k=>k>=addD(t,-14)),fl=ks.filter(isFlagged),cl=ks.filter(k=>!isFlagged(k));
+ const v=ks.length>=5?med(ks.map(k=>S.nights[k].snore)):null;
+ return{base:st.base,n:st.n,v,nights:ks.length,clean:cl.length,flagged:fl.length,fv:fl.length?med(fl.map(k=>S.nights[k].snore)):null,cv:cl.length?med(cl.map(k=>S.nights[k].snore)):null,tally:flagTally(ks),change:st.base&&v!=null?(st.base-v)/st.base:null}}
 /* Settles what must never go backwards: finished weeks (a cleared week earns one bonus counted day), marks reached, the best
    snore change and the best tier on each measure. Stored once, so a later change of plan or a hold never rewrites them. */
 function rwSync(){const R=rwS(),t=TODAY();let ch=false;
@@ -1550,7 +1555,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
  if(end<S.profile.start)return`<div class="top"><button class="icon" data-act="tab" data-v="missions" aria-label="Back to Missions">${back}</button></div><h1>Week summary</h1><div class="card small">Your first summary appears once you have finished a week of the program.</div>`;
  const ds=[...Array(7)].map((_,i)=>addD(mon,i)).filter(k=>k>=S.profile.start),m=wkM(mon),R=rwS(),rs=rstats(),sc=rwScore();
  const sess=ds.reduce((a,k)=>a+['imt','routine','main','evening'].filter(z=>(S.done[k]||{})[z]).length,0);
- const sn=ds.filter(k=>S.nights[k]&&num(S.nights[k].snore)!=null),as=sn.filter(isAside).length;
+ const sn=ds.filter(k=>S.nights[k]&&num(S.nights[k].snore)!=null),as=sn.filter(isFlagged).length;
  const pr=ds.map(k=>S.nights[k]?num(S.nights[k].partner):null).filter(v=>v!=null),pa=pr.length?r1(pr.reduce((a,b)=>a+b,0)/pr.length):null;
  const bonus=R.wk[mon]||0,row=(a,b,v,c)=>`<div class="check"><span class="grow"><span class="t1">${a}</span><span class="t2">${b}</span></span><span class="cond" style="font-size:24px;white-space:nowrap${c?';color:'+c:''}">${v}</span></div>`;
  const mk=[[10,'10% below'],[20,'20% below'],[33,'33% target']];
@@ -1559,21 +1564,22 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
  <div class="card" style="padding:4px 16px">
   ${row('Days counted',m.c>=5?'A full week is five':(5-m.c)+' short of a full week',m.c+' of 5')}
   ${row('Sessions','Daily routines and main sessions',sess+'/'+ds.length*4)}
-  ${row('Nights logged',(sn.length-as)+' clean, '+as+' set aside',sn.length)}
-  ${row('Avg. snore score',rs.change!=null?Math.abs(Math.round(rs.change*100))+'% '+(rs.change>=0?'below':'above')+' your baseline':'Needs a baseline and 5 clean nights in the last 14',rs.v!=null?Math.round(rs.v):'–',rs.change!=null&&rs.change>=.1?'var(--air)':'')}
+  ${row('Nights logged',as?as+' flagged: '+tallyText(sn):'None flagged',sn.length)}
+  ${row('Avg. snore score',rs.change!=null?Math.abs(Math.round(rs.change*100))+'% '+(rs.change>=0?'below':'above')+' your baseline':'Needs a baseline and 5 nights in the last 14',rs.v!=null?Math.round(rs.v):'–',rs.change!=null&&rs.change>=.1?'var(--air)':'')}
   ${row('Partner rating','Average over this week’s nights',pa!=null?pa+' / 10':'–')}
   ${row('Score',((m.c+bonus)*10)+' added by this week’s counted days',sc.total)}
   ${row('Missions',bonus?'Bonus counted day earned':'Clear all three for a bonus counted day',m.got+' of 3')}
  </div>
- ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of clean nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
+ ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
  <button class="btn2" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'GP visit summary'}</button>
  ${REVNOTE}`}
-/* What Progress adds when rewards are on: clean and set-aside figures for the last 14 nights, and the marks. Shown only once a mark is reached. */
+/* What Progress adds when rewards are on: the avg. snore score of the last 14 nights (every night), the flagged nights and
+   what flagged them, and the marks. The marks card shows only once a mark is reached. */
 function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% below'],[33,'33% target']],fresh=!!R.best&&R.best.d>=addD(TODAY(),-7);
- return`<div class="grid2"><div class="card" style="margin:0"><div class="tiny mut">Last 14 nights · ${rs.clean} clean</div><div class="cond" style="font-size:40px;line-height:1.1">${rs.v!=null?Math.round(rs.v):'–'}</div>${rs.v==null?'<div class="tiny mut">Needs 5 clean nights</div>':''}</div>
-  <div class="card" style="margin:0"><div class="tiny mut">${rs.aside} set aside</div><div class="cond" style="font-size:40px;line-height:1.1;color:var(--mut)">${rs.av!=null?Math.round(rs.av):'–'}</div></div></div>
- <p class="tiny mut" style="margin:8px 2px">Nights tagged ${ASIDE.join(', ')} are set aside from your avg. snore score. They stay in your log and your triggers.</p>
- ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of clean nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
+ return`<div class="grid2"><div class="card" style="margin:0"><div class="tiny mut">Last 14 nights</div><div class="cond" style="font-size:40px;line-height:1.1">${rs.v!=null?Math.round(rs.v):'–'}</div>${rs.v==null?'<div class="tiny mut">Needs 5 nights</div>':''}</div>
+  <div class="card" style="margin:0"><div class="tiny mut">${rs.flagged} flagged</div><div class="cond" style="font-size:40px;line-height:1.1;color:#E8B04B">${rs.fv!=null?Math.round(rs.fv):'–'}</div>${rs.fv!=null&&rs.cv!=null?`<div class="tiny mut">${Math.round(rs.cv)} on other nights</div>`:''}</div></div>
+ <p class="tiny mut" style="margin:8px 2px">Every night counts. ${rs.flagged?'Flagged in the last 14 nights: '+tallyText(scored().filter(k=>k>=addD(TODAY(),-14)))+'. ':''}${FLAGS.join(', ')} can raise your score, so those nights are flagged. Their effect is under Your triggers.</p>
+ ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#213530,#24272C 62%);border:1px solid #2f4a42">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:20px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#24332F;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use CPAP or a mouthguard, keep using it.</p>`:''}`}
 
 /* ---------- missed sessions: do one on a later day ---------- */
@@ -1937,12 +1943,12 @@ const SKEY='Quiet under 5 · Light 5–14 · Moderate 15–29 · Heavy 30+';
 const recNight=n=>!!n&&(n.src||(S.profile&&S.profile.scoreSrc)||'snorelab')==='app';
 function scoreBar(v){const pos=Math.min(Math.max(v,0),50)/50*100,b=sband(v);
  return`<div style="position:relative;margin:16px 0 6px" aria-hidden="true"><div style="display:flex;height:12px;border-radius:6px;overflow:hidden">${SBANDS.map((x,i)=>{const lo=i?SBANDS[i-1][0]:0,hi=Math.min(x[0],50);return`<span style="flex:${hi-lo};background:${x[3]};opacity:${x===b?1:.4}"></span>`}).join('')}</div><span style="position:absolute;left:calc(${pos}% - 2px);top:-5px;width:4px;height:22px;border-radius:2px;background:var(--ink)"></span></div><div class="between tiny mut"><span>0</span><span>50+</span></div>`}
-function scoreCard(v){const b=sband(v);
+function scoreCard(v,k){const b=sband(v),fl=k?nightTags(k).filter(g=>FLAGS.includes(g)):[];
  return`<div class="card"><div class="lab">Last night’s score</div><div class="row" style="align-items:baseline;gap:12px"><span class="cond" style="font-size:44px;line-height:1">${Math.round(v)}</span><span class="t1" style="font-size:22px;color:${b[3]}">${b[1]}</span></div>${scoreBar(v)}
- <p class="small" style="margin:10px 0 4px">${SWHY}</p><p class="tiny mut" style="margin:0">${SKEY}</p></div>`}
+ ${fl.length?`<div class="small" style="margin-top:10px;color:#E8B04B"><b>Flagged:</b> ${fl.join(', ').toLowerCase()}. This can raise your score, and it still counts.</div>`:''}<p class="small" style="margin:10px 0 4px">${SWHY}</p><p class="tiny mut" style="margin:0">${SKEY}</p></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
  return`${hband('sleep','Sleep',esc(h.sleep))}
- ${h.last!=null&&recNight(yn)?scoreCard(h.last):''}
+ ${h.last!=null&&recNight(yn)?scoreCard(h.last,addD(h.t,-1)):''}
  ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
  ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
  ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
@@ -2123,7 +2129,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='rkdel'){if(!rkCan()){toast('Sign in to remove your entry');return}const uid=USER.uid;b.disabled=true;
   (async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',uid));delete rwS().post;V.pf=null;save();toast('Entry removed');render()}
    catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
- if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#aside');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>ASIDE.includes(x.dataset.v))?'':'none';return}
+ if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#flagnote');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>FLAGS.includes(x.dataset.v))?'':'none';return}
  if(a==='nativerec'){if(INAPP())window.BSNative.postMessage('recorder');return}
  if(a==='nativenights'){if(INAPP())window.BSNative.postMessage('nights');return}
  if(a==='nativenight'){if(INAPP())window.BSNative.postMessage('night:'+v);return}

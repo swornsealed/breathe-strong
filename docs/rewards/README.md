@@ -11,8 +11,8 @@ Nothing here has had clinical or legal review.
 - Bests on tongue hold, plank and trainer level. Score.
 - The avg. snore score on clean nights, with marks at 10%, 20% and the 33% target.
 - Home: the rank card, the days-counted tile, the week line and the missions link.
-- Log: tags first, and the set-aside notice.
-- Progress: the clean-night chart, the clean and set-aside tiles, and the marks.
+- Log: tags first, and the flagged-night notice.
+- Progress: the weekly chart (every night), the last-14-nights and flagged-nights tiles, and the marks.
 - A sixth tab, Missions, with the Rank ladder and the Week summary behind it.
 - Real screenshots are in `built/`, including the posting screen and the rankings page with sample entries.
 
@@ -68,7 +68,7 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 | # | Screen | Kind | What it shows |
 |---|---|---|---|
 | 1 | Home | Existing screen, changed | Rank card, avg. snore score, days-counted tile, a missions link |
-| 2 | Log last night | Existing screen, changed | Tags first, and a notice when a night is set aside |
+| 2 | Log last night | Existing screen, changed | Tags first, and a notice when a night is flagged |
 | 3 | Progress | Existing screen, changed | Weekly chart on clean nights, marks at 10%, 20% and the 33% target |
 | 4 | Missions | New tab | Rank, Score, three weekly missions, personal bests, the Post button |
 | 5 | Rank ladder | New screen | Six ranks, Prestige stars, the rules |
@@ -86,7 +86,7 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 | "Training day" | Four daily items in `done`: `imt`, `routine`, `main`, `evening` | A **counted day** is `routine` and `imt` both done. Main sessions and the evening routine do not affect rank |
 | Day streak that never resets | Home's "day streak" tile resets to zero | The tile becomes "days counted" out of the last 30 |
 | Snore score from a built-in recorder | Score is copied from SnoreLab into the Log; a built-in recorder is marked "soon" | No recording screen. Tags are logged with the score, as now |
-| Bedtime tags | Seven tags on the Log, used for the triggers insight | Same tags. Drinks, Blocked nose and Slept on back also set the night aside |
+| Bedtime tags | Seven tags on the Log, used for the triggers insight | Same tags. Drinks, Blocked nose and Slept on back also flag the night |
 | A new snore metric | `stats()`: median of the last 7 days against a baseline, target 33% below | Same baseline and target. The headline becomes a 14-night figure over clean nights, labelled "Avg. snore score" |
 | Partner taps a rating | Partner rating 0 to 10 in the nightly log | The existing rating is used as it is |
 | "Mastery" per exercise | 28-day checks (tongue hold, plank, push-ups) and the trainer level | **Bests** are tiers on those existing measures |
@@ -113,8 +113,8 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 
 **Avg. snore score**
 - Baseline as now: the median of up to 14 early nights.
-- Headline: the last 14 nights, clean nights only, with at least 5 clean nights before it shows.
-- A night is set aside when tagged Drinks, Blocked nose or Slept on back. It still counts as logged and costs nothing.
+- Headline: the last 14 nights, every night counted, with at least 5 nights before it shows.
+- Changed 2026-12-03 by the owner: nights tagged Drinks, Blocked nose or Slept on back are no longer set aside. They count in the average and are flagged and tallied (Progress, week summary, Log, Sleep card and the GP summary), because they are part of the picture a doctor needs.
 - Improvement is recognised at 10%, 20% and the existing 33% target. A flat or worse figure earns nothing and loses nothing.
 
 **Missions and bests**
@@ -139,7 +139,7 @@ Everything else is worked out from `done`, `nights`, `checks` and `imtLevel`.
 1. Dropping "the app's colour follows the rank".
 2. Stretching the ladder from 12 weeks to the 13-week Awaken stage, and tying Prestige stars to 65 counted days.
 3. Counting a day on the airway routine and breathing session only.
-4. Which three tags set a night aside.
+4. Which three tags flag a night.
 5. Replacing the "day streak" tile.
 6. A sixth tab.
 7. Removing the money-back guarantee until billing exists.
