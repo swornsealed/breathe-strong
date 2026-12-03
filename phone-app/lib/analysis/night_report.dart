@@ -108,8 +108,17 @@ int scoreBand(int score) =>
 class NightReport {
   NightReport._(this.start, this.totalSeconds, this.binSeconds);
 
-  /// Which way of scoring this is. Version 2 counts loudness.
-  static const scoreVersion = 2;
+  /// Which way of scoring this is. Version 2 counts loudness. Version 3
+  /// leaves out runs whose clip the user marked as not snoring.
+  static const scoreVersion = 3;
+
+  /// Sounds in one run of snoring are never more than this far apart (the
+  /// detector's longest gap between snores, plus a second for rounding).
+  static const runGapSeconds = 11;
+
+  /// Snores left out because the user marked their run's clip as not
+  /// snoring (a door, a cough, someone moving about).
+  int notSnoringSnores = 0;
 
   /// Raised when the stop-and-restart rule changes, so the count each night
   /// keeps in its summary is worked out again. It does not touch the score.
@@ -276,6 +285,7 @@ class NightReport {
         'first_snore_minute': firstSnoreMinute,
         'longest_quiet_minutes': longestQuiet.minutes,
         'possible_pauses': pauses.length,
+        'snores_marked_not_snoring': notSnoringSnores,
         'hours': hourLoads,
       };
 
@@ -354,11 +364,61 @@ class NightReport {
     return DateTime(n[0], n[1], n[2], n[3], n[4], n[5]);
   }
 
+  /// Seconds since [start] at which a clip named `..._HHMMSS.wav` begins.
+  static int? _clipElapsed(String name, DateTime start) {
+    final m = RegExp(r'_(\d\d)(\d\d)(\d\d)\.wav$').firstMatch(name);
+    if (m == null) return null;
+    final s = start;
+    var t = DateTime(s.year, s.month, s.day, int.parse(m.group(1)!),
+        int.parse(m.group(2)!), int.parse(m.group(3)!));
+    // A clock time earlier than the start belongs to the next morning.
+    if (t.isBefore(s.subtract(const Duration(minutes: 1)))) {
+      t = t.add(const Duration(days: 1));
+    }
+    return t.difference(s).inSeconds;
+  }
+
+  /// The seconds of each run whose clip is in [notSnoring]: the snores
+  /// inside the clip, and every snore joined to them by gaps no longer than
+  /// [runGapSeconds].
+  static List<bool> _runsOf(Iterable<String> notSnoring, DateTime start,
+      List<bool> snoreAt, int clipSeconds) {
+    final out = List<bool>.filled(snoreAt.length, false);
+    void spread(int from, int step) {
+      var last = from;
+      for (var t = from + step;
+          t >= 0 && t < snoreAt.length && (t - last).abs() <= runGapSeconds;
+          t += step) {
+        if (snoreAt[t]) {
+          out[t] = true;
+          last = t;
+        }
+      }
+    }
+
+    for (final name in notSnoring) {
+      final e = _clipElapsed(name, start);
+      if (e == null) continue;
+      for (var t = math.max(0, e);
+          t < math.min(snoreAt.length, e + clipSeconds);
+          t++) {
+        if (!snoreAt[t] || out[t]) continue;
+        out[t] = true;
+        spread(t, -1);
+        spread(t, 1);
+      }
+    }
+    return out;
+  }
+
   /// [csv] is the text of night.csv. [clipPaths] are the clip files of the
   /// same night, named `clip_NN_HHMMSS.wav` after the clip's start time.
+  /// [notSnoring] names the clips the user marked as not snoring; the run of
+  /// sounds each came from is left out of every count and of the score.
   static NightReport parse(String csv,
       {List<String> clipPaths = const [],
       String? clipIndex,
+      Set<String> notSnoring = const {},
       int binSeconds = 300}) {
     final lines = csv.split('\n');
     final header = lines.isEmpty ? <String>[] : lines.first.trim().split(',');
@@ -401,12 +461,28 @@ class NightReport {
     final secondOk = List<bool>.filled(total, false);
     final snoresByMinute = <int, int>{};
 
+    int rowSnores(List<String> f) =>
+        iSnores >= 0 ? int.tryParse(f[iSnores]) ?? 0 : 0;
+    bool rowOk(List<String> f) => iStatus < 0 || f[iStatus] == 'ok';
+    var dropped = List<bool>.filled(total, false);
+    if (notSnoring.isNotEmpty) {
+      final snoreAt = List<bool>.filled(total, false);
+      for (final f in rows) {
+        if (rowOk(f) && rowSnores(f) > 0) snoreAt[int.parse(f[iElapsed])] = true;
+      }
+      dropped = _runsOf(notSnoring, report.start, snoreAt, 10);
+    }
+
     for (final f in rows) {
       final elapsed = int.parse(f[iElapsed]);
-      if (iStatus >= 0 && f[iStatus] != 'ok') continue;
+      if (!rowOk(f)) continue;
       secondOk[elapsed] = true;
       final bin = report.bins[elapsed ~/ binSeconds];
-      final snores = iSnores >= 0 ? int.tryParse(f[iSnores]) ?? 0 : 0;
+      var snores = rowSnores(f);
+      if (dropped[elapsed]) {
+        report.notSnoringSnores += snores;
+        snores = 0;
+      }
       final peak = iPeak >= 0 ? double.tryParse(f[iPeak]) : null;
       bin.okSeconds++;
       bin.snores += snores;
@@ -465,16 +541,9 @@ class NightReport {
     final pauseClips = <ClipMark>[];
     for (final path in clipPaths) {
       final name = path.split('/').last;
-      final m = RegExp(r'_(\d\d)(\d\d)(\d\d)\.wav$').firstMatch(name);
-      if (m == null) continue;
-      final s = report.start;
-      var t = DateTime(s.year, s.month, s.day, int.parse(m.group(1)!),
-          int.parse(m.group(2)!), int.parse(m.group(3)!));
-      // A clock time earlier than the start belongs to the next morning.
-      if (t.isBefore(s.subtract(const Duration(minutes: 1)))) {
-        t = t.add(const Duration(days: 1));
-      }
-      final mark = ClipMark(path, name, t.difference(s).inSeconds);
+      final at = _clipElapsed(name, report.start);
+      if (at == null) continue;
+      final mark = ClipMark(path, name, at);
       // Recordings of a silence ending are kept apart from the snoring clips.
       (name.startsWith('gasp_') ? pauseClips : report.clips).add(mark);
     }
@@ -518,16 +587,19 @@ class NightReport {
         c.peakDb = peak;
       }
     }
+    // A clip marked as not snoring is never one of the worst snores.
+    final snoring =
+        report.clips.where((c) => !notSnoring.contains(c.name)).toList();
     List<ClipMark> top(num Function(ClipMark) by) =>
-        ([...report.clips]..sort((a, b) => by(b).compareTo(by(a))))
+        ([...snoring]..sort((a, b) => by(b).compareTo(by(a))))
             .take(ClipPool.worstOfEach)
             .toList();
     // With only a handful of clips there is no "worst" to single out.
-    if (report.clips.length > ClipPool.worstOfEach) {
+    if (snoring.length > ClipPool.worstOfEach) {
       for (final c in top((c) => c.peakDb ?? 0)) {
         c.worstFor.add('loudest');
       }
-      if (report.clips.every((c) => c.runSeconds != null)) {
+      if (snoring.every((c) => c.runSeconds != null)) {
         for (final c in top((c) => c.runSeconds!)) {
           c.worstFor.add('longest');
         }

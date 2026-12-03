@@ -2,8 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:breathe_strong_recorder/analysis/night_report.dart';
 import 'package:breathe_strong_recorder/storage/night_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'night_report_test.dart' show sampleCsv;
 
 void main() {
   late Directory dir;
@@ -48,5 +51,35 @@ void main() {
         .map((f) => f.name.split('/').last)
         .toList();
     expect(names, ['clip_01.wav', 'night.csv', 'summary.json']);
+  });
+
+  test('rescoring with a clip marked not snoring lowers the saved score', () {
+    File('${dir.path}/night.csv').writeAsStringSync(sampleCsv());
+    NightStore.writeWav(
+        File('${dir.path}/clip_01_235530.wav'), Int16List(16), 16000);
+    NightStore.writeSummary(dir, {
+      'started': '2026-12-01T23:50:00.000',
+      'in_progress': false,
+      'stats': {'score': 0},
+    });
+    var night = NightStore.load(dir)!;
+    final full = NightStore.rescore(night)!.score;
+    night.summary['logged'] = 'sent';
+    NightStore.writeSummary(dir, night.summary);
+
+    NightStore.writeFeedback(night, {'clip_01_235530.wav': 'not_snoring'});
+    night = NightStore.load(dir)!;
+    final lower = NightStore.rescore(night)!;
+    expect(lower.score, lessThan(full));
+    night = NightStore.load(dir)!;
+    expect(night.stats['score'], lower.score);
+    expect(night.stats['snores_marked_not_snoring'], 45);
+    expect(night.summary['score_version'], NightReport.scoreVersion);
+    // The log has the old score, so the night is due to be sent again.
+    expect(night.summary['logged'], isNull);
+
+    // Undoing the mark brings the score back.
+    NightStore.writeFeedback(night, {});
+    expect(NightStore.rescore(NightStore.load(dir)!)!.score, full);
   });
 }

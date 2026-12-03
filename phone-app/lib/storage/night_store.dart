@@ -141,7 +141,36 @@ class NightStore {
     if (csv == null) return null;
     return NightReport.parse(csv,
         clipPaths: night.clips.map((f) => f.path).toList(),
-        clipIndex: _read(night, 'clips.json'));
+        clipIndex: _read(night, 'clips.json'),
+        notSnoring: notSnoringOf(readFeedback(night)));
+  }
+
+  /// The clips marked as not snoring in [feedback].
+  static Set<String> notSnoringOf(Map<String, String> feedback) =>
+      {for (final e in feedback.entries) if (e.value == 'not_snoring') e.key};
+
+  /// Works the night's score out again from its data and the clips marked
+  /// as not snoring, and saves it. Returns the new report, or null if the
+  /// night can't be read. If the score changed, the night is no longer
+  /// marked as logged, so the corrected score is sent to the log again.
+  static NightReport? rescore(Night night) {
+    if (night.inProgress) return null;
+    final report = readReport(night);
+    if (report == null || report.recordedMinutes == 0) return null;
+    _apply(night, report);
+    try {
+      writeSummary(night.dir, night.summary);
+    } catch (_) {}
+    return report;
+  }
+
+  static void _apply(Night night, NightReport report) {
+    final before = night.stats['score'];
+    night.summary['stats'] = Map<String, dynamic>.from(night.stats)
+      ..addAll(report.summaryStats());
+    night.summary['score_version'] = NightReport.scoreVersion;
+    night.summary['pause_version'] = NightReport.pauseVersion;
+    if (before != report.score) night.summary.remove('logged');
   }
 
   /// Brings a night's summary up to the current way of scoring, from its own
@@ -180,12 +209,7 @@ class NightStore {
     }
     final report = readReport(night);
     if (report == null || report.recordedMinutes == 0) return false;
-    final stats = Map<String, dynamic>.from(night.stats)
-      ..addAll(report.summaryStats());
-    night.summary['stats'] = stats;
-    night.summary['score_version'] = NightReport.scoreVersion;
-    night.summary['pause_version'] = NightReport.pauseVersion;
-    night.summary.remove('logged');
+    _apply(night, report);
     try {
       writeSummary(night.dir, night.summary);
     } catch (_) {
