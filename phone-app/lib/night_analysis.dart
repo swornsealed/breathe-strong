@@ -439,9 +439,10 @@ class _NightScreenState extends State<NightScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                   '$checkedWrong of ${report.clips.length} clips marked as not '
-                  'snoring. ${report.notSnoringSnores} '
-                  '${report.notSnoringSnores == 1 ? 'sound' : 'sounds'} '
-                  'from those runs are left out of the score.',
+                  'snoring.${report.notSnoringSnores == 0 ? '' : ' '
+                      '${report.notSnoringSnores} '
+                      '${report.notSnoringSnores == 1 ? 'sound' : 'sounds'} '
+                      'from those runs left out of the score.'}',
                   style: muted),
             ),
           const SizedBox(height: 24),
