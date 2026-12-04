@@ -384,16 +384,15 @@ class _RecordingScreenState extends State<RecordingScreen> {
     if (confirmed != true || !mounted) return;
     setState(() => _stopping = true);
     final night = await recorder.stop();
-    // A real night goes into the log by itself; a short test does not.
-    await syncNights();
     if (!mounted) return;
     if (night == null) {
       Navigator.of(context).pop();
     } else {
-      // Read it back so the results show whether it reached the log.
-      final shown = NightStore.load(night.dir) ?? night;
+      // The results show straight away. They send a real night to the log
+      // themselves, waking the program page first if the phone shut it down
+      // overnight.
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => NightScreen(night: shown)));
+          MaterialPageRoute(builder: (_) => NightScreen(night: night)));
     }
   }
 

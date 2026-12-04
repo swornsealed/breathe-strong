@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -40,6 +41,68 @@ class ProgramBridge {
   WebViewController? controller;
   bool pageReady = false;
 
+  /// Whether the page is loading now.
+  bool loading = false;
+
+  /// Set by the shell: loads the program page again.
+  void Function()? reload;
+
+  Completer<void>? _loaded;
+
+  /// How long a call into the page may take. After a night in the
+  /// background the phone may have shut the page down, and a call into it
+  /// can then hang instead of failing.
+  static const callTimeout = Duration(seconds: 5);
+
+  /// Called by the shell when the page has finished loading, or failed to.
+  void pageLoaded(bool ok) {
+    loading = false;
+    pageReady = ok;
+    final c = _loaded;
+    _loaded = null;
+    if (c != null && !c.isCompleted) c.complete();
+  }
+
+  /// Makes sure the program page is alive: if the phone shut it down (or it
+  /// never loaded), loads it again and waits up to [wait] for it. Returns
+  /// whether the page is ready.
+  Future<bool> wake({Duration wait = const Duration(seconds: 20)}) async {
+    final c = controller;
+    if (c == null) return false;
+    if (pageReady) {
+      try {
+        final r = await c
+            .runJavaScriptReturningResult('typeof window.bsRecorder')
+            .timeout(callTimeout);
+        if ('$r'.contains('object')) return true;
+      } catch (_) {}
+      pageReady = false;
+    }
+    final done = _loaded ??= Completer<void>();
+    if (!loading) reload?.call();
+    try {
+      await done.future.timeout(wait);
+    } catch (_) {}
+    return pageReady;
+  }
+
+  /// Runs [js] in the page and returns its result, or null when the page
+  /// isn't ready or doesn't answer in time (it is then marked not ready, so
+  /// the next [wake] loads it again).
+  Future<String?> _call(String js) async {
+    final c = controller;
+    if (c == null || !pageReady) return null;
+    try {
+      final r = await c.runJavaScriptReturningResult(js).timeout(callTimeout);
+      return '$r'.replaceAll('"', '');
+    } on TimeoutException {
+      pageReady = false;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Hands a score to the program. Returns its answer: 'ok' (written),
   /// 'kept' (an automatic score left another source's entry alone), 'no'
   /// (refused, for example before set-up), or 'none' when the program page
@@ -49,62 +112,38 @@ class ProgramBridge {
     int score, {
     bool auto = false,
   }) async {
-    final c = controller;
-    if (c == null || !pageReady) return 'none';
-    try {
-      final result = await c.runJavaScriptReturningResult(
-        "(window.bsRecorder&&window.bsRecorder.score)"
-        "?window.bsRecorder.score('${nightDateOf(started)}',$score,{auto:$auto}):'none'",
-      );
-      final text = '$result'.replaceAll('"', '');
-      return const ['ok', 'kept', 'no'].contains(text) ? text : 'none';
-    } catch (_) {
-      return 'none';
-    }
+    final text = await _call(
+      "(window.bsRecorder&&window.bsRecorder.score)"
+      "?window.bsRecorder.score('${nightDateOf(started)}',$score,{auto:$auto}):'none'",
+    );
+    return const ['ok', 'kept', 'no'].contains(text) ? text! : 'none';
   }
 
   /// Whether the user has switched on health data in the program.
   Future<bool> healthWanted() async {
-    final c = controller;
-    if (c == null || !pageReady) return false;
-    try {
-      final result = await c.runJavaScriptReturningResult(
-        "(window.bsHealth&&window.bsHealth.want())?'yes':'no'",
-      );
-      return '$result'.replaceAll('"', '') == 'yes';
-    } catch (_) {
-      return false;
-    }
+    return await _call(
+          "(window.bsHealth&&window.bsHealth.want())?'yes':'no'",
+        ) ==
+        'yes';
   }
 
   /// Hands health summaries (JSON) to the program. Returns 'ok', 'no' (health
   /// data is switched off there) or 'none' (page not ready or too old).
   Future<String> sendHealth(String json) async {
-    final c = controller;
-    if (c == null || !pageReady) return 'none';
-    try {
-      final result = await c.runJavaScriptReturningResult(
-        '(window.bsHealth&&window.bsHealth.put)?window.bsHealth.put($json):'
-        "'none'",
-      );
-      final text = '$result'.replaceAll('"', '');
-      return const ['ok', 'no'].contains(text) ? text : 'none';
-    } catch (_) {
-      return 'none';
-    }
+    final text = await _call(
+      '(window.bsHealth&&window.bsHealth.put)?window.bsHealth.put($json):'
+      "'none'",
+    );
+    return const ['ok', 'no'].contains(text) ? text! : 'none';
   }
 
   /// Tells the program how connecting or syncing went, so it can say so.
   Future<void> healthStatus(String status) async {
-    final c = controller;
-    if (c == null || !pageReady) return;
-    try {
-      await c.runJavaScript(
-        'window.bsHealth&&window.bsHealth.status'
-        '&&window.bsHealth.status(${jsonEncode(status)},'
-        '${jsonEncode(healthStoreName)})',
-      );
-    } catch (_) {}
+    await _call(
+      'window.bsHealth&&window.bsHealth.status'
+      '&&window.bsHealth.status(${jsonEncode(status)},'
+      '${jsonEncode(healthStoreName)}),1',
+    );
   }
 }
 
@@ -162,6 +201,9 @@ class _ProgramShellState extends State<ProgramShell>
       );
     }
     bridge.controller = _web;
+    bridge.reload = () {
+      if (mounted) _load();
+    };
     _load();
   }
 
@@ -216,16 +258,17 @@ class _ProgramShellState extends State<ProgramShell>
   NavigationDelegate _delegate() => NavigationDelegate(
     onPageStarted: (_) {
       bridge.pageReady = false;
+      bridge.loading = true;
       if (mounted) setState(() => _loading = true);
     },
     onPageFinished: (_) {
-      bridge.pageReady = !_failed;
+      bridge.pageLoaded(!_failed);
       if (!_failed) _syncSoon();
       if (mounted) setState(() => _loading = false);
     },
     onWebResourceError: (error) {
       if (error.isForMainFrame != true) return;
-      bridge.pageReady = false;
+      bridge.pageLoaded(false);
       if (mounted) {
         setState(() {
           _failed = true;
@@ -271,8 +314,12 @@ class _ProgramShellState extends State<ProgramShell>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      syncNights();
-      syncHealth();
+      // After a night in the background the phone may have shut the
+      // program page down: load it again before sending anything.
+      bridge.wake().then((_) {
+        syncNights();
+        syncHealth();
+      });
     }
   }
 
