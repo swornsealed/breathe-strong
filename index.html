@@ -1958,7 +1958,7 @@ function scoreCard(v,k){const b=sband(v),fl=k?nightTags(k).filter(g=>FLAGS.inclu
 function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${h.last!=null&&recNight(yn)?scoreCard(h.last,addD(h.t,-1)):''}${wearCard(addD(h.t,-1))}
- ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}
+ ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()&&S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'Fill in your nights from your watch or ring','go','watch'):''}
  ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
  ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
  ${hlink('Snore score trend','Week by week against your baseline','tab','progress')}

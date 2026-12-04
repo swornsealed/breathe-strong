@@ -34,7 +34,7 @@ Garmin). Nothing is written back.
   empty or still holds the last synced value.
 - **Nights are never created:** a synced night never counts as a logged one. A night's numbers are filled in
   when the night is logged or recorded.
-- **Turning it on and off:** Me › Settings › Watch and data › Connect Apple Health. "Stop using Apple Health"
+- **Turning it on and off:** Sleep › Connect Apple Health (shown in the app until connected), or Me › Settings › Watch and data. "Stop using Apple Health"
   removes every synced number and leaves typed ones.
 
 ## Before release
