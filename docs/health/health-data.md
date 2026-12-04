@@ -9,6 +9,7 @@ Garmin). Nothing is written back.
 | Read | Where it shows |
 |---|---|
 | Sleep: asleep, deep, REM, core/light, awake, in bed | Sleep screen and Log ("From Apple Health" card), Progress "Time asleep", GP summary, CSV |
+| Everything above, drawn | "Your watch data" screen (Sleep › Your watch data, Progress, or "See it as charts" on the night card): the night's stages as a timeline, blood oxygen against the 90% line, breathing and heart numbers, then two weeks of time asleep, lowest oxygen, resting heart rate and steps |
 | Blood oxygen overnight | Log's blood oxygen box (average), Sleep and Log card (average, lowest, readings under 90%), Progress "Lowest oxygen", insights, GP summary, CSV |
 | Breathing rate overnight | Log's breaths/min box, Sleep and Log card |
 | Resting heart rate | Log's resting HR box |
@@ -28,6 +29,9 @@ Garmin). Nothing is written back.
     twice.
   - Readings between 12:00 and 18:00 are naps and are left out.
   - A night under 2 hours isn't summarised.
+  - Each night also carries its stage timeline (`hyp`): one letter per 5 minutes from the first sleep reading
+    (D deep, R REM, L core, S asleep, A awake, - nothing), starting at `hypAt`, cut off after 16 hours. Builds before
+    this send no timeline; the screen then shows the stage totals only.
 - **Hand-over:** the summaries go to the program through `window.bsHealth.put()`. They're stored as `S.wear`
   (nights) and `S.act` (days), and kept for a year.
 - **Typed numbers win:** a night's resting HR, breathing rate and blood oxygen are filled only where the box is

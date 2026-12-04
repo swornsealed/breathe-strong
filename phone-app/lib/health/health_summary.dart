@@ -108,6 +108,67 @@ double oxygenPercent(double v) => v <= 1.0 ? v * 100 : v;
 /// Sleep readings that start in the afternoon are naps, not the night.
 bool _isNap(DateTime from) => from.hour >= 12 && from.hour < 18;
 
+/// Minutes each letter of a night's timeline covers.
+const hypSlotMinutes = 5;
+
+/// A timeline is cut off after this long, so a watch left recording all day
+/// doesn't send a huge one.
+const hypMaxSlots = 16 * 60 ~/ hypSlotMinutes;
+
+const _hypCode = {
+  HealthKind.deep: 'D',
+  HealthKind.rem: 'R',
+  HealthKind.light: 'L',
+  HealthKind.asleep: 'S',
+  HealthKind.awake: 'A',
+};
+
+/// The night as one letter per [hypSlotMinutes], from the first sleep
+/// reading: D deep, R REM, L core or light, S asleep with no stage, A awake,
+/// '-' nothing recorded. Each slot takes the stage that covers most of it.
+/// Returns the clock time of the first slot and the letters, or null when
+/// there is nothing to draw.
+(String, String)? hypnogram(List<HealthSample> sleep) {
+  final staged = sleep.where((s) => _hypCode.containsKey(s.kind)).toList();
+  if (staged.isEmpty) return null;
+  var from = staged.map((s) => s.from).reduce((a, b) => a.isBefore(b) ? a : b);
+  from = DateTime(from.year, from.month, from.day, from.hour, from.minute);
+  final to = staged.map((s) => s.to).reduce((a, b) => a.isAfter(b) ? a : b);
+  final n = (to.difference(from).inMinutes / hypSlotMinutes)
+      .ceil()
+      .clamp(0, hypMaxSlots);
+  if (n == 0) return null;
+  final cover = List.generate(n, (_) => <String, int>{});
+  for (final s in staged) {
+    final code = _hypCode[s.kind]!;
+    final a = s.from.difference(from).inSeconds;
+    final b = s.to.difference(from).inSeconds;
+    final first = (a ~/ (hypSlotMinutes * 60)).clamp(0, n);
+    final last = ((b - 1) ~/ (hypSlotMinutes * 60)).clamp(-1, n - 1);
+    for (var i = first; i <= last; i++) {
+      final lo = i * hypSlotMinutes * 60, hi = lo + hypSlotMinutes * 60;
+      final o = (b < hi ? b : hi) - (a > lo ? a : lo);
+      if (o > 0) cover[i][code] = (cover[i][code] ?? 0) + o;
+    }
+  }
+  final out = StringBuffer();
+  for (final c in cover) {
+    if (c.isEmpty) {
+      out.write('-');
+      continue;
+    }
+    // A stage beats plain "asleep" written over the same minutes by the same
+    // source; otherwise the most covered letter wins.
+    final best = c.entries.reduce((x, y) {
+      final xs = x.key == 'S' ? x.value ~/ 2 : x.value;
+      final ys = y.key == 'S' ? y.value ~/ 2 : y.value;
+      return ys > xs ? y : x;
+    });
+    out.write(best.key);
+  }
+  return (_clock(from), out.toString());
+}
+
 /// One summary per night, keyed by the evening it began (as the program's log
 /// names nights). When several apps recorded the same night (a watch and the
 /// phone, say), the one with the most sleep is used for the sleep figures, so
@@ -178,6 +239,7 @@ Map<String, Map<String, Object>> nightSummaries(List<HealthSample> samples) {
     final rem = stage(HealthKind.rem);
     final light = stage(HealthKind.light);
     final oxAvg = _mean(ox);
+    final hyp = hypnogram(sleep);
     out[entry.key] = {
       'src': best,
       'asleep': bestAsleep,
@@ -197,6 +259,8 @@ Map<String, Map<String, Object>> nightSummaries(List<HealthSample> samples) {
       if (hrv != null) 'hrv': hrv.round(),
       if (rhr != null) 'rhr': rhr.round(),
       if (bd != null) 'bd': _r1(bd),
+      if (hyp != null) 'hypAt': hyp.$1,
+      if (hyp != null) 'hyp': hyp.$2,
     };
   }
   return out;
