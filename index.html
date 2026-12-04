@@ -96,6 +96,11 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::af
 textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#17181B;padding:10px 16px;border-radius:20px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+/* health store banner: "Updating…" then "Updated" */
+.hbar{position:fixed;left:12px;right:12px;top:10px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--card2);border:1.5px solid var(--air);color:var(--ink);padding:14px 18px;border-radius:18px;font-size:20px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-160%);transition:transform .25s;pointer-events:none}
+.hbar.show{transform:none}.hbar.err{border-color:var(--amb)}
+.hbar .spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--air);border-radius:50%;animation:hspin 1s linear infinite;flex:none}
+.hbar .ok{color:var(--air);font-size:26px;line-height:1;flex:none}@keyframes hspin{to{transform:rotate(360deg)}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -138,6 +143,7 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
   <button data-act="tab" data-v="retest"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z M9 12 L11.5 14.5 L15.5 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Health</button>
 </nav>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="hbar" id="hbar" role="status" aria-live="polite"></div>
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyDaPTF0p4L-hFVs_yzoMpMCgCmqBfi58kg",authDomain:"breathe-strong-a0c3a.firebaseapp.com",projectId:"breathe-strong-a0c3a",storageBucket:"breathe-strong-a0c3a.firebasestorage.app",messagingSenderId:"830158514136",appId:"1:830158514136:web:17ac675d1955bc44f1f4ad"};</script>
 <script>
 {
@@ -1240,7 +1246,7 @@ SLEEP HEALTH
 Diagnosis: ${STATUS[H.status]||STATUS['']}
 Treatment: ${TREAT[H.treatment]||TREAT['']}${H.pressure?' · pressure '+H.pressure:''}${H.tStart?' · since '+H.tStart:''}
 ${studies.length?'Sleep studies:\n'+studies.join('\n'):'No sleep studies recorded.'}
-${onCPAP()&&c.n?`\nCPAP (last 30 days, ${c.n} nights logged): ${c.good} nights 4 h+, average ${r1(c.avgH)} h/night, median events/hr ${c.ahi!=null?r1(c.ahi):'n/a'}, poor seal on ${c.poor} nights`:''}
+${gpHealth(t)}${onCPAP()&&c.n?`\nCPAP (last 30 days, ${c.n} nights logged): ${c.good} nights 4 h+, average ${r1(c.avgH)} h/night, median events/hr ${c.ahi!=null?r1(c.ahi):'n/a'}, poor seal on ${c.poor} nights`:''}
 
 SYMPTOMS
 ${rt?'':riskYes.length?'From my risk check ('+r.date+'):\n'+riskYes.join('\n'):'Risk check not completed.'}
@@ -1252,7 +1258,7 @@ ${flagTally(scored()).length?'Nights with a condition that can raise the score: 
 
 WATCH / MORNING MEASURES (7-night average)
 Resting HR ${avg7('hr')??'n/a'} bpm · breathing ${avg7('br')??'n/a'}/min · SpO2 ${avg7('ox')??'n/a'}%${(()=>{const b=nightsSince(addD(t,-14)).map(k=>S.nights[k].bd).filter(Boolean);return b.length?' · breathing disturbances elevated '+b.filter(x=>x==='yes').length+'/'+b.length+' nights':''})()}
-${gpWear(t)}${(()=>{const b=lastCk('body');return b?'Neck '+(b.a.neck||'?')+' cm · weight '+(b.a.w||'?')+' kg'+(P.bmi?' · BMI '+r1(P.bmi):''):''})()}
+${(()=>{const b=lastCk('body');return b?'Neck '+(b.a.neck||'?')+' cm · weight '+(b.a.w||'?')+' kg'+(P.bmi?' · BMI '+r1(P.bmi):''):''})()}
 
 TRAINING
 Program week ${w}${w>TOTAL()?'':' of '+TOTAL()}${Y52?' · training level '+lvName(lvOf('s'),lvOf('c')):''} · ${Object.values(S.done).filter(d=>d.main).length} workouts/cardio · ${Object.values(S.done).filter(d=>d.routine).length} airway routines · ${Object.values(S.done).filter(d=>d.imt).length} breathing sessions (in${emstOn()?' and out':''}) · ${Object.values(S.done).filter(d=>d.evening).length} evening wind-downs
@@ -1261,6 +1267,7 @@ ${Y52?ciReport()+historyText():''}${H.qs.length?'\nMY QUESTIONS\n'+H.qs.map(q=>'
  return`<div class="top"><button class="icon" data-act="tab" data-v="retest" aria-label="Close">${back}</button><span class="small mut">${rt?'Doctor summary':'GP visit summary'}</span><span style="width:44px"></span></div>
  <h1>${rt?'Doctor summary':'GP visit summary'}</h1>
  <p class="small mut" style="margin-top:0">${rt?'Take this to your sleep clinic or GP.':'Show this to your GP. They do the official screening questionnaires and decide whether to refer you for a sleep study.'} Copy it into an email or note, or show this screen.</p>
+ ${INHEALTH()&&S.profile.health==='on'?`<button class="btn2" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+esc(HSTORE())+' first'}</button><p class="tiny mut" style="margin:4px 0 10px">${esc(hAgo())}</p>`:''}
  <button class="btn" data-act="copysum">Copy summary</button>
  <textarea id="copytext" readonly aria-label="Summary for your doctor" style="min-height:460px">${esc(txt)}</textarea>`}
 
@@ -1659,7 +1666,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
-function render(){const v=$('#view'),nav=$('#nav');
+function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
@@ -1958,7 +1965,7 @@ function scoreCard(v,k){const b=sband(v),fl=k?nightTags(k).filter(g=>FLAGS.inclu
 function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${h.last!=null&&recNight(yn)?scoreCard(h.last,addD(h.t,-1)):''}${wearCard(addD(h.t,-1))}
- ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()&&S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'Fill in your nights from your watch or ring','go','watch'):''}
+ ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()?S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'Fill in your nights from your watch or ring','go','watch'):hlink(HUP?'Updating from '+esc(HSTORE())+'…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):''}
  ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
  ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
  ${hlink('Snore score trend','Week by week against your baseline','tab','progress')}
@@ -2022,10 +2029,35 @@ window.bsHealth={v:1,want(){return!!(S.profile&&S.profile.health==='on')},
   const cut=addD(t,-366);for(const o of[S.wear,S.act])for(const d of Object.keys(o))if(d<cut)delete o[d];
   if(typeof p.src==='string')S.profile.hsrc=p.src.slice(0,30);S.profile.hAt=Date.now();save();
   /* not while the Log form is open: re-drawing it would lose what is being typed */
-  if(V.s!=='log')render();return'ok'},
+  hEnd('ok');if(V.s!=='log')render();return'ok'},
  status(s,src){if(S.profile&&typeof src==='string')S.profile.hsrc=src.slice(0,30);
-  const m={synced:'Health data updated',install:'Install or update Health Connect, then tap Connect again',error:'Couldn’t read health data. Try again',none:'Couldn’t read health data just now. Try again',off:'Health data is switched off'}[s];
-  if(m)toast(m);if(V.s==='watch')render()}};
+  /* 'synced' follows put(), which has already said so */
+  if(s==='synced'){if(HUP)hEnd('ok');return}
+  /* 'none': another read was already running (the app reads by itself on opening), so wait for its result; try once more */
+  if(s==='none'&&HUP){if(!HUP.again){HUP.again=1;setTimeout(()=>{if(HUP&&INHEALTH())window.BSNativeHealth.postMessage('sync')},4000)}return}
+  const m={install:'Install or update Health Connect, then tap Connect again',error:'Couldn’t read '+HSTORE()+'. Tap Update to try again',none:'Couldn’t read '+HSTORE()+' just now. Try again',off:'Health data is switched off'}[s];
+  if(m)hEnd('err',m);if(['watch','hsleep','report'].includes(V.s))render()}};
+/* Updating from the health store. Once connected it updates by itself when the app opens or comes back on screen
+   (at most every 15 minutes), and a banner at the top says "Updating…" and then "Updated". */
+let HUP=null;
+function hbar(kind,msg){const el=$('#hbar');if(!el)return;clearTimeout(hbar.t);if(!kind){el.classList.remove('show');return}
+ el.className='hbar'+(kind==='err'?' err':'');
+ el.innerHTML=(kind==='busy'?'<span class="spin" aria-hidden="true"></span>':kind==='ok'?'<span class="ok" aria-hidden="true">✓</span>':'')+'<span>'+esc(msg)+'</span>';
+ void el.offsetWidth;el.classList.add('show');if(kind!=='busy')hbar.t=setTimeout(()=>el.classList.remove('show'),kind==='ok'?2800:5000)}
+function hUpdate(connect){if(!INHEALTH()||!S.profile||(!connect&&S.profile.health!=='on'))return;if(HUP&&!connect)return;
+ HUP={at:Date.now()};hbar('busy',(connect?'Connecting to ':'Updating from ')+HSTORE()+'…');window.BSNativeHealth.postMessage(connect?'connect':'sync');
+ /* connecting waits for the permission sheet, which can take a while */
+ clearTimeout(hUpdate.t);hUpdate.t=setTimeout(()=>{if(HUP)hEnd('err','Couldn’t update from '+HSTORE()+'. Tap Update to try again')},connect?180000:45000);
+ if(['hsleep','report','watch'].includes(V.s))render()}
+function hEnd(kind,msg){const was=!!HUP;HUP=null;clearTimeout(hUpdate.t);if(kind==='ok')hbar('ok',HSTORE()+' updated');else hbar('err',msg);if(was&&['hsleep','report','watch'].includes(V.s)&&V.s!=='log')setTimeout(render,0)}
+function hAuto(){if(!INHEALTH()||!S.profile||S.profile.health!=='on'||HUP||document.hidden)return;const now=Date.now(),q=15*60000;
+ if(now-(S.profile.hAt||0)<q||now-(hAuto.last||0)<q)return;hAuto.last=now;
+ /* just after the page opens the app is still getting ready, so give it a few seconds */
+ const wait=Math.max(0,6000-performance.now());if(wait){hbar('busy','Updating from '+HSTORE()+'…');setTimeout(()=>hUpdate(),wait)}else hUpdate()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(hAuto,300)});
+/* when it was last updated, in words */
+function hAgo(){const at=S.profile&&S.profile.hAt;if(!at)return'Not updated yet';const d=new Date(at),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),k=iso(d),t=TODAY();
+ return'Updated '+(k===t?'today '+tm:k===addD(t,-1)?'yesterday '+tm:d.toLocaleDateString([],{weekday:'long'})+' '+tm)}
 function hmin(m){m=Math.round(m);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'}
 /* the night's summary from the health store: shown on Sleep and in the Log */
 function wearCard(d){const w=(S.wear||{})[d];if(!w||!w.asleep)return'';const b=[];
@@ -2038,14 +2070,28 @@ function wearCard(d){const w=(S.wear||{})[d];if(!w||!w.asleep)return'';const b=[
 function healthCard(){const on=S.profile.health==='on',st=HSTORE(),at=S.profile.hAt,ios=st==='Apple Health';
  const what='Time asleep and sleep stages, blood oxygen and breathing rate overnight, heart rate and heart rate variability, '+(ios?'breathing disturbances, exercise minutes, ':'')+'steps, active energy, workouts and weight.';
  if(on&&V.hoff)return`<div class="card"><div class="lab">Stop using ${esc(st)}?</div><p class="small" style="margin-top:0">This removes every number the app took from ${esc(st)}. Numbers you typed in stay.</p><div class="grid2"><button class="btn" data-act="hoffyes">Stop and remove</button><button class="btn2" data-act="hoffno">Keep it</button></div></div>`;
- return`<div class="card"><div class="lab">${esc(st)}</div>${on?`<p class="small" style="margin-top:0">Connected. Your sleep, overnight readings and activity come in by themselves each time you open the app.${at?' Last updated '+esc(new Date(at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))+'.':''}</p><button class="btn" data-act="hsync">Update now</button><button class="btn2" data-act="hoff">Stop using ${esc(st)}</button>`:`<p class="small" style="margin-top:0">Fill in your nights and activity from ${esc(st)} instead of typing them. Works with any watch, ring or app that shares with ${esc(st)}. Read only: nothing is written back.</p><button class="btn" data-act="hon">Connect ${esc(st)}</button>`}
+ return`<div class="card"><div class="lab">${esc(st)}</div>${on?`<p class="small" style="margin-top:0">Connected. Your sleep, overnight readings and activity update by themselves each time you open the app. <b>${esc(hAgo())}.</b></p><button class="btn hbtn" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+esc(st)}</button><button class="btn2" data-act="hoff">Stop using ${esc(st)}</button>`:`<p class="small" style="margin-top:0">Fill in your nights and activity from ${esc(st)} instead of typing them. Works with any watch, ring or app that shares with ${esc(st)}. Read only: nothing is written back.</p><button class="btn" data-act="hon">Connect ${esc(st)}</button>`}
  <p class="tiny mut">What’s read: ${what} It’s kept with the rest of your Breathe Strong data and never used for advertising. Numbers you type in are never replaced. You can change what’s shared at any time in ${ios?'the Health app: tap your picture, then Apps, then Breathe Strong':'Health Connect: App permissions, then Breathe Strong'}.</p></div>`}
-/* GP summary line: the last seven days from the health store */
-function gpWear(t){const W=S.wear||{},A=S.act||{},w=Object.keys(W).filter(k=>k>=addD(t,-7)).map(k=>W[k]),a=Object.keys(A).filter(k=>k>=addD(t,-7)&&k<t).map(k=>A[k]);if(!w.length&&!a.length)return'';
- const m=(L,f)=>{const v=L.map(x=>x[f]).filter(x=>typeof x==='number');return v.length?mean(v):null},lo=w.map(x=>x.oxMin).filter(x=>typeof x==='number'),low=w.reduce((s,x)=>s+(x.oxLow||0),0),n=w.reduce((s,x)=>s+(x.oxN||0),0),p=[];
- const as=m(w,'asleep');if(as!=null)p.push('asleep '+r1(as/60)+' h a night');if(lo.length)p.push('lowest SpO2 '+Math.min(...lo)+'% (typical nightly low '+Math.round(mean(lo))+'%)');if(n)p.push(low+' of '+n+' SpO2 readings under 90%');
- const bd=m(w,'bd');if(bd!=null)p.push('breathing disturbances '+r1(bd));const st=m(a.filter(x=>x.steps!=null),'steps');if(st!=null)p.push(Math.round(st)+' steps a day');const wo=a.reduce((s,x)=>s+(x.workouts||[]).length,0);if(wo)p.push(wo+(wo===1?' workout':' workouts'));
- return p.length?'From '+HSTORE()+' (last 7 days): '+p.join(' · ')+'\n':''}
+/* GP summary: what the health store recorded, nights over the last 14 days and activity over the last 7 (today left out) */
+function gpHealth(t){const W=S.wear||{},A=S.act||{},nk=Object.keys(W).filter(k=>k>=addD(t,-14)&&k<t&&W[k].asleep).sort(),w=nk.map(k=>W[k]),a=Object.keys(A).filter(k=>k>=addD(t,-7)&&k<t).map(k=>A[k]);if(!w.length&&!a.length)return'';
+ const num=(L,f)=>L.map(x=>x[f]).filter(x=>typeof x==='number'),m=(L,f)=>{const v=num(L,f);return v.length?mean(v):null},L=[];
+ /* typical clock time, counted from noon so 23:30 and 00:30 average to midnight */
+ const clk=f=>{const v=w.map(x=>x[f]).filter(x=>/^\d\d:\d\d$/.test(x||'')).map(x=>(+x.slice(0,2)*60+ +x.slice(3)+720)%1440).sort((p,q)=>p-q);if(!v.length)return null;const md=(v[v.length>>1]+720)%1440;return String(Math.floor(md/60)).padStart(2,'0')+':'+String(md%60).padStart(2,'0')};
+ if(w.length){const as=num(w,'asleep'),s0=clk('start'),e0=clk('end');
+  L.push('Nights recorded: '+w.length+' of the last 14');
+  L.push('Time asleep: average '+r1(mean(as)/60)+' h a night (range '+r1(Math.min(...as)/60)+'–'+r1(Math.max(...as)/60)+' h)'+(s0&&e0?' · usually asleep about '+s0+', awake about '+e0:''));
+  const dp=m(w,'deep'),rm=m(w,'rem'),aw=m(w,'awake');if(dp!=null||rm!=null||aw!=null)L.push('Sleep stages, average a night: '+[dp!=null?'deep '+hmin(dp):'',rm!=null?'REM '+hmin(rm):'',aw!=null?'awake '+hmin(aw):''].filter(Boolean).join(' · '));
+  const ox=w.filter(x=>typeof x.oxMin==='number');if(ox.length){const lo=num(ox,'oxMin'),n=ox.reduce((p,x)=>p+(x.oxN||0),0),low=ox.reduce((p,x)=>p+(x.oxLow||0),0),nl=ox.filter(x=>x.oxLow).length,av=m(ox,'oxAvg');
+   L.push('Blood oxygen (SpO2) asleep: '+(av!=null?'average '+r1(av)+'%, ':'')+'lowest '+Math.min(...lo)+'% (typical nightly low '+Math.round(mean(lo))+'%)'+(n?' · readings under 90% on '+nl+' of '+ox.length+' nights ('+low+' of '+n+' readings)':''))}
+  const v=[m(w,'br')!=null?'breathing rate '+r1(m(w,'br'))+'/min':'',m(w,'hrSleep')!=null?'heart rate '+Math.round(m(w,'hrSleep'))+' bpm':'',m(w,'hrv')!=null?'HRV '+Math.round(m(w,'hrv'))+' ms':''].filter(Boolean);if(v.length)L.push('Asleep, average: '+v.join(' · '));
+  const bd=num(w,'bd');if(bd.length)L.push('Breathing disturbances (Apple Watch, an hour): average '+r1(mean(bd))+', highest '+r1(Math.max(...bd))+' ('+bd.length+' nights)')}
+ const rh=num([...w,...a],'rhr');if(rh.length)L.push('Resting heart rate: average '+Math.round(mean(rh))+' bpm');
+ if(a.length){const st=m(a,'steps'),kc=m(a,'kcal'),ex=m(a,'exMin'),wo=a.flatMap(x=>x.workouts||[]),p=[];
+  if(st!=null)p.push(Math.round(st).toLocaleString()+' steps a day');if(kc!=null)p.push(Math.round(kc)+' kcal active energy a day');if(ex!=null)p.push(Math.round(ex)+' exercise minutes a day');
+  if(wo.length){const c={};wo.forEach(x=>{const k=String(x.type||'other').toLowerCase().replace(/_/g,' ');c[k]=(c[k]||0)+1});p.push(wo.length+(wo.length===1?' workout':' workouts')+' ('+Object.entries(c).map(([k,n])=>k+(n>1?' ×'+n:'')).join(', ')+')')}
+  if(p.length)L.push('Activity, last 7 days: '+p.join(' · '))}
+ const kg=Object.keys(A).filter(k=>A[k].kg!=null).sort().pop();if(kg)L.push('Weight: '+A[kg].kg+' kg ('+kg+')');
+ return'\nFROM '+HSTORE().toUpperCase()+' (watch, ring or phone)\n'+L.join('\n')+'\nWatch and ring readings are estimates, not a diagnostic test.'}
 
 /* ---------- installed app: Google sign-in done by the phone app ----------
    The app passes the Google ID token; this signs in to the same Firebase account the website uses. */
@@ -2184,8 +2230,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   (async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',uid));delete rwS().post;V.pf=null;save();toast('Entry removed');render()}
    catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
  if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#flagnote');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>FLAGS.includes(x.dataset.v))?'':'none';return}
- if(a==='hon'){if(!INHEALTH())return;S.profile.health='on';V.hoff=0;save();window.BSNativeHealth.postMessage('connect');render();return}
- if(a==='hsync'){if(INHEALTH())window.BSNativeHealth.postMessage('sync');toast('Updating from '+HSTORE());return}
+ if(a==='hon'){if(!INHEALTH())return;S.profile.health='on';V.hoff=0;save();hUpdate(true);render();return}
+ if(a==='hsync'){if(HUP)return;hUpdate();return}
  if(a==='hoff'||a==='hoffno'){V.hoff=a==='hoff'?1:0;render();return}
  if(a==='hoffyes'){for(const[d,w]of Object.entries(S.wear||{})){const n=S.nights[d];if(n)for(const[f,k]of wearKeys())if(w[k]!=null&&n[f]===w[k])n[f]=null}
   S.wear={};S.act={};S.profile.health='off';delete S.profile.hAt;V.hoff=0;save();toast('Health data removed');render();return}
