@@ -37,6 +37,18 @@ class NightScreen extends StatefulWidget {
   State<NightScreen> createState() => _NightScreenState();
 }
 
+/// Recording leaves the iPhone in record mode, where sound comes quietly out
+/// of the earpiece at the top, or not at all until the recorder lets go.
+/// Each clip first puts the phone back into ordinary playback: through the
+/// loudspeaker at media volume, and it plays with the silent switch on.
+final _playback = AudioContext(
+  iOS: AudioContextIOS(
+    category: AVAudioSessionCategory.playback,
+    options: const {},
+  ),
+  android: const AudioContextAndroid(),
+);
+
 class _NightScreenState extends State<NightScreen> {
   final AudioPlayer _player = AudioPlayer();
   StreamSubscription<void>? _doneSub;
@@ -119,6 +131,15 @@ class _NightScreenState extends State<NightScreen> {
       }
       await _player.stop();
       if (!File(clip.path).existsSync()) throw 'The clip file is missing';
+      // Not while a night is being recorded: playback mode would turn the
+      // microphone off.
+      try {
+        if (!recorder.isRunning) {
+          await AudioPlayer.global.setAudioContext(_playback);
+        }
+      } catch (_) {
+        // No audio plugin (tests) or the phone refused: play anyway.
+      }
       await _player.play(DeviceFileSource(clip.path));
       if (mounted) {
         setState(() {
