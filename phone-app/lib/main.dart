@@ -7,14 +7,12 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'analysis/night_analyzer.dart';
 import 'analysis/trends.dart';
 import 'bs_theme.dart';
-import 'calibrate_screen.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'sleep_trend.dart';
-import 'storage/calibration_store.dart';
 import 'storage/night_store.dart';
 
 void main() {
@@ -78,7 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (Platform.isAndroid) {
       exempt = await FlutterForegroundTask.isIgnoringBatteryOptimizations;
     }
-    await CalibrationStore.load();
     if (!mounted) return;
     setState(() => _batteryExempt = exempt);
   }
@@ -125,22 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
             'night. Stay quiet for the first 25 seconds while it measures '
             'the room.',
             style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.tune),
-              title: const Text('Phone position and calibration'),
-              subtitle: Text(CalibrationStore.current == null
-                  ? 'Optional: show snoring in real decibels.'
-                  : 'Calibrated. Nights show approximate real decibels.'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => CalibrateScreen(recorder: recorder)));
-                _refresh();
-              },
-            ),
           ),
           if (!_batteryExempt) ...[
             const SizedBox(height: 16),

@@ -8,8 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import 'analysis/calibration.dart';
-import 'analysis/night_analyzer.dart';
 import 'analysis/night_report.dart';
 import 'analysis/sound_labels.dart';
 import 'bs_theme.dart';
@@ -17,7 +15,6 @@ import 'main.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
 import 'sound_classifier.dart';
-import 'storage/calibration_store.dart';
 import 'storage/night_store.dart';
 
 String _span(int minutes) => minutes < 60
@@ -339,19 +336,10 @@ class _NightScreenState extends State<NightScreen> {
 
     void pick(int index) => setState(() => _selected = index);
 
-    // Real decibels, when the phone is calibrated: the night's own
-    // calibration if it had one, otherwise this phone's current one.
-    final real = RealDb.of(
-        (night.summary['noise_floor_dbfs'] as num?)?.toDouble(),
-        (night.summary['calibration_offset_db'] as num?)?.toDouble() ??
-            CalibrationStore.current?.offsetDb);
-    String above(double db) => '${db.toStringAsFixed(0)} dB above the room'
-        '${real == null ? '' : ' (about ${real.at(db).toStringAsFixed(0)} dB)'}';
-
     String describe(ClipMark c) {
       final parts = <String>[
         if (c.peakDb != null && c.peakDb! > 0)
-          'loudest ${above(c.peakDb!)}',
+          'loudest ${c.peakDb!.toStringAsFixed(0)} dB above the room',
         if (c.runSeconds != null)
           'a run of ${c.runSeconds! < 90 ? '${c.runSeconds} s' : '${(c.runSeconds! / 60).round()} min'}',
       ];
@@ -419,18 +407,6 @@ class _NightScreenState extends State<NightScreen> {
         // 2. How loud.
         const BsLabel('How loud'),
         _LoudnessBar(report: report),
-        const SizedBox(height: 8),
-        Text(
-            real == null
-                ? 'Measured against your quiet room. Calibrate the phone, '
-                    'under Record a night, to see real decibels too.'
-                : 'Your room was about ${real.room.toStringAsFixed(0)} dB. '
-                    'Snores counted from about '
-                    '${real.at(const AnalyzerConfig().thresholdDb).toStringAsFixed(0)} dB: light to '
-                    '${real.at(lightBelowDb).toStringAsFixed(0)}, loud to '
-                    '${real.at(loudBelowDb).toStringAsFixed(0)}, very loud '
-                    'above that. Approximate.',
-            style: muted),
         const SizedBox(height: 24),
 
         // 3. When.
@@ -470,7 +446,7 @@ class _NightScreenState extends State<NightScreen> {
                       : sel.snores == 0
                           ? 'No snoring.'
                           : '${sel.snores} snores · loudest '
-                              '${sel.peakDb == null ? '-' : above(sel.peakDb!)}'),
+                              '${sel.peakDb?.toStringAsFixed(0) ?? '-'} dB above the room'),
                   if (selClip != null) ...[
                     const SizedBox(height: 8),
                     FilledButton.tonalIcon(
@@ -718,15 +694,11 @@ class _NightScreenState extends State<NightScreen> {
                 fact('Other noise labelled', '${report.noiseClips}'),
               fact('Loud sounds heard', '${night.stats['candidate_events'] ?? '-'}'),
               fact('Loudest sound',
-                  above(report.maxPeakDb)),
+                  '${report.maxPeakDb.toStringAsFixed(0)} dB above the room'),
               // The quiet room is the zero every loudness here is counted
               // from. The microphone's own raw figure for it means nothing
               // to a reader, so it stays in the exported file only.
-              fact(
-                  'Your quiet room',
-                  real == null
-                      ? '0 dB: the starting point'
-                      : 'about ${real.room.toStringAsFixed(0)} dB'),
+              fact('Your quiet room', '0 dB: the starting point'),
               if (lost > 0)
                 fact('Microphone unavailable', _span((lost / 60).ceil())),
               const SizedBox(height: 14),

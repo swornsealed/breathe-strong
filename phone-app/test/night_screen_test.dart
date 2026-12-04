@@ -119,12 +119,9 @@ void main() {
     // The table and export are folded away until asked for.
     expect(find.text('Hour by hour'.toUpperCase()), findsNothing);
     expect(find.text('Share the data'), findsNothing);
-    await t.scrollUntilVisible(find.text('More detail'), 300);
     await t.tap(find.text('More detail'));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(find.text('HOUR BY HOUR'), 300);
     expect(find.text('HOUR BY HOUR'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Share the data'), 300);
     expect(find.text('Share the data'), findsOneWidget);
   });
 
