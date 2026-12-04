@@ -968,13 +968,15 @@ class _LabelControl extends StatelessWidget {
         ],
       );
     }
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 10,
+    // The list takes the row's width and long names wrap, so it fits a
+    // phone at the program's large text size.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButton<SoundLabel>(
           value: current,
-          isDense: false,
+          isExpanded: true,
+          itemHeight: null,
           onChanged: onLabel,
           items: [
             for (final l in SoundLabel.values)
@@ -985,6 +987,8 @@ class _LabelControl extends StatelessWidget {
         TextButton(
           onPressed: () => onLabel(null),
           style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerLeft,
               foregroundColor: theme.colorScheme.onSurfaceVariant),
           child: const Text('Snoring after all'),
         ),
