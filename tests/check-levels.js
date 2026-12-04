@@ -121,7 +121,7 @@ const SWEEP = `(()=>{const out={bad:[],weeks:{}},t0=pd(S.profile.start).getTime(
   await shot(app, 'level-screen', true);
   await app.page.click('[data-act=lvset][data-v="s:S"]'); await app.page.waitForTimeout(100);
   assert.deepStrictEqual(await app.ev('[S.profile.level.s,S.profile.trans.s||null,S.levelLog.length,S.levelLog[0].why]'), ['S', null, 1, 'chosen']); ok('moving down is immediate, with no questions');
-  await app.ev("go('workout',{x:'A'})"); t = await text(app); has(t, '3 × 8–10'); has(t, 'stop each set with 2–3 reps left'); has(t, 'Week 10 · Progression · Standard'); await shot(app, 'level-standard-workout');
+  await app.ev("go('workout',{x:'A'})"); t = await text(app); has(t, '3 × 8–10'); has(t, 'Stop each set with 2–3 reps left'); has(t, 'Week 10 · Progression · Standard'); await shot(app, 'level-standard-workout');
   await app.page.click('[data-act=easier]'); assert.deepStrictEqual(await app.ev('W.ex.filter(e=>e.log&&e.n!=="Dumbbell shrugs").map(e=>e.sets.length)'), [2, 2, 2]); t = await text(app); has(t, 'Eased for today'); ok('“Make today easier” drops a set from each lift for that session');
   await app.ev("W=null;go('level')"); await app.page.click('[data-act=lvset][data-v="s:A"]'); t = await text(app); has(t, 'Moving up to Advanced strength'); has(t, 'about four weeks, in two steps');
   await app.page.click('[data-act=lvup]'); assert.strictEqual(await app.ev('S.profile.level.s'), 'S', 'moving up without the readiness ticks must not change the level');

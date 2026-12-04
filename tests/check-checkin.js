@@ -47,7 +47,7 @@ const plain = async (app, x) => { await app.ev(`W=null;go('workout',{x:'${x}'})`
   // ================= 6 (first). no check-in changes nothing =================
   const before = await plain(app, 'B');
   assert.strictEqual(await app.ev('S.checkins.length'), 0);
-  let t = await text(app); has(t, 'How are you today?'); has(t, 'Sore or awkward? See alternatives');
+  let t = await text(app); has(t, 'Tired or sore?'); has(t, 'Sore? Swap it');
   assert.ok(!/"orig"|"why"|"ease"/.test(before), 'no check-in: no swap fields');
   ok('no check-in: the workout is the planned one, and the check-in is offered');
 
@@ -137,7 +137,7 @@ const plain = async (app, x) => { await app.ev(`W=null;go('workout',{x:'${x}'})`
 
   // ================= 5. cardio, repeats, step-up, summary =================
   await at(app, 9 * 7 + 1);                                                 // Tuesday: steady cardio
-  await app.ev("go('cardio')"); t = await text(app); has(t, 'How are you today?');
+  await app.ev("go('cardio')"); t = await text(app); has(t, 'Tired or sore?');
   await checkin(app, 'c', 'tired', { knee: 2 }); t = await text(app);
   has(t, 'Tired today: aim for about 30 minutes'); has(t, 'Sore knee: swap to the bike, the pool or the seated option');
   await at(app, 9 * 7 + 3); await app.ev("go('cardio')");                   // Thursday: intervals

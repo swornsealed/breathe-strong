@@ -102,10 +102,10 @@ const dayInfo = `(()=>{const d=dayPlan(TODAY());return info(d.m,d.p,d.row)})()`;
   await up('s:A'); assert.deepStrictEqual(await app.ev('[S.profile.level.s,S.profile.trans.s,trPh("s")]'), ['A', { from: 'S', to: 'A', start: '2026-03-09', e1: '2026-03-22', e2: '2026-04-05' }, 1]);
   t = await text(app); has(t, 'Stepping up from Standard: step 1 of 2'); has(t, 'Two more weeks here'); has(t, 'Back to Standard');
   await app.page.click('[data-act=lvset][data-v="s:A"]'); assert.strictEqual(await app.ev('V.up||null'), null);
-  await app.ev("W=null;go('workout',{x:'A'})"); t = await text(app); has(t, 'step 1 of 2'); has(t, '3 × 8–10'); has(t, 'stop each set with 2–3 reps left'); has(t, 'Starting loads'); has(t, 'Nothing in your log is changed'); has(t, 'Chest symptoms, dizziness'); hasnt(t, '4–6'); await shot(app, 'safety-step1', true);
+  await app.ev("W=null;go('workout',{x:'A'})"); t = await text(app); has(t, 'step 1 of 2'); has(t, '3 × 8–10'); has(t, 'Stop each set with 2–3 reps left'); has(t, 'Starting loads'); has(t, 'Nothing in your log is changed'); has(t, 'Chest symptoms, dizziness'); hasnt(t, '4–6'); await shot(app, 'safety-step1', true);
   assert.strictEqual(await app.ev(`${dayInfo}.s`), '7 exercises · 3 × 8–10');
-  await at(app, 9 * 7 + 14); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); has(t, 'step 2 of 2'); has(t, '3 × 4–6'); has(t, 'stop each set with 2–3 reps left'); hasnt(t, '4–5 × 4–6');
-  await at(app, 9 * 7 + 28); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); hasnt(t, 'Stepping up'); has(t, '4–5 × 4–6'); has(t, 'stop each set with 1–2 reps left');
+  await at(app, 9 * 7 + 14); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); has(t, 'step 2 of 2'); has(t, '3 × 4–6'); has(t, 'Stop each set with 2–3 reps left'); hasnt(t, '4–5 × 4–6');
+  await at(app, 9 * 7 + 28); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); hasnt(t, 'Stepping up'); has(t, '4–5 × 4–6'); has(t, 'Stop each set with 1–2 reps left');
   assert.strictEqual(await app.ev('JSON.stringify(S.sessions)'), before, 'logged sessions and weights must not change');
   ok('strength Standard → Advanced: step 1 keeps the previous sets, reps and effort; step 2 brings the new reps at the previous set count; then the full level. Logged weights untouched');
 
@@ -117,10 +117,10 @@ const dayInfo = `(()=>{const d=dayPlan(TODAY());return info(d.m,d.p,d.row)})()`;
   await app.ev("S.profile.level={s:'F',c:'F'};S.profile.trans={};S.levelLog=[];W=null"); await at(app, 6 * 7);                 // week 7, Monday
   await app.ev("go('level')"); await app.page.click('[data-act=lvset][data-v="s:A"]'); assert.strictEqual(await app.ev('V.up.to'), 'S', 'Foundation cannot jump to Advanced'); await app.ev('V.up=null');
   await up('s:S'); assert.strictEqual(await app.ev(WEEK), 'w,z2,rest,z2,w,z2long,rest');
-  await app.ev("W=null;go('workout',{x:'A'})"); t = await text(app); has(t, 'Standing overhead press'); has(t, '2 × 10–12'); has(t, 'stop each set with 3–4 reps left'); assert.strictEqual(await app.ev('W.ex.length'), 7);
+  await app.ev("W=null;go('workout',{x:'A'})"); t = await text(app); has(t, 'Standing overhead press'); has(t, '2 × 10–12'); has(t, 'Stop each set with 3–4 reps left'); assert.strictEqual(await app.ev('W.ex.length'), 7);
   await app.ev("W=null;go('workout',{x:'B'})"); t = await text(app); has(t, 'Goblet squat'); hasnt(t, 'Sit-to-stand');
   await at(app, 6 * 7 + 14); assert.strictEqual(await app.ev(WEEK), 'w,z2,w,z2,w,z2long,rest'); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); has(t, '2 × 8–10'); has(t, 'step 2 of 2');
-  await at(app, 6 * 7 + 28); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); has(t, '3 × 8–10'); has(t, 'stop each set with 2–3 reps left');
+  await at(app, 6 * 7 + 28); await app.ev("W=null;go('workout',{x:dayPlan(TODAY()).m.x})"); t = await text(app); has(t, '3 × 8–10'); has(t, 'Stop each set with 2–3 reps left');
   ok('strength Foundation → Standard: one level only, new exercise list at Foundation sets and two sessions a week first, then the new reps, then the full level');
 
   // cardio
