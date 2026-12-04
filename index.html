@@ -1130,7 +1130,7 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  const tile=(lab,now,first,unit,better)=>{const d=now!=null&&first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:30px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:20px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
  return`<div class="small mut">${ks.length} night${ks.length===1?'':'s'} logged</div>${Y52?yearLinks():''}
- <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearDays().length?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep stages, oxygen, heart rate and steps from ${esc(HSTORE())}, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
+ <h1>${ch!=null?(ch>=0?'Snoring down '+Math.round(ch*100)+'% since baseline':'Snoring up '+Math.round(-ch*100)+'% on baseline'):'Log nights to see your trend'}</h1>${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">A calendar of every night, with a timeline of the snoring and clips to listen to</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearOffer()?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep stages, oxygen, heart rate and steps from ${esc(HSTORE())}, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])}. Scores from different apps aren’t mixed, because they measure differently.${(S.profile.scoreSrc||'snorelab')==='app'?' '+SWHY+' '+SKEY+'.':''}</p>
  ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
  <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · every night counts':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
@@ -1989,8 +1989,8 @@ function scoreCard(v,k){const b=sband(v),fl=k?nightTags(k).filter(g=>FLAGS.inclu
 function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
  return`${hband('sleep','Sleep',esc(h.sleep))}
  ${h.last!=null&&recNight(yn)?scoreCard(h.last,addD(h.t,-1)):''}${wearCard(addD(h.t,-1))}
- ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()?S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'Fill in your nights from your watch or ring','go','watch'):hlink(HUP?'Updating from '+esc(HSTORE())+'…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):''}
- ${wearDays().length?hlink('Your watch data','Sleep stages, oxygen, heart rate and steps, as charts','go','wear'):''}
+ ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()?S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'See your sleep, oxygen and heart rate as charts','go','watch'):hlink(HUP?'Updating from '+esc(HSTORE())+'…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):''}
+ ${wearOffer()?hlink('Your watch data',wearDays().length?'Sleep stages, oxygen, heart rate and steps, as charts':'Charts appear after your first night with a watch or ring','go','wear'):''}
  ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
  ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
  ${hlink('Snore score trend','Week by week against your baseline','tab','progress')}
@@ -2099,6 +2099,9 @@ function wearCard(d){const w=(S.wear||{})[d];if(!w||!w.asleep)return'';const b=[
    stage has its own labelled lane, so colour is never the only cue. Tapping a bar opens that night. */
 const STG={A:['Awake','#c98500'],R:['REM','#3987e5'],L:['Core','#199e70'],D:['Deep','#9085e9'],S:['Asleep','#199e70']};
 const wearDays=()=>{const W=S.wear||{};return Object.keys(W).filter(k=>W[k]&&W[k].asleep).sort()};
+/* the screen is offered once there are nights to draw, or as soon as the health store is connected (it then says
+   what will appear), so nobody has to wait for a first night to find it */
+const wearOffer=()=>wearDays().length>0||(INHEALTH()&&S.profile.health==='on');
 const dshort=k=>pd(k).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 const pct=v=>(+v).toFixed(2);
