@@ -99,7 +99,7 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
 /* health store banner: "Updating…" then "Updated" */
 .hbar{position:fixed;left:12px;right:12px;top:10px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--card2);border:1.5px solid var(--air);color:var(--ink);padding:14px 18px;border-radius:18px;font-size:20px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-160%);transition:transform .25s;pointer-events:none}
 .hbar.show{transform:none}.hbar.err{border-color:var(--amb)}
-.hbar .spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--air);border-radius:50%;animation:hspin 1s linear infinite;flex:none}
+.spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--air);border-radius:50%;animation:hspin 1s linear infinite;flex:none}
 .hbar .ok{color:var(--air);font-size:26px;line-height:1;flex:none}@keyframes hspin{to{transform:rotate(360deg)}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -329,7 +329,7 @@ function migrate(st){if(!Array.isArray(st.checkins))st.checkins=[];if(!Array.isA
  if(st.profile){if(!st.profile.level){st.profile.level={s:'A',c:'A'};st.profile.levelPrompt=true}if(st.profile.weekPlan==='std')st.profile.weekPlan='full'}
  if((st.v||1)<3)st.v=3;return st}
 const FBC=window.FIREBASE_CONFIG||null;
-let S=blank(),mode='memory',dbRef=null,saveT=null,writing=false,dirty=false,FB=null,USER=null,FBERR=null,LKEY='bs-state',PEND=null,LOCAL=false;
+let S=blank(),mode='memory',dbRef=null,saveT=null,writing=false,dirty=false,FB=null,USER=null,FBERR=null,AUTHOK=false,SLOW=false,LKEY='bs-state',PEND=null,LOCAL=false;
 try{LOCAL=localStorage.getItem('bs-local')==='1'}catch(e){}
 function loadLocal(){try{const s=localStorage.getItem(LKEY);if(s){const r=JSON.parse(s);keepV1(s,r);S=migrate(Object.assign(blank(),r));mode='device'}}catch(e){}}
 if(!FBC||LOCAL)loadLocal();
@@ -344,11 +344,13 @@ if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
   const app=A.initializeApp(FBC),auth=Au.getAuth(app);FB={auth,Au,F,db:F.getFirestore(app)};
   Au.getRedirectResult(auth).catch(()=>{});
   Au.onAuthStateChanged(auth,async u=>{USER=u;W=R=I=N=null;
+   /* signed in: keep the loading screen up until the logs are in, so set-up never flashes on a new phone */
+   AUTHOK=!u;
    if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();sendConsents();return}
    if(LOCAL&&!PEND){USER=null;Au.signOut(auth);return}
    const prev=PEND;PEND=null;LKEY='bs-state-'+u.uid;S=blank();loadLocal();if(prev&&prev.profile&&(!S.profile||(prev.at||0)>(S.at||0))){S=prev;S.at=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}dbRef=F.doc(FB.db,'users',u.uid);
    try{const snap=await F.getDoc(dbRef);if(snap.exists())adopt(snap.data());else if(S.profile){dirty=true;flush()}mode='account'}catch(e){toast('Can’t reach the server. Saving on this phone for now.')}
-   render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
+   AUTHOK=true;render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
 else(async()=>{const C=window.claude;if(!C||!C.use)return;
  try{const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const uid=user?await user.id():null;
   if(db&&uid){dbRef=db.doc('data/users/'+uid+'/state');const snap=await dbRef.get();
@@ -356,6 +358,14 @@ else(async()=>{const C=window.claude;if(!C||!C.use)return;
    else if(S.profile){dirty=true;flush()}
    mode='account';render()}}catch(e){}})();
 const BSLOGO="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22%3E%3Ctitle%3EBreathe Strong%3C/title%3E%3Cdefs%3E%3Cmask id=%22bs-cut%22%3E%3Crect width=%22512%22 height=%22512%22 fill=%22%23fff%22/%3E%3Cg fill=%22%23000%22%3E%3Cg transform=%22translate(256 256) scale(0.92) translate(-256 -247)%22%3E%3Cpath d=%22M210 140 C184 134 160 160 143 204 C124 252 104 308 102 350 C101 374 110 388 128 388 C160 380 196 378 222 382 C230 380 232 370 232 358 C232 320 232 282 232 246 C232 196 229 144 210 140Z%22/%3E%3Cpath d=%22M302 140 C328 134 352 160 369 204 C388 252 408 308 410 350 C411 374 402 388 384 388 C352 380 316 378 290 382 C282 380 280 370 280 358 C280 320 280 282 280 246 C280 196 283 144 302 140Z%22/%3E%3Cpath d=%22M239 206 V121 A17 17 0 0 1 273 121 V206Z%22/%3E%3Cpath d=%22M245.66 205.88 L277.66 247.88 L298.34 232.12 L266.34 190.12Z%22/%3E%3Ccircle cx=%22256%22 cy=%22198%22 r=%2213%22/%3E%3Ccircle cx=%22288%22 cy=%22240%22 r=%2213%22/%3E%3Cpath d=%22M266.34 205.88 L234.34 247.88 L213.66 232.12 L245.66 190.12Z%22/%3E%3Ccircle cx=%22256%22 cy=%22198%22 r=%2213%22/%3E%3Ccircle cx=%22224%22 cy=%22240%22 r=%2213%22/%3E%3C/g%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22240%22 fill=%22%23FF5A1F%22 mask=%22url(%23bs-cut)%22/%3E%3C/svg%3E";
+/* While the app checks whether you're signed in. The sign-in screen only shows when you're signed out. */
+setTimeout(()=>{SLOW=true;if(!AUTHOK)render()},12000);
+function splash(){return`<div style="min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">
+ <img src="${BSLOGO}" width="88" height="88" alt="">
+ <div class="cond" style="font-size:30px;color:var(--acct)">Breathe Strong</div>
+ <span class="spin" style="width:36px;height:36px;border-width:4px;margin-top:6px" aria-hidden="true"></span>
+ <p class="mut" role="status" style="margin:0">${USER?'Loading your logs…':'Loading…'}</p>
+ ${SLOW?`<p class="small mut" style="max-width:300px;margin:6px 0 0">This is taking longer than usual. Check your internet connection.</p><button class="btn2" data-act="reload" style="max-width:300px">Try again</button>`:''}</div>`}
 function login(){return`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
  <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
@@ -1667,6 +1677,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
 function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
+ if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
@@ -2121,6 +2132,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='aadd'){const d=$('#adate').value;if(!d){toast('Add the date');return}HL().appts.push({date:d,who:$('#awho').value,why:$('#awhy').value});save();render();return}
  if(a==='qadd'){const q=$('#qnew').value.trim();if(q){HL().qs.push(q);save();render()}return}
  if(a==='hdel'){const[k,i]=v.split(':');HL()[k].splice(+i,1);save();render();return}
+ if(a==='reload'){location.reload();return}
  if(a==='glogin'){if(!FB)return;if(!$('#consent').checked){toast('Please tick the box first');return}if(NATIVEAUTH()){window.BSNativeAuth.postMessage('google');return}const p=new FB.Au.GoogleAuthProvider();FB.Au.signInWithPopup(FB.auth,p).catch(err=>{if(err&&/popup/.test(err.code||''))FB.Au.signInWithRedirect(FB.auth,p);else toast('Sign-in didn’t finish. Try again.')});return}
  if(a==='localonly'){LOCAL=true;try{localStorage.setItem('bs-local','1')}catch(e){}LKEY='bs-state';S=blank();loadLocal();V={s:'today'};render();return}
  if(a==='tocloud'){PEND=S;LOCAL=false;try{localStorage.removeItem('bs-local')}catch(e){}USER=null;V={s:'today'};render();toast('Sign in to move your logs to the cloud');return}
