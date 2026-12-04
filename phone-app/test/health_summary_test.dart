@@ -66,6 +66,31 @@ void main() {
     expect(night['br'], 14.5);
     expect(night['rhr'], 58);
     expect(night['bd'], 3.4);
+    // In bed (22:50) is left off: the timeline starts at the first stage.
+    expect(night['hypAt'], '23:10');
+    expect(night['hyp'],
+        'L' * 22 + 'D' * 12 + 'A' * 4 + 'R' * 50);
+  });
+
+  test('a timeline slot takes the stage covering most of it', () {
+    final h = hypnogram([
+      s(HealthKind.light, '2026-12-01T23:00:00', '2026-12-01T23:07:00'),
+      s(HealthKind.deep, '2026-12-01T23:07:00', '2026-12-01T23:10:00'),
+      // Nothing from 23:10 to 23:15, then plain "asleep" from the phone
+      // under a stage from the watch.
+      s(HealthKind.asleep, '2026-12-01T23:15:00', '2026-12-01T23:25:00'),
+      s(HealthKind.rem, '2026-12-01T23:20:00', '2026-12-01T23:25:00'),
+    ])!;
+    expect(h.$1, '23:00');
+    expect(h.$2, 'LD-SR');
+    expect(hypnogram(const []), isNull);
+  });
+
+  test('a timeline stops after 16 hours', () {
+    final h = hypnogram([
+      s(HealthKind.asleep, '2026-12-01T20:00:00', '2026-12-02T20:00:00'),
+    ])!;
+    expect(h.$2.length, hypMaxSlots);
   });
 
   test('when a watch and the phone both record, the fuller one is used', () {
