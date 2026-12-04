@@ -64,6 +64,10 @@
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone measures sound levels overnight to flag possible snoring. Only short clips are saved.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Breathe Strong reads your sleep, overnight blood oxygen, breathing rate, heart rate and HRV, breathing disturbances, steps, active energy, exercise minutes, workouts and weight from Apple Health. It shows them next to your snore score and training, so you can see what helps your sleep.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Breathe Strong only reads from Apple Health. It does not save anything to Apple Health.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

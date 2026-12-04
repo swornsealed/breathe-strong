@@ -91,6 +91,21 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
+      # An unsigned archive carries no entitlements, and the upload step re-signs with the entitlements it finds
+      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit), so the distribution signature keeps them.
+      # Fails here, before anything is uploaded, if HealthKit is missing.
+      - name: Embed entitlements
+        if: env.HAS_SIGNING == 'true'
+        run: |
+          APP="$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app"
+          find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
+            -exec codesign --force --sign - --timestamp=none {} \;
+          codesign --force --sign - --timestamp=none --entitlements ios/Runner/Runner.entitlements "$APP"
+          codesign -d --entitlements - --xml "$APP" > "$RUNNER_TEMP/entitlements.plist"
+          grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/entitlements.plist" \
+            || { echo "HealthKit entitlement missing from the archive"; exit 1; }
+          echo "HealthKit entitlement embedded"
+
       - name: Sign and upload to TestFlight
         if: env.HAS_SIGNING == 'true'
         env:
