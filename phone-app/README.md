@@ -18,6 +18,11 @@ native Sleep screen: Record tonight, then a calendar of nights leading to each n
 seven tabs the bar shortens two names (Progress to Stats, Missions to Goals). If the program cannot load, the
 error screen offers the Sleep screen directly, so recording works offline.
 
+Health data: with the user's permission the app reads Apple Health (iPhone) or Health Connect (Android). This
+is read only. It covers sleep, overnight oxygen, breathing and heart rate, steps, workouts and weight. The app
+hands one summary per night and per day to the program through `window.bsHealth.put()`. See
+`lib/health/` and `docs/health/health-data.md` (what is read, where it shows, and the App Store and Play steps).
+
 Bundle ID / application ID: `com.breathestrong.app`. Data logged in the installed app is kept apart from data
 logged in a browser; move it across with the program's backup and restore. Google sign-in may be blocked inside
 the app's web view; "keep on this phone" works.

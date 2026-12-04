@@ -1,0 +1,188 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:health/health.dart';
+
+import '../shell.dart';
+import 'health_summary.dart';
+
+// Reads the night and the day from Apple Health (iPhone) or Health Connect
+// (Android) and hands short summaries to the program. Read only: nothing is
+// written to the health store. The raw readings stay on the phone; only the
+// summaries in health_summary.dart go to the program.
+
+final _health = Health();
+bool _configured = false;
+
+/// The name people see for the phone's health store.
+String get healthStoreName =>
+    Platform.isIOS ? 'Apple Health' : 'Health Connect';
+
+/// Each kind read, and the health store's type for it on this platform.
+/// Types a platform does not have are left out, because asking for one throws.
+Map<HealthDataType, HealthKind> get _types => {
+      HealthDataType.SLEEP_ASLEEP: HealthKind.asleep,
+      HealthDataType.SLEEP_LIGHT: HealthKind.light,
+      HealthDataType.SLEEP_DEEP: HealthKind.deep,
+      HealthDataType.SLEEP_REM: HealthKind.rem,
+      HealthDataType.SLEEP_AWAKE: HealthKind.awake,
+      if (Platform.isIOS) HealthDataType.SLEEP_IN_BED: HealthKind.inBed,
+      if (Platform.isAndroid) HealthDataType.SLEEP_AWAKE_IN_BED: HealthKind.awake,
+      HealthDataType.BLOOD_OXYGEN: HealthKind.oxygen,
+      HealthDataType.RESPIRATORY_RATE: HealthKind.breathing,
+      HealthDataType.HEART_RATE: HealthKind.heartRate,
+      HealthDataType.RESTING_HEART_RATE: HealthKind.restingHeartRate,
+      if (Platform.isIOS)
+        HealthDataType.HEART_RATE_VARIABILITY_SDNN: HealthKind.hrv,
+      if (Platform.isAndroid)
+        HealthDataType.HEART_RATE_VARIABILITY_RMSSD: HealthKind.hrv,
+      if (Platform.isIOS)
+        HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES:
+            HealthKind.breathingDisturbances,
+      HealthDataType.ACTIVE_ENERGY_BURNED: HealthKind.activeEnergy,
+      if (Platform.isIOS) HealthDataType.EXERCISE_TIME: HealthKind.exerciseMinutes,
+      HealthDataType.WORKOUT: HealthKind.workout,
+      HealthDataType.WEIGHT: HealthKind.weight,
+    };
+
+List<HealthDataType> get _askFor => [..._types.keys, HealthDataType.STEPS];
+
+/// Breathing disturbances need iOS 18; on older iPhones asking for them fails.
+const _newerOnly = {HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES};
+
+Future<void> _configure() async {
+  if (_configured) return;
+  await _health.configure();
+  _configured = true;
+}
+
+/// Shows the health store's permission sheet. Returns what to tell the
+/// program: 'ok', 'install' (Health Connect is missing or out of date, and
+/// its Play Store page was opened), or 'error'. On iPhone a refusal can't be
+/// seen: Apple Health simply returns no readings.
+Future<String> connectHealth() async {
+  try {
+    await _configure();
+    if (Platform.isAndroid) {
+      final status = await _health.getHealthConnectSdkStatus();
+      if (status != HealthConnectSdkStatus.sdkAvailable) {
+        await _health.installHealthConnect();
+        return 'install';
+      }
+    }
+    var types = _askFor;
+    try {
+      await _health.requestAuthorization(
+        types,
+        permissions: [for (final _ in types) HealthDataAccess.READ],
+      );
+    } catch (_) {
+      types = [for (final t in types) if (!_newerOnly.contains(t)) t];
+      await _health.requestAuthorization(
+        types,
+        permissions: [for (final _ in types) HealthDataAccess.READ],
+      );
+    }
+    // Health Connect only shares the last 30 days unless history is allowed.
+    if (Platform.isAndroid &&
+        await _health.isHealthDataHistoryAvailable() &&
+        !await _health.isHealthDataHistoryAuthorized()) {
+      await _health.requestHealthDataHistoryAuthorization();
+    }
+    return 'ok';
+  } catch (_) {
+    return 'error';
+  }
+}
+
+/// How far back each sync reads. The program keeps what it was sent before.
+const syncDays = 30;
+
+DateTime? _lastSync;
+bool _syncing = false;
+
+/// Reads the last [syncDays] days and hands the summaries to the program, if
+/// it has health data switched on. Safe to call often: it waits 15 minutes
+/// between reads unless [force] is set.
+Future<String> syncHealth({bool force = false}) async {
+  if (_syncing || !bridge.pageReady) return 'none';
+  final last = _lastSync;
+  if (!force &&
+      last != null &&
+      DateTime.now().difference(last) < const Duration(minutes: 15)) {
+    return 'none';
+  }
+  _syncing = true;
+  try {
+    if (!await bridge.healthWanted()) return 'off';
+    await _configure();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // From noon the day before the first day, so its night is complete.
+    final start = today.subtract(const Duration(days: syncDays, hours: 12));
+    final samples = <HealthSample>[];
+    for (final e in _types.entries) {
+      try {
+        final points = await _health.getHealthDataFromTypes(
+          types: [e.key],
+          startTime: start,
+          endTime: now,
+        );
+        for (final p in _health.removeDuplicates(points)) {
+          final s = _sample(p, e.value);
+          if (s != null) samples.add(s);
+        }
+      } catch (_) {
+        // Not on this phone's system version, or not allowed: skip it.
+      }
+    }
+    final steps = <String, int>{};
+    for (var i = 0; i <= syncDays; i++) {
+      final day = today.subtract(Duration(days: i));
+      final end = i == 0 ? now : day.add(const Duration(days: 1));
+      try {
+        final n = await _health.getTotalStepsInInterval(day, end);
+        if (n > 0) steps[_dateKey(day)] = n;
+      } catch (_) {}
+    }
+    final payload = {
+      'v': 1,
+      'src': healthStoreName,
+      'nights': nightSummaries(samples),
+      'days': daySummaries(samples, steps),
+    };
+    final result = await bridge.sendHealth(jsonEncode(payload));
+    if (result == 'ok') _lastSync = DateTime.now();
+    return result;
+  } catch (_) {
+    return 'error';
+  } finally {
+    _syncing = false;
+  }
+}
+
+String _dateKey(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+HealthSample? _sample(HealthDataPoint p, HealthKind kind) {
+  final v = p.value;
+  double value;
+  String? label;
+  if (v is NumericHealthValue) {
+    value = v.numericValue.toDouble();
+  } else if (v is WorkoutHealthValue) {
+    value = 0;
+    label = v.workoutActivityType.name;
+  } else {
+    value = 0;
+  }
+  if (!value.isFinite) return null;
+  return HealthSample(
+    kind,
+    p.dateFrom,
+    p.dateTo,
+    value,
+    source: p.sourceName.isNotEmpty ? p.sourceName : p.sourceId,
+    label: label,
+  );
+}

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'bs_theme.dart';
+import 'health/health_sync.dart';
 import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
@@ -61,6 +62,50 @@ class ProgramBridge {
       return 'none';
     }
   }
+
+  /// Whether the user has switched on health data in the program.
+  Future<bool> healthWanted() async {
+    final c = controller;
+    if (c == null || !pageReady) return false;
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsHealth&&window.bsHealth.want())?'yes':'no'",
+      );
+      return '$result'.replaceAll('"', '') == 'yes';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Hands health summaries (JSON) to the program. Returns 'ok', 'no' (health
+  /// data is switched off there) or 'none' (page not ready or too old).
+  Future<String> sendHealth(String json) async {
+    final c = controller;
+    if (c == null || !pageReady) return 'none';
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        '(window.bsHealth&&window.bsHealth.put)?window.bsHealth.put($json):'
+        "'none'",
+      );
+      final text = '$result'.replaceAll('"', '');
+      return const ['ok', 'no'].contains(text) ? text : 'none';
+    } catch (_) {
+      return 'none';
+    }
+  }
+
+  /// Tells the program how connecting or syncing went, so it can say so.
+  Future<void> healthStatus(String status) async {
+    final c = controller;
+    if (c == null || !pageReady) return;
+    try {
+      await c.runJavaScript(
+        'window.bsHealth&&window.bsHealth.status'
+        '&&window.bsHealth.status(${jsonEncode(status)},'
+        '${jsonEncode(healthStoreName)})',
+      );
+    } catch (_) {}
+  }
 }
 
 final bridge = ProgramBridge();
@@ -97,6 +142,12 @@ class _ProgramShellState extends State<ProgramShell>
           if (m.startsWith('night:')) _openNight(m.substring(6));
         },
       )
+      // Its presence tells the program it can read Apple Health or Health
+      // Connect. 'connect' asks for permission; 'sync' reads again now.
+      ..addJavaScriptChannel(
+        'BSNativeHealth',
+        onMessageReceived: (message) => _health(message.message),
+      )
       ..setNavigationDelegate(_delegate());
     // Google refuses to show its sign-in page inside a web view, so the app
     // signs in natively and hands the result to the program. The channel's
@@ -112,6 +163,17 @@ class _ProgramShellState extends State<ProgramShell>
     }
     bridge.controller = _web;
     _load();
+  }
+
+  Future<void> _health(String m) async {
+    if (m == 'connect') {
+      final r = await connectHealth();
+      if (r != 'ok') return bridge.healthStatus(r);
+    } else if (m != 'sync') {
+      return;
+    }
+    final r = await syncHealth(force: true);
+    await bridge.healthStatus(r == 'ok' ? 'synced' : r);
   }
 
   bool _googleReady = false;
@@ -208,12 +270,17 @@ class _ProgramShellState extends State<ProgramShell>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) syncNights();
+    if (state == AppLifecycleState.resumed) {
+      syncNights();
+      syncHealth();
+    }
   }
 
   /// A moment after the page settles, so the program has loaded its data.
-  void _syncSoon() =>
-      Future<void>.delayed(const Duration(seconds: 4), syncNights);
+  void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
+        syncNights();
+        syncHealth();
+      });
 
   Future<void> _openNights() async {
     await Navigator.of(context)
