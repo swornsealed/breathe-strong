@@ -141,8 +141,8 @@ Future<String> syncHealth({bool force = false}) async {
       final day = today.subtract(Duration(days: i));
       final end = i == 0 ? now : day.add(const Duration(days: 1));
       try {
-        final int? n = await _health.getTotalStepsInInterval(day, end);
-        if (n != null && n > 0) steps[_dateKey(day)] = n;
+        final n = await _health.getTotalStepsInInterval(day, end);
+        if (n > 0) steps[_dateKey(day)] = n;
       } catch (_) {}
     }
     final payload = {
