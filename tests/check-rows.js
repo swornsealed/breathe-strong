@@ -65,9 +65,24 @@ const ok = m => console.log('  ok  ' + m);
 
   // safety notices stay on Home
   await app.ev("S.profile.flags=['choke'];S.profile.gpOk=false;V={s:'today'};render()"); t = await text();
-  assert.ok(t.includes('needs a doctor'));
-  await app.page.click('[data-act=gpok]'); assert.ok(!(await text()).includes('needs a doctor'));
+  assert.ok(t.includes('See your GP about a sleep study'));
+  await app.page.click('.gpflag summary'); await app.page.click('[data-act=gpok]');
+  assert.ok(!(await text()).includes('See your GP about a sleep study'));
   ok('a sign that needs a doctor is shown on Home until he has acted on it');
+
+  // the flag says why, can be made smaller (never hidden), and a "no" in the risk check clears a set-up "yes"
+  await app.ev("S.profile.flags=[];S.profile.quickFlag='yes';S.profile.gpOk=false;delete S.safety;S.checks.risk=[];V={s:'today'};render()");
+  await app.page.click('.gpflag summary'); t = await text();
+  assert.ok(t.includes('When you set up the app you answered yes to'));
+  await app.page.click('[data-act=gpquiet]');
+  assert.ok(await app.page.isVisible('.hname .gptri')); assert.ok(!(await app.page.isVisible('.gpflag')));
+  await app.page.click('.hname .gptri'); assert.ok(await app.page.isVisible('.gpflag[open]'));
+  await app.page.click('.gpflag [data-act=ck][data-v=risk]');
+  await app.ev("CKD={loud:'yes',pause:'no',drive:'no'}"); await app.page.click('[data-act=cksave]');
+  assert.strictEqual(await app.ev('gpFlag()'), null);
+  assert.deepStrictEqual(await app.ev("S.safety.map(x=>x.e+':'+(x.x||x.p))"), ['setup:yes', 'risk:no']);
+  assert.ok((await app.ev("report(),csv(),1")) === 1);
+  ok('the flag says why, shrinks to a triangle by the title, and a "no" in the risk check clears it; both answers are kept');
 
   // long screens fold into named sections, and text is at a size older eyes can read
   await app.ev("go('settings')");
