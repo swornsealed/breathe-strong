@@ -116,8 +116,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Plug the phone in, tap Start night, then lay it face down near '
-            'the bed. Stay quiet for the first 25 seconds while it measures '
+            'Plug the phone in, tap Start night, then lay it face down on '
+            'the bedside table, about an arm’s length from your head (50 cm '
+            'to 1 m), bottom edge towards you. Use the same spot every '
+            'night. Stay quiet for the first 25 seconds while it measures '
             'the room.',
             style: theme.textTheme.bodyMedium,
           ),
