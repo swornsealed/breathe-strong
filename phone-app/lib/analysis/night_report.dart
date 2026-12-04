@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'clip_pool.dart';
 import 'pause_rule.dart';
+import 'sound_labels.dart';
 
 class TimeBin {
   TimeBin(this.startElapsed);
@@ -109,8 +110,9 @@ class NightReport {
   NightReport._(this.start, this.totalSeconds, this.binSeconds);
 
   /// Which way of scoring this is. Version 2 counts loudness. Version 3
-  /// leaves out runs whose clip the user marked as not snoring.
-  static const scoreVersion = 3;
+  /// leaves out runs whose clip the user marked as not snoring. Version 4
+  /// reads the kind of sound (cough, choking, other noise) from the labels.
+  static const scoreVersion = 4;
 
   /// Sounds in one run of snoring are never more than this far apart (the
   /// detector's longest gap between snores, plus a second for rounding).
@@ -119,6 +121,12 @@ class NightReport {
   /// Snores left out because the user marked their run's clip as not
   /// snoring (a door, a cough, someone moving about).
   int notSnoringSnores = 0;
+
+  /// Clips the user labelled, by kind. A clip of snoring and coughing
+  /// together counts as a cough.
+  int coughClips = 0;
+  int chokingClips = 0;
+  int noiseClips = 0;
 
   /// Raised when the stop-and-restart rule changes, so the count each night
   /// keeps in its summary is worked out again. It does not touch the score.
@@ -286,6 +294,9 @@ class NightReport {
         'longest_quiet_minutes': longestQuiet.minutes,
         'possible_pauses': pauses.length,
         'snores_marked_not_snoring': notSnoringSnores,
+        'cough_clips': coughClips,
+        'choking_clips': chokingClips,
+        'noise_clips': noiseClips,
         'hours': hourLoads,
       };
 
@@ -413,13 +424,23 @@ class NightReport {
 
   /// [csv] is the text of night.csv. [clipPaths] are the clip files of the
   /// same night, named `clip_NN_HHMMSS.wav` after the clip's start time.
-  /// [notSnoring] names the clips the user marked as not snoring; the run of
-  /// sounds each came from is left out of every count and of the score.
+  /// [labels] says what the user heard in each clip (file name -> a
+  /// [SoundLabel] key). The run of sounds behind any clip that isn't plain
+  /// snoring is left out of every count and of the score. A stop-and-restart
+  /// whose sound was other noise (a door) is not counted.
   static NightReport parse(String csv,
       {List<String> clipPaths = const [],
       String? clipIndex,
-      Set<String> notSnoring = const {},
+      Map<String, String> labels = const {},
       int binSeconds = 300}) {
+    final kinds = {
+      for (final e in labels.entries)
+        if (SoundLabel.of(e.value) != null) e.key: SoundLabel.of(e.value)!
+    };
+    final notSnoring = {
+      for (final e in kinds.entries)
+        if (!e.value.countsAsSnoring && !e.key.startsWith('gasp_')) e.key
+    };
     final lines = csv.split('\n');
     final header = lines.isEmpty ? <String>[] : lines.first.trim().split(',');
     int col(String name) => header.indexOf(name);
@@ -556,6 +577,25 @@ class NightReport {
           p.clip = c;
           break;
         }
+      }
+    }
+    // A door, not him: the silence didn't end with a sound he made.
+    report.pauses.removeWhere(
+        (p) => p.clip != null && kinds[p.clip!.name] == SoundLabel.noise);
+    final present = {
+      for (final c in [...report.clips, ...pauseClips]) c.name
+    };
+    for (final e in kinds.entries) {
+      if (!present.contains(e.key)) continue;
+      switch (e.value) {
+        case SoundLabel.cough || SoundLabel.mixed:
+          report.coughClips++;
+        case SoundLabel.choking:
+          report.chokingClips++;
+        case SoundLabel.noise:
+          report.noiseClips++;
+        case SoundLabel.snoring:
+          break;
       }
     }
 

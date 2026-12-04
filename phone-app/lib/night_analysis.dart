@@ -9,10 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_report.dart';
+import 'analysis/sound_labels.dart';
 import 'bs_theme.dart';
 import 'main.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
+import 'sound_classifier.dart';
 import 'storage/night_store.dart';
 
 String _span(int minutes) => minutes < 60
@@ -44,7 +46,13 @@ class _NightScreenState extends State<NightScreen> {
   String? _playing;
   bool _busy = false;
   bool _allClips = false;
+
+  /// Labels as saved, and as being changed before Save.
   Map<String, String> _feedback = {};
+  Map<String, String> _draft = {};
+
+  /// The phone's guess for each clip, when it has a classifier.
+  Map<String, Suggestion?> _suggest = {};
 
   Night get night => widget.night;
 
@@ -74,10 +82,26 @@ class _NightScreenState extends State<NightScreen> {
       setState(() {
         _report = report;
         _feedback = feedback;
+        _draft = Map.of(feedback);
+        _suggest = widget.report == null
+            ? NightStore.readSuggestions(night) ?? {}
+            : {};
       });
+      if (widget.report == null && NightStore.readSuggestions(night) == null) {
+        _classify();
+      }
     } catch (e) {
       if (mounted) setState(() => _error = '$e');
     }
+  }
+
+  /// Asks the phone what each clip sounds like. Runs once per night.
+  Future<void> _classify() async {
+    final found =
+        await SoundClassifier.suggest(night.clips.map((f) => f.path).toList());
+    if (found == null || !mounted) return;
+    NightStore.writeSuggestions(night, found);
+    setState(() => _suggest = found);
   }
 
   void _say(String message) {
@@ -109,16 +133,26 @@ class _NightScreenState extends State<NightScreen> {
     }
   }
 
-  /// Marking a clip as not snoring leaves its whole run out of the score,
-  /// straight away. If the night was in the log, the new score replaces it.
-  Future<void> _mark(ClipMark clip, bool notSnoring) async {
+  /// Changes a clip's label. Nothing is rescored until Save.
+  void _label(String clip, SoundLabel? label) {
     setState(() {
-      if (notSnoring) {
-        _feedback[clip.name] = 'not_snoring';
+      if (label == null || label == SoundLabel.snoring) {
+        _draft.remove(clip);
       } else {
-        _feedback.remove(clip.name);
+        _draft[clip] = label.key;
       }
     });
+  }
+
+  bool get _unsaved =>
+      _draft.length != _feedback.length ||
+      _draft.entries.any((e) => _feedback[e.key] != e.value);
+
+  /// Saves the labels and works the night out again from them: every run
+  /// that wasn't plain snoring leaves the score. If the night was in the
+  /// log, the new score replaces it.
+  Future<void> _save() async {
+    setState(() => _feedback = Map.of(_draft));
     NightStore.writeFeedback(night, _feedback);
     // A screen given its data up front (a preview) has nothing to rescore.
     if (widget.report != null) return;
@@ -127,16 +161,19 @@ class _NightScreenState extends State<NightScreen> {
     final report = NightStore.rescore(night);
     if (report == null || !mounted) return;
     setState(() => _report = report);
-    if (report.score == before) return;
+    if (report.score == before) {
+      _say('Labels saved. The score stays at ${report.score}.');
+      return;
+    }
     if (wasLogged) {
       final how = await logNight(night, auto: true);
       if (mounted) setState(() {});
       _say(how == 'sent'
-          ? 'Score is now ${report.score}. Your log is updated too.'
-          : 'Score is now ${report.score}. Your log will be updated next '
-              'time the program is open.');
+          ? 'Labels saved. Score is now ${report.score}, in your log too.'
+          : 'Labels saved. Score is now ${report.score}. Your log will be '
+              'updated next time the program is open.');
     } else {
-      _say('Score is now ${report.score}.');
+      _say('Labels saved. Score is now ${report.score}.');
     }
   }
 
@@ -282,8 +319,17 @@ class _NightScreenState extends State<NightScreen> {
     final worstClips = report.clips.where((c) => c.worst).toList();
     final shownClips = _allClips || worstClips.isEmpty ? report.clips : worstClips;
     final checkedWrong = report.clips
-        .where((c) => _feedback[c.name] == 'not_snoring')
+        .where((c) => SoundLabel.of(_feedback[c.name]) != null &&
+            SoundLabel.of(_feedback[c.name]) != SoundLabel.snoring)
         .length;
+    // Clips the phone thinks aren't snoring that nobody has labelled yet.
+    final toCheck = [
+      for (final c in report.clips)
+        if (!_feedback.containsKey(c.name) &&
+            (_suggest[c.name]?.label ?? SoundLabel.snoring) !=
+                SoundLabel.snoring)
+          c
+    ];
     final minutes = report.recordedMinutes;
     final lost = ((night.stats['silenced_seconds'] ?? 0) as int) +
         ((night.stats['gap_seconds'] ?? 0) as int);
@@ -341,6 +387,21 @@ class _NightScreenState extends State<NightScreen> {
             padding: const EdgeInsets.only(bottom: 3),
             child: Text(line, style: theme.textTheme.bodyLarge),
           ),
+        if (toCheck.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: BS.amb),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Text(
+                'Check last night’s sounds: the phone thinks '
+                '${toCheck.length == 1 ? 'one clip isn’t' : '${toCheck.length} clips aren’t'} '
+                'snoring. Listen under Listen, then save.',
+                style: theme.textTheme.bodyLarge),
+          ),
+        ],
         const SizedBox(height: 22),
 
         // 2. How loud.
@@ -412,9 +473,9 @@ class _NightScreenState extends State<NightScreen> {
               ? 'Listen'
               : 'Listen: the worst of the night'),
           Text(
-              'Ten seconds each. If one isn’t snoring, like a door or '
-              'someone moving about, mark it: that run of sounds is taken '
-              'out of the score.',
+              'Ten seconds each. If one isn’t just snoring, tap Not '
+              'snoring? and say what it was. When you save, those runs of '
+              'sound are taken out of the score.',
               style: muted),
           for (final c in shownClips)
             _ClipRow(
@@ -422,9 +483,10 @@ class _NightScreenState extends State<NightScreen> {
               detail: describe(c),
               worst: c.worst ? 'Among the ${c.worstFor.join(' and ')}' : null,
               playing: _playing == c.path,
-              notSnoring: _feedback[c.name] == 'not_snoring',
+              label: SoundLabel.of(_draft[c.name]),
+              suggestion: _suggest[c.name],
               onPlay: () => _toggle(c),
-              onMark: (v) => _mark(c, v),
+              onLabel: (l) => _label(c.name, l),
             ),
           if (!_allClips && worstClips.isNotEmpty && report.clips.length > worstClips.length)
             Align(
@@ -445,10 +507,42 @@ class _NightScreenState extends State<NightScreen> {
                       'from those runs left out of the score.'}',
                   style: muted),
             ),
+          if (_unsaved)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              // The program's buttons are full width, so the button sits
+              // under the note, not beside it.
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('Labels changed, not saved yet.',
+                        style: theme.textTheme.bodyLarge),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                        onPressed: _save,
+                        child: const BsCaps('Save and update score')),
+                  ]),
+            ),
           const SizedBox(height: 24),
         ],
 
         // 5. Only when there is something to say.
+        if (report.chokingClips > 0) ...[
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: BS.amb),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.all(14),
+            child: Text(
+                '${report.chokingClips == 1 ? 'One sound' : '${report.chokingClips} sounds'} '
+                'labelled as choking or gasping. A phone can’t tell what '
+                'caused them. If it happens often, or someone has seen you '
+                'choke or stop breathing in your sleep, tell your GP.',
+                style: theme.textTheme.bodyLarge),
+          ),
+          const SizedBox(height: 20),
+        ],
         if (report.pauses.isNotEmpty) ...[
           Container(
             decoration: BoxDecoration(
@@ -530,6 +624,12 @@ class _NightScreenState extends State<NightScreen> {
                                   '${(p.restartDb - p.usualDb).round()} dB '
                                   'louder',
                                   style: muted),
+                              if (p.clip != null)
+                                _LabelControl(
+                                  label: SoundLabel.of(_draft[p.clip!.name]),
+                                  suggestion: _suggest[p.clip!.name],
+                                  onLabel: (l) => _label(p.clip!.name, l),
+                                ),
                             ],
                           ),
                         ),
@@ -586,6 +686,12 @@ class _NightScreenState extends State<NightScreen> {
               if (report.firstSnoreMinute != null)
                 fact('First snoring after', _span(report.firstSnoreMinute!)),
               fact('Snores flagged', '${report.snores}'),
+              if (report.coughClips > 0)
+                fact('Coughs labelled', '${report.coughClips}'),
+              if (report.chokingClips > 0)
+                fact('Choking or gasping labelled', '${report.chokingClips}'),
+              if (report.noiseClips > 0)
+                fact('Other noise labelled', '${report.noiseClips}'),
               fact('Loud sounds heard', '${night.stats['candidate_events'] ?? '-'}'),
               fact('Loudest sound',
                   '${report.maxPeakDb.toStringAsFixed(0)} dB above the room'),
@@ -745,47 +851,50 @@ class _LoudnessBar extends StatelessWidget {
   }
 }
 
-/// One clip: play it, and say if it wasn't snoring.
+/// One clip: play it, and say what it was if it wasn't snoring.
 class _ClipRow extends StatelessWidget {
   const _ClipRow({
     required this.time,
     required this.detail,
     required this.worst,
     required this.playing,
-    required this.notSnoring,
+    required this.label,
+    required this.suggestion,
     required this.onPlay,
-    required this.onMark,
+    required this.onLabel,
   });
 
   final String time;
   final String detail;
   final String? worst;
   final bool playing;
-  final bool notSnoring;
+  final SoundLabel? label;
+  final Suggestion? suggestion;
   final VoidCallback onPlay;
-  final void Function(bool notSnoring) onMark;
+  final void Function(SoundLabel? label) onLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return Opacity(
-      opacity: notSnoring ? 0.6 : 1,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: onPlay,
-              iconSize: 40,
-              padding: EdgeInsets.zero,
-              tooltip: playing ? 'Stop' : 'Play the clip from $time',
-              icon: Icon(playing ? Icons.stop_circle : Icons.play_circle,
-                  color: theme.colorScheme.primary),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconButton(
+            onPressed: onPlay,
+            iconSize: 40,
+            padding: EdgeInsets.zero,
+            tooltip: playing ? 'Stop' : 'Play the clip from $time',
+            icon: Icon(playing ? Icons.stop_circle : Icons.play_circle,
+                color: theme.colorScheme.primary),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Opacity(
+              opacity: label != null ? 0.75 : 1,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -805,25 +914,85 @@ class _ClipRow extends StatelessWidget {
                     ],
                   ),
                   if (detail.isNotEmpty) Text(detail, style: muted),
-                  // Under the details, not beside them: at this text size the
-                  // two do not fit on one line of a phone.
-                  TextButton(
-                    onPressed: () => onMark(!notSnoring),
-                    style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        alignment: Alignment.centerLeft,
-                        foregroundColor: notSnoring
-                            ? BS.ink
-                            : theme.colorScheme.onSurfaceVariant),
-                    child: Text(
-                        notSnoring ? 'Not snoring · undo' : 'Not snoring?'),
-                  ),
+                  _LabelControl(
+                      label: label, suggestion: suggestion, onLabel: onLabel),
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Not snoring?", and once tapped, a list to say what it was instead. The
+/// phone's guess, when it has one, is shown first and picked to start with.
+class _LabelControl extends StatelessWidget {
+  const _LabelControl(
+      {required this.label, required this.suggestion, required this.onLabel});
+
+  final SoundLabel? label;
+  final Suggestion? suggestion;
+  final void Function(SoundLabel? label) onLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final guess = suggestion?.label;
+    final hint = guess == null
+        ? null
+        : 'Phone thinks: ${guess.name.toLowerCase()}';
+    final current = label;
+    if (current == null || current == SoundLabel.snoring) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (hint != null)
+            Text(hint,
+                style: guess == SoundLabel.snoring
+                    ? muted
+                    : muted?.copyWith(color: BS.amb)),
+          TextButton(
+            onPressed: () => onLabel(guess != null && guess != SoundLabel.snoring
+                ? guess
+                : SoundLabel.noise),
+            style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+                foregroundColor: theme.colorScheme.onSurfaceVariant),
+            child: const Text('Not snoring?'),
+          ),
+        ],
+      );
+    }
+    // The list takes the row's width and long names wrap, so it fits a
+    // phone at the program's large text size.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButton<SoundLabel>(
+          value: current,
+          isExpanded: true,
+          itemHeight: null,
+          onChanged: onLabel,
+          items: [
+            for (final l in SoundLabel.values)
+              if (l != SoundLabel.snoring)
+                DropdownMenuItem(value: l, child: Text(l.name)),
           ],
         ),
-      ),
+        TextButton(
+          onPressed: () => onLabel(null),
+          style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerLeft,
+              foregroundColor: theme.colorScheme.onSurfaceVariant),
+          child: const Text('Snoring after all'),
+        ),
+      ],
     );
   }
 }
