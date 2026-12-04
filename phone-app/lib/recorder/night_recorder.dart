@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import '../analysis/clip_pool.dart';
 import '../analysis/night_analyzer.dart';
+import '../storage/calibration_store.dart';
 import '../storage/night_store.dart';
 
 class StartFailure implements Exception {
@@ -55,6 +56,7 @@ class NightRecorder extends ChangeNotifier {
   int _silentRun = 0;
   int _ticks = 0;
   RecordState _state = RecordState.stop;
+  double? _calibrationDb;
 
   static void initForegroundService() {
     FlutterForegroundTask.init(
@@ -75,7 +77,8 @@ class NightRecorder extends ChangeNotifier {
     );
   }
 
-  RecordConfig get _recordConfig => RecordConfig(
+  /// The microphone settings of a night; calibration listens the same way.
+  RecordConfig get recordConfig => RecordConfig(
         encoder: AudioEncoder.pcm16bits,
         sampleRate: config.sampleRate,
         numChannels: 1,
@@ -125,6 +128,7 @@ class NightRecorder extends ChangeNotifier {
     }
 
     final started = DateTime.now();
+    _calibrationDb = (await CalibrationStore.load())?.offsetDb;
     try {
       _dir = await NightStore.createNightDir(started);
       _csv = File('${_dir!.path}/night.csv').openSync(mode: FileMode.write)
@@ -159,7 +163,7 @@ class NightRecorder extends ChangeNotifier {
 
   Future<void> _openStream() async {
     await _audioSub?.cancel();
-    final stream = await _recorder!.startStream(_recordConfig);
+    final stream = await _recorder!.startStream(recordConfig);
     _lastAudioAt = DateTime.now();
     _audioSub = stream.listen(
       _onAudio,
@@ -347,6 +351,9 @@ class NightRecorder extends ChangeNotifier {
         'noise_floor_dbfs': analyzer.noiseFloorDbFs == null
             ? null
             : double.parse(analyzer.noiseFloorDbFs!.toStringAsFixed(1)),
+        // The calibration in use that night, so a later one never changes
+        // an old night's figures.
+        'calibration_offset_db': _calibrationDb,
         'mic_interruptions': _interruptions,
         'rules': {
           'threshold_db_above_floor': config.thresholdDb,
