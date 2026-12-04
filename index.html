@@ -142,6 +142,15 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
 .cref{position:absolute;left:0;right:0;border-top:2px dashed #5A5E66;pointer-events:none;z-index:1}.cref>b{position:absolute;left:100%;top:-14px;padding-left:8px;font-size:20px;font-weight:600;font-style:normal;line-height:24px;color:var(--mut);white-space:nowrap}
 .btn2:disabled{opacity:.35}
 .cdot{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--card);z-index:2}
+.gpflag{border:1.5px solid #FFC400;border-radius:16px;background:#2A2614;margin:10px 0}
+.gpflag>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:20px;line-height:1.25}
+.gpflag>summary::-webkit-details-marker{display:none}.gpflag>summary::after,.gpflag[open]>summary::after{content:none}.gpflag svg,.gpline svg{width:30px;height:27px;flex:none}
+.gpch{margin-left:auto;font-size:28px;color:#FFC400;transform:rotate(90deg);transition:transform .2s}.gpflag[open] .gpch{transform:rotate(-90deg)}
+.gpb{padding:0 14px 14px}.gpq{background:var(--bg);border-radius:10px;padding:8px 12px;margin:6px 0}
+.btn.gpyes{background:#FFC400;color:#111;margin-top:14px}
+.gpquiet{display:block;width:100%;min-height:48px;background:none;border:0;color:var(--mut);font-size:20px;text-decoration:underline}
+.gptri{display:inline-flex;align-items:center;vertical-align:-.05em;background:none;border:0;padding:4px 6px;margin:-4px 0 -4px 4px}.gptri svg{width:.85em;height:.77em}
+.gpline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:0;margin:4px 0;color:var(--ink);font-size:20px;font-weight:600;text-align:left}
 </style>
 </head>
 <body>
@@ -533,8 +542,8 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>`}
 
 function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
- const urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
- const must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}`;
+ const urgent=!!gpFlag();
+ const must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?gpCard():''}`;
  const tips=[];
  if(!rt&&P.risk==='high'&&!S.profile.gpOk)tips.push('Several signs of possible sleep apnoea: ask your GP about a sleep study.');
  if(!rt&&P.risk==='some')tips.push('Mention your snoring to your GP at your next visit.');
@@ -546,7 +555,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=.5)tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
  const todo=myChecks().filter(c=>!lastCk(c.k)).length,due=myChecks().filter(c=>c.every&&lastCk(c.k)&&dayIdx(t)>=0&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every);
  const extras=`${rt?CPAPNOTE:''}
- ${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}
+ ${urgent?gpCard():''}
  ${alerts().filter(a=>a.lv!=='low'&&a.t!=='See your GP soon about a sleep study').slice(0,2).map(alertCard).join('')}
  ${todo?`<button class="item" data-act="go" data-v="checks"><span class="grow"><span class="t1">Personalise your plan</span><span class="t2">${todo} quick check${todo>1?'s':''} left · skip any you like</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:''}
  ${due.length?`<button class="item" data-act="checkpoint"><span class="grow"><span class="t1">4-week checkpoint</span><span class="t2">Redo: ${due.map(c=>c.t).join(', ')}</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:''}
@@ -616,7 +625,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
 
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
  const head=`<div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Back to home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="small mut">${di<0?'Starts '+fmt(S.profile.start):fmt(t)+' · Day '+(di+1)}</span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>`;
- const urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
+ const urgent=!!gpFlag();
  const tips=[];
  if(!rt&&P.risk==='high'&&!S.profile.gpOk)tips.push('Several signs of possible sleep apnoea: ask your GP about a sleep study.');
  if(!rt&&P.risk==='some')tips.push('Mention your snoring to your GP at your next visit.');
@@ -628,7 +637,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=.5)tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
  const todo=myChecks().filter(c=>!lastCk(c.k)).length,due=myChecks().filter(c=>c.every&&lastCk(c.k)&&dayIdx(t)>=0&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every);
  const extras=`${rt?CPAPNOTE:''}
- ${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}
+ ${urgent?gpCard():''}
  ${alerts().filter(a=>a.lv!=='low'&&a.t!=='See your GP soon about a sleep study').slice(0,2).map(alertCard).join('')}
  ${todo?`<button class="item" data-act="go" data-v="checks"><span class="grow"><span class="t1">Personalise your plan</span><span class="t2">${todo} quick check${todo>1?'s':''} left · skip any you like</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:''}
  ${due.length?`<button class="item" data-act="checkpoint"><span class="grow"><span class="t1">4-week checkpoint</span><span class="t2">Redo: ${due.map(c=>c.t).join(', ')}</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:''}
@@ -639,7 +648,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   due.length?`<button class="item" data-act="checkpoint"><span class="grow"><span class="t1">4-week checkpoint</span><span class="t2">Redo: ${due.map(c=>c.t).join(', ')}</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:'',
   !S.profile.watch?`<button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">Using a smartwatch or ring?</span><span class="t2">Tell us which, so the Log shows where to find your numbers</span></span><span class="small" style="color:var(--acct)">Set up</span></button>`:'',
   tips.length?`<div class="card"><div class="lab">Your tips</div>${tips.map(x=>`<div class="small" style="margin:6px 0">${esc(x)}</div>`).join('')}</div>`:''].filter(Boolean);
- const must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}`;
+ const must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?gpCard():''}`;
  const moreBox=more.length?`<details class="card" style="padding:4px 14px"><summary class="t1" style="cursor:pointer;min-height:48px;display:flex;align-items:center">More for you (${more.length})</summary>${more.join('')}</details>`:'';
  if(di<0)return`${ROWS?hband('train','Train','Starts '+fmt(S.profile.start)):head}<h1>Baseline time</h1><p class="mut">Your program starts ${fmt(S.profile.start)}. Log your snore score each morning until then.</p>${must}<button class="btn" data-act="tab" data-v="log">Log last night</button>${moreBox}`;
  const d=dayPlan(t),i=info(d.m,d.p,d.row),done=S.done[t]||{},y=addD(t,-1),days=[...Array(7)].map((_,k)=>addD(t,k-7));
@@ -1190,7 +1199,7 @@ function effort(){const g={};Object.keys(S.done).forEach(k=>{if(S.done[k].main){
 function alerts(){const t=TODAY(),A=[],P=pers(),cs=cpapStats(14),c7=cpapStats(7),st=stats(),rt=S.profile.path==='retest';
  const al=lastCk('alert'),en=al?ckOf('alert').res(al.a).score:null;
  if(flagged())A.push({lv:'high',t:'Medical assessment needed before you train',why:'You answered yes on the health check. On hold until you’ve been assessed: '+scr().scope.map(k=>SCOPEN[k]).join(', ')+'. Chest pain, fainting or severe breathlessness now: call emergency services (000 in Australia). Record the advice in Settings, then Training level.'});
- if(!rt&&(P.risk==='urgent'||P.quick==='yes')&&!S.profile.gpOk)A.push({lv:'high',t:'See your GP soon about a sleep study',why:'You reported breathing pauses or drowsy driving. Don’t drive if you feel drowsy.'});
+ if(gpFlag())A.push({lv:'high',t:'See your GP soon about a sleep study',why:'You reported breathing pauses or drowsy driving. Don’t drive if you feel drowsy.'});
  if(c7.ahiN>=3&&c7.ahi>10)A.push({lv:'high',t:'Contact your sleep clinic',why:'Your CPAP events per hour have averaged '+r1(c7.ahi)+' this week (above 10).'});
  if(cs.n>=5&&cs.good/cs.n<.7)A.push({lv:'med',t:'CPAP use has slipped',why:'Only '+cs.good+' of your last '+cs.n+' logged nights reached 4 hours. If the mask or pressure is the problem, your sleep clinic can help.'});
  if(c7.poor>=3)A.push({lv:'med',t:'Mask seal is often poor',why:'Poor seal on '+c7.poor+' nights this week. Check the cushion, the strap tension and your sleeping position, or ask your clinic about a refit.'});
@@ -1272,7 +1281,7 @@ ${studies.length?'Sleep studies:\n'+studies.join('\n'):'No sleep studies recorde
 ${gpHealth(t)}${onCPAP()&&c.n?`\nCPAP (last 30 days, ${c.n} nights logged): ${c.good} nights 4 h+, average ${r1(c.avgH)} h/night, median events/hr ${c.ahi!=null?r1(c.ahi):'n/a'}, poor seal on ${c.poor} nights`:''}
 
 SYMPTOMS
-${rt?'':riskYes.length?'From my risk check ('+r.date+'):\n'+riskYes.join('\n'):'Risk check not completed.'}
+${rt?'':riskYes.length?'From my risk check ('+r.date+'):\n'+riskYes.join('\n'):'Risk check not completed.'}${rt?'':safLines()}
 ${al?'Daytime energy score: '+ckOf('alert').res(al.a).score+'/15 (higher = more tired), '+al.date:''}
 
 SNORING (${SRC[S.profile.scoreSrc||'snorelab']} app score)
@@ -1919,8 +1928,39 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
   sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':'Log last night',
   train:di<0?'Starts '+fmt(S.profile.start):nxt?'Next: '+nxt:'All done for today',
   prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Up '+Math.round(-ch*100)+'% on baseline'}}
-function hubMust(){const P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[],urgent=(P.risk==='urgent'||P.quick==='yes'||flags.length)&&!S.profile.gpOk&&!rt;
- return`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?`<div class="warn">You have a sign that needs a doctor. Please see your GP about a sleep study, and don’t drive if you feel drowsy. <button class="btn2" data-act="gpok">I’ve booked it / spoken to my GP</button></div>`:''}`}
+/* ---------- the see-your-GP flag ----------
+   Raised by a yes to either safety question: breathing pauses, choking or gasping seen in sleep, or drowsy driving.
+   They're asked at set-up and in the sleep risk check. The newer answer counts, so redoing the check with "no"
+   clears a yes from set-up. "I've seen or booked my GP" clears it too, until a later check says yes again.
+   Silencing only shrinks it to a yellow triangle beside the title; tapping that brings it back. Every safety answer
+   and every GP confirmation is kept, with its date, in S.safety and listed in the GP summary. */
+const SAFQ={pause:'Someone has seen you stop breathing, choke or gasp in your sleep.',drive:'You’ve felt drowsy while driving in the past month.',setup:'Someone has seen you stop breathing or gasp in your sleep, or you’ve felt drowsy while driving.'};
+function safLog(){if(!Array.isArray(S.safety)){S.safety=[];const q=S.profile&&S.profile.quickFlag;if(q)S.safety.push({d:S.profile.start,e:'setup',x:q})}return S.safety}
+function gpFlag(){if(!S.profile||S.profile.path==='retest'||S.profile.gpOk)return null;const r=lastCk('risk');
+ if(r){const why=['pause','drive'].filter(k=>r.a[k]==='yes');return why.length?{src:'risk',date:r.date,why:why.map(k=>SAFQ[k])}:null}
+ if(S.profile.quickFlag==='yes')return{src:'setup',why:[SAFQ.setup]};
+ if((S.profile.flags||[]).length)return{src:'other',why:[]};
+ return null}
+const GPTRI='<svg viewBox="0 0 30 27" aria-hidden="true"><path d="M15 1.5 L28.5 25.5 H1.5 Z" fill="#FFC400" stroke="#FFC400" stroke-width="3" stroke-linejoin="round"/><rect x="13.4" y="8.5" width="3.2" height="9.5" rx="1.6" fill="#111"/><circle cx="15" cy="21.6" r="1.9" fill="#111"/></svg>';
+/* the silenced flag: a triangle beside the title (Home) or a one-line row (other screens) */
+function gpTri(){const f=gpFlag();return f&&S.profile.gpQuiet?`<button class="gptri" data-act="gpshow" aria-label="See your GP about a sleep study. Tap to show.">${GPTRI}</button>`:''}
+function gpCard(){const f=gpFlag();if(!f)return'';
+ if(S.profile.gpQuiet)return V.s==='today'&&ROWS?'':`<button class="gpline" data-act="gpshow">${GPTRI}<span>See your GP about a sleep study</span></button>`;
+ const when=f.src==='risk'?'In your sleep risk check on '+esc(fmt(f.date))+' you answered yes to:':f.src==='setup'?'When you set up the app you answered yes to:':'One of your health answers needs a doctor.';
+ return`<details class="gpflag"${V.gpOpen?' open':''}><summary>${GPTRI}<span>See your GP about a sleep study</span><span class="gpch" aria-hidden="true">›</span></summary><div class="gpb">
+ <div class="lab">Why you’re seeing this</div><div class="small">${when}</div>${f.why.map(w=>`<div class="gpq small">${esc(w)}</div>`).join('')}
+ <div class="lab" style="margin-top:12px">What to do</div><div class="small">Ask your GP about a sleep study. Don’t drive if you feel drowsy. You can keep training gently.</div>
+ <button class="btn gpyes" data-act="gpok">I’ve seen or booked my GP</button>
+ <button class="btn2" data-act="ck" data-v="risk">My answer was wrong</button>
+ <button class="gpquiet" data-act="gpquiet">Make it smaller</button></div></details>`}
+/* the GP summary's record of safety answers, oldest first */
+function safLines(){const L=safLog().map(x=>{const d=x.e==='setup'?'At set-up':x.d;
+  if(x.e==='setup')return'- '+d+': safety question, answered '+(x.x==='yes'?'YES (breathing pauses or drowsy driving)':'no');
+  if(x.e==='risk')return'- '+d+': sleep risk check, '+(x.p==='yes'||x.dr==='yes'?'YES to '+[x.p==='yes'?'breathing pauses, choking or gasping':'',x.dr==='yes'?'drowsy driving':''].filter(Boolean).join(' and '):'no to breathing pauses and drowsy driving');
+  if(x.e==='gp')return'- '+d+': I confirmed I’d seen or booked my GP';return null}).filter(Boolean);
+ return L.length?'\nSafety answers (breathing pauses and drowsy driving):\n'+L.join('\n'):''}
+function hubMust(){const P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[],urgent=!!gpFlag();
+ return`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${urgent?gpCard():''}`}
 /* ---------- safety and disclaimer ----------
    Every user reads and accepts this once (again whenever ACKV goes up). It stays reachable from Me, Settings
    and the foot of Home. Keep the app's features and its marketing inside what this says: a wellness program
@@ -1967,7 +2007,7 @@ function ackScr(){return`<div class="tiny" style="color:var(--acct);font-weight:
 function safetyScr(){return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from||'today'}" aria-label="Back">${back}</button><span class="small mut">Safety</span><span style="width:44px"></span></div>
  <h1>Safety and disclaimer</h1>${safetyBody()}${S.ack?`<p class="tiny mut" style="margin-top:22px">You read and accepted this on ${fmt(S.ack.date)}.</p>`:''}`}
 function hubHome(){const h=hubInfo();
- return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
+ return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
  ${hubMust()}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep')}${hrow('train','Train',esc(h.train),'tab','day')}${hrow('prog','Progress',esc(h.prog),'tab','hprog')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
@@ -2217,7 +2257,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
- if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
+ if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
  if(a==='hsave'){const H=HL();H.status=$('#hstatus').value;H.treatment=$('#htreat').value;H.pressure=$('#hpress').value;H.tStart=$('#htstart').value;H.clinic=$('#hclinic').value;save();toast('Record saved');return}
@@ -2267,11 +2307,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='wiz'||a==='checkpoint'){const list=a==='wiz'?(myChecks().some(c=>!lastCk(c.k))?myChecks().filter(c=>!lastCk(c.k)):myChecks()).map(c=>c.k):myChecks().filter(c=>c.every&&lastCk(c.k)&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every).map(c=>c.k);if(!list.length){go('today');return}CKD=Object.assign({},(lastCk(list[0])||{}).a||{});go('check',{k:list[0],wiz:{list}});return}
  if(a==='ans'){CKD[b.dataset.q]=v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));return}
  if(a==='sw'){const inp=document.getElementById(v);if(SW&&SW.id===v){inp.value=Math.round((Date.now()-SW.start)/1000);CKD[inp.dataset.num]=inp.value;SW=null}else{document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW={id:v,start:Date.now()}}render();return}
- if(a==='cksave'){document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW=null;S.checks=S.checks||{};(S.checks[V.k]=S.checks[V.k]||[]).push({date:t,a:Object.assign({},CKD)});afterCk(V.k,CKD,t);if(V.k==='risk'||V.k==='quick')S.profile.gpOk=S.profile.gpOk&&ckOf('risk').res(CKD).lv!=='urgent';W=null;save();V={s:'ckres',k:V.k,wiz:V.wiz};render();window.scrollTo(0,0);return}
+ if(a==='cksave'){document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW=null;S.checks=S.checks||{};(S.checks[V.k]=S.checks[V.k]||[]).push({date:t,a:Object.assign({},CKD)});afterCk(V.k,CKD,t);if(V.k==='risk'||V.k==='quick'){const u=ckOf('risk').res(CKD).lv==='urgent';S.profile.gpOk=S.profile.gpOk&&!u;if(u)S.profile.gpQuiet=false;if(V.k==='risk')safLog().push({d:t,e:'risk',p:CKD.pause||null,dr:CKD.drive||null})}W=null;save();V={s:'ckres',k:V.k,wiz:V.wiz};render();window.scrollTo(0,0);return}
  if(a==='ckskip'||a==='cknext'){SW=null;const w=V.wiz;if(!w){go(V.from==='settings'?'settings':'today');return}const i=w.list.indexOf(V.k);if(i>=w.list.length-1){go('today');return}const k=w.list[i+1];CKD=Object.assign({},(lastCk(k)||{}).a||{});V={s:'check',k,wiz:w};render();window.scrollTo(0,0);return}
  if(a==='ckclose'){SW=null;go(V.from==='settings'?'settings':'today');return}
  if(a==='reset'){if(!V.confirm&&!v){V.confirm=true;render();return}if(v==='yes'){S=blank();try{localStorage.removeItem('bs-state')}catch(e){}W=R=I=N=null;save();V={s:'today'};render();window.scrollTo(0,0);toast('All data deleted');return}V.confirm=false;render();return}
- if(a==='gpok'){S.profile.gpOk=true;save();render();return}
+ if(a==='gpok'){S.profile.gpOk=true;S.profile.gpQuiet=false;safLog().push({d:t,e:'gp'});save();toast('Saved. The reminder is cleared.');render();return}
+ if(a==='gpquiet'){S.profile.gpQuiet=true;V.gpOpen=0;save();render();return}
+ if(a==='gpshow'){S.profile.gpQuiet=false;V.gpOpen=1;save();render();return}
  if(a==='y1open'){S.y1Seen=TODAY();save();go('yeardone');return}
  if(a==='weekplan'){S.profile.weekPlan=v==='min'?'min':'full';save();render();return}
  if(a==='saveplan'){S.profile.start=$('#start').value||S.profile.start;S.profile.path=document.querySelector('[name=path]:checked').value;S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;const sr=document.querySelector('[name=src]:checked');if(sr)S.profile.scoreSrc=sr.value;const em=document.querySelector('[name=emstq]:checked');if(em)S.profile.emst=em.value;const cq=document.querySelector('[name=cardioq]:checked');if(cq)S.profile.cardioMode=cq.value;const wq=document.querySelector('[name=weekq]:checked');if(wq)S.profile.weekPlan=wq.value;W=null;save();toast('Settings saved');V.confirm=false;render();window.scrollTo(0,0);return}
