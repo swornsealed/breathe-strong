@@ -50,6 +50,10 @@ input[type=number],input[type=date]{font:inherit;font-size:20px;background:#1B1D
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
 input[type=range]{width:100%;accent-color:var(--acct);height:32px}
 input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;height:22px;flex:none}
+.evg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.evt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:2px solid transparent;border-radius:20px;padding:16px 8px 14px;color:var(--ink);min-height:150px}
+.evt svg{color:var(--acct)}.evt .t1{font-weight:600;font-size:22px;line-height:1.15}.evt .t2{color:var(--mut);font-size:20px;line-height:1.2}
+.evt.on{border-color:var(--air)}.evt.on svg{color:var(--air)}.evt .dot{position:absolute;top:10px;right:10px}
 .check{display:flex;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}
 .check:last-child{border-bottom:0}
 .lab{font-size:20px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
@@ -1063,19 +1067,23 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}`}
 
-const EVS=[['walk','Walk 10–20 minutes after dinner','Easy pace. Did cardio this evening? Tick it.'],
- ['calf','Calf raises: 2 × 20','Slow, holding a wall or bench.'],
- ['move','Moved every hour today','Stand and walk for two minutes each hour.',],
- ['drink','Last drink 3+ hours before bed, or none','Alcohol relaxes the throat muscles.'],
- ['side','Set up for side-sleeping','A firm pillow behind your back stops you rolling over.']];
+/* the evening steps as tiles: [key, short name, one line, icon, full name read aloud] */
+const EVS=[['walk','Walk','10–20 min. Cardio counts','<circle cx="13" cy="4" r="2"/><path d="M12 8 L10 14 L13 17 L14 22 M10 14 L7 22 M11 9 L15 12 M11 9 L7 12"/>','Walk 10–20 minutes after dinner'],
+ ['calf','Calf raises','2 × 20, holding a wall','<path d="M4 21 H20 M8 17 H16 M12 14 V3 M8 7 L12 3 L16 7"/>','Calf raises, 2 × 20'],
+ ['move','Moved hourly','2 min each hour today','<circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L15 14"/>','Moved every hour today'],
+ ['drink','Last drink','3 h+ before bed, or none','<path d="M7 3 H17 L15 21 H9 Z M7 8 H17 M3 3 L21 21"/>','Last drink 3 or more hours before bed, or none'],
+ ['side','Side-sleep set-up','Firm pillow behind your back','<path d="M3 19 V7 M3 15 H21 V19 M3 12 H10 V15 M13 12 H21 V15"/><circle cx="7" cy="9" r="2"/>','Set up for side-sleeping']];
+const evico=(p,z)=>`<svg width="${z||44}" height="${z||44}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
+/* lying down: fluid moves from the legs up to the neck */
+const EVWHY='<svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true" style="flex:none"><rect x="2" y="36" width="92" height="6" rx="3" fill="#3A3D43"/><circle cx="84" cy="28" r="7" fill="#9A9791"/><path d="M8 34 H74" stroke="#9A9791" stroke-width="5" stroke-linecap="round"/><path d="M14 28 C28 6 54 6 72 22" fill="none" stroke="#7FB7A4" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><path d="M66 15 L73 23 L64 25" fill="none" stroke="#7FB7A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS.filter(e=>e[0]!=='side'||pi);
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
- <p class="small mut" style="margin-top:0">Fluid from your legs moves to your neck when you lie down and narrows your airway. These steps reduce it.</p>
- <div class="card" style="padding:4px 14px">${list.map(([k,l,s,sec])=>`<div class="check" style="align-items:flex-start"><button class="dot${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(l)}" style="border:0;flex:none;margin-top:2px">${ev[k]?checkSvg:''}</button><span class="grow"><span class="t1" style="font-size:20px">${l}</span><span class="t2">${s}</span>${sec?`<span class="row" style="margin-top:8px"><span class="cond" style="font-size:30px;width:80px" data-tmr>${T?mmss(T.left):mmss(sec)}</span><button class="chip" data-act="evtimer" data-v="${sec}">${T?'Restart':'Start timer'}</button></span>`:''}</span></div>`).join('')}</div>
- <label class="card"><div class="lab">Neck at bedtime (optional, cm)</div><div class="row"><input id="neckpm" type="number" inputmode="decimal" style="width:120px" value="${esc((S.pm||{})[t]??'')}"><span class="tiny mut">Same spot as your morning measure, just below the Adam’s apple.</span></div></label>
- <div class="card tiny mut">Long day sitting? Compression socks can help. Check with your GP first if you have diabetes or poor circulation.</div>
+ <div class="card row" style="margin-top:0">${EVWHY}<span class="small mut">Lying down moves fluid to your neck. These cut it.</span></div>
+ <div class="evg">${list.map(([k,l,s,ic,full])=>`<button class="evt${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(full)}"><span class="dot${ev[k]?' on':''}">${ev[k]?checkSvg:''}</span>${evico(ic)}<span class="t1">${l}</span><span class="t2">${s}</span></button>`).join('')}</div>
+ <label class="card row"><span style="color:var(--acct);flex:none">${evico('<path d="M3 15 L15 3 L21 9 L9 21 Z M7 11 L9 13 M10 8 L12 10 M13 5 L15 7"/>',36)}</span><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
+ <div class="card row"><span style="color:var(--mut);flex:none">${evico('<path d="M9 3 H15 V12 L19 15 A3 3 0 0 1 15 20 L10 17 A2.5 2.5 0 0 1 9 15 Z M9 7 H15"/>',36)}</span><span class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your GP first.</span></div>
  <button class="btn" data-act="evdone">Done</button>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
