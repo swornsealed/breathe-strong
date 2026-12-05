@@ -45,6 +45,10 @@ dependencies:
   url_launcher: ^6.3.3
   audioplayers: ^6.8.1
   google_sign_in: ^7.2.0
+  # Sign in with Apple (iPhone). The App Store requires it beside Google sign-in.
+  sign_in_with_apple: ^7.0.1
+  # SHA-256 of the one-time nonce sent to Apple.
+  crypto: ^3.0.0
   # Reads Apple Health (iPhone) and Health Connect (Android). Read only.
   health: ^14.0.0
 

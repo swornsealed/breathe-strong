@@ -24,8 +24,25 @@ hands one summary per night and per day to the program through `window.bsHealth.
 `lib/health/` and `docs/health/health-data.md` (what is read, where it shows, and the App Store and Play steps).
 
 Bundle ID / application ID: `com.breathestrong.app`. Data logged in the installed app is kept apart from data
-logged in a browser; move it across with the program's backup and restore. Google sign-in may be blocked inside
-the app's web view; "keep on this phone" works.
+logged in a browser; move it across with the program's backup and restore.
+
+Sign-in: Google and Apple refuse to show their sign-in pages inside a web view, so on iPhone the app signs in
+natively and hands the ID token to the program (`window.bsAuth.google` / `window.bsAuth.apple`), which signs in
+to the same Firebase project the website uses. Sign in with Apple is there because the App Store requires it of
+any app that offers Google sign-in. It needs three things set up once:
+
+1. **Apple:** developer.apple.com > Identifiers > `com.breathestrong.app` > tick **Sign in with Apple**. The
+   GitHub build signs automatically and may add it by itself; a profile or entitlement error at the upload step
+   means it hasn't.
+2. **Firebase:** Authentication > Sign-in method > add **Apple** and enable it. The Services ID, team, key and
+   private key fields are for sign-in on a website and can stay empty.
+3. **Firebase:** Project settings > Your apps > add an **Apple app** with bundle ID `com.breathestrong.app` (no
+   config file or SDK is needed). Firebase accepts Apple's ID token only when the token's audience, the bundle
+   ID, is an app registered in the project. Without this, sign-in ends with `auth/invalid-credential`.
+
+A person who signs in with Apple gets a different account from the one they'd get with Google, even with the
+same email address, unless "one account per email address" linking is set up in Firebase. Android has neither
+native sign-in yet; "keep on this phone" works everywhere.
 
 The native screens use the program's own look, defined in `lib/bs_theme.dart` from the program's stylesheet:
 iron background, steel cards, plate-orange for the one main action on a screen, air green for sleep data, in
