@@ -1073,8 +1073,8 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}`}
 
-/* Picture tiles: the home page's look on the screens under it. Each screen takes its home row's colour as --th
-   (Train orange, Sleep green ...): a coloured icon badge on a dark tile, and the whole tile fills with the colour once done.
+/* Picture tiles: the home page's look on the screens under it. Each screen takes a home row colour as --th
+   (Sleep green for the evening wind-down ...): a coloured icon badge on a dark tile, and the whole tile fills with the colour once done.
    Icons are line drawings on a 24-unit grid, 2-unit stroke, round ends, like the home row icons. */
 const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 L14.2 16.5 L15.2 21 M11 13.5 L9.6 17 L7 20.5 M12.3 9.5 L15.8 12 M12.3 9.5 L8.8 11.5"/>',
  calf:'<rect x="5.5" y="13" width="5" height="8" rx="2.5"/><rect x="13.5" y="13" width="5" height="8" rx="2.5"/><path d="M12 10 V2.5 M8.5 6 L12 2.5 L15.5 6"/>',
@@ -1098,13 +1098,13 @@ const EVS=[['walk','Walk','10–20 min. Cardio counts','walk','Walk 10–20 minu
 const EVWHY=`<svg width="104" height="56" viewBox="0 0 104 56" aria-hidden="true" style="flex:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 46 H100 M4 40 V52 M100 40 V52" stroke="#3A3D43" stroke-width="3"/><path d="M84 40 H96 V36 A4 4 0 0 0 92 32 H84 Z" stroke="#9A9791" stroke-width="2.5"/><circle cx="78" cy="33" r="5" stroke="#B9B6B0" stroke-width="2.5"/><path d="M12 40 H72" stroke="#B9B6B0" stroke-width="5"/><path d="M18 34 C30 12 54 10 68 24" stroke="var(--th)" stroke-width="2.5" stroke-dasharray="1 6"/><path d="M61 22 L69 25 L67 17" stroke="var(--th)" stroke-width="2.5"/><path d="M16 22 C16 18 20 15 20 15 C20 15 24 18 24 22 A4 4 0 0 1 16 22 Z" stroke="var(--th)" stroke-width="2.5"/></svg>`;
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS.filter(e=>e[0]!=='side'||pi);
- return`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
+ return`<div style="--th:${HCOL.sleep}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
  <div class="prow">${EVWHY}<span class="small mut">Lying down moves fluid to your neck. These cut it.</span></div>
  <div class="pt-grid">${list.map(e=>ptile('evtick',e,ev[e[0]],EVIMG[e[0]])).join('')}</div>
  <label class="prow"><span class="pb">${pico('tape',30)}</span><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
  <div class="prow"><span class="pb" style="background:var(--card2);color:var(--mut)">${pico('sock',30)}</span><span class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your GP first.</span></div>
- <button class="btn" data-act="evdone">Done</button></div>`}
+ <button class="btn" data-act="evdone" style="background:var(--th)">Done</button></div>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
  ['“Kah-Gah”','Say “kah-gah-kah-gah” loud, crisp and fast. Works the back of the tongue and the soft palate.',90],
