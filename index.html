@@ -50,10 +50,14 @@ input[type=number],input[type=date]{font:inherit;font-size:20px;background:#1B1D
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
 input[type=range]{width:100%;accent-color:var(--acct);height:32px}
 input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;height:22px;flex:none}
-.evg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.evt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:2px solid transparent;border-radius:20px;padding:16px 8px 14px;color:var(--ink);min-height:150px}
-.evt svg{color:var(--acct)}.evt .t1{font-weight:600;font-size:22px;line-height:1.15}.evt .t2{color:var(--mut);font-size:20px;line-height:1.2}
-.evt.on{border-color:var(--air)}.evt.on svg{color:var(--air)}.evt .dot{position:absolute;top:10px;right:10px}
+.pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.pt{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--card);border:0;border-radius:22px;padding:18px 10px 16px;color:var(--ink);min-height:180px}
+.pt .pb,.prow .pb{display:flex;align-items:center;justify-content:center;flex:none;background:var(--th);color:#17181B}
+.pt .pb{width:64px;height:64px;border-radius:18px;margin-bottom:6px}.prow .pb{width:52px;height:52px;border-radius:15px}
+.pt .t1{font-weight:700;font-size:22px;line-height:1.15}.pt .t2{color:var(--mut);font-size:20px;line-height:1.2}
+.pt .pk{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:14px;border:2px solid var(--edge);display:flex;align-items:center;justify-content:center;color:var(--th)}
+.pt.on{background:var(--th);color:#17181B}.pt.on .t2{color:#17181B;opacity:.78}.pt.on .pb,.pt.on .pk{background:#17181B;color:var(--th)}.pt.on .pk{border-color:#17181B}
+.prow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:14px 16px;margin:10px 0;color:var(--ink)}
 .check{display:flex;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}
 .check:last-child{border-bottom:0}
 .lab{font-size:20px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
@@ -1067,24 +1071,36 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}`}
 
-/* the evening steps as tiles: [key, short name, one line, icon, full name read aloud] */
-const EVS=[['walk','Walk','10–20 min. Cardio counts','<circle cx="13" cy="4" r="2"/><path d="M12 8 L10 14 L13 17 L14 22 M10 14 L7 22 M11 9 L15 12 M11 9 L7 12"/>','Walk 10–20 minutes after dinner'],
- ['calf','Calf raises','2 × 20, holding a wall','<path d="M4 21 H20 M8 17 H16 M12 14 V3 M8 7 L12 3 L16 7"/>','Calf raises, 2 × 20'],
- ['move','Moved hourly','2 min each hour today','<circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L15 14"/>','Moved every hour today'],
- ['drink','Last drink','3 h+ before bed, or none','<path d="M7 3 H17 L15 21 H9 Z M7 8 H17 M3 3 L21 21"/>','Last drink 3 or more hours before bed, or none'],
- ['side','Side-sleep set-up','Firm pillow behind your back','<path d="M3 19 V7 M3 15 H21 V19 M3 12 H10 V15 M13 12 H21 V15"/><circle cx="7" cy="9" r="2"/>','Set up for side-sleeping']];
-const evico=(p,z)=>`<svg width="${z||44}" height="${z||44}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
-/* lying down: fluid moves from the legs up to the neck */
-const EVWHY='<svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true" style="flex:none"><rect x="2" y="36" width="92" height="6" rx="3" fill="#3A3D43"/><circle cx="84" cy="28" r="7" fill="#9A9791"/><path d="M8 34 H74" stroke="#9A9791" stroke-width="5" stroke-linecap="round"/><path d="M14 28 C28 6 54 6 72 22" fill="none" stroke="#7FB7A4" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/><path d="M66 15 L73 23 L64 25" fill="none" stroke="#7FB7A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* Picture tiles: the home page's look on the screens under it. Each screen takes its home row's colour as --th
+   (Train orange, Sleep green ...): a coloured icon badge on a dark tile, and the whole tile fills with the colour once done.
+   Icons are line drawings on a 24-unit grid, 2-unit stroke, round ends, like the home row icons. */
+const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 L14.2 16.5 L15.2 21 M11 13.5 L9.6 17 L7 20.5 M12.3 9.5 L15.8 12 M12.3 9.5 L8.8 11.5"/>',
+ calf:'<rect x="5.5" y="13" width="5" height="8" rx="2.5"/><rect x="13.5" y="13" width="5" height="8" rx="2.5"/><path d="M12 10 V2.5 M8.5 6 L12 2.5 L15.5 6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7 V12 L15.5 14 M12 3 V4.5 M21 12 H19.5 M12 21 V19.5 M3 12 H4.5"/>',
+ glass:'<path d="M8 3 H16 L15.6 8.5 A3.6 3.6 0 0 1 8.4 8.5 Z M12 12 V20 M8.5 20 H15.5 M4 4 L20 20"/>',
+ bed:'<path d="M2 19 V6 M2 15 H22 V19 M22 15 V12 A3 3 0 0 0 19 9 H10 V15"/><circle cx="6" cy="11.5" r="2"/>',
+ tape:'<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6.5 7 V10 M10.5 7 V11.5 M14.5 7 V10 M18.5 7 V11.5"/>',
+ sock:'<path d="M9 3 H15 V12.5 L18.6 15.2 A2.8 2.8 0 0 1 15.4 19.8 L10.2 16.9 A2.6 2.6 0 0 1 9 14.7 Z M9 7 H15"/>'};
+const pico=(k,z)=>`<svg width="${z||36}" height="${z||36}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${PICO[k]}</svg>`;
+const ptick='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 L10 17 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* a tap-to-tick tile: [key, name, one line, icon, full name read aloud] */
+const ptile=(act,[k,l,s,ic,full],on)=>`<button class="pt${on?' on':''}" data-act="${act}" data-v="${k}" aria-pressed="${!!on}" aria-label="${esc(full)}"><span class="pk">${on?ptick:''}</span><span class="pb">${pico(ic)}</span><span class="t1">${l}</span><span class="t2">${s}</span></button>`;
+const EVS=[['walk','Walk','10–20 min. Cardio counts','walk','Walk 10–20 minutes after dinner'],
+ ['calf','Calf raises','2 × 20, holding a wall','calf','Calf raises, 2 × 20'],
+ ['move','Moved hourly','2 min each hour today','clock','Moved every hour today'],
+ ['drink','Last drink','3 h+ before bed, or none','glass','Last drink 3 or more hours before bed, or none'],
+ ['side','Side-sleep set-up','Firm pillow behind your back','bed','Set up for side-sleeping']];
+/* lying down, fluid moves from the legs up to the neck */
+const EVWHY=`<svg width="104" height="56" viewBox="0 0 104 56" aria-hidden="true" style="flex:none" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 46 H100 M4 40 V52 M100 40 V52" stroke="#3A3D43" stroke-width="3"/><path d="M84 40 H96 V36 A4 4 0 0 0 92 32 H84 Z" stroke="#9A9791" stroke-width="2.5"/><circle cx="78" cy="33" r="5" stroke="#B9B6B0" stroke-width="2.5"/><path d="M12 40 H72" stroke="#B9B6B0" stroke-width="5"/><path d="M18 34 C30 12 54 10 68 24" stroke="var(--th)" stroke-width="2.5" stroke-dasharray="1 6"/><path d="M61 22 L69 25 L67 17" stroke="var(--th)" stroke-width="2.5"/><path d="M16 22 C16 18 20 15 20 15 C20 15 24 18 24 22 A4 4 0 0 1 16 22 Z" stroke="var(--th)" stroke-width="2.5"/></svg>`;
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS.filter(e=>e[0]!=='side'||pi);
- return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
+ return`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
- <div class="card row" style="margin-top:0">${EVWHY}<span class="small mut">Lying down moves fluid to your neck. These cut it.</span></div>
- <div class="evg">${list.map(([k,l,s,ic,full])=>`<button class="evt${ev[k]?' on':''}" data-act="evtick" data-v="${k}" aria-pressed="${!!ev[k]}" aria-label="${esc(full)}"><span class="dot${ev[k]?' on':''}">${ev[k]?checkSvg:''}</span>${evico(ic)}<span class="t1">${l}</span><span class="t2">${s}</span></button>`).join('')}</div>
- <label class="card row"><span style="color:var(--acct);flex:none">${evico('<path d="M3 15 L15 3 L21 9 L9 21 Z M7 11 L9 13 M10 8 L12 10 M13 5 L15 7"/>',36)}</span><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
- <div class="card row"><span style="color:var(--mut);flex:none">${evico('<path d="M9 3 H15 V12 L19 15 A3 3 0 0 1 15 20 L10 17 A2.5 2.5 0 0 1 9 15 Z M9 7 H15"/>',36)}</span><span class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your GP first.</span></div>
- <button class="btn" data-act="evdone">Done</button>`}
+ <div class="prow">${EVWHY}<span class="small mut">Lying down moves fluid to your neck. These cut it.</span></div>
+ <div class="pt-grid">${list.map(e=>ptile('evtick',e,ev[e[0]])).join('')}</div>
+ <label class="prow"><span class="pb">${pico('tape',30)}</span><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
+ <div class="prow"><span class="pb" style="background:var(--card2);color:var(--mut)">${pico('sock',30)}</span><span class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your GP first.</span></div>
+ <button class="btn" data-act="evdone">Done</button></div>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
  ['“Kah-Gah”','Say “kah-gah-kah-gah” loud, crisp and fast. Works the back of the tongue and the soft palate.',90],
