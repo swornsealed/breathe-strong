@@ -55,6 +55,13 @@ Future<String?> logNight(Night night, {bool auto = false}) async {
   return how;
 }
 
+/// Wakes the program page (loading it again if the phone shut it down
+/// overnight) and sends every night that is due. Returns how many were sent.
+Future<int> wakeAndSync() async {
+  if (!await bridge.wake()) return 0;
+  return syncNights();
+}
+
 bool _syncing = false;
 
 /// Sends every night that is due. Safe to call often: it does nothing while
