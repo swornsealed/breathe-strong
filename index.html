@@ -56,6 +56,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;heigh
 .pst .pk{width:32px;height:32px;border-radius:16px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}
 .tst .pim{color:var(--pc,var(--th))}
 .ptg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.ptl{display:flex;align-items:center;gap:12px;background:var(--card);border:0;border-radius:18px;padding:10px;min-height:76px;color:var(--ink);font-size:20px;font-weight:600;line-height:1.15;text-align:left}.ptl .pim{width:56px;height:56px;border-radius:12px;background:#0B0B0C;flex:none;display:flex;align-items:center;justify-content:center;color:var(--th)}.ptl[aria-pressed=true]{background:var(--th);color:#17181B}
+.pfc{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:0;border-radius:18px;padding:12px 6px;color:var(--ink);font-size:20px;font-weight:600;line-height:1.15;text-align:center}.pfc .pim{width:72px;height:72px;border-radius:14px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th)}.pfc[aria-pressed=true]{background:var(--th);color:#17181B}
 .lfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px}.lfold>summary::-webkit-details-marker{display:none}.lfold[open]>summary{margin-bottom:10px}.tst.dn .pk{background:var(--th);border-color:var(--th);color:#17181B}.tst.dn .t1{color:var(--dim)}
 .pst.on{background:var(--th);color:#17181B}.pst.on .t2{color:#17181B;opacity:.78}.pst.on .pk{background:#17181B;border-color:#17181B;color:var(--th)}
 .prow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:14px 16px;margin:10px 0;color:var(--ink)}
@@ -1094,6 +1095,12 @@ const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 
  zz:'<path d="M17 14 A7 7 0 1 1 9 5 A5 5 0 0 0 17 14 Z M14 3 H19 L14 8 H19"/>',
  watch:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6 L10 2 H14 L15 6 M9 18 L10 22 H14 L15 18 M12 9 V12 L14 13"/>'
 };
+/* check-in pictures: faces for how you feel, a small body with the sore joint marked, bars for how sore */
+const FACE={good:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 14 Q12 18 16 14"/>',tired:'<path d="M7.5 10 Q9 11.5 10.5 10 M13.5 10 Q15 11.5 16.5 10 M9.5 15.5 H14.5"/>',unwell:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 16.5 Q12 13 16 16.5"/>'};
+const face=k=>`<svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/>${FACE[k]}</svg>`;
+const JPT={neck:[15,11],shoulder:[22,13],elbow:[24,21],wrist:[25,28],back:[15,23],hip:[19,27],knee:[20,37],ankle:[20,45]};
+const bodyJ=k=>{const p=JPT[k]||[15,24];return`<svg width="38" height="56" viewBox="2 0 26 48" aria-hidden="true" fill="none" stroke="#B9B6B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="6" r="4"/><path d="M15 10 V27 M8 13 H22 M8 13 L6 21 L5 28 M22 13 L24 21 L25 28 M11 27 H19 M11 27 L10 37 L10 45 M19 27 L20 37 L20 45"/><circle cx="${p[0]}" cy="${p[1]}" r="3.8" fill="var(--th)" stroke="#0B0B0C" stroke-width="1.2"/></svg>`};
+const bars=n=>`<svg width="44" height="40" viewBox="0 0 22 20" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${2+i*7}" y="${14-i*6}" width="5" height="${6+i*6}" rx="1.5" fill="${i<n?'var(--th)':'#3A3D42'}"/>`).join('')}</svg>`;
 const pico=(k,z)=>`<svg width="${z||36}" height="${z||36}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${PICO[k]}</svg>`;
 const ptick='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 L10 17 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* a tap-to-tick step: [key, name, one line, icon, full name read aloud] */
@@ -1855,16 +1862,16 @@ function checkin(){const kind=V.kind||ciKind()||'s',lv=V.test&&TS?TS.lv:lvOf(kin
   <h1>Go gently today</h1><p class="mut">When you are unwell, do the daily airway and breathing routines and skip or shorten the main session. Missing one session costs nothing.</p>
   <div class="warn small">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</div>
   <button class="btn" data-act="tab" data-v="day">Skip the main session today</button><button class="btn2" data-act="cishort">Do a shorter session</button>`;
- return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Check-in · ${kind==='s'?'strength':'cardio'}</span><span style="width:44px"></span></div>
+ return`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Check-in · ${kind==='s'?'strength':'cardio'}</span><span style="width:44px"></span></div>
  <h1>Before you start</h1>
- <div class="card"><div class="lab">How do you feel today?</div><div class="grid3">${FEELS.map(f=>`<button class="chip" style="padding:0 6px;height:auto;min-height:52px" data-act="cifeel" data-v="${f[0]}" aria-pressed="${D.feel===f[0]}">${f[1]}</button>`).join('')}</div></div>
- <div class="card"><div class="lab">Is a joint sore?</div><p class="tiny mut" style="margin:0 0 8px">Joints only, not muscle ache from training.</p>
-  <div class="grid2">${AREAS.map(a=>`<button class="chip" style="padding:0 6px" data-act="ciarea" data-v="${a[0]}" aria-pressed="${!!D.sore[a[0]]}">${a[1]}</button>`).join('')}</div>
-  ${Object.keys(D.sore).map(a=>`<div style="margin-top:12px"><div class="small t1">${AREAN[a]}: how sore?</div>${SEVS.map(s=>`<button class="item" style="background:var(--deep);${D.sore[a]===s[0]?'box-shadow:inset 0 0 0 2px var(--air)':''}" data-act="cisev" data-v="${a}:${s[0]}" aria-pressed="${D.sore[a]===s[0]}"><span class="grow"><span class="t1">${s[1]}${D.sore[a]===s[0]?' ✓':''}</span><span class="t2">${s[2]}</span></span></button>`).join('')}</div>`).join('')}</div>
+ <div class="lab" style="margin:4px 2px 8px">How do you feel today?</div><div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px">${FEELS.map(f=>`<button class="pfc" data-act="cifeel" data-v="${f[0]}" aria-pressed="${D.feel===f[0]}" aria-label="${f[1]}"><span class="pim">${face(f[0])}</span>${f[0]==='tired'?'Tired':f[1]}</button>`).join('')}</div>
+ <div class="lab" style="margin:16px 2px 2px">Is a joint sore?</div><p class="tiny mut" style="margin:0 2px 8px">Joints only, not muscle ache.</p>
+  <div class="ptg">${AREAS.map(a=>`<button class="ptl" data-act="ciarea" data-v="${a[0]}" aria-pressed="${!!D.sore[a[0]]}"><span class="pim">${bodyJ(a[0])}</span>${a[1]}</button>`).join('')}</div>
+  ${Object.keys(D.sore).map(a=>{const cur=SEVS.find(s=>s[0]===D.sore[a]);return`<div class="card" style="margin-top:4px"><div class="t1" style="margin-bottom:10px">${AREAN[a]}: how sore?</div><div class="grid3" style="grid-template-columns:repeat(3,1fr);gap:8px">${SEVS.map(s=>`<button class="pfc" style="background:var(--deep)${D.sore[a]===s[0]?';background:var(--th)':''}" data-act="cisev" data-v="${a}:${s[0]}" aria-pressed="${D.sore[a]===s[0]}" aria-label="${s[1]}: ${s[2]}"><span class="pim" style="width:60px;height:52px">${bars(s[0])}</span>${s[1]}</button>`).join('')}</div>${cur?`<p class="small mut" style="margin:10px 0 0">${cur[2]}</p>`:''}</div>`}).join('')}
  <div class="card small"><b>What happens:</b> a niggle goes lighter, sore swaps the exercise, painful leaves it out. Tired drops a set. Your plan and log are not changed.</div>
  <button class="btn" data-act="cigo">Start session</button>
  ${lv==='F'?'':`<button class="btn2" data-act="ciskip">Skip the check-in</button>`}
- <p class="tiny mut" style="text-align:center">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</p>`}
+ <p class="tiny mut" style="text-align:center">Chest pain, faintness or unusual breathlessness: stop and get medical advice.</p></div>`}
 function ciProceed(){if(V.test&&TSON()){W=null;go('workout',{x:TS.x,test:1});return}const d=dayPlan(TODAY());V.ci=null;if(d.m.k==='w'){W=null;go('workout',{x:d.m.x})}else{N=null;keepAwake();go('cardio')}}
 
 /* ---------- tester mode: try any workout type, saved apart from your own training ----------
