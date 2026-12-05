@@ -901,13 +901,15 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
 
 const TRC=()=>{const ph=trPh('c');return ph&&dayPlan(TODAY()).m.k!=='rest'?`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Stepping up to ${LV[lvOf('c')].n} cardio: step ${ph} of 2.</b> ${ph===1?'Your minutes sit halfway between the two levels, with no new intervals yet.':'You are on the new minutes, with fewer interval rounds for now.'} Keep it at a pace you can talk at. Chest symptoms, dizziness or unusual breathlessness mean stop and see your GP before the next session.</div>`:''};
 function cardio(){const t=TODAY(),d=dayPlan(t),i=info(d.m,d.p,d.row);
- if(d.m.k!=='int')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div>
+ if(d.m.k!=='int'){const cm=Y52?cardioMode():'walk',cic={walk:'walk',bike:'bike',pool:'wave',machine:'bike',seated:'chair'}[cm]||'walk',hero=d.m.k==='rest'?pico('moon',110):cm==='walk'&&TRIMG.cardio?`<img src="${TRIMG.cardio}" alt="" style="height:200px;width:200px">`:pico(cic,110);
+ return`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div>
+  ${i.held?'':`<div class="art" style="height:200px;display:flex;align-items:center;justify-content:center;color:var(--th);margin-bottom:12px">${hero}</div>`}
   <h1>${esc(i.t)}</h1><p class="mut">${esc(i.s)}. Aim for ${i.rng||i.min} minutes.</p>${TRC()}${ciCardioCard(i,false)}
   <div class="card"><div class="lab">Timer</div><div class="huge" data-tmr>${T?mmss(T.left):mmss(i.min*60)}</div></div>
   <button class="btn2" data-act="ctimer" data-v="${i.min*60}">${T?'Restart timer':'Start timer'}</button>
-  ${d.m.k==='rest'?`<div class="card small">Foam roller thoracic extension × 10, wall angels 2 × 10, then your daily routine and IMT.</div>`:`<div class="card small"><b>Zone 2</b> is an easy pace: you can chat and breathe through your nose. Mouth-breathing? Slow down. On a watch: about 60–70% of your maximum heart rate.</div>
-  ${Y52?`<div class="card small"><b>Your choice: ${CARDIO[cardioMode()][0]}.</b> ${CARDIO[cardioMode()][1]}${cardioMode()==='walk'&&d.m.k==='z2long'?' New to the pack? Start without it.':''}<br>Can’t do it in one go? Split it, for example 3 × 10 min. It counts the same.</div>`:`<div class="card small"><b>${d.m.k==='z2long'?'Pick one today':'Ways to do it'}:</b><br>• <b>Plain walk:</b> brisk walk, bike or rower at Zone 2 pace.<br>• <b>Loaded walk:</b> the same walk wearing a backpack with 5–10 kg (a few water bottles or books). Stand tall, chin tucked. It adds strength to the cardio.${d.m.k==='z2long'?'<br>New to it? Start without the pack and add weight from week 3.':''}</div>`}`}
-  <button class="btn" data-act="cdone">Mark done</button>`;
+  ${d.m.k==='rest'?`<div class="card small">Foam roller thoracic extension × 10, wall angels 2 × 10, then your daily routine and IMT.</div>`:`<div class="card" style="padding:8px 16px"><div class="lab" style="margin-top:8px">Zone 2: an easy pace</div>${irow('chat','You can still chat')}${irow('snout','Breathe through your nose. Mouth-breathing? Slow down.')}${irow('watch','On a watch: about 60–70% of your maximum heart rate')}</div>
+  ${Y52?`<div class="card" style="padding:8px 16px">${irow(cic,`<b>Your choice: ${CARDIO[cardioMode()][0]}.</b> ${CARDIO[cardioMode()][1]}${cardioMode()==='walk'&&d.m.k==='z2long'?' New to the pack? Start without it.':''}`)}${irow('clock','Can’t do it in one go? Split it, for example 3 × 10 min. It counts the same.')}</div>`:`<div class="card small"><b>${d.m.k==='z2long'?'Pick one today':'Ways to do it'}:</b><br>• <b>Plain walk:</b> brisk walk, bike or rower at Zone 2 pace.<br>• <b>Loaded walk:</b> the same walk wearing a backpack with 5–10 kg (a few water bottles or books). Stand tall, chin tucked. It adds strength to the cardio.${d.m.k==='z2long'?'<br>New to it? Start without the pack and add weight from week 3.':''}</div>`}`}
+  <button class="btn" data-act="cdone">Mark done</button></div>`}
  const ix=intRx(d.row.wk);if(!N)N={r:1,ph:'ready',R:ix.R,H:ix.H,E:ix.E,steps:[]};
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Intervals</span><span style="width:44px"></span></div>${TRC()}${ciCardioCard(i,true)}
  ${(N.ph==='holds'||N.ph==='done')&&!N.H?`<h1>Intervals done</h1><p class="mut small">Keep moving gently for a few minutes while your breathing settles.</p><button class="btn" data-act="idone">Save session</button>`:N.ph==='holds'||N.ph==='done'?`<h1>Breath-hold walk</h1>
@@ -1094,6 +1096,12 @@ const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 
  chair:'<path d="M7 4 V20 M7 13 H17 V20"/>',
  zz:'<path d="M17 14 A7 7 0 1 1 9 5 A5 5 0 0 0 17 14 Z M14 3 H19 L14 8 H19"/>',
  watch:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6 L10 2 H14 L15 6 M9 18 L10 22 H14 L15 18 M12 9 V12 L14 13"/>'
+,
+ chat:'<path d="M4 5 H20 V15 H10 L6 19 V15 H4 Z"/>',
+ snout:'<path d="M11 3 C11 8 8 11 7 14.5 C6.5 17.5 9.5 18.5 11 16.8 M13 3 C13 8 16 11 17 14.5 C17.5 17.5 14.5 18.5 13 16.8 M11 16.8 Q12 17.6 13 16.8"/>',
+ bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16 L10 8 H15 L18 16 M10 8 L13 16 H6 M13 5 H16"/>',
+ wave:'<path d="M2 13 Q5 10 8 13 T14 13 T20 13 M2 18 Q5 15 8 18 T14 18 T20 18"/><circle cx="15" cy="6" r="2"/>',
+ note:'<path d="M9 18 V5 L19 3 V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
 };
 /* check-in pictures: faces for how you feel, a small body with the sore joint marked, bars for how sore */
 const FACE={good:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 14 Q12 18 16 14"/>',tired:'<path d="M7.5 10 Q9 11.5 10.5 10 M13.5 10 Q15 11.5 16.5 10 M9.5 15.5 H14.5"/>',unwell:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 16.5 Q12 13 16 16.5"/>'};
@@ -1101,6 +1109,8 @@ const face=k=>`<svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true
 const JPT={neck:[15,11],shoulder:[22,13],elbow:[24,21],wrist:[25,28],back:[15,23],hip:[19,27],knee:[20,37],ankle:[20,45]};
 const bodyJ=k=>{const p=JPT[k]||[15,24];return`<svg width="38" height="56" viewBox="2 0 26 48" aria-hidden="true" fill="none" stroke="#B9B6B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="6" r="4"/><path d="M15 10 V27 M8 13 H22 M8 13 L6 21 L5 28 M22 13 L24 21 L25 28 M11 27 H19 M11 27 L10 37 L10 45 M19 27 L20 37 L20 45"/><circle cx="${p[0]}" cy="${p[1]}" r="3.8" fill="var(--th)" stroke="#0B0B0C" stroke-width="1.2"/></svg>`};
 const bars=n=>`<svg width="44" height="40" viewBox="0 0 22 20" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${2+i*7}" y="${14-i*6}" width="5" height="${6+i*6}" rx="1.5" fill="${i<n?'var(--th)':'#3A3D42'}"/>`).join('')}</svg>`;
+/* a picture row of advice: icon in a near-black box, then the words */
+const irow=(ic,html)=>`<div class="row" style="gap:14px;align-items:center;padding:8px 0"><span style="width:52px;height:52px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th);flex:none">${pico(ic,32)}</span><span class="small">${html}</span></div>`;
 const pico=(k,z)=>`<svg width="${z||36}" height="${z||36}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${PICO[k]}</svg>`;
 const ptick='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 L10 17 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /* a tap-to-tick step: [key, name, one line, icon, full name read aloud] */
@@ -1137,11 +1147,12 @@ let G=null;
 function sing(){if(!G)G={i:0,ph:'ready'};const st=SING[G.i];
  if(G.ph==='done')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div><h1>Singing done</h1><p class="mut">That counts as today’s airway routine. Back to the tongue moves tomorrow.</p><button class="btn" data-act="sdone">Save and close</button>`;
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Singing · ${G.i+1} of ${SING.length}</span><span style="width:44px"></span></div>
- <div style="display:grid;grid-template-columns:repeat(${SING.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${SING.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<G.i?'var(--air)':k===G.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
- ${G.i===0&&G.ph==='ready'?'<p class="small mut">Singing works the soft palate and throat. In a 3-month trial, daily singing exercises reduced how loud and how often people snored. The tongue moves reach the tongue base better, so keep singing to 2 days a week.</p>':''}
+ <div style="--th:${HCOL.train}"><div style="display:grid;grid-template-columns:repeat(${SING.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${SING.map((_,k)=>`<div style="height:6px;border-radius:3px;background:${k<=G.i?'var(--th)':'var(--card)'};opacity:${k<G.i?.45:1}"></div>`).join('')}</div>
+ <div class="art" style="height:160px;display:flex;align-items:center;justify-content:center;color:var(--th);margin-bottom:12px">${pico('note',96)}</div>
+ ${G.i===0&&G.ph==='ready'?'<details class="card lfold"><summary><span class="t1">Why singing?</span></summary><p class="small mut" style="margin:0">Singing works the soft palate and throat. In a 3-month trial, daily singing exercises reduced how loud and how often people snored. The tongue moves reach the tongue base better, so keep singing to 2 days a week.</p></details>':''}
  <h1>${st[0]}</h1><p class="mut" style="margin-top:0">${st[1]}</p>
  <div class="card" style="text-align:center"><div class="huge" data-tmr style="color:var(--acct)">${T?mmss(T.left):mmss(st[2])}</div></div>
- <div class="grid2">${G.ph==='ready'?`<button class="btn" data-act="sgo">Start</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="snext">${G.i===SING.length-1?'Finish':'Next'}</button></div>`}
+ <div class="grid2">${G.ph==='ready'?`<button class="btn" data-act="sgo">Start</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="snext">${G.i===SING.length-1?'Finish':'Next'}</button></div></div>`}
 function sNext(){T=null;if(G.i>=SING.length-1){G.ph='done';beep(990,.4);render();return}G.i++;G.ph='ready';beep(990,.3);render()}
 function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
  return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from&&V.from!=='buy'?V.from:'plan'}" aria-label="Back">${back}</button><span class="small mut">Breathing trainers</span><span style="width:44px"></span></div>
@@ -1836,7 +1847,7 @@ function ciApply(ck,eq){W.out=[];if(!ck)return;const keep=[],slots=[];
  if(ck.feel==='tired'||ck.feel==='unwell'){W.ex.forEach(e=>{if(e.log&&e.sets.length>1)e.sets.pop()});W.easy=true}}
 function ciLine(c){const s=Object.keys(c.sore||{}).map(a=>AREAN[a].toLowerCase()+' '+SEVS[c.sore[a]-1][1].toLowerCase());return'Feeling '+FEELS.find(f=>f[0]===c.feel)[1].toLowerCase()+(s.length?' · '+s.join(', '):' · nothing sore')}
 function ciRepeatCard(){const r=ciRepeat();return r.length?`<div class="warn small"><b>Third check-in running with a sore ${r.map(a=>AREAN[a].toLowerCase()).join(' and ')}.</b> Working around it is the right call, but it is time to have it looked at by a physio or your GP. Redo the health check so the plan reflects it.<button class="btn2" data-act="ck" data-v="screen">Health check</button></div>`:''}
-function ciPrompt(kind){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Tired or sore?</b> Check in to adjust today’s session.<button class="btn2" data-act="ciopen" data-v="${kind}">Check in</button></div>`}
+function ciPrompt(kind){return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--th,var(--air))"><b>Tired or sore?</b> Check in to adjust today’s session.<button class="btn2" data-act="ciopen" data-v="${kind}">Check in</button></div>`}
 function ciWorkoutCard(){if(!ciOn())return'';const c=ciToday('s');if(!c)return ciPrompt('s')+(W.out&&W.out.length?`<p class="tiny mut">Left out today: ${W.out.map(o=>esc(o.n)).join(', ')}.</p>`:'');
  const sw=W.ex.filter(e=>e.why),ea=W.ex.filter(e=>e.ease);
  return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.
