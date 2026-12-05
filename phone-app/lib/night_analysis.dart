@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_report.dart';
 import 'analysis/sound_labels.dart';
+import 'audio_route.dart';
 import 'bs_theme.dart';
 import 'main.dart';
 import 'night_calendar.dart';
@@ -37,18 +38,6 @@ class NightScreen extends StatefulWidget {
   @override
   State<NightScreen> createState() => _NightScreenState();
 }
-
-/// Recording leaves the iPhone in record mode, where sound comes quietly out
-/// of the earpiece at the top, or not at all until the recorder lets go.
-/// Each clip first puts the phone back into ordinary playback: through the
-/// loudspeaker at media volume, and it plays with the silent switch on.
-final _playback = AudioContext(
-  iOS: AudioContextIOS(
-    category: AVAudioSessionCategory.playback,
-    options: const {},
-  ),
-  android: const AudioContextAndroid(),
-);
 
 class _NightScreenState extends State<NightScreen> {
   final AudioPlayer _player = AudioPlayer();
@@ -148,15 +137,9 @@ class _NightScreenState extends State<NightScreen> {
       }
       await _player.stop();
       if (!File(clip.path).existsSync()) throw 'The clip file is missing';
-      // Not while a night is being recorded: playback mode would turn the
-      // microphone off.
-      try {
-        if (!recorder.isRunning) {
-          await AudioPlayer.global.setAudioContext(_playback);
-        }
-      } catch (_) {
-        // No audio plugin (tests) or the phone refused: play anyway.
-      }
+      // Loudspeaker, not the earpiece (not while a night is being recorded:
+      // playback mode would turn the microphone off).
+      if (!recorder.isRunning) await AudioRoute.speaker();
       await _player.play(DeviceFileSource(clip.path));
       if (mounted) {
         setState(() {

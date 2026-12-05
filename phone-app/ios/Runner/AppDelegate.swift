@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import SoundAnalysis
 import UIKit
@@ -16,6 +17,44 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSAudioRoute") {
+      AudioRoute.register(messenger: registrar.messenger())
+    }
+  }
+}
+
+/// After a night the recorder leaves the iPhone in record mode, where sound
+/// comes quietly out of the earpiece at the top. Before a clip plays, this
+/// puts the phone back to ordinary playback through the loudspeaker. If the
+/// phone won't leave record mode, it keeps it and sends the sound to the
+/// loudspeaker instead. Answers with where the sound will go.
+enum AudioRoute {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/audio_route", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "speaker" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result(AudioRoute.speaker())
+    }
+  }
+
+  static func speaker() -> String {
+    let session = AVAudioSession.sharedInstance()
+    // Let go first, so the new mode starts on a fresh route.
+    try? session.setActive(false, options: .notifyOthersOnDeactivation)
+    do {
+      try session.setCategory(.playback, mode: .default, options: [])
+    } catch {
+      try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+    }
+    try? session.setActive(true)
+    let earpiece = session.currentRoute.outputs.contains { $0.portType == .builtInReceiver }
+    if earpiece || session.category == .playAndRecord {
+      try? session.overrideOutputAudioPort(.speaker)
+    }
+    return session.currentRoute.outputs.map { $0.portType.rawValue }.joined(separator: ",")
   }
 }
 
