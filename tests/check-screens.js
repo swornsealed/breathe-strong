@@ -34,11 +34,16 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   await shot(app, 'plan-week30'); ok('Today and Plan show the stage, week of 52 and the four-stage bar');
 
   await app.page.click('[data-act=stage][data-v=reclaim]'); await app.page.waitForTimeout(120); t = await text(app);
-  has(t, 'Stage 3 of 4'); for (let w = 27; w <= 39; w++) has(t, 'Week ' + w); hasnt(t, 'Week 26'); hasnt(t, 'Week 40');
+  has(t, 'Stage 3 of 4'); hasnt(t, 'Week 26'); hasnt(t, 'Week 40');
+  // identical weeks share a row; the rows still cover weeks 27 to 39 with no gaps
+  const runs = await app.page.evaluate(() => [...document.querySelectorAll('[data-act=week]')].map(b => [+b.dataset.v, +b.dataset.to]));
+  assert.strictEqual(runs[0][0], 27); assert.strictEqual(runs[runs.length - 1][1], 39); runs.forEach((r, i) => i && assert.strictEqual(r[0], runs[i - 1][1] + 1));
+  assert.ok(runs.length < 13, 'some weeks are grouped');
   has(t, 'Week 30 · now'); has(t, 'Week 39 ★ review'); has(t, '3 sets, lighter week'); has(t, 'Saturday 60 min'); await shot(app, 'stage-reclaim');
-  await app.page.click('[data-act=week][data-v="35"]'); await app.page.waitForTimeout(120);
-  assert.strictEqual(await app.ev('V.s+"|"+V.cd'), 'plan|2026-08-31'); t = await text(app); has(t, 'August 2026');
-  ok('stage screen lists its 13 weeks and a week opens on the calendar');
+  const r35 = runs.find(r => r[0] <= 35 && r[1] >= 35)[0];
+  await app.page.click(`[data-act=week][data-v="${r35}"]`); await app.page.waitForTimeout(120);
+  assert.strictEqual(await app.ev('V.s+"|"+V.cd'), 'plan|' + await app.ev(`addD(S.profile.start,${(r35 - 1) * 7})`));
+  ok('stage screen covers its 13 weeks, grouping identical ones, and a row opens on the calendar');
 
   // calendar and milestones cover the year
   assert.strictEqual(await app.ev("msOn(addD(S.profile.start,182)).map(m=>m.t).join()"), 'Reclaim stage starts');
