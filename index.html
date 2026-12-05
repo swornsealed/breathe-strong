@@ -35,6 +35,8 @@ h2{font:700 20px/1.3 Barlow,system-ui,sans-serif;letter-spacing:.8px;text-transf
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:var(--acc);color:#17181B;border:0;font:800 24px 'Barlow Condensed',sans-serif;text-transform:uppercase;width:100%;margin:10px 0;padding:0 18px}
+.btnapple{background:#fff;color:#000;font:600 20px -apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;text-transform:none;letter-spacing:0}
+.aplogo{font:500 22px -apple-system,'Helvetica Neue',sans-serif;margin:-2px 7px 0 0}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:28px;background:transparent;color:var(--ink);border:1px solid var(--edge);font-weight:600;width:100%;margin:8px 0;padding:0 16px}
 .chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:20px}
 .chip[aria-pressed=true]{border-color:var(--air);background:#24332F}
@@ -394,7 +396,8 @@ function login(){return`<div style="min-height:70vh;display:flex;flex-direction:
  <h1>Lift heavy. Breathe strong. Sleep quiet.</h1>
  <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring. Choose where your logs are kept.</p>
  ${FBERR?`<div class="warn">${esc(FBERR)}</div>`:''}
- <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my Google account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
+ <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my ${NATIVEAPPLE()?'Apple or Google':'Google'} account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
+ ${NATIVEAPPLE()&&FB?`<button class="btn btnapple" data-act="alogin"><span class="aplogo" aria-hidden="true">\uF8FF</span>Continue with Apple</button>`:''}
  <button class="btn" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
  <p class="tiny mut" style="margin:2px 0 0">Syncs across your devices and survives a lost phone.</p>
  <button class="btn2" data-act="localonly" style="margin-top:14px">Keep it on this phone only</button>
@@ -486,6 +489,8 @@ const NOWATCH='Before getting up: count your pulse for 30 s and double it. Then 
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
 /* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */
 const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
+/* the iPhone app also offers Sign in with Apple (App Store rule: an app with Google sign-in must offer it too). It signs in natively and calls bsAuth.apple. A separate channel, so an older app build without it never shows the button */
+const NATIVEAPPLE=()=>!!(window.BSNativeAuthApple&&window.BSNativeAuthApple.postMessage);
 /* the installed app also gives BSNativeHealth when it can read Apple Health (iPhone) or Health Connect (Android) */
 const INHEALTH=()=>!!(window.BSNativeHealth&&window.BSNativeHealth.postMessage);
 const HSTORE=()=>(S.profile&&S.profile.hsrc)||(/iPhone|iPad|iPod/.test(navigator.userAgent)?'Apple Health':'Health Connect');
@@ -2233,10 +2238,13 @@ function gpHealth(t){const W=S.wear||{},A=S.act||{},nk=Object.keys(W).filter(k=>
  const kg=Object.keys(A).filter(k=>A[k].kg!=null).sort().pop();if(kg)L.push('Weight: '+A[kg].kg+' kg ('+kg+')');
  return'\nFROM '+HSTORE().toUpperCase()+' (watch, ring or phone)\n'+L.join('\n')+'\nWatch and ring readings are estimates, not a diagnostic test.'}
 
-/* ---------- installed app: Google sign-in done by the phone app ----------
-   The app passes the Google ID token; this signs in to the same Firebase account the website uses. */
-window.bsAuth={v:1,google(idToken){if(!FB||typeof idToken!=='string'||!idToken)return'no';
+/* ---------- installed app: Google and Apple sign-in done by the phone app ----------
+   The app passes the ID token; this signs in to the same Firebase account system the website uses. */
+window.bsAuth={v:2,google(idToken){if(!FB||typeof idToken!=='string'||!idToken)return'no';
  FB.Au.signInWithCredential(FB.auth,FB.Au.GoogleAuthProvider.credential(idToken)).catch(err=>toast('Sign-in didn’t finish'+(err&&err.code?' ('+err.code+')':'')+'. Try again.'));return'ok'},
+ /* Apple: the app passes Apple's ID token and the unhashed nonce it was made with; Firebase checks one against the other */
+ apple(idToken,rawNonce){if(!FB||typeof idToken!=='string'||!idToken||typeof rawNonce!=='string'||!rawNonce)return'no';
+ FB.Au.signInWithCredential(FB.auth,new FB.Au.OAuthProvider('apple.com').credential({idToken,rawNonce})).catch(err=>toast('Sign-in didn’t finish'+(err&&err.code?' ('+err.code+')':'')+'. Try again.'));return'ok'},
  fail(msg){toast(typeof msg==='string'&&msg?msg.slice(0,120):'Sign-in didn’t finish. Try again.')}};
 
 /* ---------- events ---------- */
@@ -2262,6 +2270,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='qadd'){const q=$('#qnew').value.trim();if(q){HL().qs.push(q);save();render()}return}
  if(a==='hdel'){const[k,i]=v.split(':');HL()[k].splice(+i,1);save();render();return}
  if(a==='reload'){location.reload();return}
+ if(a==='alogin'){if(!FB||!NATIVEAPPLE())return;if(!$('#consent').checked){toast('Please tick the box first');return}window.BSNativeAuthApple.postMessage('apple');return}
  if(a==='glogin'){if(!FB)return;if(!$('#consent').checked){toast('Please tick the box first');return}if(NATIVEAUTH()){window.BSNativeAuth.postMessage('google');return}const p=new FB.Au.GoogleAuthProvider();FB.Au.signInWithPopup(FB.auth,p).catch(err=>{if(err&&/popup/.test(err.code||''))FB.Au.signInWithRedirect(FB.auth,p);else toast('Sign-in didn’t finish. Try again.')});return}
  if(a==='localonly'){LOCAL=true;try{localStorage.setItem('bs-local','1')}catch(e){}LKEY='bs-state';S=blank();loadLocal();V={s:'today'};render();return}
  if(a==='tocloud'){PEND=S;LOCAL=false;try{localStorage.removeItem('bs-local')}catch(e){}USER=null;V={s:'today'};render();toast('Sign in to move your logs to the cloud');return}

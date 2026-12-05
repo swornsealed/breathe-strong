@@ -9,6 +9,16 @@ void main() {
     expect(nightDateOf(DateTime(2026, 1, 1, 1, 5)), '2025-12-31');
   });
 
+  test('the Apple sign-in nonce is random and hashed with SHA-256', () {
+    final a = newAppleNonce(), b = newAppleNonce();
+    expect(a.length, 32);
+    expect(a, isNot(b));
+    expect(RegExp(r'^[0-9A-Za-z._-]+$').hasMatch(a), isTrue);
+    // SHA-256 of "abc", the standard test value.
+    expect(appleNonceHash('abc'),
+        'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  });
+
   test('with no program page loaded the score is not sent', () async {
     expect(await ProgramBridge().sendScore(DateTime(2026, 3, 14, 22), 12),
         'none');

@@ -92,8 +92,8 @@ jobs:
             CODE_SIGN_IDENTITY=""
 
       # An unsigned archive carries no entitlements, and the upload step re-signs with the entitlements it finds
-      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit), so the distribution signature keeps them.
-      # Fails here, before anything is uploaded, if HealthKit is missing.
+      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit, Sign in with Apple), so the distribution
+      # signature keeps them. Fails here, before anything is uploaded, if either is missing.
       - name: Embed entitlements
         if: env.HAS_SIGNING == 'true'
         run: |
@@ -105,6 +105,9 @@ jobs:
           grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/entitlements.plist" \
             || { echo "HealthKit entitlement missing from the archive"; exit 1; }
           echo "HealthKit entitlement embedded"
+          grep -q 'com.apple.developer.applesignin' "$RUNNER_TEMP/entitlements.plist" \
+            || { echo "Sign in with Apple entitlement missing from the archive"; exit 1; }
+          echo "Sign in with Apple entitlement embedded"
 
       - name: Sign and upload to TestFlight
         if: env.HAS_SIGNING == 'true'

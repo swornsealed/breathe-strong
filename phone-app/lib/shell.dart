@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -19,6 +22,20 @@ const programUrl = 'https://swornsealed.github.io/breathe-strong/';
 
 /// Hosts the program may move between inside the app (its own pages and the
 /// sign-in pages it uses). Anything else opens in the phone's browser.
+/// A one-time random string for Sign in with Apple. Apple is sent its
+/// SHA-256 ([appleNonceHash]) and puts that in the ID token; the program is
+/// given the string itself, so the account system can check the token was
+/// made for this sign-in and is not a replayed one.
+String newAppleNonce([Random? random]) {
+  const chars =
+      '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-._';
+  final r = random ?? Random.secure();
+  return List.generate(32, (_) => chars[r.nextInt(chars.length)]).join();
+}
+
+String appleNonceHash(String rawNonce) =>
+    sha256.convert(utf8.encode(rawNonce)).toString();
+
 const _insideHosts = [
   'swornsealed.github.io',
   'firebaseapp.com',
@@ -160,6 +177,15 @@ class _ProgramShellState extends State<ProgramShell>
           if (message.message == 'google') _googleSignIn();
         },
       );
+      // Sign in with Apple, which the App Store requires beside Google
+      // sign-in. Its own channel, so the program only shows the button in
+      // builds that have it.
+      _web.addJavaScriptChannel(
+        'BSNativeAuthApple',
+        onMessageReceived: (message) {
+          if (message.message == 'apple') _appleSignIn();
+        },
+      );
     }
     bridge.controller = _web;
     _load();
@@ -202,6 +228,35 @@ class _ProgramShellState extends State<ProgramShell>
       await _authFailed('Google sign-in didn’t finish. Try again.');
     } finally {
       _googleBusy = false;
+    }
+  }
+
+  bool _appleBusy = false;
+
+  Future<void> _appleSignIn() async {
+    if (_appleBusy) return;
+    _appleBusy = true;
+    try {
+      final rawNonce = newAppleNonce();
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: const [AppleIDAuthorizationScopes.email],
+        nonce: appleNonceHash(rawNonce),
+      );
+      final token = credential.identityToken;
+      if (token == null) throw 'Apple returned no sign-in token';
+      await _web.runJavaScript(
+        'window.bsAuth&&window.bsAuth.apple'
+        '&&window.bsAuth.apple(${jsonEncode(token)},${jsonEncode(rawNonce)})',
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      // Closing the sheet is not an error worth a message.
+      if (e.code != AuthorizationErrorCode.canceled) {
+        await _authFailed('Apple sign-in didn’t finish (${e.code.name}).');
+      }
+    } catch (e) {
+      await _authFailed('Apple sign-in didn’t finish. Try again.');
+    } finally {
+      _appleBusy = false;
     }
   }
 
