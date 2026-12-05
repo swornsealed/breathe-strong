@@ -54,7 +54,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;heigh
 .pst .pim{width:84px;height:84px;border-radius:16px;background:#0B0B0C;flex:none;display:flex;align-items:center;justify-content:center;color:var(--th);object-fit:cover}
 .pst .t1{display:block;font-weight:700;font-size:22px;line-height:1.15}.pst .t2{display:block;color:var(--mut);font-size:20px;line-height:1.2}
 .pst .pk{width:32px;height:32px;border-radius:16px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}
-.tst .pim{color:var(--pc,var(--th))}.tst.dn .pk{background:var(--th);border-color:var(--th);color:#17181B}.tst.dn .t1{color:var(--dim)}
+.tst .pim{color:var(--pc,var(--th))}
+.ptg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.ptl{display:flex;align-items:center;gap:12px;background:var(--card);border:0;border-radius:18px;padding:10px;min-height:76px;color:var(--ink);font-size:20px;font-weight:600;line-height:1.15;text-align:left}.ptl .pim{width:56px;height:56px;border-radius:12px;background:#0B0B0C;flex:none;display:flex;align-items:center;justify-content:center;color:var(--th)}.ptl[aria-pressed=true]{background:var(--th);color:#17181B}
+.lfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:48px}.lfold>summary::-webkit-details-marker{display:none}.lfold[open]>summary{margin-bottom:10px}.tst.dn .pk{background:var(--th);border-color:var(--th);color:#17181B}.tst.dn .t1{color:var(--dim)}
 .pst.on{background:var(--th);color:#17181B}.pst.on .t2{color:#17181B;opacity:.78}.pst.on .pk{background:#17181B;border-color:#17181B;color:var(--th)}
 .prow{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:22px;padding:14px 16px;margin:10px 0;color:var(--ink)}
 .check{display:flex;gap:12px;align-items:center;min-height:54px;border-bottom:1px solid var(--line)}
@@ -1082,6 +1084,15 @@ const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 
  air:'<path d="M3 8 H13 A3 3 0 1 0 10 5 M3 12 H17 A3 3 0 1 1 14 15 M3 16 H9"/>',
  mouth:'<path d="M3 12 Q8 6 12 9 Q16 6 21 12 Q12 20 3 12 Z M3 12 H21"/>',
  moon:'<path d="M20 14 A8 8 0 1 1 10 4 A6 6 0 0 0 20 14 Z"/>'
+,
+ dumbbell:'<path d="M2 12 H22 M5 8 V16 M8 6 V18 M16 6 V18 M19 8 V16"/>',
+ wine:'<path d="M7 3 H17 L16 9 A4 4 0 0 1 8 9 Z M12 13 V20 M8 20 H16"/>',
+ fork:'<path d="M6 3 V9 A2 2 0 0 0 10 9 V3 M8 9 V21 M17 3 C14 5 14 11 17 12 V21"/>',
+ nose:'<path d="M12 4 C12 9 8 12 8 15.5 A2.5 2.5 0 0 0 11 18 H13 A2.5 2.5 0 0 0 16 15.5 C16 12 12 9 12 4 M4 4 L20 20"/>',
+ back:'<circle cx="5" cy="10" r="2"/><path d="M8 11 H20 M2 14 H22 M2 14 V19 M22 14 V19"/>',
+ chair:'<path d="M7 4 V20 M7 13 H17 V20"/>',
+ zz:'<path d="M17 14 A7 7 0 1 1 9 5 A5 5 0 0 0 17 14 Z M14 3 H19 L14 8 H19"/>',
+ watch:'<rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6 L10 2 H14 L15 6 M9 18 L10 22 H14 L15 18 M12 9 V12 L14 13"/>'
 };
 const pico=(k,z)=>`<svg width="${z||36}" height="${z||36}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${PICO[k]}</svg>`;
 const ptick='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 L10 17 L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1139,16 +1150,17 @@ function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
 
 function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S.wear||{})[dsel]||{},w=Math.max(0,weekOf(t)),wk=S.weekly['w'+w]||{},rt=S.profile.path==='retest',tags=n.tags||[];
  const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:20px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
- const tagCard=`<div class="card"><div class="lab">That night</div><div class="row" style="flex-wrap:wrap;gap:8px">${TAGS.map(g=>`<button class="chip" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}">${g}</button>`).join('')}</div>
-</div>`;
+ const TAGI={'Training day':'dumbbell','Drinks':'wine','Late meal':'fork','Blocked nose':'nose','Slept on back':'back','Long day sitting':'chair','Poor sleep':'zz'};
+ const tagCard=`<div class="lab" style="margin:16px 2px 8px">That night</div><div class="ptg">${TAGS.map(g=>`<button class="ptl" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}"><span class="pim">${pico(TAGI[g]||'moon',34)}</span>${g}</button>`).join('')}</div>`;
  const aside=`<div class="card small" id="flagnote" style="border:1px solid #E8B04B;background:transparent;${tags.some(g=>FLAGS.includes(g))?'':'display:none'}"><b>Flagged.</b> <span class="mut">This can raise your snore score. The night still counts.</span></div>`;
- return`<h1>Log last night</h1>
+ return`<div style="--th:${HCOL.sleep};--acct:${HCOL.sleep}"><h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See the timeline and clips</button>`:''}
  <label for="snore" class="t1" style="font-size:20px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div>${recNight(n.src?n:{src:S.profile.scoreSrc})?`<p class="tiny mut" style="margin:8px 0 0">${n.snore!=null&&n.snore!==''&&num(n.snore)!=null?'<b>'+sband(num(n.snore))[1]+'.</b> ':''}${SKEY}.</p>`:''}</div>
- <div class="card">${sl('partner','Partner: how bad was it?',n.partner)}${sl('tired','Daytime tiredness',n.tired)}${Y52?sl('sleepq','Sleep quality (10 = slept well)',n.sleepQ):''}</div>
+ <div class="card">${sl('partner','Partner: how bad?',n.partner)}${sl('tired','Tiredness today',n.tired)}${Y52?sl('sleepq','Slept well? (10 = yes)',n.sleepQ):''}</div>
  ${wearCard(dsel)}
+ <details class="card lfold"${[n.hr,n.br,n.drinks,n.dgap,n.neckAM,n.ox,n.bd].some(v=>v!=null&&v!=='')?' open':''}><summary><span style="width:56px;height:56px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th);flex:none">${pico('watch',34)}</span><span class="grow"><span class="t1" style="display:block">Watch and body numbers</span><span class="small mut">Optional</span></span></summary>
  <div class="grid3">
   <label class="card" style="margin:0;padding:10px"><div class="lab">Resting HR</div><input id="hr" type="number" inputmode="numeric" value="${esc(n.hr??W.rhr??'')}"></label>
   <label class="card" style="margin:0;padding:10px"><div class="lab">Breaths/min</div><input id="br" type="number" inputmode="decimal" value="${esc(n.br??W.br??'')}"></label>
@@ -1161,16 +1173,17 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S
   if(S.profile.watch==='none')return`<div class="card tiny mut">${NOWATCH}</div>`;
   return`<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Where to find these on your ${esc(w.n)}</summary><p class="small"><b>Resting HR:</b> ${esc(w.hr)}</p><p class="small"><b>Breathing rate:</b> ${esc(w.br)}</p><p class="small"><b>Blood oxygen:</b> ${esc(w.ox)}</p>${w.bd?`<p class="small"><b>Breathing disturbances:</b> ${esc(w.bd)}</p>`:''}<p class="tiny mut">${INHEALTH()?(S.profile.health==='on'?'Filled in from '+esc(HSTORE())+' where it has the number.':'Connect '+esc(HSTORE())+' under Watch and data to fill these in by themselves.'):'Automatic sync through '+esc(w.sync)+' works in the Breathe Strong phone app.'}</p></details>`})()}
  ${(S.profile.watch&&S.profile.watch!=='none')||W.oxAvg!=null?`<div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Blood oxygen avg (%)</div><input id="ox" type="number" inputmode="decimal" value="${esc(n.ox??W.oxAvg??'')}"></label>${S.profile.watch==='apple'?`<label class="card" style="margin:0;padding:10px"><div class="lab">Breathing disturbances</div><select id="bd" style="font:inherit;font-size:20px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">Not shown</option><option value="no" ${n.bd==='no'?'selected':''}>Not elevated</option><option value="yes" ${n.bd==='yes'?'selected':''}>Elevated</option></select></label>`:''}</div>`:''}
+ </details>
  ${RWON()?'':tagCard}
  ${onCPAP()?`<label class="check card"><input type="checkbox" id="cpap" ${n.cpap?'checked':''}><span class="grow"><span>Used my treatment last night</span><span class="t2">Optional. For your doctor report</span></span></label>`:''}
- <button class="btn" data-act="savenight">Save night</button>
+ <button class="btn" data-act="savenight" style="background:var(--th)">Save night</button>
  <h2>Weekly check · week ${w||'0'}</h2>
  <div class="card">
   ${BH?`<p class="tiny mut" style="margin-top:0">BOLT: breathe out normally, pinch your nose, and count the seconds to the first urge to breathe.</p>`:''}
   <div class="grid2">${BH?`<label><div class="lab">BOLT (s)</div><input id="bolt" type="number" inputmode="numeric" value="${esc(wk.bolt??'')}"></label>`:''}<label><div class="lab">Neck (cm)</div><input id="neck" type="number" inputmode="decimal" value="${esc(wk.neck??'')}"></label><label><div class="lab">Waist (cm)</div><input id="waist" type="number" inputmode="decimal" value="${esc(wk.waist??'')}"></label></div>
   
   <button class="btn2" data-act="saveweek">Save weekly check</button>
- </div>`}
+ </div></div>`}
 
 function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.change:st.change,pts=weekly(),ks=scored(),wks=Object.keys(S.weekly).sort((a,b)=>+a.slice(1)-+b.slice(1));
  const avg=(f,from)=>{const v=Object.keys(S.nights).sort().filter(k=>from?k>=addD(TODAY(),-7):true).map(k=>num(S.nights[k][f])).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
