@@ -36,6 +36,7 @@ function hyp(seed) {
   await app.page.evaluate(p => window.bsHealth.put(p), { v: 1, src: 'Apple Health', nights, days });
   ok('a night\'s stage timeline is kept, and anything that isn\'t stage letters is dropped');
 
+  await app.page.addStyleTag({ content: '#view *{text-transform:none!important}' }); // section titles show in capitals; check the words as written
   const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
   await app.ev("V={s:'hsleep'};render()");
   assert.ok((await text()).includes('Your watch data'));

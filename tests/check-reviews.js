@@ -14,9 +14,9 @@ const hasnt = (t, s) => assert.ok(!t.toLowerCase().includes(s.toLowerCase()), 'u
 const ok = m => console.log('  ok  ' + m);
 const FORBIDDEN = /you (can|could|may|should) (now )?(stop|reduce|come off|cut)|no longer need|safe to stop|stop using your cpap|reduce your (cpap|treatment)/i;
 // 89 days of records: snore falls by 1 every 10 days from 40; sleep quality 6, tiredness 5;
-// CPAP 6.5 h (3 h every fifth night); all four sessions on even days, airway routine only on odd days.
+// treatment ticked on four nights in five; all four sessions on even days, airway routine only on odd days.
 const SEED = `(()=>{for(let i=0;i<=88;i++){const d=addD(S.profile.start,i);
- S.nights[d]={src:'snorelab',snore:40-Math.floor(i/10),tired:5,sleepQ:6,cpapH:i%5?6.5:3,ahi:3,tags:[]};
+ S.nights[d]={src:'snorelab',snore:40-Math.floor(i/10),tired:5,sleepQ:6,cpap:i%5!==0,tags:[]};
  S.done[d]=i%2?{routine:true}:{imt:true,routine:true,main:true,evening:true}}
  const lift=(date,kg,reps)=>({date,type:'WA',ex:[{n:'Trap-bar deadlift',sc:'4–5 × 4–6',log:true,sets:[{kg:String(kg),reps:String(reps)},{kg:String(kg),reps:String(reps)}]}]});
  S.sessions=[lift(addD(S.profile.start,8),70,6),lift(addD(S.profile.start,80),80,5)];save()})()`;
@@ -41,13 +41,13 @@ const SEED = `(()=>{for(let i=0;i<=88;i++){const d=addD(S.profile.start,i);
 
   // week-13 review: numbers match the seeded records
   await app.page.click('[data-act=review][data-v=w13]'); t = await text(app);
-  for (const s of ['Awaken review', 'Weeks 1–13', 'Keep using your CPAP', '36 · baseline 40 · 89 nights', 'Sleep quality 6 / 10', 'Daytime tiredness 5 / 10',
-    '71 of 89 nights 4 h+', 'average 5.8 h', '63%', 'airway 89, breathing 45, main 45, evening 45 of 89 days', 'Trap-bar deadlift 80 kg × 5',
-    'trends, not a diagnosis', 'do not show that sleep apnoea has improved or gone', 'never recommends changing your treatment', 'repeat sleep testing is appropriate']) has(t, s);
+  for (const s of ['Awaken review', 'Weeks 1–13', 'Keep using your treatment', '36 · baseline 40 · 89 nights', 'Sleep quality 6 / 10', 'Daytime tiredness 5 / 10',
+    '71 of 89 logged nights', '63%', 'airway 89, breathing 45, main 45, evening 45 of 89 days', 'Trap-bar deadlift 80 kg × 5',
+    'trends, not a diagnosis', 'do not show that sleep apnoea has improved or gone', 'never recommends changing your treatment', 'Any change to treatment or testing is their decision']) has(t, s);
   assert.ok(!FORBIDDEN.test(t), 'review must not suggest reducing or stopping treatment'); await shot(app, 'review-week13');
   await slide(app, 'rg0', 6); await slide(app, 'rqol', 7); await app.page.click('[data-act=reviewsave]'); await app.page.waitForTimeout(80);
   r = await app.ev('S.reviews.w13'); assert.strictEqual(r.qol, 7); assert.strictEqual(r.goals[0].v, 6); assert.strictEqual(r.goals[1].v, 4, 'an untouched goal keeps its earlier rating');
-  assert.strictEqual(r.snap.snore, 36); assert.strictEqual(r.snap.pct, 63); assert.strictEqual(r.snap.cpap4, 71);
+  assert.strictEqual(r.snap.snore, 36); assert.strictEqual(r.snap.pct, 63); assert.strictEqual(r.snap.txY, 71);
   t = await text(app); hasnt(t, 'review is ready'); ok('the week-13 review reports the right numbers, carries the safety wording and saves a snapshot');
 
   // week 26: next review, year view, clinician summary
@@ -58,8 +58,8 @@ const SEED = `(()=>{for(let i=0;i<=88;i++){const d=addD(S.profile.start,i);
   hasnt(t, 'Reclaim · weeks'); assert.ok(!FORBIDDEN.test(t)); await shot(app, 'year-so-far');
   await go(app, 'review', { k: 'w26' }); t = await text(app); has(t, 'Build review'); hasnt(t, 'Best logged sets'); // no lifts were logged in weeks 14-26
   await go(app, 'report'); const rep = await app.page.inputValue('#copytext');
-  for (const s of ['Program week 26 of 52', 'PROGRAM HISTORY BY STAGE (self-recorded; trends only, not a measure of sleep apnoea)', '- Awaken (weeks 1-13): snore median 36 over 89 nights · sleep quality 6/10 · tiredness 5/10 · sessions done',
-    'CPAP 71/89 nights 4 h+', '- Awaken review (2026-04-03): quality of life 7/10; Climb the stairs at work without stopping 6/10']) assert.ok(rep.includes(s), 'summary should include: ' + s);
+  for (const s of ['Program week 26 of 52', 'PROGRAM HISTORY BY STAGE (self-recorded; trends only)', '- Awaken (weeks 1-13): snore median 36 over 89 nights · sleep quality 6/10 · tiredness 5/10 · sessions done',
+    'used treatment 71/89 logged nights', '- Awaken review (2026-04-03): quality of life 7/10; Climb the stairs at work without stopping 6/10']) assert.ok(rep.includes(s), 'summary should include: ' + s);
   assert.ok(!FORBIDDEN.test(rep)); ok('the year view and the clinician summary show the history by stage');
 
   // sleep-quality rating in the nightly log

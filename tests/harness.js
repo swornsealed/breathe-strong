@@ -17,6 +17,7 @@ function appHtml() {
 }
 
 // opts.rawState: exact string to place in saved data (for upgrade tests). opts.year52:false gives the original 24-week behaviour.
+// opts.ack:false shows the one-time safety notice instead of accepting it.
 // opts.rows:true gives the rows layout (the default in the app); without it tests run on the tab layout they were written for.
 async function open(profile, checks, opts) {
   opts = opts || {};
@@ -45,6 +46,8 @@ async function open(profile, checks, opts) {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('http://127.0.0.1:' + server.address().port + '/');
   await page.waitForFunction(() => typeof window.__bsEval === 'function');
+  // the one-time safety notice (S.ack) is accepted up front so tests start on the app itself; opts.ack:false keeps the notice
+  if (opts.ack !== false) await page.evaluate(() => window.__bsEval("if(S&&S.profile&&(!S.ack||S.ack.v<ACKV)){S.ack={v:ACKV,date:TODAY()};save();render()}"));
   const day0 = new Date(2026, 0, 5, 12).getTime();
   return {
     page, errors,

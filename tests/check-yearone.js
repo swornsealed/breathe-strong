@@ -51,9 +51,9 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("V={s:'hprog'};render()"); assert.ok((await text()).includes('48 counted days to your shield'));
   ok('under 200 counted days the screen says how many more earn the shield');
 
-  // a CPAP user keeps the treatment notice here too
+  // someone with a treatment keeps the notice here too
   await app.ev("S.profile.path='retest';go('yeardone')");
-  assert.ok((await text()).includes('Keep using your CPAP or mouthguard'));
+  assert.ok((await text()).includes('Keep using your treatment every night'));
   ok('the treatment notice shows on the year-complete screen');
 
   assert.deepStrictEqual(app.errors, []);

@@ -140,8 +140,8 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   // ----- before the program starts, and on the treatment path
   await app.setDay(-3); await app.ev("go('today')"); t = await text(app); has(t, 'Baseline time'); hasnt(t, 'Your rank');
   await app.ev("go('missions')"); t = await text(app); has(t, 'Missions'); assert.strictEqual(await app.ev('cTotal()'), 0);
-  await app.setDay(44); await app.ev("S.profile.path='retest';go('missions')"); t = await text(app); has(t, 'Keep using your CPAP or mouthguard');
-  await app.ev("go('rank')"); t = await text(app); has(t, 'Keep using your CPAP or mouthguard');
+  await app.setDay(44); await app.ev("S.profile.path='retest';go('missions')"); t = await text(app); has(t, 'Keep using your treatment every night');
+  await app.ev("go('rank')"); t = await text(app); has(t, 'Keep using your treatment every night');
   ok('nothing is earned before the start date, and the keep-using-your-treatment notice shows on the reward screens');
   assert.deepStrictEqual(app.errors, []); await app.close();
 
