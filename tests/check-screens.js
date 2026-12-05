@@ -52,7 +52,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   ok('milestones cover the year and the week-24 wording no longer tells everyone to book a study');
 
   // cardio choice
-  await at(app, 29 * 7 + 1); await app.ev("go('cardio')"); t = await text(app); has(t, 'Your choice: Walking'); has(t, '3 × 10 minutes');
+  await at(app, 29 * 7 + 1); await app.ev("go('cardio')"); t = await text(app); has(t, 'Your choice: Walking'); has(t, '3 × 10 min');
   await app.ev("go('settings')"); t = await text(app); has(t, 'Cardio'); has(t, 'Full week'); has(t, 'Minimum week');
   await app.page.check('input[name=cardioq][value=pool]'); await app.page.click('[data-act=saveplan]'); await app.page.waitForTimeout(150);
   assert.strictEqual(await app.ev('S.profile.cardioMode'), 'pool');

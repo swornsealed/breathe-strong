@@ -12,7 +12,7 @@ const ok = m => console.log('  ok  ' + m);
 
   let t = await text();
   assert.ok(/^BREATHE STRONG/i.test(t));
-  assert.deepStrictEqual(await app.page.$$eval('#view > .hrow .hn', a => a.map(e => e.textContent)), ['Sleep', 'Train', 'Progress', 'Me']);
+  assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), ['Sleep', 'Train', 'Progress', 'Me']);
   assert.strictEqual(await app.page.isVisible('#nav'), false);
   ok('Home is the name and four rows, with no tab bar');
 
@@ -99,9 +99,10 @@ const ok = m => console.log('  ok  ' + m);
   const sizes = await app.page.evaluate(() => [getComputedStyle(document.body).fontSize, ...['small', 'tiny', 't2'].map(c => { const e = document.createElement('span'); e.className = c; document.body.appendChild(e); const z = getComputedStyle(e).fontSize; e.remove(); return z; })].map(parseFloat));
   assert.ok(sizes.every(z => z >= 20), 'text sizes ' + sizes);
   ok('no text style is under 20 px');
-  // one short scale of sizes, so the screens look of a piece (the old tab bar and the calendar star marker are outside it)
+  // one short scale of sizes, so the screens look of a piece (the old tab bar and the calendar star marker are outside it).
+  // Added since: 15 home disclaimer, 22/44 night score, 26/28/32 watch and GP-flag figures, and the clamp() minimums of the logo and rank titles.
   const used = await app.page.evaluate(() => { const src = document.documentElement.outerHTML.split('\n').filter(l => !l.startsWith('nav')).join('\n'); return [...new Set([...src.matchAll(/font(?:-size)?:[^;"'}]*?(\d+(?:\.\d+)?)px/g)].map(m => +m[1]))].sort((a, b) => a - b); });
-  assert.deepStrictEqual(used.filter(z => z > 11), [20, 24, 30, 40, 64, 88], 'sizes in use: ' + used);
+  assert.deepStrictEqual(used.filter(z => z > 11), [15, 20, 22, 24, 26, 28, 30, 32, 40, 44, 64, 88], 'sizes in use: ' + used);
   ok('the program uses six text sizes: 20, 24, 30, 40, 64 and 88');
 
   assert.deepStrictEqual(app.errors, []);
