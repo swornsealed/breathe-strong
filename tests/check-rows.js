@@ -100,9 +100,9 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(sizes.every(z => z >= 20), 'text sizes ' + sizes);
   ok('no text style is under 20 px');
   // one short scale of sizes, so the screens look of a piece (the old tab bar and the calendar star marker are outside it).
-  // Added since: 15 home disclaimer, 22/44 night score, 26/28/32 watch and GP-flag figures, and the clamp() minimums of the logo and rank titles.
+  // Added since: 22/44 night score, 26/28/32 watch and GP-flag figures, and the clamp() minimums of the logo and rank titles.
   const used = await app.page.evaluate(() => { const src = document.documentElement.outerHTML.split('\n').filter(l => !l.startsWith('nav')).join('\n'); return [...new Set([...src.matchAll(/font(?:-size)?:[^;"'}]*?(\d+(?:\.\d+)?)px/g)].map(m => +m[1]))].sort((a, b) => a - b); });
-  assert.deepStrictEqual(used.filter(z => z > 11), [15, 20, 22, 24, 26, 28, 30, 32, 40, 44, 64, 88], 'sizes in use: ' + used);
+  assert.deepStrictEqual(used.filter(z => z > 11), [20, 22, 24, 26, 28, 30, 32, 40, 44, 64, 88], 'sizes in use: ' + used);
   ok('the program uses six text sizes: 20, 24, 30, 40, 64 and 88');
 
   assert.deepStrictEqual(app.errors, []);
