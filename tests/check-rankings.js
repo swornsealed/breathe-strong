@@ -84,7 +84,7 @@ const DATA = `for(let n=0;n<=43;n++)S.done[addD(S.profile.start,n)]={imt:true,ro
   await app.page.fill('#rki', 'MT'); await app.page.selectOption('#rkc', 'AU'); await app.page.check('#rkok'); await post(); assert.strictEqual(await app.ev('!!S.rw.post'), true);
   await app.ev("__db.del=[];dbRef='users/u1';go('settings')"); await app.page.click('[data-act=delacct]:not([data-v])'); await app.page.click('[data-act=delacct][data-v=yes]'); await settle(app);
   assert.deepStrictEqual(await app.ev('__db.del'), ['rankings/u1', 'users/u1']);
-  ok('"Delete my account data" removes the public entry as well as the private record');
+  ok('"Delete my account" removes the public entry as well as the private record');
   assert.deepStrictEqual(app.errors, []); await app.close();
 
   // ----- rewards switched off: no posting screen

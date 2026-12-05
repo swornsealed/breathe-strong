@@ -60,3 +60,5 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   score is saved for its night with the recorder as source, other logged fields are kept, and bad input is refused.
 - `node tests/check-appauth.js` covers Google and Apple sign-in inside the phone app (`window.bsAuth`): the button hands over to
   the app instead of opening a pop-up, the app's token signs in, bad tokens are refused, and a browser is unchanged.
+- `node tests/check-delete.js` covers deleting an account: the rankings entry, the logs and then the sign-in account itself;
+  the one more sign-in the account system asks for when the last one is old; and that another account is never touched.

@@ -372,6 +372,8 @@ if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
    AUTHOK=!u;
    if(!u){dbRef=null;V={s:'today'};if(LOCAL){LKEY='bs-state';S=blank();mode='memory';loadLocal()}else{S=blank();mode='memory'}render();sendConsents();return}
    if(LOCAL&&!PEND){USER=null;Au.signOut(auth);return}
+   /* account deletion that was waiting for a fresh sign-in (see delAccount): finish it now, before any logs load or are written */
+   if(await delFinish(u,Au,auth))return;
    const prev=PEND;PEND=null;LKEY='bs-state-'+u.uid;S=blank();loadLocal();if(prev&&prev.profile&&(!S.profile||(prev.at||0)>(S.at||0))){S=prev;S.at=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}dbRef=F.doc(FB.db,'users',u.uid);
    try{const snap=await F.getDoc(dbRef);if(snap.exists())adopt(snap.data());else if(S.profile){dirty=true;flush()}mode='account'}catch(e){toast('Can’t reach the server. Saving on this phone for now.')}
    AUTHOK=true;render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
@@ -396,6 +398,7 @@ function login(){return`<div style="min-height:70vh;display:flex;flex-direction:
  <h1>Lift heavy. Breathe strong. Sleep quiet.</h1>
  <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring. Choose where your logs are kept.</p>
  ${FBERR?`<div class="warn">${esc(FBERR)}</div>`:''}
+ ${delPending()?`<div class="warn" id="delnote">Your logs are deleted. To finish deleting your account, sign in once more below. This confirms it’s you.</div>`:''}
  <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my ${NATIVEAPPLE()?'Apple or Google':'Google'} account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
  ${NATIVEAPPLE()&&FB?`<button class="btn btnapple" data-act="alogin"><span class="aplogo" aria-hidden="true">\uF8FF</span>Continue with Apple</button>`:''}
  <button class="btn" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
@@ -491,6 +494,21 @@ const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
 const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
 /* the iPhone app also offers Sign in with Apple (App Store rule: an app with Google sign-in must offer it too). It signs in natively and calls bsAuth.apple. A separate channel, so an older app build without it never shows the button */
 const NATIVEAPPLE=()=>!!(window.BSNativeAuthApple&&window.BSNativeAuthApple.postMessage);
+/* Deleting an account: the logs and any rankings entry go first, then the sign-in account itself. The account system
+   only deletes an account after a recent sign-in; when it asks for one, the account's id is kept here and the
+   deletion finishes at the next sign-in to the same account. */
+function delPending(v){try{if(v===undefined)return localStorage.getItem('bs-del')||'';if(v)localStorage.setItem('bs-del',v);else localStorage.removeItem('bs-del')}catch(e){}return''}
+async function delAccount(){const u=USER,fb=FB;if(!fb||!u)return;
+ try{if(S.rw&&S.rw.post)await fb.F.deleteDoc(fb.F.doc(fb.db,'rankings',u.uid))}catch(e){}
+ try{if(dbRef)await fb.F.deleteDoc(dbRef)}catch(e){}
+ try{localStorage.removeItem(LKEY)}catch(e){}
+ dbRef=null;V.confirmDel=false;
+ try{if(!fb.Au.deleteUser)throw 0;await fb.Au.deleteUser(u);toast('Account deleted')}
+ catch(e){delPending(u.uid);fb.Au.signOut(fb.auth)}}
+/* At sign-in: true when this sign-in was the fresh one a waiting deletion needed, and the account is being removed. Signing in to another account drops the request. */
+async function delFinish(u,Au,auth){const p=delPending();if(!p)return false;if(p!==u.uid){delPending(null);return false}
+ /* cleared first, so the sign-in screen that follows doesn't still ask; put back if the deletion fails */
+ delPending(null);try{await Au.deleteUser(u);toast('Account deleted')}catch(e){delPending(p);toast('Couldn’t delete the account. Try again.');Au.signOut(auth)}return true}
 /* the installed app also gives BSNativeHealth when it can read Apple Health (iPhone) or Health Connect (Android) */
 const INHEALTH=()=>!!(window.BSNativeHealth&&window.BSNativeHealth.postMessage);
 const HSTORE=()=>(S.profile&&S.profile.hsrc)||(/iPhone|iPad|iPod/.test(navigator.userAgent)?'Apple Health':'Health Connect');
@@ -809,11 +827,11 @@ function settings(){const pr=S.profile;return`
  ${myChecks().map(c=>{const l=lastCk(c.k);return`<button class="item" data-act="ck" data-v="${c.k}"><span class="dot${l?' on':''}">${l?checkSvg:''}</span><span class="grow"><span class="t1">${c.t}</span><span class="t2">${l?esc(c.res(l.a).sum)+' · '+fmt(l.date):esc(c.why)}</span></span><span class="small" style="color:var(--acct)">${l?'Redo':'Take'}</span></button>`}).join('')}
  <h2>Account</h2>
  ${FBC&&LOCAL?`<div class="card small">Kept on <b>this phone only</b>. Nobody else can see your logs, including the app’s owner. Deleting the app or clearing Safari data erases them, so back up regularly below.</div>
- <button class="btn2" data-act="tocloud">Switch to Google sign-in (sync)</button>`
+ <button class="btn2" data-act="tocloud">Switch to ${NATIVEAPPLE()?'account':'Google'} sign-in (sync)</button>`
  :FBC?`<div class="card small">Signed in as <b>${esc(USER&&USER.email||'')}</b>. Your logs are private to your account.</div>
  <button class="btn2" data-act="signout">Sign out</button>
  <button class="btn2" data-act="tolocal">Keep it on this phone only instead</button>
- ${V.confirmDel?`<div class="warn">This permanently deletes your account data from the cloud and this phone.<button class="btn" data-act="delacct" data-v="yes">Yes, delete my data</button><button class="btn2" data-act="delacct" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="delacct">Delete my account data</button>`}`
+ ${V.confirmDel?`<div class="warn">This permanently deletes your account and all your logs, from the cloud and this phone. It can’t be undone.<button class="btn" data-act="delacct" data-v="yes">Yes, delete my account</button><button class="btn2" data-act="delacct" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="delacct">Delete my account</button>`}`
  :`<div class="card small">Each person signs in with their own Claude account, and their logs are private to them. Nobody else can see them, including you as the app’s owner. The standalone version uses Google sign-in instead, for testers without Claude.</div>`}
  <h2>Your data</h2>
  <p class="small mut">${mode==='account'?(FBC?'Saved to your account in the cloud, with a copy on this phone.':'Saved to your Claude account.'):mode==='device'?(LOCAL?'Saved on this phone only.':'Saved in this browser only.'):'Can’t be saved in this view yet.'}${S.backupAt?' Last backup '+fmt(S.backupAt)+'.':''}</p>
@@ -2281,7 +2299,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{})}else{const u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}render();return}
  if(a==='restoreok'){if(v==='yes'&&V.restore){S=migrate(Object.assign(blank(),V.restore.data));W=R=I=N=null;save();toast('Backup restored')}V.restore=null;render();return}
  if(a==='signout'){if(FB){try{localStorage.removeItem(LKEY)}catch(e){}FB.Au.signOut(FB.auth)}return}
- if(a==='delacct'){if(!v){V.confirmDel=true;render();return}if(v==='no'){V.confirmDel=false;render();return}(async()=>{try{if(FB&&USER&&S.rw&&S.rw.post)await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',USER.uid))}catch(e){}try{if(dbRef&&FB)await FB.F.deleteDoc(dbRef)}catch(e){}try{localStorage.removeItem(LKEY)}catch(e){}dbRef=null;V.confirmDel=false;if(FB)FB.Au.signOut(FB.auth)})();return}
+ if(a==='delacct'){if(!v){V.confirmDel=true;render();return}if(v==='no'){V.confirmDel=false;render();return}delAccount();return}
  if(a==='calday'){V.cd=v;V.cm=v.slice(0,7);render();return}
   if(a==='stage'){go('stage',{k:v});return}
   if(a==='lvset'){const[k,to]=v.split(':'),cur=lvRaw(k);if(LORD.indexOf(to)<=LORD.indexOf(cur)){setLevel(k,to,'chosen');V.up=null;save();if(to!==cur)toast('Level changed');render();return}if(flagged()||held(k)){toast(flagged()?'Medical assessment first':'Left out on your clinician’s advice');return}if(capped(k)){toast('Take the fitness check first');return}if(trOf(k)){toast('Finish this step-up first');return}V.up={k,to:LORD[LORD.indexOf(cur)+1],far:LORD.indexOf(to)-LORD.indexOf(cur)>1};render();return}

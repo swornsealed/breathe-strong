@@ -25,7 +25,7 @@ Nothing here has had clinical or legal review.
 - **An account is needed.** A man who keeps his logs on his phone only is told so, and nothing is posted.
 - **One document** per account in the cloud collection `rankings`: initials, country code, city, rank, stars, Score,
   server time. Nothing else.
-- **"Delete my account data"** now removes the public entry as well as the private record.
+- **"Delete my account"** (earlier "Delete my account data") removes the public entry as well as the private record.
 - **The sign-in wording** now says nothing is shown publicly unless he later chooses to post a score.
 - **`rankings.html`**: the public page. It is served with the app, lists entries by Score, filters by country and
   city, and writes every value as text.

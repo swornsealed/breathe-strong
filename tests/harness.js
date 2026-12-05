@@ -26,7 +26,7 @@ async function open(profile, checks, opts) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
   await ctx.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort()); // no network: fonts, sign-in
-  const state = { v: 1, at: 1, health: null, nights: {}, done: {}, sessions: [], weekly: {}, imtLevel: 4, imtEasy: 0,
+  const state = { v: 1, at: 1, ack: { v: 1, date: START }, health: null, nights: {}, done: {}, sessions: [], weekly: {}, imtLevel: 4, imtEasy: 0,
     checks: checks || {}, profile: Object.assign({ start: START, scoreSrc: 'snorelab', path: 'snorer', equip: 'gym', imt: 'yes', quickFlag: null, gpOk: false }, profile || {}) };
   await ctx.addInitScript(([st, raw, y52, now, rows]) => {
     const D = Date; window.__bsNow = now;
