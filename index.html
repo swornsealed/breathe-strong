@@ -91,6 +91,23 @@ nav button[aria-current=page]{color:var(--acct)}
 /* logo + name stay on one line next to the rank shield on narrow phones */
 /* home fills the screen: the four main rows grow into spare height (capped), the disclaimer sits at the bottom */
 .hhome{display:flex;flex-direction:column;min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px)}
+.hh{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.hh .hrow{margin:0}
+.hh .hhero{display:block;padding:20px;border-radius:28px;background:linear-gradient(160deg,#F4D57E,#E9B949 55%,#D6A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(0,0,0,.6)}
+.hhr{display:flex;align-items:center;gap:16px}.hhero .hk{display:block;font-size:20px;font-weight:700;opacity:.78}.hh .hhero .hn{display:inline;font-size:20px}
+.hhero .hbig{display:block;font:800 40px/1 'Barlow Condensed',sans-serif;margin-top:2px}.hhero .hgo{margin-top:16px}
+.hring{position:relative;width:88px;height:88px;flex:none}.hring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 30px 'Barlow Condensed',sans-serif}
+.hti{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px}.h-me .hti{width:52px;height:52px;border-radius:15px}
+.hses{background:var(--card);border-radius:24px;padding:4px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hsi{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;background:none;border:0;padding:8px 0;color:var(--ink);font:600 22px Barlow,sans-serif;text-align:left}.hsi+.hsi{border-top:1px solid rgba(255,255,255,.07)}
+.hsi .hck{width:32px;height:32px;border-radius:16px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}.hsi .hck.on{background:#E9B949;border-color:#E9B949}.hsi.dn .hsn{color:var(--mut)}
+.hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hh .hcard{flex-direction:column;align-items:stretch;gap:0;background:var(--card);color:var(--ink);border-radius:24px;padding:16px;min-height:212px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hh .hcard .hn{font-size:22px;color:var(--th)}.hh .hcard .hs{color:var(--mut);opacity:1;margin-top:4px}
+.hcard .hw{display:block;font:800 28px/1.05 'Barlow Condensed',sans-serif;margin:6px 0 10px}
+.hsc{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.hsc b{font:800 44px/1 'Barlow Condensed',sans-serif}.hsc span{font-size:20px;font-weight:700;color:var(--th)}
+.hbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:76px;margin-top:auto;text-align:center;font-size:20px;font-weight:700;color:var(--mut)}
+.hbars>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.hbars i{display:block;width:100%;max-width:14px;border-radius:5px;background:var(--th)}.hbars i.no{background:var(--edge)}.hbars i.ln{background:#C9D7EA}
+.hcard .hwk{color:var(--mut)}.hcard .hwk i{border-color:rgba(237,230,214,.35)}.hcard .hwk i.on{background:#EDE6D6;border-color:#EDE6D6}.hcard .hwk i.part{background:radial-gradient(circle,#EDE6D6 0 3px,transparent 4px);border-color:#EDE6D6}.hcard .hwk i.td{box-shadow:0 0 0 3px #E9B949}
 .hmain{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"train train" "sleep prog" "me me";gap:12px;margin:8px 0 6px}
 .hmain>.hrow{position:relative;overflow:hidden;margin:0;flex-direction:column;align-items:flex-start;gap:6px;border-radius:26px;padding:18px;background-image:linear-gradient(155deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(0,0,0,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -12px rgba(0,0,0,.8)}
 .hmain>.hrow>span:not(.hart):not(.hc){position:relative;z-index:1}.hmain .hn{font-size:20px;letter-spacing:.4px;opacity:.72}
@@ -2104,12 +2121,26 @@ function ackScr(){return`<div class="tiny" style="color:var(--acct);font-weight:
  <button class="btn" data-act="ack">I understand</button>`}
 function safetyScr(){return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from||'today'}" aria-label="Back">${back}</button><span class="small mut">Safety</span><span style="width:44px"></span></div>
  <h1>Safety and disclaimer</h1>${safetyBody()}${S.ack?`<p class="tiny mut" style="margin-top:22px">You read and accepted this on ${fmt(S.ack.date)}.</p>`:''}`}
+/* Home, "Today first". Train: today's ring, what's next and the four sessions (each starts from here);
+   Sleep: last night's score and the last seven nights; Progress: the trend word and this week's dots. */
+const HHIZ={walk:.8,evening:.86};
+function hhSes(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row);
+ return[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session','air'],['routine',done.sing?'Singing session':'Airway routine','mouth'],['main',i.t,d.m.k==='w'?'dumbbell':d.m.k==='rest'?'moon':'walk'],['evening','Evening wind-down','evening']]}
+function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[],nx=ses.find(x=>!done[x[0]]),nd=ses.filter(x=>done[x[0]]).length;
+ const ring=on?`<span class="hring" aria-hidden="true"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="10"/>${nd?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*nd/4).toFixed(1)} 263.9"/>`:''}</svg><b>${nd}/4</b></span>`:'';
+ const head=`<button class="hrow h-train hhero" data-act="tab" data-v="day" aria-label="Train. ${on?nd+' of 4 done today. '+(nx?'Up next: '+esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}"><span class="hhr">${ring}<span><span class="hk"><span class="hn">Train</span> · ${on?(nx?'up next':'today'):'your program'}</span><span class="hbig">${on?(nx?esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}</span></span></span>${on&&nx?`<span class="hgo">${pico('play',22,1)}Let’s go</span>`:''}</button>`;
+ if(!on)return head;
+ return head+`<div class="hses" style="--th:${HCOL.train}">${ses.map(([k,n,ic])=>`<button class="hsi${done[k]?' dn':''}" data-act="${k}" aria-label="${esc(n)}${done[k]?', done':''}"><span class="ichip hti">${pico(ic,Math.round(44*(HHIZ[ic]||.6)))}</span><span class="hsn">${esc(n)}</span><span class="hck${done[k]?' on':''}">${done[k]?checkSvg:''}</span></button>`).join('')}</div>`}
+function hhCards(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFinite(h.last)?h.last:null;
+ const NI=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return[k,v!=null&&isFinite(v)?v:null]}),mx=Math.max(30,...NI.map(x=>x[1]||0));
+ const bars=`<span class="hbars" aria-hidden="true">${NI.map(([k,v],j)=>`<span><i class="${v==null?'no':j===6?'ln':''}" style="height:${v==null?4:Math.max(6,Math.round(v/mx*44))}px"></i>${DAYN[(pd(k).getDay()+6)%7][0]}</span>`).join('')}</span>`;
+ const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':'Log last night'}</span>`;
+ return`<div class="hpair"><button class="hrow h-sleep hcard" style="--th:${HCOL.sleep}" data-act="tab" data-v="hsleep"><span class="hn">Sleep</span>${sl}${bars}</button><button class="hrow h-prog hcard" style="--th:${HCOL.prog}" data-act="tab" data-v="hprog"><span class="hn">Progress</span><span class="hw">${esc(h.prog)}</span>${h.di>=0?hweek(t):''}</button></div>`}
 function hubHome(){const h=hubInfo();
  return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
  ${hubMust()}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
- <div class="hmain">${hrow('sleep','Sleep',esc(h.sleep),'tab','hsleep',hart('side'))}${hrow('train','Train',h.nxt&&h.di>=0?`<span class="hk">Next:</span> <span class="hbig">${esc(h.nxt)}</span>`:esc(h.train),'tab','day',hart('walk')+(h.nxt&&h.di>=0?`<span class="hgo" aria-hidden="true">${pico('play',22,1)}Let’s go</span>`:''))}${hrow('prog','Progress',esc(h.prog),'tab','hprog',h.di>=0?hweek(h.t):'')}${hrow('me','Me','Level, health, settings','tab','hme')}</div>
- ${muCard()}${Y52?levelCards()+reviewCard():''}
+ <div class="hh">${hhTrain(h)}${hhCards(h)}<button class="hrow dark h-me" data-act="tab" data-v="hme"><span class="ichip hti" style="--th:${HCOL.me}">${pico('me',30)}</span><span><span class="hn">Me</span><span class="hs">Level, health, settings</span></span><span class="hc" aria-hidden="true">›</span></button></div>${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> A fitness program, not a medical service. Follow your doctor, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 /* Breathe Strong recorder score: 100 = very loud snoring every minute of the night, so real nights sit low on
    the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (set by the owner,
