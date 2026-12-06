@@ -9,37 +9,65 @@ List<Map<String, dynamic>> hours(Map<int, int> load) => [
     ];
 
 void main() {
-  test('too few nights: no comparison yet', () {
+  test('while the baseline is being built there is no change to give', () {
     final t = Trend([p(1, 30), p(2, 28), p(3, 26)]);
-    expect(t.recent, closeTo(28, 0.01));
-    expect(t.before, isNull);
-    expect(t.sentence, isNull);
+    expect(t.recent, 28); // the middle score
+    expect(t.recentNights, 3);
+    expect(t.change, isNull);
+    expect(t.sentence, 'Building your baseline: 3 of 10 nights.');
     expect(Trend([]).recent, isNull);
+    expect(Trend([]).sentence, isNull);
     expect(Trend([]).best, isNull);
   });
 
-  test('six to nine nights compare with the first three', () {
-    final t = Trend([for (var i = 0; i < 8; i++) p(i + 1, 40 - i * 3)]);
-    expect(t.before, closeTo(37, 0.01)); // 40, 37, 34
-    expect(t.sentence, startsWith('Down '));
-    expect(t.sentence, contains('your first nights'));
+  test('one bad night does not swing the figure', () {
+    // The six real nights of 1 to 6 December.
+    final t = Trend([p(1, 25), p(2, 13), p(3, 49), p(4, 17), p(5, 13), p(6, 20)]);
+    expect(t.recent, 18.5);
+    expect(t.baseline, 18.5);
+    expect(t.wait, 9); // four more for the baseline, then five after it
   });
 
-  test('ten or more nights compare the last seven with the seven before', () {
+  test('the baseline is the first ten nights, and now never shares one', () {
+    final base = [for (var i = 0; i < 10; i++) p(i + 1, 40)];
+    // Four nights after the baseline: not enough yet.
+    var t = Trend([...base, for (var i = 0; i < 4; i++) p(i + 11, 20)]);
+    expect(t.change, isNull);
+    expect(t.sentence, 'Baseline set. Trend in 1 more night.');
+    // Five: the change is from those five alone.
+    t = Trend([...base, for (var i = 0; i < 5; i++) p(i + 11, 20)]);
+    expect(t.baseline, 40);
+    expect(t.recent, 20);
+    expect(t.recentNights, 5);
+    expect(t.change, closeTo(0.5, 0.001));
+    expect(t.sentence, 'Down 50% from your baseline.');
+    expect(t.average.length, 15);
+  });
+
+  test('a rise is never given as a percentage', () {
     final t = Trend([
-      for (var i = 0; i < 7; i++) p(i + 1, 20),
-      for (var i = 0; i < 7; i++) p(i + 8, 30),
+      for (var i = 0; i < 10; i++) p(i + 1, 20),
+      for (var i = 0; i < 6; i++) p(i + 11, 30),
     ]);
-    expect(t.recent, closeTo(30, 0.01));
-    expect(t.before, closeTo(20, 0.01));
-    expect(t.sentence, 'Up 10 from the week before.');
-    expect(t.average.first, 20);
-    expect(t.average.length, 14);
+    expect(t.change, lessThan(0));
+    expect(t.sentence, 'Now 30 · baseline 20.');
+    expect(t.sentence, isNot(contains('%')));
+    expect(t.sentence, isNot(contains('Up')));
   });
 
-  test('a small change is called about the same', () {
-    final t = Trend([for (var i = 0; i < 14; i++) p(i + 1, i < 7 ? 25 : 26)]);
-    expect(t.sentence, 'About the same as the week before.');
+  test('level with the baseline reads as the two scores', () {
+    final t = Trend([for (var i = 0; i < 16; i++) p(i + 1, 25)]);
+    expect(t.sentence, 'Now 25 · baseline 25.');
+  });
+
+  test('now is at most the last fourteen nights after the baseline', () {
+    final t = Trend([
+      for (var i = 0; i < 10; i++) p(i + 1, 40),
+      for (var i = 0; i < 6; i++) p(i + 11, 40),
+      for (var i = 0; i < 14; i++) p(i + 17, 10),
+    ]);
+    expect(t.recent, 10);
+    expect(t.recentNights, 14);
   });
 
   test('best and worst nights', () {

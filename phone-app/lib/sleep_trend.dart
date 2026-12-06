@@ -31,7 +31,7 @@ class TrendCard extends StatelessWidget {
     final n = trend.points.length;
     final recent = trend.recent;
     if (recent == null) return const SizedBox.shrink();
-    final shown = math.min(n, 7);
+    final shown = trend.recentNights;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -52,13 +52,10 @@ class TrendCard extends StatelessWidget {
                       Text(
                           n == 1
                               ? 'Your first night'
-                              : 'Average of your last $shown nights',
+                              : 'Your last $shown nights',
                           style: theme.textTheme.titleMedium),
                       Text(
-                          trend.sentence ??
-                              (n < 6
-                                  ? 'A few more nights will show which way it is heading.'
-                                  : scoreLabel(recent.round())),
+                          trend.sentence ?? scoreLabel(recent.round()),
                           style: muted),
                     ],
                   ),
@@ -108,7 +105,7 @@ class TrendCard extends StatelessWidget {
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Container(width: 16, height: 2.5, color: BS.data),
                     const SizedBox(width: 5),
-                    Flexible(child: Text('7-night average', style: muted)),
+                    Flexible(child: Text('Last ${Trend.window} nights', style: muted)),
                   ]),
                 ],
               ),

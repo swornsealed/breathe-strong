@@ -160,8 +160,9 @@ void main() {
     // among the last seven nights: no warning yet.
     expect(find.text('Worth telling your GP'), findsNothing);
     expect(find.byIcon(Icons.warning_amber_rounded), findsNWidgets(3));
-    expect(find.text('Average of your last 7 nights'), findsOneWidget);
-    expect(find.textContaining('your first nights'), findsOneWidget);
+    expect(find.text('Your last 8 nights'), findsOneWidget);
+    expect(find.text('Building your baseline: 8 of 10 nights.'),
+        findsOneWidget);
     expect(find.text('YOUR USUAL NIGHT'), findsOneWidget);
     expect(find.text('Usually worst around 3 am.'), findsOneWidget);
 
