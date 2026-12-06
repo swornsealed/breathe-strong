@@ -62,3 +62,4 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   the app instead of opening a pop-up, the app's token signs in, bad tokens are refused, and a browser is unchanged.
 - `node tests/check-delete.js` covers deleting an account: the rankings entry, the logs and then the sign-in account itself;
   the one more sign-in the account system asks for when the last one is old; and that another account is never touched.
+- `node tests/check-trend.js` covers the snore-score change: the baseline (nights before the start date, or the first 10) and "now" never share a night, the wait is stated while there is no change to show, and only a drop is given as a percentage.

@@ -498,9 +498,22 @@ function info(m,p,row){row=row||{};const w=row.wk||1,sl=lvOf('s'),cl=lvOf('c');
   return{t:bh?'Intervals + breath-hold walk':'Intervals',s:x.R+' × 30 s '+x.hard+' / '+(x.E===120?'2 min':x.E+' s')+' easy'+(bh?', then '+x.H+' holds':''),min:cl==='A'&&!trPh('c')?30:x.R<=4?25:30,day:'Intervals day'}}
  return{t:'Rest + mobility',s:'Foam roller, wall angels, daily routine',min:15,day:'Rest day'}}
 function scored(){const src=(S.profile&&S.profile.scoreSrc)||'snorelab';return Object.keys(S.nights).sort().filter(k=>num(S.nights[k].snore)!=null&&(S.nights[k].src||'snorelab')===src)}
-function stats(){const ks=scored(),t=TODAY(),pre=ks.filter(k=>k<S.profile.start),first=(pre.length>=3?pre.slice(-14):ks.slice(0,14)).map(k=>S.nights[k].snore),base=med(first);
- const last=med(ks.filter(k=>k>=addD(t,-7)).map(k=>S.nights[k].snore));
- return{n:ks.length,base,prov:first.length<10,last,change:base&&last!=null?(base-last)/base:null}}
+/* The baseline is the nights logged before the start date (the last 14 of them) or, with fewer than three of those, the
+   first 10 nights logged. "Now" is counted only from nights after the baseline nights, so the two never share a night:
+   a change worked out from the same nights on both sides is always zero. */
+const BASEN=10,NOWMIN=5;
+function baseKeys(){const ks=scored(),pre=ks.filter(k=>k<S.profile.start);return pre.length>=3?pre.slice(-14):ks.slice(0,BASEN)}
+function stats(){const ks=scored(),t=TODAY(),bk=baseKeys(),bs=new Set(bk),first=bk.map(k=>S.nights[k].snore),base=med(first);
+ const last=med(ks.filter(k=>k>=addD(t,-7)).map(k=>S.nights[k].snore)),aft=ks.filter(k=>!bs.has(k)&&k>=addD(t,-7)),now=aft.length>=3?med(aft.map(k=>S.nights[k].snore)):null;
+ return{n:ks.length,base,prov:first.length<10,last,change:base&&now!=null?(base-now)/base:null,wait:trendWait(ks,bs,3)}}
+/* How many more nights before a change can be shown: the baseline nights still to log, then enough nights after them. */
+function trendWait(ks,bs,need){const pre=ks.filter(k=>k<S.profile.start).length>=3;return Math.max(0,(pre?0:Math.max(0,BASEN-bs.size))+need-ks.filter(k=>!bs.has(k)).length)}
+/* Which way the snore score is heading, in words. Only a drop is given as a percentage. A score that is level or higher is
+   shown as the two scores side by side: nothing is hidden, and nobody is handed a rising number to lose heart over. */
+/* While there is no change to show yet: what he is waiting for. */
+function waitTxt(st,rs){const w=rs?rs.wait:st.wait;return st.n<BASEN&&st.prov?st.n+' of '+BASEN+' baseline nights logged':w>0?'Baseline set · trend in '+w+' more night'+(w===1?'':'s'):'Baseline set'}
+function chWords(ch,now,base){if(ch==null)return null;const p=Math.round(ch*100),down=p>=1,w=ch>=.1?'Improving':down?'Edging down':ch>-.1?'Holding steady':'Not down yet';
+ return{down,pct:p,word:w,sub:down?p+'% below where you started':now!=null&&base?'Now '+Math.round(now)+' · baseline '+Math.round(base):'',line:down?w+' · '+p+'% below baseline':w}}
 function weekly(cl){const g={};scored().filter(k=>!cl||!isFlagged(k)).forEach(k=>{const w=Math.max(0,weekOf(k));(g[w]=g[w]||[]).push(S.nights[k].snore)});
  return Object.keys(g).map(Number).sort((a,b)=>a-b).map(w=>({w,label:w?'Wk '+w:'Base',v:med(g[w])}))}
 const dn=s=>S.done[s]||(S.done[s]={});
@@ -627,9 +640,9 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const moreBox=more.length?`<details class="card" style="padding:4px 14px"><summary class="t1" style="cursor:pointer;min-height:48px;display:flex;align-items:center">More for you (${more.length})</summary>${more.join('')}</details>`:'';
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
  const w=Math.max(1,weekOf(t)),p=phaseOf(w),d=di>=0?dayPlan(t):null,done=S.done[t]||{};
- const rw=RWON()&&di>=0,rs=rw?rstats():null,ch=rs?rs.change:st.change,lastV=rs?rs.v:st.last,thin=!!rs&&!!st.base&&rs.v==null,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--acc)';
- const word=ch==null?(thin?'Clean nights needed':st.n?'Building baseline':'No score yet'):ch>=.1?'Improving':ch>-.1?'Holding steady':'Worse';
- const sub=ch==null?(thin?rs.nights+' of 5 nights in the last 14':st.n?st.n+' of 10 baseline nights logged':'Log your first night to start'):Math.abs(Math.round(ch*100))+'% '+(ch>=0?'below':'above')+' where you started';
+ const rw=RWON()&&di>=0,rs=rw?rstats():null,ch=rs?rs.change:st.change,lastV=rs?rs.v:st.last,thin=!!rs&&!!st.base&&rs.v==null,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--mut)';
+ const word=ch==null?(thin?'Clean nights needed':st.n?'Building baseline':'No score yet'):chWords(ch,lastV,st.base).word;
+ const sub=ch==null?(thin?rs.nights+' of 5 nights in the last 14':st.n?waitTxt(st,rs):'Log your first night to start'):chWords(ch,lastV,st.base).sub;
  const pts=weekly(rw).slice(-8),pmx=Math.max(...pts.map(x=>x.v),1),pmn=Math.min(...pts.map(x=>x.v),pmx);
  const spark=pts.length>1?`<svg viewBox="0 0 120 44" width="120" height="44" aria-hidden="true"><polyline points="${pts.map((x,k)=>(k*120/(pts.length-1)).toFixed(1)+','+(6+(1-(x.v-pmn)/((pmx-pmn)||1))*32).toFixed(1)).join(' ')}" fill="none" stroke="${stc}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
  const keys=['imt','routine','main','evening'];
@@ -656,7 +669,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  <div class="small mut" style="margin:-6px 0 12px">${di<0?'Program starts '+fmt(S.profile.start)+'. Log your snore score each morning until then.':(Y52&&stageOf(w)?stageOf(w).n+' stage · ':'')+PH[p].n+' phase'+(weekRow(w).lite?' · lighter review week':'')}</div>${Y52&&di>=0?lvLine():''}
  ${must}
  ${rw?rkCard('missions'):''}
- <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null?'#18202E':ch>-.1?'#1A2A40':'#3a261f'},#18202E 70%)" aria-label="${rw?'Avg. snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
+ <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null||ch<=-.1?'#18202E':'#1A2A40'},#18202E 70%)" aria-label="${rw?'Avg. snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
   <div class="between" style="align-items:flex-end">
    <div>${tag(rw?'Avg. snore score':'Snore score',ch==null?null:stc)}<div class="cond" style="font-size:64px;line-height:1;margin-top:4px">${lastV!=null?Math.round(lastV):'–'}</div>
     <div style="font-weight:700;color:${ch==null?'var(--ink)':stc}">${word}</div><div class="small mut">${sub}</div></div>
@@ -709,7 +722,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  const d=dayPlan(t),i=info(d.m,d.p,d.row),done=S.done[t]||{},y=addD(t,-1),days=[...Array(7)].map((_,k)=>addD(t,k-7));
  const vals=days.map(k=>S.nights[k]?num(S.nights[k].snore):null),mx=Math.max(st.base||0,...vals.filter(v=>v!=null),10);
  const row=(act,key,title,sub,right)=>`<button class="item" data-act="${act}"><span class="dot${done[key]?' on':''}">${done[key]?checkSvg:''}</span><span class="grow"><span class="t1">${title}</span><span class="t2">${sub}</span></span><span class="small ${done[key]?'':'mut'}" style="${done[key]?'color:var(--air)':''}">${done[key]?'Done':right}</span></button>`;
- const ch=st.change,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--acc)',stl=ch==null?(st.n?'Building your baseline · '+st.n+' of 10 nights':'Log your first night to start'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Worse · '+Math.round(-ch*100)+'% above baseline';
+ const ch=st.change,stc=ch==null?'var(--edge)':ch>-.1?'var(--air)':'var(--mut)',stl=ch==null?(st.n?'Building your baseline · '+st.n+' of 10 nights':'Log your first night to start'):chWords(ch,st.last,st.base).line;
  const frac=ch==null?(st.n?Math.min(1,st.n/10):0):Math.max(.06,Math.min(1,.5+ch));
  const ring=`<svg viewBox="0 0 200 200" width="188" height="188" aria-hidden="true"><circle cx="100" cy="100" r="84" fill="none" stroke="#1F2939" stroke-width="16"/><circle cx="100" cy="100" r="84" fill="none" stroke="${stc}" stroke-width="16" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(frac*527.8).toFixed(1)} 527.8"/></svg>`;
  const SES=[
@@ -720,8 +733,8 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  const left=SES.filter(x=>!done[x.k]),nx=left[0],nd=SES.length-left.length;
  const logged=!!S.nights[y];
  const sring=`<svg viewBox="0 0 200 200" width="104" height="104" aria-hidden="true"><circle cx="100" cy="100" r="82" fill="none" stroke="#1F2939" stroke-width="20"/><circle cx="100" cy="100" r="82" fill="none" stroke="${stc}" stroke-width="20" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(frac*515.2).toFixed(1)} 515.2"/><text x="100" y="${st.last!=null?120:114}" text-anchor="middle" fill="#F2F0EC" font-size="${st.last!=null?64:44}" font-weight="800" font-family="Barlow Condensed,Arial Narrow,sans-serif">${st.last!=null?Math.round(st.last):'–'}</text></svg>`;
- const word=ch==null?(st.n?'Building baseline':'No score yet'):ch>=.1?'Improving':ch>-.1?'Holding steady':'Worse';
- const sub=ch==null?(st.n?st.n+' of 10 nights logged':'Log your first night to start'):Math.abs(Math.round(ch*100))+'% '+(ch>=0?'below':'above')+' where you started';
+ const word=ch==null?(st.n?'Building baseline':'No score yet'):chWords(ch,st.last,st.base).word;
+ const sub=ch==null?(st.n?waitTxt(st):'Log your first night to start'):chWords(ch,st.last,st.base).sub;
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
  const hero=!logged?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
   :nx?{act:nx.k,tag:'Next up · '+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
@@ -1249,12 +1262,12 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S
   <button class="btn2" data-act="saveweek">Save weekly check</button>
  </div></div>`}
 
-function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.change:st.change,pts=weekly(),ks=scored(),wks=Object.keys(S.weekly).sort((a,b)=>+a.slice(1)-+b.slice(1));
+function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.change:st.change,W=chWords(ch,rs?rs.v:st.last,st.base),pts=weekly(),ks=scored(),wks=Object.keys(S.weekly).sort((a,b)=>+a.slice(1)-+b.slice(1));
  const avg=(f,from)=>{const v=Object.keys(S.nights).sort().filter(k=>from?k>=addD(TODAY(),-7):true).map(k=>num(S.nights[k][f])).filter(v=>v!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
  const firstOf=f=>{const k=Object.keys(S.nights).sort().find(k=>num(S.nights[k][f])!=null);return k?num(S.nights[k][f]):null};
  const tile=(lab,now,first,unit,better)=>{if(now==null)return'';const d=first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:30px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:20px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
- return`<div style="--th:${HCOL.prog}"><div class="card row" style="gap:16px;align-items:center;padding:16px">${ch!=null?pring(ch/(1/3),(ch>=0?'−':'+')+Math.abs(Math.round(ch*100))+'%'):pring(Math.min(1,ks.length/10),Math.min(ks.length,10)+'/10')}<span class="grow"><h1 style="margin:0 0 6px;font-size:28px">${ch!=null?(ch>=0?'Snoring down':'Snoring up'):'Log your nights'}</h1><span class="small mut">${ch!=null?(ch>=0?'Since your baseline · ':'On your baseline · ')+(ch>=1/3?'target reached':'target 33% down'):ks.length+' night'+(ks.length===1?'':'s')+' logged · your trend shows after 10'}</span></span></div>${Y52?yearLinks():''}${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">Calendar, snoring timeline and clips</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearOffer()?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep, oxygen, heart rate and steps, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
+ return`<div style="--th:${HCOL.prog}"><div class="card row" style="gap:16px;align-items:center;padding:16px">${ch!=null?pring(Math.max(0,ch)/(1/3),W.down?'−'+W.pct+'%':'0%'):pring(Math.min(1,ks.length/BASEN),Math.min(ks.length,BASEN)+'/'+BASEN)}<span class="grow"><h1 style="margin:0 0 6px;font-size:28px">${ch!=null?(W.down?'Snoring down':W.word):ks.length<BASEN?'Log your nights':'Baseline set'}</h1><span class="small mut">${ch!=null?(W.down?'Since your baseline · '+(ch>=1/3?'target reached':'target 33% down'):W.sub+' · target '+Math.round(st.base*2/3)):(waitTxt(st,rs).replace(/^Baseline set · t/,'T')||'Log your nights')}</span></span></div>${Y52?yearLinks():''}${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">Calendar, snoring timeline and clips</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearOffer()?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep, oxygen, heart rate and steps, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])} only, as apps measure differently.${(S.profile.scoreSrc||'snorelab')==='app'?'<br>'+SKEY+'.':''}</p>
  ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
  <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · every night counts':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
@@ -1635,8 +1648,10 @@ const isFlagged=k=>nightTags(k).some(g=>FLAGS.includes(g));
 const flagTally=ks=>FLAGS.map(g=>[g,ks.filter(k=>nightTags(k).includes(g)).length]).filter(x=>x[1]);
 const tallyText=ks=>flagTally(ks).map(([g,n])=>g.toLowerCase()+' '+n).join(' · ');
 function rstats(){const st=stats(),t=TODAY(),ks=scored().filter(k=>k>=addD(t,-14)),fl=ks.filter(isFlagged),cl=ks.filter(k=>!isFlagged(k));
- const v=ks.length>=5?med(ks.map(k=>S.nights[k].snore)):null;
- return{base:st.base,n:st.n,v,nights:ks.length,clean:cl.length,flagged:fl.length,fv:fl.length?med(fl.map(k=>S.nights[k].snore)):null,cv:cl.length?med(cl.map(k=>S.nights[k].snore)):null,tally:flagTally(ks),change:st.base&&v!=null?(st.base-v)/st.base:null}}
+ const bs=new Set(baseKeys()),aft=ks.filter(k=>!bs.has(k)),cur=aft.length>=NOWMIN?med(aft.map(k=>S.nights[k].snore)):null;
+ /* the figure shown is the nights after the baseline once there are enough of them; until then, every recent night */
+ const v=cur!=null?cur:ks.length>=5?med(ks.map(k=>S.nights[k].snore)):null;
+ return{base:st.base,n:st.n,v,wait:trendWait(scored(),bs,NOWMIN),nights:ks.length,clean:cl.length,flagged:fl.length,fv:fl.length?med(fl.map(k=>S.nights[k].snore)):null,cv:cl.length?med(cl.map(k=>S.nights[k].snore)):null,tally:flagTally(ks),change:st.base&&cur!=null?(st.base-cur)/st.base:null}}
 /* Settles what must never go backwards: finished weeks (a cleared week earns one bonus counted day), marks reached, the best
    snore change and the best tier on each measure. Stored once, so a later change of plan or a hold never rewrites them. */
 function rwSync(){const R=rwS(),t=TODAY();let ch=false;
@@ -2041,7 +2056,7 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
  return{t,di,w,last,logged:!!y,tdn,nxt,
   sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':'Log last night',
   train:di<0?'Starts '+fmt(S.profile.start):nxt?'Next: '+nxt:'All done for today',
-  prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):ch>=.1?'Improving · '+Math.round(ch*100)+'% below baseline':ch>-.1?'Holding steady':'Up '+Math.round(-ch*100)+'% on baseline'}}
+  prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):chWords(ch).line}}
 /* ---------- the see-your-GP flag ----------
    Raised by a yes to either safety question: breathing pauses, choking or gasping seen in sleep, or drowsy driving.
    They're asked at set-up and in the sleep risk check. The newer answer counts, so redoing the check with "no"

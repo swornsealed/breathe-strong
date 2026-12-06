@@ -100,7 +100,7 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   assert.deepStrictEqual([rs.base, rs.v, rs.nights, rs.clean, rs.flagged, rs.fv, rs.cv], [40, 50, 14, 7, 7, 70, 30]);
   assert.deepStrictEqual(rs.tally, [['Drinks', 7]]);
   assert.strictEqual(await app.ev('stats().base'), 40); assert.strictEqual(await app.ev('triggers().some(x=>x.g==="Drinks")'), true);
-  t = await text(app); has(t, 'Avg. snore score'); has(t, '25% above where you started');
+  t = await text(app); has(t, 'Avg. snore score'); has(t, 'Not down yet'); has(t, 'Now 50 · baseline 40'); assert.ok(!/above|Worse|\+25%/.test(t), 'a rise is never given as a percentage');
   await app.ev(`for(let n=17;n<=30;n++)_night(n,30,n<28?['Slept on back']:[]);go('today');1`);
   rs = JSON.parse(await app.ev('JSON.stringify(rstats())')); assert.strictEqual(rs.v, 30); assert.strictEqual(rs.clean, 3); assert.strictEqual(rs.flagged, 11);
   t = await text(app); has(t, '25% below where you started');
