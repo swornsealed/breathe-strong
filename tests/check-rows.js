@@ -92,7 +92,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(await app.page.isVisible('input[name=equip]'), false);
   await app.page.click('details.hfold > summary:text-is("Where you train")');
   assert.strictEqual(await app.page.isVisible('input[name=equip]'), true);
-  assert.strictEqual(await app.page.isVisible('#view > .btn'), true);                    // Save stays in view, outside the folds
+  assert.strictEqual(await app.page.isVisible('#view .btn[data-act=saveplan]'), true); assert.strictEqual(await app.page.$('details .btn[data-act=saveplan]'), null);   // Save stays in view, outside the folds
   await app.ev('render()');
   assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent === 'Where you train').open), true);
   ok('Settings is a short list of sections; one opens on a tap and stays open');
