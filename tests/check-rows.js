@@ -1,4 +1,5 @@
-// The rows layout: Home is the app name, the rank emblem and four large rows; each row opens a short list. No tab bar.
+// The rows layout: Home is the app name, the rank emblem, Train with today's sessions, Sleep and Progress cards and Me;
+// each opens a short list. No tab bar.
 //   node tests/check-rows.js
 const assert = require('assert');
 const { open } = require('./harness');
@@ -12,9 +13,9 @@ const ok = m => console.log('  ok  ' + m);
 
   let t = await text();
   assert.ok(/^BREATHE STRONG/i.test(t));
-  assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), ['Sleep', 'Train', 'Progress', 'Me']);
+  assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), ['Train', 'Sleep', 'Progress', 'Me']);
   assert.strictEqual(await app.page.isVisible('#nav'), false);
-  ok('Home is the name and four rows, with no tab bar');
+  ok('Home is the name and four areas, Train first, with no tab bar');
 
   // the emblem: the number is the step inside the rank, starting at Iron 1
   const label = () => app.page.getAttribute('#view [role=img]', 'aria-label');
@@ -50,10 +51,11 @@ const ok = m => console.log('  ok  ' + m);
 
   // the status line on each row follows what he has done
   await app.ev("V={s:'today'};render()"); t = await text();
-  assert.ok(t.includes('Log last night') && t.includes('Next: Breathing trainer'));
+  assert.ok(t.includes('Log last night') && t.includes('up next Breathing trainer') && t.includes('0/4'));
+  assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:31,tags:[]};S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};render()"); t = await text();
-  assert.ok(t.includes('Last night: 31') && t.includes('All done for today'));
-  ok('Sleep shows last night’s score and Train shows what is next, then that the day is done');
+  assert.ok(t.includes('Last night 31') && t.includes('All done for today') && t.includes('4/4'));
+  ok('Sleep shows last night’s score and Train shows what is next and today’s four sessions, then that the day is done');
 
   // inside the phone app the Sleep list carries the recorder
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
