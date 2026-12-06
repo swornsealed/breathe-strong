@@ -740,7 +740,7 @@ function daySum(k){const t=TODAY(),i=dayIdx(k),past=k<t,isT=k===t,dn0=S.done[k]|
  if(i<0)return`<div class="card">${head}<div style="font-size:20px;font-weight:700;margin:6px 0">Before the program</div><div class="small mut">${n&&num(n.snore)!=null?'Snore score '+Math.round(n.snore)+' (baseline night)':'Baseline: log your snore score each morning.'}</div>${msH}</div>`;
  const d=dayPlan(k),inf=info(d.m,d.p,d.row);
  const L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',dn0.sing?'Singing session':'Airway routine'],['main',inf.t],['evening','Evening wind-down']];
- const rows=L.map(([key,l])=>`<div class="row" style="min-height:40px"><span class="dot${dn0[key]?' on':''}" style="width:22px;height:22px">${dn0[key]?checkSvg:''}</span><span class="grow small" style="${past&&!dn0[key]?'color:var(--dim)':''}">${esc(l)}</span>${key==='main'?`<span class="tiny mut">${inf.min} min</span>`:''}</div>`).join('');
+ const rows=L.map(([key,l])=>`<div class="row" style="gap:12px;padding:5px 0">${spic(key!=='main'?key:d.m.k==='w'?'workout':d.m.k==='rest'?'':'cardio',52)}<span class="grow small" style="${past&&!dn0[key]?'color:var(--dim)':''}">${esc(l)}${key==='main'?`<span class="tiny mut" style="display:block">${inf.min} min</span>`:''}</span><span class="dot${dn0[key]?' on':''}" style="width:26px;height:26px;${dn0[key]?'background:var(--th,var(--air));border-color:var(--th,var(--air))':''}">${dn0[key]?checkSvg:''}</span></div>`).join('');
  return`<div class="card">${head}
   <div style="font-size:24px;font-weight:700;margin:6px 0 2px">${esc(inf.day)}</div>
   <div class="small mut">Week ${d.w} · ${PH[d.p].n} phase${d.m.k==='w'?' · '+esc(PH[d.p].lift):''}</div>
@@ -758,9 +758,9 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
   return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:20px;padding:0">${j+1}
    ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--amb);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
  const up=msAll().filter(m=>m.d>di).slice(0,2);
- return`<div class="top"><span></span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
+ return`<div style="--th:${HCOL.train}"><div class="top"><span></span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
  <h1>Your plan</h1>
- ${Y52?`<div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--acc)':w>g.b?'background:var(--air)':''}"></div>`).join('')}</div>
+ ${Y52?`<div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--th)':w>g.b?'background:var(--th);opacity:.45':''}"></div>`).join('')}</div>
   <div class="seg" style="margin-top:2px">${STAGES.map(g=>`<button data-act="stage" data-v="${g.k}" style="flex:1;min-height:48px;background:none;border:0;padding:6px 0;text-align:left;font-size:20px;line-height:1.3;color:${w>=g.a&&w<=g.b?'var(--acct)':'var(--mut)'};font-weight:${w>=g.a&&w<=g.b?600:400}">${g.n}<br>wk ${g.a}–${g.b}</button>`).join('')}</div>
   <p class="tiny mut" style="margin:0">${PH[p].n} phase${weekRow(w).lite?' · lighter review week':''}. Tap a stage to see its weeks.</p>`:`<div class="seg">${segs.map(s=>`<div style="flex:${s[3]};${s[0]===p?'background:var(--acc)':('FBSR'.indexOf(s[0])<('FBSR'.indexOf(p)<0?4:'FBSR'.indexOf(p))?'background:var(--air)':'')}"></div>`).join('')}</div>
  <div class="seg tiny mut" style="margin-top:6px">${segs.map(s=>`<div style="flex:${s[3]};height:auto;background:none;${s[0]===p?'color:var(--acct);font-weight:600':''}">${s[1]}<br>${s[2]}</div>`).join('')}</div>`}
@@ -773,11 +773,11 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
   <div class="row tiny mut" style="flex-wrap:wrap;gap:12px;margin-top:10px"><span><span style="color:var(--air)">●</span> all done</span><span><span style="color:var(--amb)">●</span> some done</span><span><span style="color:var(--amb)">★</span> milestone</span></div>
  </div>
  ${daySum(sel)}
- ${up.length?`<h2>Coming up</h2>${up.map(m=>{const k=addD(S.profile.start,m.d);return`<button class="item" data-act="calday" data-v="${k}"><span style="color:var(--amb);font-size:20px">★</span><span class="grow"><span class="t1">${esc(m.t)}</span><span class="t2">${fmt(k)} · in ${dayIdx(k)-di} day${dayIdx(k)-di===1?'':'s'}</span></span></button>`}).join('')}`:''}
- <div class="card small"><b>Every day:</b> breathing and airway routine (about 20 min), then the evening wind-down.<br><b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}${Y52?`<br><b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`:''}</div>
+ ${up.length?`<h2>Coming up</h2>${up.map(m=>{const k=addD(S.profile.start,m.d);return`<button class="item" data-act="calday" data-v="${k}"><span style="width:52px;height:52px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--amb);flex:none">${pico('star',30)}</span><span class="grow"><span class="t1">${esc(m.t)}</span><span class="t2">${fmt(k)} · in ${dayIdx(k)-di} day${dayIdx(k)-di===1?'':'s'}</span></span></button>`}).join('')}`:''}
+ <div class="card" style="padding:8px 16px">${irow('clock','<b>Every day:</b> breathing and airway routine (about 20 min), then the evening wind-down.')}${irow('dumbbell',`<b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}`)}${Y52?irow('cal',`<b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`):''}</div>
  ${Y52?RECOVERY:''}
  ${S.profile.path==='retest'?CPAPNOTE:''}
- <button class="btn2" data-act="go" data-v="settings">Settings and checks</button>`}
+ <button class="btn2" data-act="go" data-v="settings">Settings and checks</button></div>`}
 function stage(){const g=STAGES.find(x=>x.k===V.k)||STAGES[0],now=Math.max(1,weekOf(TODAY()));
  return`<div class="top"><button class="icon" data-act="tab" data-v="plan" aria-label="Back to plan">${back}</button><span class="small mut">Stage ${STAGES.indexOf(g)+1} of 4 · weeks ${g.a}–${g.b}</span><span style="width:44px"></span></div>
  <h1>${g.n}</h1><p class="mut">${STAGEWHY[g.k]}</p>
@@ -1102,6 +1102,9 @@ const PICO={walk:'<circle cx="13.5" cy="4.2" r="2.2"/><path d="M12.8 8 L11 13.5 
  bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16 L10 8 H15 L18 16 M10 8 L13 16 H6 M13 5 H16"/>',
  wave:'<path d="M2 13 Q5 10 8 13 T14 13 T20 13 M2 18 Q5 15 8 18 T14 18 T20 18"/><circle cx="15" cy="6" r="2"/>',
  note:'<path d="M9 18 V5 L19 3 V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>'
+,
+ star:'<path d="M12 3 L14.6 9 L21 9.5 L16 13.6 L17.6 20 L12 16.6 L6.4 20 L8 13.6 L3 9.5 L9.4 9 Z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10 H21 M8 3 V7 M16 3 V7"/>'
 };
 /* check-in pictures: faces for how you feel, a small body with the sore joint marked, bars for how sore */
 const FACE={good:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 14 Q12 18 16 14"/>',tired:'<path d="M7.5 10 Q9 11.5 10.5 10 M13.5 10 Q15 11.5 16.5 10 M9.5 15.5 H14.5"/>',unwell:'<path d="M9 9.5 V10.5 M15 9.5 V10.5 M8 16.5 Q12 13 16 16.5"/>'};
@@ -1109,6 +1112,8 @@ const face=k=>`<svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true
 const JPT={neck:[15,11],shoulder:[22,13],elbow:[24,21],wrist:[25,28],back:[15,23],hip:[19,27],knee:[20,37],ankle:[20,45]};
 const bodyJ=k=>{const p=JPT[k]||[15,24];return`<svg width="38" height="56" viewBox="2 0 26 48" aria-hidden="true" fill="none" stroke="#B9B6B0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="6" r="4"/><path d="M15 10 V27 M8 13 H22 M8 13 L6 21 L5 28 M22 13 L24 21 L25 28 M11 27 H19 M11 27 L10 37 L10 45 M19 27 L20 37 L20 45"/><circle cx="${p[0]}" cy="${p[1]}" r="3.8" fill="var(--th)" stroke="#0B0B0C" stroke-width="1.2"/></svg>`};
 const bars=n=>`<svg width="44" height="40" viewBox="0 0 22 20" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${2+i*7}" y="${14-i*6}" width="5" height="${6+i*6}" rx="1.5" fill="${i<n?'var(--th)':'#3A3D42'}"/>`).join('')}</svg>`;
+/* a session's picture for small rows: the Train list picture where there is one, else its icon */
+const spic=(pk,z)=>{const im=TRIMG[pk];return`<span style="width:${z}px;height:${z}px;border-radius:10px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th);flex:none;overflow:hidden">${im?`<img src="${im}" alt="" style="width:${z}px;height:${z}px">`:pico({imt:'air',routine:'mouth',evening:'clock',workout:'dumbbell',cardio:'walk'}[pk]||'moon',Math.round(z*.6))}</span>`};
 /* a picture row of advice: icon in a near-black box, then the words */
 const irow=(ic,html)=>`<div class="row" style="gap:14px;align-items:center;padding:8px 0"><span style="width:52px;height:52px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th);flex:none">${pico(ic,32)}</span><span class="small">${html}</span></div>`;
 const pico=(k,z)=>`<svg width="${z||36}" height="${z||36}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${PICO[k]}</svg>`;
