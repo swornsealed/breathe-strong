@@ -84,5 +84,8 @@ void main() {
     expect(await logNight(n, auto: true), isNull);
     expect(n.summary.containsKey('logged'), isFalse);
     expect(await syncNights(), 0);
+    // With no program page at all, waking it gives up at once.
+    expect(await bridge.wake(), isFalse);
+    expect(await wakeAndSync(), 0);
   });
 }
