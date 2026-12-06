@@ -4,19 +4,19 @@ import 'package:material_ui/material_ui.dart';
 /// background, steel cards, chalk text, plate-orange actions, air-green
 /// for progress and sleep data, set in Barlow and Barlow Condensed.
 class BS {
-  static const bg = Color(0xFF17181B);
-  static const card = Color(0xFF24272C);
-  static const card2 = Color(0xFF2B2E33);
-  static const deep = Color(0xFF0F1012);
+  static const bg = Color(0xFF0E1420);
+  static const card = Color(0xFF18202E);
+  static const card2 = Color(0xFF1F2939);
+  static const deep = Color(0xFF0A0F18);
   static const ink = Color(0xFFF2F0EC);
-  static const mut = Color(0xFFB9B6B0);
-  static const dim = Color(0xFF9A9791);
-  static const acc = Color(0xFFFF5A1F);
-  static const acct = Color(0xFFFF7A45);
-  static const amb = Color(0xFFE8B04B);
-  static const air = Color(0xFF7FB7A4);
-  static const line = Color(0xFF3A3D43);
-  static const edge = Color(0xFF4A4E55);
+  static const mut = Color(0xFFAEB6C2);
+  static const dim = Color(0xFF8C96A5);
+  static const acc = Color(0xFFE9B949);
+  static const acct = Color(0xFFF2CC6B);
+  static const amb = Color(0xFFD98A55);
+  static const air = Color(0xFF7E9CC4);
+  static const line = Color(0xFF2E3A4E);
+  static const edge = Color(0xFF3F4C62);
 
   /// The colour of sleep data: the chart lines and the calendar shading.
   /// Air green, the same as the snore score card on the program's Home.
@@ -136,7 +136,7 @@ class BS {
       dividerTheme: const DividerThemeData(color: line),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
-        selectedColor: const Color(0xFF24332F),
+        selectedColor: const Color(0xFF1F2E45),
         side: const BorderSide(color: edge),
         shape: const StadiumBorder(),
         labelStyle: const TextStyle(
