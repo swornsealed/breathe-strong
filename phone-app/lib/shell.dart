@@ -146,7 +146,7 @@ class _ProgramShellState extends State<ProgramShell>
     WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF17181B))
+      ..setBackgroundColor(const Color(0xFF0E1420))
       // Its presence tells the program it is running inside the app, which
       // switches on the built-in recorder option. 'recorder' opens it.
       ..addJavaScriptChannel(
@@ -397,7 +397,7 @@ class _ProgramShellState extends State<ProgramShell>
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFF17181B),
+        backgroundColor: const Color(0xFF0E1420),
         // No bar of the app's own: the program fills the screen and its Sleep
         // tab opens the recorder and the recorded nights.
         body: SafeArea(
