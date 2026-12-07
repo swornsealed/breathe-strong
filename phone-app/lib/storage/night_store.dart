@@ -52,11 +52,45 @@ class NightStore {
     return dir;
   }
 
+  /// Recordings are kept this long. After that the audio of a night is
+  /// removed from the phone; its scores, timeline and summary stay, so the
+  /// trend and the calendar lose nothing.
+  static const clipDays = 90;
+
+  /// True once a night is old enough for its recordings to have gone.
+  static bool clipsExpired(Night night, {DateTime? now}) {
+    final s = night.started;
+    return s != null &&
+        (now ?? DateTime.now()).difference(s).inDays >= clipDays;
+  }
+
+  /// Removes the audio of nights older than [clipDays]: every clip and the
+  /// index that describes them. Returns how many files went. A night still
+  /// being recorded is never touched.
+  static int pruneClips(Night night, {DateTime? now}) {
+    if (night.inProgress || !clipsExpired(night, now: now)) return 0;
+    var gone = 0;
+    for (final f in night.clips) {
+      try {
+        f.deleteSync();
+        gone++;
+      } catch (_) {}
+    }
+    try {
+      final index = File('${night.dir.path}/clips.json');
+      if (index.existsSync()) index.deleteSync();
+    } catch (_) {}
+    return gone;
+  }
+
   static Future<List<Night>> list() async {
     final nights = <Night>[];
     for (final entry in (await root()).listSync().whereType<Directory>()) {
       final night = load(entry);
-      if (night != null) nights.add(night);
+      if (night != null) {
+        pruneClips(night);
+        nights.add(night);
+      }
     }
     nights.sort((a, b) => b.id.compareTo(a.id));
     return nights;

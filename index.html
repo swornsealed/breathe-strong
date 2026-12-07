@@ -877,7 +877,7 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  :FBC?`<div class="card small">Signed in as <b>${esc(USER&&USER.email||'')}</b>. Your logs are private to your account.</div>
  <button class="btn2" data-act="signout">Sign out</button>
  <button class="btn2" data-act="tolocal">Keep it on this phone only instead</button>
- ${V.confirmDel?`<div class="warn">This permanently deletes your account and all your logs, from the cloud and this phone. It can’t be undone.<button class="btn" data-act="delacct" data-v="yes">Yes, delete my account</button><button class="btn2" data-act="delacct" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="delacct">Delete my account</button>`}`
+ ${V.confirmDel?`<div class="warn">This permanently deletes your account and all your logs, from the cloud and this phone. It can’t be undone. The record that you accepted the safety terms is kept for 7 years.<button class="btn" data-act="delacct" data-v="yes">Yes, delete my account</button><button class="btn2" data-act="delacct" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="delacct">Delete my account</button>`}`
  :`<div class="card small">Each person signs in with their own Claude account, and their logs are private to them. Nobody else can see them, including you as the app’s owner. The standalone version uses Google sign-in instead, for testers without Claude.</div>`}
  <h2>Your data</h2>
  <p class="small mut">${mode==='account'?(FBC?'Saved to your account in the cloud, with a copy on this phone.':'Saved to your Claude account.'):mode==='device'?(LOCAL?'Saved on this phone only.':'Saved in this browser only.'):'Can’t be saved in this view yet.'}${S.backupAt?' Last backup '+fmt(S.backupAt)+'.':''}</p>

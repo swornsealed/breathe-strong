@@ -54,4 +54,5 @@ The same entries are also kept in the user's own data (`ackLog`) on the phone an
   field. To block scripted junk entries, turn on **Firebase App Check** later.
 - "Reset all data" in the app clears the user's own copy but not this log, which is the point of it.
 - Say in the Privacy Policy that you keep a record of each acceptance (time, version, install id and, for
-  account users, the account id) as proof of consent.
+  account users, the account id) as proof of consent. The period (7 years) and how a person asks for removal are in
+  `docs/legal/retention.md`.

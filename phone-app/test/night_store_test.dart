@@ -82,4 +82,57 @@ void main() {
     NightStore.writeFeedback(night, {});
     expect(NightStore.rescore(NightStore.load(dir)!)!.score, full);
   });
+
+  group('recordings are kept for 90 days', () {
+    late Directory dir;
+    Night make(DateTime started, {bool inProgress = false}) {
+      dir = Directory.systemTemp.createTempSync('bs_prune_');
+      for (final name in [
+        'clip_r001_231500.wav',
+        'clip_r002_010203.wav',
+        'gasp_040410.wav',
+        'clips.json',
+        'night.csv',
+        'feedback.json',
+      ]) {
+        File('${dir.path}/$name').writeAsStringSync('x');
+      }
+      final summary = {
+        'started': started.toIso8601String(),
+        'in_progress': inProgress,
+        'stats': {'score': 25, 'recorded_minutes': 420},
+      };
+      NightStore.writeSummary(dir, summary);
+      return NightStore.load(dir)!;
+    }
+
+    List<String> left() =>
+        dir.listSync().map((f) => f.uri.pathSegments.last).toList()..sort();
+    final now = DateTime(2027, 3, 31, 9);
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    test('a night under 90 days old keeps its recordings', () {
+      final night = make(now.subtract(const Duration(days: 89)));
+      expect(NightStore.clipsExpired(night, now: now), isFalse);
+      expect(NightStore.pruneClips(night, now: now), 0);
+      expect(night.clips.length, 3);
+    });
+
+    test('at 90 days the audio goes and the scores stay', () {
+      final night = make(now.subtract(const Duration(days: 90)));
+      expect(NightStore.clipsExpired(night, now: now), isTrue);
+      expect(NightStore.pruneClips(night, now: now), 3);
+      expect(left(), ['feedback.json', 'night.csv', 'summary.json']);
+      expect(NightStore.load(dir)!.stats['score'], 25);
+      // Asking again changes nothing.
+      expect(NightStore.pruneClips(night, now: now), 0);
+    });
+
+    test('a night still being recorded is never touched', () {
+      final night =
+          make(now.subtract(const Duration(days: 200)), inProgress: true);
+      expect(NightStore.pruneClips(night, now: now), 0);
+      expect(night.clips.length, 3);
+    });
+  });
 }

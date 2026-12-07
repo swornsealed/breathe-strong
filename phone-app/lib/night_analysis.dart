@@ -468,6 +468,13 @@ class _NightScreenState extends State<NightScreen> {
         const SizedBox(height: 24),
 
         // 4. What it sounded like.
+        if (report.clips.isEmpty && NightStore.clipsExpired(night)) ...[
+          Text(
+              'Recordings are removed after ${NightStore.clipDays} days. '
+              'The scores for this night are kept.',
+              style: muted),
+          const SizedBox(height: 24),
+        ],
         if (report.clips.isNotEmpty) ...[
           BsLabel(_allClips || worstClips.isEmpty
               ? 'Listen'
