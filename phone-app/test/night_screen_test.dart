@@ -7,6 +7,7 @@ import 'package:breathe_strong_recorder/main.dart';
 import 'package:breathe_strong_recorder/night_analysis.dart';
 import 'package:breathe_strong_recorder/storage/night_store.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -173,5 +174,20 @@ void main() {
     expect(find.text('YOUR TREND'), findsNothing);
     expect(find.text('YOUR USUAL NIGHT'), findsNothing);
     expect(find.text('No nights recorded yet.'), findsOneWidget);
+  });
+
+  testWidgets('a playing clip shows how far through it is', (t) async {
+    final player = AudioPlayer();
+    await t.pumpWidget(MaterialApp(
+        theme: BS.theme(),
+        home: Scaffold(body: ClipPlayBar(player: player))));
+    t.takeException(); // no audio plugin off a phone
+    // Before the player reports anything: the start of a ten-second clip.
+    expect(find.text('0:00 / 0:10'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+        t.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+            .value,
+        0);
   });
 }
