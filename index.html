@@ -2160,7 +2160,8 @@ function hubHome(){const h=hubInfo();
 /* Breathe Strong recorder score: 100 = very loud snoring every minute of the night, so real nights sit low on
    the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (set by the owner,
    2026-12-02). Only for recorder nights: SnoreLab's score is on its own scale. */
-const SBANDS=[[5,'Quiet night','quiet','#7E9CC4'],[15,'Light snoring','light','#E8B04B'],[30,'Moderate snoring','moderate','#F2CC6B'],[Infinity,'Heavy snoring','heavy','#E9B949']];
+/* The score bar uses the colours everyone already reads: green, yellow, orange, red. They are not the app's own palette on purpose. */
+const SBANDS=[[5,'Quiet night','quiet','#4CB782'],[15,'Light snoring','light','#F2CC4D'],[30,'Moderate snoring','moderate','#F08C3A'],[Infinity,'Heavy snoring','heavy','#E5484D']];
 const sband=v=>SBANDS.find(b=>v<b[0]);
 const SWHY='100 would mean very loud snoring all night, so most snorers score well under 50.';
 const SKEY='Quiet under 5 · Light 5–14 · Moderate 15–29 · Heavy 30+';

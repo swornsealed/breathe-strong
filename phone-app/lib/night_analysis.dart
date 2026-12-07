@@ -110,6 +110,22 @@ class _NightScreenState extends State<NightScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Recording leaves the phone set up for a call, and an iPhone then plays
+  /// through the earpiece. Before each clip the phone is set back to plain
+  /// playback: the loudspeaker, or headphones when they are connected.
+  /// Never while a night is being recorded, which needs the microphone set-up.
+  Future<void> _useSpeaker() async {
+    if (recorder.isRunning) return;
+    try {
+      await _player.setAudioContext(AudioContext(
+        iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
+        android: const AudioContextAndroid(),
+      ));
+    } catch (_) {
+      // Better to play through whatever the phone picks than not to play.
+    }
+  }
+
   Future<void> _toggle(ClipMark clip) async {
     try {
       if (_playing == clip.path) {
@@ -119,6 +135,7 @@ class _NightScreenState extends State<NightScreen> {
       }
       await _player.stop();
       if (!File(clip.path).existsSync()) throw 'The clip file is missing';
+      await _useSpeaker();
       await _player.play(DeviceFileSource(clip.path));
       if (mounted) {
         setState(() {
@@ -459,6 +476,7 @@ class _NightScreenState extends State<NightScreen> {
                           ? 'Stop'
                           : 'Play the clip from ${_clock(selClip.elapsed)}'),
                     ),
+                    if (_playing == selClip.path) ClipPlayBar(player: _player),
                   ],
                 ],
               ),
@@ -494,6 +512,7 @@ class _NightScreenState extends State<NightScreen> {
               suggestion: _suggest[c.name],
               onPlay: () => _toggle(c),
               onLabel: (l) => _label(c.name, l),
+              bar: _playing == c.path ? ClipPlayBar(player: _player) : null,
             ),
           if (!_allClips && worstClips.isNotEmpty && report.clips.length > worstClips.length)
             Align(
@@ -631,6 +650,8 @@ class _NightScreenState extends State<NightScreen> {
                                   '${(p.restartDb - p.usualDb).round()} dB '
                                   'louder',
                                   style: muted),
+                              if (p.clip != null && _playing == p.clip!.path)
+                                ClipPlayBar(player: _player),
                               if (p.clip != null)
                                 _LabelControl(
                                   label: SoundLabel.of(_draft[p.clip!.name]),
@@ -869,7 +890,11 @@ class _ClipRow extends StatelessWidget {
     required this.suggestion,
     required this.onPlay,
     required this.onLabel,
+    this.bar,
   });
+
+  /// Shown under the details while this clip is playing.
+  final Widget? bar;
 
   final String time;
   final String detail;
@@ -921,6 +946,7 @@ class _ClipRow extends StatelessWidget {
                     ],
                   ),
                   if (detail.isNotEmpty) Text(detail, style: muted),
+                  ?bar,
                   _LabelControl(
                       label: label, suggestion: suggestion, onLabel: onLabel),
                 ],
@@ -1364,4 +1390,82 @@ class _PlotPainter extends CustomPainter {
       old.report != report ||
       old.values != values ||
       old.yTop != yTop;
+}
+
+/// How far through a clip the player is: a bar that fills, with the seconds
+/// played and the length of the clip. It follows the player by itself, so
+/// the rest of the page is not redrawn several times a second.
+class ClipPlayBar extends StatefulWidget {
+  const ClipPlayBar({super.key, required this.player});
+
+  final AudioPlayer player;
+
+  @override
+  State<ClipPlayBar> createState() => ClipPlayBarState();
+}
+
+class ClipPlayBarState extends State<ClipPlayBar> {
+  /// Every clip is ten seconds; the player says so itself once it has read
+  /// the file.
+  Duration _length = const Duration(seconds: 10);
+  Duration _at = Duration.zero;
+  StreamSubscription<Duration>? _posSub, _lenSub;
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      _posSub = widget.player.onPositionChanged.listen((d) {
+        if (mounted) setState(() => _at = d);
+      });
+      _lenSub = widget.player.onDurationChanged.listen((d) {
+        if (mounted && d > Duration.zero) setState(() => _length = d);
+      });
+    } catch (_) {
+      // No player on this platform: the bar stays at the start.
+    }
+  }
+
+  @override
+  void dispose() {
+    _posSub?.cancel();
+    _lenSub?.cancel();
+    super.dispose();
+  }
+
+  static String _clock(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final total = _length.inMilliseconds;
+    final frac = total <= 0 ? 0.0 : (_at.inMilliseconds / total).clamp(0.0, 1.0);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8, bottom: 2),
+      child: Semantics(
+        label: 'Playing: ${_at.inSeconds} of ${_length.inSeconds} seconds',
+        excludeSemantics: true,
+        child: Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: LinearProgressIndicator(
+                  value: frac,
+                  minHeight: 10,
+                  backgroundColor: BS.card2,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text('${_clock(_at)} / ${_clock(_length)}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          ],
+        ),
+      ),
+    );
+  }
 }
