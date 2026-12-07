@@ -10,9 +10,11 @@ import 'package:share_plus/share_plus.dart';
 
 import 'analysis/night_report.dart';
 import 'analysis/sound_labels.dart';
+import 'audio_route.dart';
 import 'bs_theme.dart';
 import 'main.dart';
 import 'night_calendar.dart';
+import 'shell.dart' show bridge;
 import 'night_sync.dart';
 import 'sound_classifier.dart';
 import 'storage/night_store.dart';
@@ -47,6 +49,9 @@ class _NightScreenState extends State<NightScreen> {
   bool _busy = false;
   bool _allClips = false;
 
+  /// Sending the night to the log after recording.
+  bool _sending = false;
+
   /// Labels as saved, and as being changed before Save.
   Map<String, String> _feedback = {};
   Map<String, String> _draft = {};
@@ -63,6 +68,19 @@ class _NightScreenState extends State<NightScreen> {
       if (mounted) setState(() => _playing = null);
     });
     _load();
+    _logIfDue();
+  }
+
+  /// A real night goes into the log by itself; a short test does not. The
+  /// program page may have been shut down by the phone overnight, so it is
+  /// woken first. The results show meanwhile.
+  Future<void> _logIfDue() async {
+    if (widget.report != null || nightsToLog([night]).isEmpty) return;
+    setState(() => _sending = true);
+    await wakeAndSync();
+    final logged = NightStore.load(night.dir)?.summary['logged'];
+    if (logged != null) night.summary['logged'] = logged;
+    if (mounted) setState(() => _sending = false);
   }
 
   @override
@@ -119,6 +137,9 @@ class _NightScreenState extends State<NightScreen> {
       }
       await _player.stop();
       if (!File(clip.path).existsSync()) throw 'The clip file is missing';
+      // Loudspeaker, not the earpiece (not while a night is being recorded:
+      // playback mode would turn the microphone off).
+      if (!recorder.isRunning) await AudioRoute.speaker();
       await _player.play(DeviceFileSource(clip.path));
       if (mounted) {
         setState(() {
@@ -214,6 +235,7 @@ class _NightScreenState extends State<NightScreen> {
     final score = night.stats['score'];
     if (started == null || score is! int) return;
     setState(() => _busy = true);
+    await bridge.wake();
     final how = await logNight(night);
     if (mounted) setState(() => _busy = false);
     _say(how != null
@@ -651,7 +673,18 @@ class _NightScreenState extends State<NightScreen> {
 
         // 6. In the log.
         if (!night.inProgress)
-          if (night.summary['logged'] == 'sent')
+          if (_sending)
+            Row(children: [
+              const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Text('Adding to your Breathe Strong log…',
+                      style: muted)),
+            ])
+          else if (night.summary['logged'] == 'sent')
             Row(children: [
               const Icon(Icons.check_circle_outline, size: 20, color: BS.air),
               const SizedBox(width: 8),
