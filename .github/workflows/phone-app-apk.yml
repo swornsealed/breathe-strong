@@ -1,6 +1,7 @@
 name: Build Breathe Strong for Android
 
-# Tests and builds the Android app in phone-app/ and attaches the APK to the run.
+# Tests and builds the Android app in phone-app/ and attaches two files to the run: the APK (to install
+# directly on a phone) and the app bundle (the .aab file that Google Play takes).
 # On main, when the signing secrets are present, it also publishes the APK as the
 # "android-latest" release, so there is one fixed link to install from:
 #   https://github.com/swornsealed/breathe-strong/releases/download/android-latest/breathe-strong.apk
@@ -67,6 +68,22 @@ jobs:
         with:
           name: phone-app-apk
           path: ${{ runner.temp }}/breathe-strong.apk
+          if-no-files-found: error
+
+      # The file Google Play takes. Its version code is the run number, which Google requires to rise with every
+      # upload. Without the permanent key it is signed with a throwaway one: it proves the bundle builds, but
+      # Google Play would refuse it, so the artifact's name says which it is.
+      - name: Build app bundle for Google Play
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          flutter build appbundle --release --build-number "$BUILD_NUMBER"
+          cp build/app/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/breathe-strong.aab"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.HAS_KEY == 'true' && 'phone-app-aab' || 'phone-app-aab-NOT-SIGNED-FOR-PLAY' }}
+          path: ${{ runner.temp }}/breathe-strong.aab
           if-no-files-found: error
 
       # One fixed download link, replaced by each build on main.
