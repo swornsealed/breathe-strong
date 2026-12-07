@@ -18,7 +18,7 @@ const press = async app => { await app.ev("go('settings')"); await app.page.clic
   const app = await open({ equip: 'gym' });
   await app.ev(SIGNIN); await press(app);
   const warn = await app.page.evaluate(() => document.querySelector('[data-act=delacct][data-v=yes]').parentNode.textContent);
-  assert.ok(warn.includes('deletes your account and all your logs') && warn.includes('can’t be undone')); ok('the button is "Delete my account" and says what goes');
+  assert.ok(warn.includes('deletes your account and all your logs') && warn.includes('can’t be undone') && warn.includes('accepted the safety terms is kept for 7 years')); ok('the button is "Delete my account" and says what goes');
   await app.page.click('[data-act=delacct][data-v=no]'); await settle(app);
   assert.deepStrictEqual(await app.ev('__c'), []); ok('Cancel deletes nothing');
 
