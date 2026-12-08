@@ -1,4 +1,5 @@
 import 'package:breathe_strong_recorder/analysis/night_report.dart';
+import 'package:breathe_strong_recorder/analysis/sound_labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A night starting 23:00. [snoreDb] gives the loudness of the snores in a
@@ -227,6 +228,31 @@ void main() {
 
     test('ordinary steady snoring has none', () {
       expect(NightReport.parse(night(30, (_) => 15)).pauses, isEmpty);
+    });
+  });
+
+  group('a clip with a voice in it', () {
+    test('talking, whispering, laughing and a television all count', () {
+      for (final name in [
+        'speech', 'Conversation', 'whispering', 'shout', 'laughter',
+        'singing', 'child_speech_kid_speaking', 'crowd', 'babble',
+      ]) {
+        expect(speechLikely({name: 0.4, 'snoring': 0.9}), isTrue, reason: name);
+      }
+    });
+
+    test('snoring, breathing, coughs and silence do not', () {
+      expect(
+          speechLikely({
+            'snoring': 0.95, 'breathing': 0.6, 'cough': 0.5, 'gasp': 0.4,
+            'silence': 0.9, 'door': 0.7, 'sigh': 0.5,
+          }),
+          isFalse);
+    });
+
+    test('a faint trace of a voice, under 30%, is not enough', () {
+      expect(speechLikely({'speech': 0.29, 'snoring': 0.9}), isFalse);
+      expect(speechLikely({'speech': 0.3, 'snoring': 0.9}), isTrue);
     });
   });
 }

@@ -11,6 +11,7 @@ class AnalyzerConfig {
     this.frameMs = 50,
     this.settleSeconds = 15,
     this.calibrationSeconds = 10,
+    this.quietStartSeconds = 0,
     this.thresholdDb = 8.0,
     this.minEventSeconds = 0.3,
     this.maxEventSeconds = 3.0,
@@ -34,6 +35,12 @@ class AnalyzerConfig {
 
   /// Length of the noise-floor check.
   final int calibrationSeconds;
+
+  /// After the room has been measured, nothing is kept for this long: time
+  /// to talk, say goodnight and settle. No level is logged and no audio is
+  /// held, so nothing said in it can reach a clip. The room is then measured
+  /// once more and the quieter of the two readings is used. 0 turns it off.
+  final int quietStartSeconds;
 
   /// A sound must be at least this far above the noise floor.
   final double thresholdDb;
@@ -67,7 +74,7 @@ class AnalyzerConfig {
   int get maxEventFrames => (maxEventSeconds * framesPerSecond).round();
 }
 
-enum AnalyzerPhase { settling, calibrating, recording }
+enum AnalyzerPhase { settling, calibrating, waiting, recording }
 
 /// One CSV line: one second of the night.
 class SecondRow {
@@ -85,7 +92,7 @@ class SecondRow {
   final int timestampMs;
   final int elapsedSeconds;
 
-  /// settle | calibrating | ok | silenced | gap
+  /// settle | calibrating | wait | ok | silenced | gap
   final String status;
   final double? dbFs;
   final double? dbRel;
@@ -240,6 +247,7 @@ class NightAnalyzer {
     this.onClip,
     this.onRun,
     this.onPauseClip,
+    this.onCalibrated,
   })  : _anchorMs = startMs.toDouble(),
         _ring = Int16List(config.sampleRate * config.clipSeconds),
         _lp1 = _Biquad.lowPass(
@@ -257,6 +265,9 @@ class NightAnalyzer {
   /// Called with ten seconds of audio around the sound that ended a silence
   /// in the snoring, when [PauseRule] counts it.
   final void Function(AudioClip clip)? onPauseClip;
+  /// Called once, when the first measurement of the room is done: the
+  /// moment for the chime.
+  final void Function()? onCalibrated;
   final NightStats stats = NightStats();
 
   AnalyzerPhase get phase => _phase;
@@ -264,15 +275,35 @@ class NightAnalyzer {
   double? get lastDbRel => _lastDbRel;
   int get elapsedSeconds => _sec;
 
-  /// Seconds until measuring starts (settle + noise-floor check).
-  int get secondsUntilRecording => _phase == AnalyzerPhase.recording
+  /// Seconds until snoring is being recorded: the settle, the room check
+  /// and, when there is one, the quiet start and the second room check.
+  int get secondsUntilRecording {
+    if (_phase == AnalyzerPhase.recording) return 0;
+    final wait = config.quietStartSeconds > 0
+        ? config.quietStartSeconds + config.calibrationSeconds
+        : 0;
+    return math.max(
+        1, config.settleSeconds + config.calibrationSeconds + wait - _sec);
+  }
+
+  /// Seconds until the first room check is done and the chime sounds.
+  int get secondsUntilChime => _calibrated
       ? 0
-      : math.max(
-          1, config.settleSeconds + config.calibrationSeconds - _sec);
+      : math.max(1, config.settleSeconds + config.calibrationSeconds - _sec);
+
+  /// True once the room has been measured the first time.
+  bool get calibrated => _calibrated;
+
+  /// Seconds left of the quiet start, while it is running.
+  int get quietSecondsLeft => _phase == AnalyzerPhase.waiting
+      ? math.max(0, _waitUntilSec - _sec)
+      : 0;
 
   static const double _silenceDb = -120;
 
   AnalyzerPhase _phase = AnalyzerPhase.settling;
+  bool _calibrated = false;
+  int _waitUntilSec = 0;
   double _anchorMs;
   int _sec = 0;
 
@@ -430,9 +461,12 @@ class NightAnalyzer {
   }
 
   void _addSample(int s) {
-    _ring[_ringPos] = s;
-    _ringPos = (_ringPos + 1) % _ring.length;
-    if (_ringCount < _ring.length) _ringCount++;
+    // During the quiet start no audio is held at all, even in memory.
+    if (_phase != AnalyzerPhase.waiting) {
+      _ring[_ringPos] = s;
+      _ringPos = (_ringPos + 1) % _ring.length;
+      if (_ringCount < _ring.length) _ringCount++;
+    }
 
     final x = s / 32768.0;
     final low = _lp2.process(_lp1.process(x));
@@ -694,6 +728,11 @@ class NightAnalyzer {
           elapsedSeconds: _sec,
           status: 'calibrating',
           dbFs: dbFs);
+    } else if (_phase == AnalyzerPhase.waiting) {
+      // The quiet start: the second is marked, with no level against it.
+      out = SecondRow(
+          timestampMs: row.timestampMs, elapsedSeconds: _sec, status: 'wait');
+      _lastDbRel = null;
     } else {
       final lowDb = _db(_secLowEnergy / n);
       final dbRel = dbFs - _floorDb!;
@@ -731,11 +770,38 @@ class NightAnalyzer {
     } else if (_phase == AnalyzerPhase.calibrating &&
         _calFrames.length >=
             config.calibrationSeconds * config.framesPerSecond) {
-      _floorDb = math.max(_median(_calFrames), -90.0);
-      _lowFloorDb = math.max(_median(_calLowFrames), -100.0);
+      final floor = math.max(_median(_calFrames), -90.0);
+      final lowFloor = math.max(_median(_calLowFrames), -100.0);
       _calFrames.clear();
       _calLowFrames.clear();
+      if (!_calibrated) {
+        // The first reading of the room.
+        _calibrated = true;
+        _floorDb = floor;
+        _lowFloorDb = lowFloor;
+        onCalibrated?.call();
+        if (config.quietStartSeconds > 0) {
+          _waitUntilSec = _sec + config.quietStartSeconds;
+          _phase = AnalyzerPhase.waiting;
+          return;
+        }
+      } else {
+        // The second reading, after the quiet start. The quieter of the two
+        // is the room: a voice during this one cannot raise the floor.
+        if (floor < _floorDb!) {
+          _floorDb = floor;
+          _lowFloorDb = lowFloor;
+        }
+        // Start with nothing held, so the first clip cannot reach back.
+        _ringCount = 0;
+        _ringPos = 0;
+      }
       _phase = AnalyzerPhase.recording;
+    } else if (_phase == AnalyzerPhase.waiting && _sec >= _waitUntilSec) {
+      _resetDetection();
+      _calFrames.clear();
+      _calLowFrames.clear();
+      _phase = AnalyzerPhase.calibrating;
     }
   }
 

@@ -21,7 +21,12 @@ void main() {
   runApp(const BreatheStrongApp());
 }
 
-final recorder = NightRecorder();
+/// Ten minutes after the room is measured in which nothing is kept: time to
+/// talk, say goodnight and settle.
+const quietStart = Duration(minutes: 10);
+
+final recorder = NightRecorder(
+    config: AnalyzerConfig(quietStartSeconds: quietStart.inSeconds));
 
 class BreatheStrongApp extends StatelessWidget {
   const BreatheStrongApp({super.key});
@@ -119,8 +124,12 @@ class _HomeScreenState extends State<HomeScreen> {
             'Plug the phone in, tap Start night, then lay it face down on '
             'the bedside table, about an arm’s length from your head (50 cm '
             'to 1 m), bottom edge towards you. Use the same spot every '
-            'night. Stay quiet for the first 25 seconds while it measures '
-            'the room.',
+            'night.\n\n'
+            '• Stay quiet for 25 seconds while it measures the room.\n'
+            '• A chime tells you it is done.\n'
+            '• For the next ${quietStart.inMinutes} minutes nothing is recorded: talk, say '
+            'goodnight, get comfortable.\n'
+            '• Any clip with talking in it is deleted.',
             style: theme.textTheme.bodyMedium,
           ),
           if (!_batteryExempt) ...[
@@ -413,12 +422,19 @@ class _RecordingScreenState extends State<RecordingScreen> {
       headline = 'Microphone paused';
       detail = 'Another app or a call is using it. Recording picks up '
           'again by itself.';
-    } else if (analyzer.phase == AnalyzerPhase.settling) {
+    } else if (!analyzer.calibrated) {
+      // The phone is face down by now, so there is nothing to count down
+      // on screen: the chime is what tells him.
       headline = 'Put the phone face down';
-      detail = 'Measuring starts in ${analyzer.secondsUntilRecording} s.';
+      detail = 'Stay quiet until the chime.';
+    } else if (analyzer.phase == AnalyzerPhase.waiting) {
+      final left = analyzer.quietSecondsLeft;
+      headline = 'Say goodnight';
+      detail = 'Nothing is being recorded. Recording starts in '
+          '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}.';
     } else if (analyzer.phase == AnalyzerPhase.calibrating) {
-      headline = 'Measuring the room';
-      detail = 'Stay quiet for ${analyzer.secondsUntilRecording} s.';
+      headline = 'Starting';
+      detail = 'Recording starts in ${analyzer.secondsUntilRecording} s.';
     } else {
       headline = 'Recording';
       final level = analyzer.lastDbRel;

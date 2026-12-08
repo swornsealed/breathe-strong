@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:record/record.dart';
@@ -9,6 +10,8 @@ import 'dart:convert';
 
 import '../analysis/clip_pool.dart';
 import '../analysis/night_analyzer.dart';
+import '../analysis/sound_labels.dart';
+import '../sound_classifier.dart';
 import '../storage/night_store.dart';
 
 class StartFailure implements Exception {
@@ -87,7 +90,10 @@ class NightRecorder extends ChangeNotifier {
           audioSource: AndroidAudioSource.unprocessed,
           manageBluetooth: false,
         ),
-        iosConfig: const IosRecordConfig(categoryOptions: []),
+        // The loudspeaker, not the earpiece, for the chime that says the
+        // room has been measured and for clips played afterwards.
+        iosConfig: const IosRecordConfig(
+            categoryOptions: [IosAudioCategoryOption.defaultToSpeaker]),
         // Android mutes the mic during a call and un-mutes it afterwards, so
         // the stream is left alone there (taking audio focus would let any
         // notification sound pause the night). iOS stops the session, so the
@@ -135,6 +141,8 @@ class NightRecorder extends ChangeNotifier {
       _silentRun = 0;
       _pool = ClipPool(config.maxClips);
       _pauseClips.clear();
+      _checks.clear();
+      _withheld = 0;
       _runClip = null;
       _analyzer = NightAnalyzer(
         startMs: started.millisecondsSinceEpoch,
@@ -143,6 +151,7 @@ class NightRecorder extends ChangeNotifier {
         onClip: _onClip,
         onRun: _onRun,
         onPauseClip: _onPauseClip,
+        onCalibrated: _chime,
       );
       _recorder = recorder;
       _stateSub = recorder.onStateChanged().listen((s) => _state = s);
@@ -216,11 +225,13 @@ class NightRecorder extends ChangeNotifier {
     try {
       NightStore.writeWav(
           File('${dir.path}/$name'), clip.samples, config.sampleRate);
-      _pauseClips.add((file: name, margin: clip.peakDb));
-      if (_pauseClips.length > maxPauseClips) {
-        _pauseClips.sort((a, b) => b.margin.compareTo(a.margin));
-        _deleteClip(_pauseClips.removeLast().file);
-      }
+      _keepUnlessVoice(name, () {
+        _pauseClips.add((file: name, margin: clip.peakDb));
+        if (_pauseClips.length > maxPauseClips) {
+          _pauseClips.sort((a, b) => b.margin.compareTo(a.margin));
+          _deleteClip(_pauseClips.removeLast().file);
+        }
+      });
     } catch (e) {
       debugPrint('pause clip write failed: $e');
     }
@@ -232,18 +243,71 @@ class NightRecorder extends ChangeNotifier {
     final clip = _runClip;
     if (clip == null || clip.runId != run.id) return;
     _runClip = null;
-    final dropped = _pool.add(ClipEntry(
+    final entry = ClipEntry(
       file: clip.file,
       startMs: clip.startMs,
       peakDb: run.peakDb,
       runSeconds: run.seconds,
       snores: run.snores,
-    ));
-    for (final d in dropped) {
-      _deleteClip(d.file);
+    );
+    _keepUnlessVoice(clip.file, () {
+      for (final d in _pool.add(entry)) {
+        _deleteClip(d.file);
+      }
+      _analyzer?.stats.clips = _pool.entries.length;
+      _writeClipIndex();
+    });
+  }
+
+  /// Asks the phone's sound classifier whether a clip has a voice in it.
+  /// Replaceable, so the rule can be tested without a phone.
+  @visibleForTesting
+  static Future<bool> Function(String path) hasVoice = (path) async {
+    final scores = await SoundClassifier.scores(path);
+    return scores != null && speechLikely(scores);
+  };
+
+  /// Clips found to hold a voice this night, and so deleted.
+  int _withheld = 0;
+  final List<Future<void>> _checks = [];
+
+  /// Keeps a clip just written only if it has no voice in it: talking,
+  /// whispering, laughing or a television. A clip that does is deleted at
+  /// once and counted, never listed. Where the phone has no classifier the
+  /// clip is kept.
+  void _keepUnlessVoice(String file, void Function() keep) {
+    final dir = _dir;
+    if (dir == null) return;
+    _checks.add(() async {
+      var voice = false;
+      try {
+        voice = await hasVoice('${dir.path}/$file');
+      } catch (_) {}
+      if (_dir?.path != dir.path) return; // the night has ended
+      if (voice) {
+        _deleteClip(file);
+        _withheld++;
+      } else {
+        keep();
+      }
+    }());
+  }
+
+  /// The room has been measured: a short chime says so. It plays through
+  /// the loudspeaker with the audio set up exactly as the recording has it,
+  /// so playing it cannot stop the microphone.
+  Future<void> _chime() async {
+    try {
+      final player = AudioPlayer();
+      if (Platform.isIOS) {
+        await player.setAudioContext(
+            AudioContextConfig(route: AudioContextConfigRoute.speaker).build());
+      }
+      player.onPlayerComplete.first.then((_) => player.dispose());
+      await player.play(AssetSource('sounds/ready.wav'));
+    } catch (e) {
+      debugPrint('chime failed: $e');
     }
-    _analyzer?.stats.clips = _pool.entries.length;
-    _writeClipIndex();
   }
 
   void _deleteClip(String name) {
@@ -348,6 +412,8 @@ class NightRecorder extends ChangeNotifier {
             ? null
             : double.parse(analyzer.noiseFloorDbFs!.toStringAsFixed(1)),
         'mic_interruptions': _interruptions,
+        'quiet_start_seconds': config.quietStartSeconds,
+        'clips_withheld_voice': _withheld,
         'rules': {
           'threshold_db_above_floor': config.thresholdDb,
           'event_seconds': [config.minEventSeconds, config.maxEventSeconds],
@@ -383,6 +449,10 @@ class NightRecorder extends ChangeNotifier {
     final orphan = _runClip;
     if (orphan != null) _deleteClip(orphan.file);
     _runClip = null;
+    // Let the last clips be checked for a voice before the night is closed.
+    try {
+      await Future.wait(_checks).timeout(const Duration(seconds: 20));
+    } catch (_) {}
     _writeSummary(inProgress: false);
     final dir = _dir;
     await _teardown();
