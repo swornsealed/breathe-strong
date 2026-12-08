@@ -99,20 +99,32 @@ Future<String> connectHealth() async {
 const syncDays = 30;
 
 DateTime? _lastSync;
-bool _syncing = false;
+Future<String>? _running;
+
+/// A forced read that follows a good one this closely is answered from it.
+/// When the app opens, the phone and the program each ask for an update
+/// within a couple of seconds of one another: this makes that one read.
+const _justDone = Duration(seconds: 60);
 
 /// Reads the last [syncDays] days and hands the summaries to the program, if
 /// it has health data switched on. Safe to call often: it waits 15 minutes
-/// between reads unless [force] is set.
-Future<String> syncHealth({bool force = false}) async {
-  if (_syncing || !bridge.pageReady) return 'none';
+/// between reads unless [force] is set, and two calls at once share one read.
+Future<String> syncHealth({bool force = false}) {
+  if (!bridge.pageReady) return Future.value('none');
+  final running = _running;
+  if (running != null) return running;
   final last = _lastSync;
-  if (!force &&
-      last != null &&
-      DateTime.now().difference(last) < const Duration(minutes: 15)) {
-    return 'none';
+  if (last != null) {
+    final since = DateTime.now().difference(last);
+    if (force && since < _justDone) return Future.value('ok');
+    if (!force && since < const Duration(minutes: 15)) {
+      return Future.value('none');
+    }
   }
-  _syncing = true;
+  return _running = _read().whenComplete(() => _running = null);
+}
+
+Future<String> _read() async {
   try {
     if (!await bridge.healthWanted()) return 'off';
     await _configure();
@@ -156,8 +168,6 @@ Future<String> syncHealth({bool force = false}) async {
     return result;
   } catch (_) {
     return 'error';
-  } finally {
-    _syncing = false;
   }
 }
 
