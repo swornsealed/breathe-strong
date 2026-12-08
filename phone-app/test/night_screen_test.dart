@@ -190,4 +190,31 @@ void main() {
             .value,
         0);
   });
+
+  testWidgets('the playing bar has a switch between speaker and earpiece',
+      (t) async {
+    final player = AudioPlayer();
+    var speaker = true, taps = 0;
+    Future<void> show() => t.pumpWidget(MaterialApp(
+        theme: BS.theme(),
+        home: Scaffold(
+            body: ClipPlayBar(
+                player: player,
+                speakerOn: speaker,
+                onSwitch: () {
+                  speaker = !speaker;
+                  taps++;
+                }))));
+    await show();
+    t.takeException(); // no audio plugin off a phone
+    expect(find.byIcon(Icons.volume_up), findsOneWidget);
+    expect(find.byTooltip('Playing through the speaker. Tap for the earpiece'),
+        findsOneWidget);
+    await t.tap(find.byIcon(Icons.volume_up));
+    expect(taps, 1);
+    await show();
+    expect(find.byIcon(Icons.phone_in_talk), findsOneWidget);
+    expect(find.byTooltip('Playing through the earpiece. Tap for the speaker'),
+        findsOneWidget);
+  });
 }
