@@ -110,21 +110,39 @@ class _NightScreenState extends State<NightScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Recording leaves the phone set up for a call, and an iPhone then plays
-  /// through the earpiece. Before each clip the phone is set back to plain
-  /// playback: the loudspeaker, or headphones when they are connected.
-  /// Never while a night is being recorded, which needs the microphone set-up.
-  Future<void> _useSpeaker() async {
+  /// Where clips play: the loudspeaker, or the earpiece held to the ear for
+  /// someone who would rather the room did not hear his snoring. The choice
+  /// is kept while the app is open. The loudspeaker is the default.
+  static bool speakerOn = true;
+
+  /// Sends playback to the loudspeaker or the earpiece. Recording leaves an
+  /// iPhone's audio set up as for a call, which plays through the earpiece
+  /// unless it is told otherwise, so the route is stated outright each time.
+  /// Headphones, when connected, take the sound either way. Never changed
+  /// while a night is being recorded, which needs the microphone set-up.
+  Future<void> _applyRoute() async {
     if (recorder.isRunning) return;
     try {
-      await _player.setAudioContext(AudioContext(
-        iOS: AudioContextIOS(category: AVAudioSessionCategory.playback),
-        android: const AudioContextAndroid(),
-      ));
+      final context = AudioContextConfig(
+        route: speakerOn
+            ? AudioContextConfigRoute.speaker
+            : AudioContextConfigRoute.earpiece,
+      ).build();
+      await AudioPlayer.global.setAudioContext(context);
+      await _player.setAudioContext(context);
     } catch (_) {
       // Better to play through whatever the phone picks than not to play.
     }
   }
+
+  Future<void> _switchRoute() async {
+    setState(() => speakerOn = !speakerOn);
+    await _applyRoute();
+    _say(speakerOn ? 'Playing through the speaker' : 'Playing through the earpiece');
+  }
+
+  Widget _bar() => ClipPlayBar(
+      player: _player, speakerOn: speakerOn, onSwitch: _switchRoute);
 
   Future<void> _toggle(ClipMark clip) async {
     try {
@@ -135,7 +153,7 @@ class _NightScreenState extends State<NightScreen> {
       }
       await _player.stop();
       if (!File(clip.path).existsSync()) throw 'The clip file is missing';
-      await _useSpeaker();
+      await _applyRoute();
       await _player.play(DeviceFileSource(clip.path));
       if (mounted) {
         setState(() {
@@ -476,7 +494,7 @@ class _NightScreenState extends State<NightScreen> {
                           ? 'Stop'
                           : 'Play the clip from ${_clock(selClip.elapsed)}'),
                     ),
-                    if (_playing == selClip.path) ClipPlayBar(player: _player),
+                    if (_playing == selClip.path) _bar(),
                   ],
                 ],
               ),
@@ -512,7 +530,7 @@ class _NightScreenState extends State<NightScreen> {
               suggestion: _suggest[c.name],
               onPlay: () => _toggle(c),
               onLabel: (l) => _label(c.name, l),
-              bar: _playing == c.path ? ClipPlayBar(player: _player) : null,
+              bar: _playing == c.path ? _bar() : null,
             ),
           if (!_allClips && worstClips.isNotEmpty && report.clips.length > worstClips.length)
             Align(
@@ -651,7 +669,7 @@ class _NightScreenState extends State<NightScreen> {
                                   'louder',
                                   style: muted),
                               if (p.clip != null && _playing == p.clip!.path)
-                                ClipPlayBar(player: _player),
+                                _bar(),
                               if (p.clip != null)
                                 _LabelControl(
                                   label: SoundLabel.of(_draft[p.clip!.name]),
@@ -1396,9 +1414,20 @@ class _PlotPainter extends CustomPainter {
 /// played and the length of the clip. It follows the player by itself, so
 /// the rest of the page is not redrawn several times a second.
 class ClipPlayBar extends StatefulWidget {
-  const ClipPlayBar({super.key, required this.player});
+  const ClipPlayBar({
+    super.key,
+    required this.player,
+    this.speakerOn = true,
+    this.onSwitch,
+  });
 
   final AudioPlayer player;
+
+  /// Whether the sound is going to the loudspeaker (otherwise the earpiece).
+  final bool speakerOn;
+
+  /// Switches between the two. No button is shown without it.
+  final VoidCallback? onSwitch;
 
   @override
   State<ClipPlayBar> createState() => ClipPlayBarState();
@@ -1445,7 +1474,7 @@ class ClipPlayBarState extends State<ClipPlayBar> {
       padding: const EdgeInsets.only(top: 8, bottom: 2),
       child: Semantics(
         label: 'Playing: ${_at.inSeconds} of ${_length.inSeconds} seconds',
-        excludeSemantics: true,
+        // Not excluding what is inside: the speaker switch must stay reachable.
         child: Row(
           children: [
             Expanded(
@@ -1463,6 +1492,21 @@ class ClipPlayBarState extends State<ClipPlayBar> {
             Text('${_clock(_at)} / ${_clock(_length)}',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            if (widget.onSwitch != null) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: widget.onSwitch,
+                iconSize: 30,
+                tooltip: widget.speakerOn
+                    ? 'Playing through the speaker. Tap for the earpiece'
+                    : 'Playing through the earpiece. Tap for the speaker',
+                icon: Icon(
+                    widget.speakerOn ? Icons.volume_up : Icons.phone_in_talk,
+                    color: widget.speakerOn
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
           ],
         ),
       ),
