@@ -422,14 +422,11 @@ class _RecordingScreenState extends State<RecordingScreen> {
       headline = 'Microphone paused';
       detail = 'Another app or a call is using it. Recording picks up '
           'again by itself.';
-    } else if (analyzer.phase == AnalyzerPhase.settling) {
+    } else if (!analyzer.calibrated) {
+      // The phone is face down by now, so there is nothing to count down
+      // on screen: the chime is what tells him.
       headline = 'Put the phone face down';
-      detail = 'Stay quiet. A chime sounds in ${analyzer.secondsUntilChime} s.';
-    } else if (analyzer.phase == AnalyzerPhase.calibrating &&
-        !analyzer.calibrated) {
-      headline = 'Measuring the room';
-      detail = 'Stay quiet for ${analyzer.secondsUntilChime} s, until the '
-          'chime.';
+      detail = 'Stay quiet until the chime.';
     } else if (analyzer.phase == AnalyzerPhase.waiting) {
       final left = analyzer.quietSecondsLeft;
       headline = 'Say goodnight';
