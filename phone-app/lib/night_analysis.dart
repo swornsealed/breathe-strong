@@ -540,6 +540,15 @@ class _NightScreenState extends State<NightScreen> {
                 child: Text('Show all ${report.clips.length} clips'),
               ),
             ),
+          if (((night.summary['clips_withheld_voice'] ?? 0) as num) > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                  '${night.summary['clips_withheld_voice']} '
+                  '${night.summary['clips_withheld_voice'] == 1 ? 'recording was' : 'recordings were'} '
+                  'deleted because the phone heard a voice.',
+                  style: muted),
+            ),
           if (checkedWrong > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),

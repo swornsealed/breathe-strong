@@ -19,7 +19,13 @@ class Sim {
     );
   }
 
+  /// Wraps an analyzer the test built itself.
+  Sim.around(this.analyzer);
+
   late final NightAnalyzer analyzer;
+
+  /// How loud the room is (the size of the background noise).
+  double noise = 60;
   final rows = <SecondRow>[];
   final clips = <AudioClip>[];
   final runs = <SnoreRun>[];
@@ -39,7 +45,7 @@ class Sim {
       final chunk = Int16List(n);
       for (var i = 0; i < n; i++) {
         if (zero) continue;
-        var v = (_rng.nextDouble() * 2 - 1) * 60;
+        var v = (_rng.nextDouble() * 2 - 1) * noise;
         if (burst) {
           _phase += 2 * math.pi * 150 / sr;
           v += amp * math.sin(_phase);
@@ -219,6 +225,91 @@ void main() {
     sim.snores(40);
     sim.feed(40);
     expect(sim.pauseClips, isEmpty);
+  });
+
+  group('quiet start', () {
+    // A short one for the test: 25 s set-up, 60 s of quiet start, 10 s more
+    // room check, then recording.
+    const cfg = AnalyzerConfig(quietStartSeconds: 60);
+
+    test('the chime moment comes once, when the room has been measured', () {
+      var chimes = 0;
+      final a = NightAnalyzer(
+          startMs: 1700000000000, config: cfg, onCalibrated: () => chimes++);
+      final sim = Sim.around(a);
+      sim.feed(24);
+      expect(chimes, 0);
+      expect(a.secondsUntilChime, greaterThan(0));
+      sim.feed(2);
+      expect(chimes, 1);
+      expect(a.phase, AnalyzerPhase.waiting);
+      expect(a.quietSecondsLeft, inInclusiveRange(58, 60));
+      sim.feed(200);
+      expect(chimes, 1);
+      expect(a.phase, AnalyzerPhase.recording);
+    });
+
+    test('nothing said in the quiet start is logged, counted or clipped', () {
+      final sim = Sim(config: cfg);
+      sim.feed(25); // settle and room check
+      // Loud, rhythmic sound right through the quiet start: exactly what
+      // would be flagged as snoring at any other time.
+      sim.snores(14); // 56 s
+      sim.feed(4);
+      sim.feed(10); // second room check
+      sim.feed(40); // recording, in silence
+      sim.analyzer.finish();
+      final wait = sim.rows.where((r) => r.status == 'wait').toList();
+      expect(wait.length, inInclusiveRange(59, 61));
+      expect(wait.every((r) => r.dbFs == null && r.peakDbRel == null), isTrue);
+      expect(wait.every((r) => r.snores == 0 && r.candidateEvents == 0), isTrue);
+      expect(sim.analyzer.stats.snoreEvents, 0);
+      expect(sim.analyzer.stats.candidateEvents, 0);
+      expect(sim.clips, isEmpty);
+      expect(sim.pauseClips, isEmpty);
+      expect(sim.rows.where((r) => r.status == 'ok').length,
+          inInclusiveRange(38, 41));
+    });
+
+    test('snoring after the quiet start is recorded as usual, and its clip '
+        'holds nothing from before', () {
+      final sim = Sim(config: cfg);
+      sim.feed(25);
+      sim.amp = 6000; // loud talk through the quiet start
+      for (var i = 0; i < 60; i++) {
+        sim.feed(1, burst: true);
+      }
+      sim.feed(10); // second room check
+      sim.amp = 2000;
+      sim.snores(6);
+      sim.feed(15);
+      sim.analyzer.finish();
+      expect(sim.analyzer.stats.snoreEvents, 6);
+      expect(sim.clips, isNotEmpty);
+      // Nothing in any clip is as loud as the talk was.
+      final loudest = sim.clips
+          .expand((c) => c.samples)
+          .fold<int>(0, (m, v) => v.abs() > m ? v.abs() : m);
+      expect(loudest, lessThan(3000));
+    });
+
+    test('the quieter of the two room readings is used', () {
+      // The room is noisy at the first check (a TV), quiet by the second.
+      final sim = Sim(config: cfg);
+      sim.noise = 600;
+      sim.feed(25);
+      final first = sim.analyzer.noiseFloorDbFs!;
+      sim.noise = 60;
+      sim.feed(60 + 10 + 2);
+      expect(sim.analyzer.noiseFloorDbFs!, lessThan(first - 10));
+      // And the other way round: a voice at the second check changes nothing.
+      final other = Sim(config: cfg);
+      other.feed(25);
+      final quiet = other.analyzer.noiseFloorDbFs!;
+      other.noise = 600;
+      other.feed(60 + 10 + 2);
+      expect(other.analyzer.noiseFloorDbFs!, quiet);
+    });
   });
 
   test('ignores two isolated sounds', () {

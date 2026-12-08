@@ -118,6 +118,25 @@ changing treatment. The app does not label a sound as choking; the listener deci
 The quiet room is the zero for every loudness figure. The microphone's raw reading of it (for example −53 dBFS)
 is kept in the exported files only and is not shown in the app.
 
+## How a night starts, and what is never kept
+
+1. **Settle, 15 seconds**, then **the room is measured, 10 seconds.** The user stays quiet.
+2. **A chime** says the room has been measured.
+3. **The quiet start, 10 minutes.** Time to talk, say goodnight and settle. Each second is marked `wait` in the log
+   with no loudness against it. No audio is held, even in memory, so nothing said can reach a clip. The microphone
+   stays on, because a phone that stops listening in the background is put to sleep by the system; what it hears
+   is thrown away as it arrives.
+4. **The room is measured again, 10 seconds.** The quieter of the two readings is used, so a voice at either one
+   cannot raise the floor.
+5. **Recording.** The first clip cannot reach back before this point.
+
+**Voices.** Every clip, as it is saved, is given to the phone's own sound classifier (Apple's, on the device). If
+it is 30% sure or more that the clip holds a voice (talking, whispering, shouting, laughing, singing, a
+television), the clip is deleted at once and only counted (`clips_withheld_voice` in the night's summary; the
+night page says how many). The threshold is low on purpose: losing a snoring clip is the acceptable mistake.
+Limits: a classifier can miss a voice, so this makes a kept voice unlikely, not impossible; and Android has no
+classifier yet, so there clips are not checked.
+
 ## 7. For professional review
 
 | # | Item |
