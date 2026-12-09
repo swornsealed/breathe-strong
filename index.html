@@ -238,12 +238,17 @@ const RECOVERY='<details class="card"><summary class="t1" style="cursor:pointer;
 const pick=(p,a)=>a[p==='F'?0:p==='B'?1:2];
 /* alt: home versions [name, tip] for db = dumbbells, home = water jugs / backpack, bw = bodyweight only */
 const NECK={db:['Neck holds + posture','4-way neck holds, foam roller or rolled towel, wall angels'],home:['Neck holds + posture','4-way neck holds, rolled towel, wall angels'],bw:['Neck holds + posture','4-way neck holds, rolled towel, wall angels']};
+/* Exercises that use a weight but are not logged set by set take one weight for the whole exercise. For each kind of
+   equipment: [what the box is called, what follows the figure in "Last time"]. No entry means no weight is used. */
+const WT={farmer:{gym:['Weight carried, each hand','each hand'],db:['Weight carried, each hand','each hand'],home:['Weight carried, each hand','each hand'],bw:['Backpack weight','in the backpack']},
+ suit:{gym:['Weight carried, one hand','one hand'],db:['Weight carried, one hand','one hand'],home:['Weight carried, one hand','one hand']},
+ face:{gym:['Weight used',''],db:['Weight used, each hand','each hand']}};
 const WK={
  A:{t:'Workout A: pull and press',ex:[
   {n:'Trap-bar deadlift',s:'P',log:1,tip:'Heaviest brace: big belly breath, chin tucked',alt:{db:['Dumbbell Romanian deadlift','Hinge at the hips, brace, chin tucked'],home:['Water-jug or backpack deadlift','Two 10 L jugs are about 20 kg. Brace hard'],bw:['Single-leg Romanian deadlift','Slow 3 s lowering, light hand on a wall if needed']}},
   {n:'Standing overhead press',s:'P',log:1,tip:'Head neutral, exhale at the top',alt:{db:['Standing dumbbell press','Squeeze glutes, ribs down, exhale at the top'],home:['Water-jug press','One jug at a time if it’s heavy'],bw:['Pike push-up, hands on a chair','Hands on a sturdy chair or step, hips high, lower your head towards your hands. Hands on the floor only once this is easy and pain-free']}},
   {n:'Barbell or dumbbell row',s:'P',log:1,tip:'Chin tucked throughout',alt:{db:['One-arm dumbbell row','Hand on a bench or chair, chin tucked'],home:['Backpack or jug row','Bent over, pull to your hip'],bw:['Table row','Lie under a sturdy table, pull your chest to the edge']}},
-  {n:"Farmer's carry",s:['3 × 30 m','3 × 40 m','4 × 40 m'],tip:'Steady breathing under load',alt:{db:["Dumbbell farmer's carry",'Tall posture, steady breathing'],home:['Water-jug carry','Walk the hallway or yard'],bw:['Loaded backpack walk','Fill a backpack with books or water bottles']}},
+  {n:"Farmer's carry",s:['3 × 30 m','3 × 40 m','4 × 40 m'],wt:WT.farmer,tip:'Steady breathing under load',alt:{db:["Dumbbell farmer's carry",'Tall posture, steady breathing'],home:['Water-jug carry','Walk the hallway or yard'],bw:['Loaded backpack walk','Fill a backpack with books or water bottles']}},
   {n:'Dumbbell shrugs',s:['3 × 12','3 × 12','3 × 12'],log:1,alt:{db:['Dumbbell shrugs','Pause at the top'],home:['Jug shrugs','Pause at the top'],bw:['Prone Y-raises','Face down, thumbs up, lift arms in a Y']}},
   {n:'Band neck extension + flexion',s:['2 × 15 each','2 × 15 each','2 × 15 each'],tip:'Keep it light',alt:{db:['Hand-resisted neck work','Push into your own hand, front and back'],home:['Hand-resisted neck work','Push into your own hand, front and back'],bw:['Hand-resisted neck work','Push into your own hand, front and back']}},
   {n:'Neck holds + posture',s:['5 min','5 min','5 min'],tip:'4-way neck holds, foam roller, wall angels',alt:NECK}]},
@@ -251,8 +256,8 @@ const WK={
   {n:'Bench press or weighted push-up',s:'P',log:1,tip:'Brace lying flat',alt:{db:['Dumbbell floor press','Lie on the floor, elbows touch down each rep'],home:['Push-ups','Feet up on a step or chair to make it harder'],bw:['Push-ups','Feet up on a step or chair to make it harder']}},
   {n:'Chin-ups or lat pulldown',s:['3 × 8–10','4 × 6–8','4–5 × 4–6'],log:1,tip:'Hanging brace',alt:{db:['Chest-supported dumbbell row','Chest on an incline bench or sturdy box. Have a band? Use the kneeling band pulldown in the alternatives, so you also pull downward'],home:['Table row','Lie under a sturdy table, pull your chest to the edge. Have a band? Use the kneeling band pulldown in the alternatives, so you also pull downward'],bw:['Table row','Lie under a sturdy table, pull your chest to the edge. Have a band? Use the kneeling band pulldown in the alternatives, so you also pull downward']}},
   {n:'Goblet squat',s:['3 × 10–12','4 × 8','4 × 6–8'],log:1,tip:'Upright torso',alt:{db:['Dumbbell goblet squat','Upright torso'],home:['Water-jug goblet squat','Hug the jug to your chest'],bw:['Slow squat to a chair','3 s down to a light touch on the chair, then stand. Too easy? Pause at the bottom, then move on to a split squat']}},
-  {n:'Suitcase carry',s:['3 × 30 m/side','3 × 40 m/side','4 × 40 m/side'],tip:'Side brace',alt:{db:['One-arm dumbbell carry','Don’t lean, brace the side'],home:['One-arm jug carry','Don’t lean, brace the side'],bw:['Side plank','Hips high, steady breathing',['3 × 30 s/side','3 × 40 s/side','3 × 45 s/side']]}},
-  {n:'Face pulls',s:['3 × 15','3 × 15','3 × 15'],tip:'Counters head-forward slump',alt:{db:['Bent-over reverse fly','Light weights, squeeze shoulder blades'],home:['Prone T-raises','Face down, arms out in a T, lift'],bw:['Prone T-raises','Face down, arms out in a T, lift']}},
+  {n:'Suitcase carry',s:['3 × 30 m/side','3 × 40 m/side','4 × 40 m/side'],wt:WT.suit,tip:'Side brace',alt:{db:['One-arm dumbbell carry','Don’t lean, brace the side'],home:['One-arm jug carry','Don’t lean, brace the side'],bw:['Side plank','Hips high, steady breathing',['3 × 30 s/side','3 × 40 s/side','3 × 45 s/side']]}},
+  {n:'Face pulls',s:['3 × 15','3 × 15','3 × 15'],wt:WT.face,tip:'Counters head-forward slump',alt:{db:['Bent-over reverse fly','Light weights, squeeze shoulder blades'],home:['Prone T-raises','Face down, arms out in a T, lift'],bw:['Prone T-raises','Face down, arms out in a T, lift']}},
   {n:'Plank with chin tuck',s:['3 × 30 s','3 × 40 s','3 × 45 s']},
   {n:'Neck holds + posture',s:['5 min','5 min','5 min'],tip:'4-way neck holds, foam roller, wall angels',alt:NECK}]}
 };
@@ -922,10 +927,11 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
   if(e.n==='Plank with chin tuck'&&p==='F'&&P.plank!=null&&P.plank<30)sc='3 × 20 s';
   if(el!=='A'){const o=lvEx(e,a,el,row.wk,eq,nm,tp,sc,sl==='F');nm=o.nm;tp=o.tp;sc=o.sc}
    if(e.log&&e.n!=='Dumbbell shrugs')sc=txn(sc,row.wk);
-   return{n:nm,tip:tp,sc,log:!!e.log,done:false,sets:e.log?[...Array(parseInt(sc)||n)].map(()=>({kg:'',reps:''})):[]}})};ciApply(ck,eq)}
+   return{n:nm,tip:tp,sc,log:!!e.log,wt:e.wt&&e.wt[eq]?e.wt[eq][0]:'',ws:e.wt&&e.wt[eq]?e.wt[eq][1]:'',kg:'',done:false,sets:e.log?[...Array(parseInt(sc)||n)].map(()=>({kg:'',reps:''})):[]}})};ciApply(ck,eq)}
  const sug=n=>{if(!Y52||row.lite||dayPlan(t).w<27||ts)return'';const has=z=>z.reps!=='';const past=[];for(let k=S.sessions.length-1;k>=0&&past.length<2;k--){const e=(S.sessions[k].ex||[]).find(z=>z.n===n&&z.sets&&z.sets.filter(has).length>=2);if(e)past.push(e)}
    if(past.length<2)return'';const st=past.map(e=>{const m=/×\s*(\d+)(?:–(\d+))?/.exec(e.sc||'');if(!m)return 0;const lo=+m[1],hi=+(m[2]||m[1]),r=e.sets.filter(has).map(z=>+z.reps);return r.every(x=>x>=hi)?1:r.some(x=>x<lo)?-1:0});
    return st[0]===1&&st[1]===1?`<div class="tiny" style="color:var(--air)">Top of the range two sessions running. If you had a rep or two in hand, ${kgc?'add the smallest load you can (about 2.5 kg)':'slow the lowering or add a pause'}. Your call.</div>`:st[0]===-1&&st[1]===-1?`<div class="tiny" style="color:var(--amb)">Under the range two sessions running. ${kgc?'Drop the load by 5–10%':'Use an easier version'} and build back up.</div>`:''};
+  const lastKg=n=>{for(let k=S.sessions.length-1;k>=0;k--){const e=(S.sessions[k].ex||[]).find(z=>z.n===n&&z.kg!=null&&z.kg!=='');if(e)return e.kg}return null};
   const lastOf=n=>{const has=s=>s.kg!==''||s.reps!=='';for(let k=S.sessions.length-1;k>=0;k--){const e=(S.sessions[k].ex||[]).find(z=>z.n===n&&z.sets&&z.sets.some(has));if(e){const s=e.sets.filter(has).pop();return s.kg!==''?s.kg+' kg × '+(s.reps||'?'):s.reps+' reps'}}return null};
  return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close workout">${back}</button><span class="small mut">Week ${dayPlan(t).w} · ${PH[p].n}${Y52?' · '+LV[sl].n:''}</span><span style="width:44px"></span></div>
  <h1>${esc(wk.t)}</h1>
@@ -937,7 +943,7 @@ function workout(){const t=TODAY(),p=dayPlan(t).p,row=dayPlan(t).row,sl=lvOf('s'
   ${V.zoom===i?`<div style="margin-top:10px">${liftArt(e.n,true)}</div>`:''}
   ${tip?`<div class="tiny mut">${esc(tip)}</div>`:''}${ciExNote(e,i)}
   ${e.log?`${L?`<div class="tiny" style="color:var(--air)">Last time: ${esc(L)}</div>`:''}${e.orig?'':sug(e.n)}<div class="setrow tiny mut" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span>Set</span>${kgc?'<span>kg</span>':''}<span>Reps</span></div>${e.sets.map((s,j)=>`<div class="setrow" style="${kgc?'':'grid-template-columns:44px minmax(0,1fr)'}"><span class="small">${j+1}</span>${kgc?`<input type="number" inputmode="decimal" aria-label="${esc(e.n)} set ${j+1} kg" data-set="${i}:${j}:kg" value="${esc(s.kg)}">`:''}<input type="number" inputmode="numeric" aria-label="${esc(e.n)} set ${j+1} reps" data-set="${i}:${j}:reps" value="${esc(s.reps)}"></div>`).join('')}`
-  :`<label class="check" style="border:0"><input type="checkbox" data-exdone="${i}" ${e.done?'checked':''}>Done</label>`}
+  :`${e.wt&&!e.orig?`${lastKg(e.n)?`<div class="tiny" style="color:var(--air)">Last time: ${esc(lastKg(e.n))} kg${e.ws?' '+e.ws:''}</div>`:''}<div class="row" style="margin-top:8px"><label class="small" for="wkg${i}" style="flex:1">${e.wt}</label><input id="wkg${i}" type="number" inputmode="decimal" data-wkg="${i}" value="${esc(e.kg||'')}" style="width:110px"><span class="small mut">kg</span></div>`:''}<label class="check" style="border:0"><input type="checkbox" data-exdone="${i}" ${e.done?'checked':''}>Done</label>`}
  </div>`}).join('')}
  ${Y52?(W.easy?`<p class="tiny mut" style="text-align:center">Eased for today: one set fewer on each lift. That still counts.</p>`:`<button class="btn2" data-act="easier">Make today easier</button>`):''}
   <button class="btn" data-act="finish">Finish workout</button>
@@ -2543,6 +2549,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{const el=e.target;
  if(['rki','rkc','rkt'].includes(el.id)&&V.pf){V.pf.i=($('#rki').value||'').trim().toUpperCase();V.pf.c=$('#rkc').value;V.pf.t=($('#rkt').value||'').trim();const w=$('#pvwho');if(w)w.textContent=(V.pf.i||'··')+' · '+rkPlace(V.pf.c,V.pf.t)}
  if(el.dataset.set&&W){const[i,j,f]=el.dataset.set.split(':');W.ex[+i].sets[+j][f]=el.value}
+ if(el.dataset.wkg!=null&&W){W.ex[+el.dataset.wkg].kg=el.value}
  if(el.dataset.step!=null&&N){N.steps[+el.dataset.step]=el.value}
  if(el.dataset.out){el.dataset.touched='1';const o=document.getElementById(el.dataset.out);if(o)o.textContent=el.value+' / 10'}});
 document.addEventListener('change',e=>{const el=e.target;
