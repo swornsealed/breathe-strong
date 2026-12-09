@@ -25,7 +25,8 @@ async function open(profile, checks, opts) {
   const server = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(html); });
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
+  // opts.viewport and opts.scale are for pictures (store screenshots); tests use the defaults
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 780 }, deviceScaleFactor: opts.scale || 1 });
   await ctx.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort()); // no network: fonts, sign-in
   const state = { v: 1, at: 1, ack: { v: 1, date: START }, health: null, nights: {}, done: {}, sessions: [], weekly: {}, imtLevel: 4, imtEasy: 0,
     checks: checks || {}, profile: Object.assign({ start: START, scoreSrc: 'snorelab', path: 'snorer', equip: 'gym', imt: 'yes', quickFlag: null, gpOk: false }, profile || {}) };
