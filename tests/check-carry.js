@@ -13,7 +13,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.setDay(9 * 7); await app.ev("W=null;go('workout',{x:'A'})");
   let ex = await names(app);
   const fi = ex.findIndex(e => e[0] === "Dumbbell farmer's carry");
-  assert.ok(fi >= 0 && ex[fi][1] === 'each hand' && ex[fi][2] === false);
+  assert.ok(fi >= 0 && ex[fi][1] === 'Weight carried, each hand' && ex[fi][2] === false);
   assert.ok((await text(app)).includes('Weight carried, each hand'));
   await app.page.fill(`[data-wkg="${fi}"]`, '22.5');
   assert.strictEqual(await app.ev(`W.ex[${fi}].kg`), '22.5');
@@ -30,21 +30,32 @@ const ok = m => console.log('  ok  ' + m);
 
   // workout B: the suitcase carry
   await app.ev("W=null;go('workout',{x:'B'})"); ex = await names(app);
-  assert.ok(ex.some(e => e[0] === 'One-arm dumbbell carry' && e[1] === 'one hand'));
+  assert.ok(ex.some(e => e[0] === 'One-arm dumbbell carry' && e[1] === 'Weight carried, one hand'));
   assert.ok((await text(app)).includes('Weight carried, one hand'));
   ok('the one-arm carry asks for the weight in one hand');
   await app.close();
 
-  // gym and household equipment get it too; bodyweight does not
-  for (const [eq, want] of [['gym', true], ['home', true], ['bw', false]]) {
-    app = await open({ equip: eq }, null, { rows: true });
-    await app.setDay(9 * 7); await app.ev("W=null;go('workout',{x:'A'})");
-    assert.strictEqual((await names(app)).some(e => e[1] === 'each hand'), want, eq);
-    await app.ev("W=null;go('workout',{x:'B'})");
-    assert.strictEqual((await names(app)).some(e => e[1] === 'one hand'), want, eq + ' B');
+  // every exercise that uses a weight can record it, on every kind of equipment
+  const WANT = {
+    gym: { "Farmer's carry": 'Weight carried, each hand', 'Suitcase carry': 'Weight carried, one hand', 'Face pulls': 'Weight used' },
+    db: { "Dumbbell farmer's carry": 'Weight carried, each hand', 'One-arm dumbbell carry': 'Weight carried, one hand', 'Bent-over reverse fly': 'Weight used, each hand' },
+    home: { 'Water-jug carry': 'Weight carried, each hand', 'One-arm jug carry': 'Weight carried, one hand', 'Prone T-raises': '' },
+    bw: { 'Loaded backpack walk': 'Backpack weight', 'Side plank': '', 'Prone T-raises': '' },
+  };
+  const NOWEIGHT = ['Neck holds + posture', 'Plank with chin tuck', 'Band neck extension + flexion', 'Hand-resisted neck work'];
+  for (const eq of Object.keys(WANT)) {
+    app = await open({ equip: eq, level: { s: 'A', c: 'A' } }, null, { rows: true });
+    await app.setDay(9 * 7); const all = [];
+    for (const x of ['A', 'B']) { await app.ev(`W=null;go('workout',{x:'${x}'})`); all.push(...await names(app)); }
+    for (const [n, label] of Object.entries(WANT[eq])) {
+      const e = all.find(z => z[0] === n); assert.ok(e, eq + ': ' + n + ' is in the workouts');
+      assert.strictEqual(e[1], label, eq + ': ' + n);
+    }
+    // nothing else is left with only a tick unless it uses no weight
+    for (const e of all) if (!e[2] && !e[1]) assert.ok(NOWEIGHT.includes(e[0]) || WANT[eq][e[0]] === '', eq + ': ' + e[0] + ' has no way to record a weight');
     assert.deepStrictEqual(app.errors, []);
     await app.close();
   }
-  ok('gym and household carries have the box; bodyweight versions (backpack walk, side plank) do not');
+  ok('on every kind of equipment, each exercise that uses a weight can record it, and those that use none have no box');
   console.log('carry weight: all checks passed');
 })().catch(e => { console.error(e); process.exit(1); });
