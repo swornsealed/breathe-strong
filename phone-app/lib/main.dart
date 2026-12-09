@@ -121,15 +121,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Plug the phone in, tap Start night, then lay it face down on '
-            'the bedside table, about an arm’s length from your head (50 cm '
-            'to 1 m), bottom edge towards you. Use the same spot every '
-            'night.\n\n'
-            '• Stay quiet for 25 seconds while it measures the room.\n'
-            '• A chime tells you it is done.\n'
-            '• For the next ${quietStart.inMinutes} minutes nothing is recorded: talk, say '
-            'goodnight, get comfortable.\n'
-            '• Any clip with talking in it is deleted.',
+            '• Plug the phone in and tap Start night.\n'
+            '• Lay it face down by the bed, an arm’s length away, bottom '
+            'edge towards you. Same spot each night.\n'
+            '• Stay quiet until the chime (25 seconds).\n'
+            '• Then ${quietStart.inMinutes} minutes with nothing recorded: talk freely.\n'
+            '• Clips with talking are deleted.',
             style: theme.textTheme.bodyMedium,
           ),
           if (!_batteryExempt) ...[
