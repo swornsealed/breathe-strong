@@ -50,7 +50,9 @@ jobs:
 
       # Proves the app compiles for iPhone and prepares the Xcode workspace.
       - name: Compile (unsigned)
-        run: flutter build ios --release --no-codesign --build-number "$BUILD_NUMBER"
+        # The paywall is off unless the repository variable PAYWALL is set to "on" (Settings > Secrets and
+        # variables > Actions > Variables). Leave it off until the subscriptions exist in App Store Connect.
+        run: flutter build ios --release --no-codesign --build-number "$BUILD_NUMBER" --dart-define=PAYWALL=${{ vars.PAYWALL || 'off' }}
 
       # Says which signing secrets this repository has, never their values.
       - name: Signing secrets present

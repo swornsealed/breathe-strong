@@ -10,14 +10,17 @@ import 'bs_theme.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
+import 'paywall.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'sleep_trend.dart';
 import 'storage/night_store.dart';
+import 'subscription.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   NightRecorder.initForegroundService();
+  subscription.start();
   runApp(const BreatheStrongApp());
 }
 
@@ -37,7 +40,17 @@ class BreatheStrongApp extends StatelessWidget {
       title: 'Breathe Strong',
       debugShowCheckedModeBanner: false,
       theme: BS.theme(),
-      home: const ProgramShell(),
+      // In a build with the paywall on, the program opens once the phone
+      // confirms a subscription or its free trial.
+      home: ListenableBuilder(
+        listenable: subscription,
+        builder: (context, _) => switch (subscription.access) {
+          Access.open => const ProgramShell(),
+          Access.checking => const Scaffold(
+              body: Center(child: CircularProgressIndicator())),
+          Access.closed => PaywallScreen(subscription: subscription),
+        },
+      ),
     );
   }
 }
