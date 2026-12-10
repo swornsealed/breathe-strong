@@ -61,8 +61,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(!/apnoea/i.test(t));
   assert.ok(/16\.5 in\b/.test(t) && /198\.5 lb\b/.test(t), 'summary shows inches and pounds');
   assert.strictEqual(await app.ev("usT('stop and call emergency services (000 in Australia).')"), 'stop and call 911.');
-  assert.strictEqual(await app.ev("usT('GP visit summary')"), 'Doctor visit summary');
-  assert.strictEqual(await app.ev("usT('Show your GP. Sleep apnoea, colour, personalise.')"), 'Show your doctor. Sleep apnea, color, personalize.');
+  assert.strictEqual(await app.ev("usT('A physio or your doctor. Sleep apnoea, colour, personalise.')"), 'A physio or your doctor. Sleep apnea, color, personalize.');
   assert.strictEqual(await app.ev("usT(usT('3 × 30 m/side with 5–10 kg'))"), '3 × 30 yd/side with 10–20 lb');
   for (const scr of ['today', 'safety', 'settings', 'progress', 'log', 'plan', 'checks']) {
     await app.ev(`go('${scr}')`);
@@ -79,7 +78,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.deepStrictEqual(await app.ev('[S.checks.body[0].a.w,S.checks.body[0].a.neck]'), ['90', '41.9']);
   await app.ev("go('report')");
   t = await text(app);
-  assert.ok(/\bGP\b/.test(t) && /\bkg\b/.test(t));
+  assert.ok(/doctor/i.test(t) && !/\bGP\b/.test(t) && /\bkg\b/.test(t));
   ok('switching back to Australia restores kilograms and the Australian wording');
   assert.deepStrictEqual(app.errors, []);
   await app.close();

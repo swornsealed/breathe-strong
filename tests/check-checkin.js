@@ -148,7 +148,7 @@ const plain = async (app, x) => { await app.ev(`W=null;go('workout',{x:'${x}'})`
   await app.ev("S.checkins=[1,2,3].map(d=>({date:addD(TODAY(),-d),kind:'s',feel:'good',sore:{hip:2}}));W=null;go('workout',{x:'B'})");
   await checkin(app, 's', 'good', { hip: 2 }); t = await text(app); has(t, 'Third check-in running with a sore hip'); has(t, 'physio');
   await app.page.click('[data-act=ck][data-v=screen]'); t = await text(app); hasnt(t, 'Workout B');
-  ok('the same joint three check-ins running prompts a physio or GP visit and the health check');
+  ok('the same joint three check-ins running prompts a physio or doctor visit and the health check');
 
   await app.ev("S.profile.level={s:'S',c:'S'};V={s:'level',up:{k:'s',to:'A'}};render()"); t = await text(app);
   has(t, 'sore or painful joint at'); has(t, 'Only tick “No pain” if that has settled');
