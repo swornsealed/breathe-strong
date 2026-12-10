@@ -64,3 +64,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
   the one more sign-in the account system asks for when the last one is old; and that another account is never touched.
 - `node tests/check-trend.js` covers the snore-score change: the baseline (nights before the start date, or the first 10) and "now" never share a night, the wait is stated while there is no change to show, and only a drop is given as a percentage.
 - `node tests/check-carry.js` covers the weight box on the farmer's and suitcase carries: one weight per exercise, saved with the workout and shown as "Last time".
+- `node tests/check-region.js` covers the region setting (Australia or the United States: pounds, inches, yards, 911, doctor and
+  American spelling on screen, logged numbers converted on a switch, BMI unchanged, the set-up question) and the closed
+  browser version (the tester page outside the phone app, the backup offer, and the phone app opening as normal).

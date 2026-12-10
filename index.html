@@ -335,7 +335,7 @@ const CK=[
    return{sum:[num(a.push)!=null?a.push+' push-ups':null,num(a.plank)!=null?a.plank+' s plank':null].filter(Boolean).join(' · ')||'Saved',ch:(ch.length?'Adjusted: '+ch.join(', ')+'.':'Retest in 4 weeks.')+recTxt(a)}}},
  {k:'body',t:'Body measures',why:'Neck size and weight, to show change.',time:'2 min',every:28,q:[
   ['n','h','Height','cm',0],['n','w','Weight','kg',0],['n','neck','Neck, just below the Adam’s apple','cm',0],['n','waist','Waist, at the belly button','cm',0]],
-  res:a=>{const h=num(a.h),w=num(a.w),b=h&&w?w/((h/100)**2):null;return{sum:b?'BMI '+r1(b):'Saved',ch:b&&b>=30?'Losing 5–10% of body weight often helps snoring. Added a tip to Today.':'We’ll track these every 4 weeks.'}}}
+  res:a=>{const h=num(a.h),w=num(a.w),b=bmiOf(h,w);return{sum:b?'BMI '+r1(b):'Saved',ch:b&&b>=30?'Losing 5–10% of body weight often helps snoring. Added a tip to Today.':'We’ll track these every 4 weeks.'}}}
 ];
 const ckOf=k=>CK.find(c=>c.k===k);
 const lastCk=k=>{const a=S.checks&&S.checks[k];return a&&a.length?a[a.length-1]:null};
@@ -343,7 +343,7 @@ const myChecks=()=>CK.filter(c=>!(c.k==='risk'&&S.profile.path==='retest')&&!(c.
 function pers(){const fw=lastCk('forward'),m=lastCk('mouth'),tg=lastCk('tongue'),f=lastCk('fitness'),n=lastCk('nose'),b=lastCk('body'),r=lastCk('risk');
  const h=b&&num(b.a.h),w=b&&num(b.a.w);
  return{palate:!!m&&m.a.palate==='yes',base:m?m.a.jaw==='yes':S.profile.jaw==='yes',dry:!!m&&m.a.dry==='yes',nose:n&&n.a.nose&&n.a.nose!=='clear'?n.a.nose:null,
-  hold:tg?num(tg.a.secs):null,fwd:fw?num(fw.a.secs):null,push:f?num(f.a.push):null,plank:f?num(f.a.plank):null,walk:f?f.a.walk:null,bmi:h&&w?w/((h/100)**2):null,
+  hold:tg?num(tg.a.secs):null,fwd:fw?num(fw.a.secs):null,push:f?num(f.a.push):null,plank:f?num(f.a.plank):null,walk:f?f.a.walk:null,bmi:bmiOf(h,w),
   risk:r?ckOf('risk').res(r.a).lv:null,quick:S.profile.quickFlag||null}}
 function posInsight(){const ks=scored();const bk=ks.filter(k=>(S.nights[k].tags||[]).includes('Slept on back')).map(k=>S.nights[k].snore),ot=ks.filter(k=>!(S.nights[k].tags||[]).includes('Slept on back')).map(k=>S.nights[k].snore);
  if(bk.length<2||ot.length<2)return null;const a=med(bk),b=med(ot);return a>b*1.3?'Back-sleeping nights score '+Math.round((a/b-1)*100)+'% higher. Try side-sleeping: a pillow behind your back helps.':null}
@@ -476,7 +476,7 @@ function startT(sec,end){T={end:Date.now()+sec*1000,left:sec,tot:sec,cb:end,paus
 setInterval(()=>{if(SW)document.querySelectorAll('[data-swd]').forEach(el=>el.textContent=Math.floor((Date.now()-SW.start)/1000));if(!T||T.paused)return;T.left=(T.end-Date.now())/1000;document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent=mmss(T.left));rpTick();if(T.left<=0){const f=T.cb;T=null;f&&f()}},200);
 let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const ta=$('#copytext');if(ta){ta.focus();ta.select()}toast('Select the text below and copy it')}}
+async function copy(text){if(US())text=usT(text);try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const ta=$('#copytext');if(ta){ta.focus();ta.select()}toast('Select the text below and copy it')}}
 
 /* ---------- plan logic ---------- */
 /* A missed main session can be done on a later day. S.mu records it: the day it is done -> the day it was planned for.
@@ -544,6 +544,59 @@ const WATCH={
 const NOWATCH='Before getting up: count your pulse for 30 s and double it. Then count your breaths for 60 s, lying still.';
 /* inside the installed phone app the page is given a BSNative channel; in a browser the built-in recorder is not available */
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
+
+/* ---------- region: Australia or the United States ----------
+   Asked at set-up and changed in Settings (S.profile.region: 'au' or 'us'). A profile saved before the question existed
+   counts as Australia, because its numbers are metric.
+   Weights and body measurements are stored in the units of the region: kg and cm for Australia, lb and inches for the
+   United States. Switching region converts everything already logged (convUnits). Anything that calculates from them
+   (BMI, the overnight neck tip) goes through bmiOf() or checks US().
+   The wording for the United States (lb, in, yd, 911, doctor, American spelling) is applied to the page as it is drawn
+   by usT(), so the plan and the saved records keep one set of text. */
+const REGGUESS=()=>{try{return/-US$/i.test(navigator.language||'')?'us':'au'}catch(e){return'au'}};
+const REG=()=>S&&S.profile?(S.profile.region==='us'?'us':'au'):REGGUESS();
+const US=()=>REG()==='us';
+const KGLB=2.20462262,CMIN=2.54;
+const bmiOf=(h,w)=>h&&w?(US()?703*w/(h*h):w/((h/100)**2)):null;
+function convUnits(to){const us=to==='us',wf=us?KGLB:1/KGLB,lf=us?1/CMIN:CMIN;
+ const keep=(x,n)=>typeof x==='string'?String(n):n,has=x=>x!=null&&x!==''&&num(x)!=null;
+ const cw=x=>has(x)?keep(x,Math.round(num(x)*wf*2)/2):x,cl=x=>has(x)?keep(x,Math.round(num(x)*lf*10)/10):x;
+ const exs=e=>{if(!e)return;e.kg=cw(e.kg);(e.sets||[]).forEach(z=>{z.kg=cw(z.kg)})};
+ (S.sessions||[]).forEach(x=>(x.ex||[]).forEach(exs));if(W&&W.ex)W.ex.forEach(exs);
+ ((S.checks||{}).body||[]).forEach(c=>{const a=c.a||{};['h','neck','waist'].forEach(k=>{if(k in a)a[k]=cl(a[k])});if('w' in a)a.w=cw(a.w)});
+ Object.keys(S.pm||{}).forEach(k=>{S.pm[k]=cl(S.pm[k])});
+ Object.values(S.nights||{}).forEach(n=>{if(n&&n.neckAM!=null)n.neckAM=cl(n.neckAM)});
+ Object.values(S.weekly||{}).forEach(w=>{if(w)['neck','waist'].forEach(k=>{if(w[k]!=null)w[k]=cl(w[k])})})}
+const USMAP=[[/Two 10 L jugs are about 20 kg/g,'Two 2.5-gallon jugs are about 45 lb'],[/about 2\.5 kg/g,'about 5 lb'],[/5–10 kg/g,'10–20 lb'],[/10–20 cm step/g,'4–8 inch step'],
+ [/call emergency services \(000 in Australia\)/g,'call 911'],[/(× ?\d+) m\b/g,'$1 yd'],[/\bkg\b/g,'lb'],[/\bcm\b/g,'in'],
+ [/GP VISIT SUMMARY/g,'DOCTOR VISIT SUMMARY'],[/a physio or your GP/g,'a physical therapist or your doctor'],[/(^|[.!?:]\s+)GP\b/g,'$1Doctor'],[/\bGP\b/g,'doctor'],
+ [/pnoea/g,'pnea'],[/olour/g,'olor'],[/ehaviour/g,'ehavior'],[/ersonalis/g,'ersonaliz'],[/ecognis/g,'ecogniz'],[/abelled/g,'abeled'],[/\b([Pp])ractise/g,'$1ractice'],[/ fortnight/g,' two weeks'],[/\b([Tt])owards\b/g,'$1oward']];
+const usT=t=>{t=String(t);for(const[a,b]of USMAP)t=t.replace(a,b);return t};
+function usNode(n){if(!n)return;if(n.nodeType===3){const p=n.parentNode;if(p&&/^(SCRIPT|STYLE)$/.test(p.nodeName))return;const t=usT(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;return}
+ if(n.nodeType!==1)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),a=[];let x;while((x=w.nextNode()))a.push(x);a.forEach(usNode);
+ [n,...n.querySelectorAll('[aria-label],[placeholder]')].forEach(e=>['aria-label','placeholder'].forEach(k=>{const v=e.getAttribute(k);if(v){const t=usT(v);if(t!==v)e.setAttribute(k,t)}}))}
+try{new MutationObserver(ms=>{if(!US())return;ms.forEach(m=>{if(m.type==='characterData')usNode(m.target);else m.addedNodes.forEach(usNode)})}).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+
+/* ---------- the browser version is closed ----------
+   Owner decision, 10 December 2026: the program runs in the Breathe Strong phone app only. Opened in a web browser it
+   shows a page that points to the tester program, and offers a backup file if records are saved on the device.
+   This is a closed door, not a lock: the page is public and the check runs on the device.
+   Local addresses stay open so the tests and development work. ?owner=1 opens it on one device (?owner=0 closes it again).
+   localStorage 'bs-gate'='1' forces the closed page, for the tests. */
+const OWNERWEB=(()=>{try{const q=new URLSearchParams(location.search).get('owner');if(q==='1')localStorage.setItem('bs-owner','1');if(q==='0')localStorage.removeItem('bs-owner');return localStorage.getItem('bs-owner')==='1'}catch(e){return false}})();
+const GATETEST=(()=>{try{return localStorage.getItem('bs-gate')==='1'}catch(e){return false}})();
+const CLOSED=()=>!INAPP()&&(GATETEST||(!OWNERWEB&&!/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)));
+function closedScr(){let has=false;try{has=!!localStorage.getItem('bs-state')&&!!S.profile}catch(e){}
+ return`<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center">
+ <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
+ <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
+ <h1>Breathe Strong is now an iPhone app</h1>
+ <p>The program no longer runs in a web browser. The iPhone app is in testing, and testers get the whole program free while testing runs.</p>
+ <a class="btn" href="mailto:hello@breathestrong.com.au?subject=Breathe%20Strong%20tester" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Become a tester</a>
+ <p class="small mut">Opens an email to hello@breathestrong.com.au. We’ll send your invitation through Apple’s TestFlight.</p>
+ <p class="small mut">Android is coming soon.</p>
+ ${has?`<div class="card"><div class="t1">Your records are still on this device</div><p class="small">Save a backup file now. You can restore it in the iPhone app, from Settings.</p><button class="btn2" data-act="backup">Save a backup file</button></div>`:''}
+ <p class="tiny mut"><a href="https://breathestrong.com.au" style="color:var(--acct)">breathestrong.com.au</a></p></div>`}
 /* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */
 const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
 /* the iPhone app also offers Sign in with Apple (App Store rule: an app with Google sign-in must offer it too). It signs in natively and calls bsAuth.apple. A separate channel, so an older app build without it never shows the button */
@@ -594,7 +647,9 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Let’s set you up</h1>
- <p class="mut small">Five quick choices. You can change them later in Settings.</p>
+ <p class="mut small">Six quick choices. You can change them later in Settings.</p>
+ <h2>Where you are</h2>
+ ${radios('region',[['au','Australia','Kilograms, centimetres and the 000 emergency number'],['us','United States','Pounds, inches and 911']],REGGUESS())}
  <h2>1 · Your path</h2>
  ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring'],['retest','I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks']],pth)}
  <div id="cpapnote" ${pth==='retest'?'':'hidden'}>${CPAPNOTE}</div>
@@ -627,7 +682,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  if(P.bmi&&P.bmi>=30)tips.push('Losing 5–10% of body weight often helps snoring as much as any exercise.');
  const pi=posInsight();if(pi)tips.push(pi);
  if(LOCAL&&S.profile&&Object.keys(S.nights).length>=3&&(!S.backupAt||(pd(t)-pd(S.backupAt))/864e5>=14))tips.push('Your logs are only on this phone. Back them up to iCloud Drive: Settings, then Back up to a file.');
- const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=.5)tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
+ const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=(US()?.2:.5))tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
  const todo=myChecks().filter(c=>!lastCk(c.k)).length,due=myChecks().filter(c=>c.every&&lastCk(c.k)&&dayIdx(t)>=0&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every);
  const extras=`${rt?CPAPNOTE:''}
  ${urgent?gpCard():''}
@@ -707,7 +762,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  if(P.bmi&&P.bmi>=30)tips.push('Losing 5–10% of body weight often helps snoring as much as any exercise.');
  const pi=posInsight();if(pi)tips.push(pi);
  if(LOCAL&&S.profile&&Object.keys(S.nights).length>=3&&(!S.backupAt||(pd(t)-pd(S.backupAt))/864e5>=14))tips.push('Your logs are only on this phone. Back them up to iCloud Drive: Settings, then Back up to a file.');
- const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=.5)tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
+ const fs=fshift(14);if(fs&&fs.n>=3&&fs.d>=(US()?.2:.5))tips.push('Your neck grows '+r1(fs.d)+' cm overnight on average. That’s fluid moving up from your legs. The evening wind-down targets it.');
  const todo=myChecks().filter(c=>!lastCk(c.k)).length,due=myChecks().filter(c=>c.every&&lastCk(c.k)&&dayIdx(t)>=0&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every);
  const extras=`${rt?CPAPNOTE:''}
  ${urgent?gpCard():''}
@@ -850,6 +905,9 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close settings">${back}</button><span class="small mut">Settings</span><span style="width:44px"></span></div>
  <h1>Settings</h1>
  ${Y52?`<button class="item" data-act="go" data-v="level"><span class="grow"><span class="t1">Training level: ${lvName(lvOf('s'),lvOf('c'))}</span><span class="t2">Foundation, Standard or Advanced. See what suits you, or change it</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
+ <h2>Where you are</h2>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${[['au','Australia'],['us','United States']].map(([k,l])=>`<button class="chip" data-act="region" data-v="${k}" aria-pressed="${REG()===k}">${l}</button>`).join('')}</div>
+ <p class="tiny mut" style="margin:8px 0 0">${US()?'Pounds, inches, yards and 911.':'Kilograms, centimetres, metres and 000.'} Changing this converts the weights and measurements you have already logged.</p>
  <h2>Your path</h2>
  ${radios('path',[['snorer','Snoring program'],['retest','With a treatment from my doctor','Such as CPAP or a mouthguard']],pr.path||'snorer')}
  ${pr.path==='retest'?CPAPNOTE:''}
@@ -1826,6 +1884,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
 function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
+ if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
@@ -2126,7 +2185,7 @@ function installId(){let id=S.install;try{id=id||localStorage.getItem('bs-instal
  if(!id)id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
  S.install=id;try{localStorage.setItem('bs-install',id)}catch(e){}return id}
 const devKind=()=>INAPP()?'ios-app':/iPhone|iPad/.test(navigator.userAgent)?'ios-web':/Android/.test(navigator.userAgent)?'android-web':'web';
-async function logConsent(kind,v,text){const e={kind,v,hash:await sha256(text),install:installId(),clientAt:new Date().toISOString(),app:APPV,dev:devKind(),sent:false};
+async function logConsent(kind,v,text){if(US())text=usT(text);/* the United States wording is what that user was shown, so that is what is hashed */const e={kind,v,hash:await sha256(text),install:installId(),clientAt:new Date().toISOString(),app:APPV,dev:devKind(),sent:false};
  if(!Array.isArray(S.ackLog))S.ackLog=[];S.ackLog.push(e);save();sendConsents()}
 let CSENDING=false;
 async function sendConsents(){if(!FB||CSENDING||!Array.isArray(S.ackLog))return;CSENDING=true;
@@ -2387,7 +2446,7 @@ function gpHealth(t){const W=S.wear||{},A=S.act||{},nk=Object.keys(W).filter(k=>
   if(st!=null)p.push(Math.round(st).toLocaleString()+' steps a day');if(kc!=null)p.push(Math.round(kc)+' kcal active energy a day');if(ex!=null)p.push(Math.round(ex)+' exercise minutes a day');
   if(wo.length){const c={};wo.forEach(x=>{const k=String(x.type||'other').toLowerCase().replace(/_/g,' ');c[k]=(c[k]||0)+1});p.push(wo.length+(wo.length===1?' workout':' workouts')+' ('+Object.entries(c).map(([k,n])=>k+(n>1?' ×'+n:'')).join(', ')+')')}
   if(p.length)L.push('Activity, last 7 days: '+p.join(' · '))}
- const kg=Object.keys(A).filter(k=>A[k].kg!=null).sort().pop();if(kg)L.push('Weight: '+A[kg].kg+' kg ('+kg+')');
+ const kg=Object.keys(A).filter(k=>A[k].kg!=null).sort().pop();if(kg)L.push('Weight: '+(US()?Math.round(A[kg].kg*KGLB)+' lb':A[kg].kg+' kg')+' ('+kg+')');
  return'\nFROM '+HSTORE().toUpperCase()+' (watch, ring or phone)\n'+L.join('\n')+'\nWatch and ring readings are estimates, not a diagnostic test.'}
 
 /* ---------- installed app: Google and Apple sign-in done by the phone app ----------
@@ -2413,7 +2472,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
- if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
+ if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to United States':'Set to Australia')}render();if(US())usNode(document.body);return}
+ if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
  if(a==='aadd'){const d=$('#adate').value;if(!d){toast('Add the date');return}HL().appts.push({date:d,who:$('#awho').value,why:$('#awhy').value});save();render();return}
@@ -2562,7 +2622,7 @@ document.addEventListener('change',e=>{const el=e.target;
 let LY=0;window.addEventListener('scroll',()=>{const y=window.scrollY,n=$('#nav');if(n)n.classList.toggle('mini',y>LY&&y>80);LY=y},{passive:true});
 let SX=null;document.addEventListener('touchstart',e=>{SX=e.target.closest('[data-swipe]')?e.touches[0].clientX:null},{passive:true});
 document.addEventListener('touchend',e=>{if(SX==null||!R)return;const dx=e.changedTouches[0].clientX-SX;SX=null;if(Math.abs(dx)<40)return;R.pan=Math.min(2,Math.max(0,panIdx()+(dx<0?1:-1)));render()},{passive:true});
-render();
+render();try{if(US())usNode(document.body)}catch(e){}
 }
 </script>
 </body>
