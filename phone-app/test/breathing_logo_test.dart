@@ -47,7 +47,7 @@ void main() {
   testWidgets('the lungs change shape through the breath', (tester) async {
     await tester.pumpWidget(_host());
     final rest = await _pixels(tester);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
     final full = await _pixels(tester);
     expect(full, isNot(equals(rest)));
     expect(find.text('Loading...'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
   testWidgets('it keeps still when the phone reduces motion', (tester) async {
     await tester.pumpWidget(_host(still: true));
     final a = await _pixels(tester);
-    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(seconds: 1));
     final b = await _pixels(tester);
     expect(b, equals(a));
     expect(tester.hasRunningAnimations, isFalse);

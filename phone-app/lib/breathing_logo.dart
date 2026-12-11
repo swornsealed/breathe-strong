@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'bs_theme.dart';
 
 /// The Breathe Strong mark, breathing: a gold disc with navy lungs whose two
-/// lobes swell a little and settle, about ten breaths a minute. Shown while
+/// lobes swell a little and settle, one breath every two seconds. Shown while
 /// something is loading. It keeps still when the phone is set to reduce
 /// motion.
 class BreathingLogo extends StatefulWidget {
@@ -23,7 +23,7 @@ class BreathingLogo extends StatefulWidget {
 class _BreathingLogoState extends State<BreathingLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(seconds: 6));
+      vsync: this, duration: const Duration(seconds: 2));
 
   @override
   void didChangeDependencies() {
