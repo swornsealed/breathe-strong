@@ -9,6 +9,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'breathing_logo.dart';
 import 'bs_theme.dart';
 import 'health/health_sync.dart';
 import 'main.dart';
@@ -138,6 +139,9 @@ class _ProgramShellState extends State<ProgramShell>
     with WidgetsBindingObserver {
   late final WebViewController _web;
   bool _loading = true;
+
+  /// True once the program has been shown at least once.
+  bool _opened = false;
   bool _failed = false;
 
   @override
@@ -276,7 +280,12 @@ class _ProgramShellState extends State<ProgramShell>
     onPageFinished: (_) {
       bridge.pageReady = !_failed;
       if (!_failed) _syncSoon();
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          if (!_failed) _opened = true;
+        });
+      }
     },
     onWebResourceError: (error) {
       if (error.isForMainFrame != true) return;
@@ -439,7 +448,17 @@ class _ProgramShellState extends State<ProgramShell>
               : Stack(
                   children: [
                     WebViewWidget(controller: _web),
-                    if (_loading) const LinearProgressIndicator(minHeight: 2),
+                    // While the program opens for the first time there is
+                    // nothing behind it to show, so the mark covers the
+                    // screen. Later loads keep the page and a thin bar.
+                    if (_loading && !_opened)
+                      const ColoredBox(
+                        color: BS.bg,
+                        child: Center(
+                            child: BreathingLogo(label: 'Loading...')),
+                      )
+                    else if (_loading)
+                      const LinearProgressIndicator(minHeight: 2),
                   ],
                 ),
         ),

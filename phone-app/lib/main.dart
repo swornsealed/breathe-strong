@@ -6,6 +6,7 @@ import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
 import 'analysis/night_analyzer.dart';
 import 'analysis/trends.dart';
+import 'breathing_logo.dart';
 import 'bs_theme.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
@@ -46,8 +47,8 @@ class BreatheStrongApp extends StatelessWidget {
         listenable: subscription,
         builder: (context, _) => switch (subscription.access) {
           Access.open => const ProgramShell(),
-          Access.checking => const Scaffold(
-              body: Center(child: CircularProgressIndicator())),
+          Access.checking =>
+            const Scaffold(body: Center(child: BreathingLogo())),
           Access.closed => PaywallScreen(subscription: subscription),
         },
       ),

@@ -195,10 +195,17 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
 .gpquiet{display:block;width:100%;min-height:48px;background:none;border:0;color:var(--mut);font-size:20px;text-decoration:underline}
 .gptri{display:inline-flex;align-items:center;vertical-align:-.05em;background:none;border:0;padding:4px 6px;margin:-4px 0 -4px 4px}.gptri svg{width:.85em;height:.77em}
 .gpline{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:none;border:0;padding:0;margin:4px 0;color:var(--ink);font-size:20px;font-weight:600;text-align:left}
+/* The loading mark: the lungs logo, breathing slowly. The two lobes swell a little and settle, about ten breaths a minute.
+   Still for anyone who has asked their phone for less motion. */
+.bslung{width:132px;height:132px;display:block}
+.bslung .lobes{transform-box:fill-box;transform-origin:50% 22%;animation:bsbreathe 6s ease-in-out infinite}
+@keyframes bsbreathe{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}55%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.bslung .lobes{animation:none}}
+.bsboot{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 </style>
 </head>
 <body>
-<div class="wrap" id="view"><p class="mut">Loading Breathe Strong…</p></div>
+<div class="wrap" id="view"><div class="bsboot"><svg class="bslung" viewBox="0 0 512 512" role="img" aria-label="Breathe Strong"><circle cx="256" cy="256" r="240" fill="#E9B949"/><g fill="#0E1420" transform="translate(256 256) scale(0.92) translate(-256 -247)"><g class="lobes"><path d="M210 140 C184 134 160 160 143 204 C124 252 104 308 102 350 C101 374 110 388 128 388 C160 380 196 378 222 382 C230 380 232 370 232 358 C232 320 232 282 232 246 C232 196 229 144 210 140Z"/><path d="M302 140 C328 134 352 160 369 204 C388 252 408 308 410 350 C411 374 402 388 384 388 C352 380 316 378 290 382 C282 380 280 370 280 358 C280 320 280 282 280 246 C280 196 283 144 302 140Z"/></g><path d="M239 206 V121 A17 17 0 0 1 273 121 V206Z"/><path d="M245.66 205.88 L277.66 247.88 L298.34 232.12 L266.34 190.12Z"/><circle cx="256" cy="198" r="13"/><circle cx="288" cy="240" r="13"/><path d="M266.34 205.88 L234.34 247.88 L213.66 232.12 L245.66 190.12Z"/><circle cx="224" cy="240" r="13"/></g></svg><p class="mut" role="status" style="margin:0">Loading Breathe Strong…</p></div></div>
 <nav id="nav" aria-label="Main">
   <button data-act="tab" data-v="today"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Home</button>
   <button data-act="tab" data-v="plan"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 H20 V20 H4 Z M4 10 H20 M8 3 V7 M16 3 V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Plan</button>
@@ -424,13 +431,13 @@ else(async()=>{const C=window.claude;if(!C||!C.use)return;
    if(snap.exists)adopt(snap.data());
    else if(S.profile){dirty=true;flush()}
    mode='account';render()}}catch(e){}})();
+const BSLUNG='<svg class="bslung" viewBox="0 0 512 512" role="img" aria-label="Breathe Strong"><circle cx="256" cy="256" r="240" fill="#E9B949"/><g fill="#0E1420" transform="translate(256 256) scale(0.92) translate(-256 -247)"><g class="lobes"><path d="M210 140 C184 134 160 160 143 204 C124 252 104 308 102 350 C101 374 110 388 128 388 C160 380 196 378 222 382 C230 380 232 370 232 358 C232 320 232 282 232 246 C232 196 229 144 210 140Z"/><path d="M302 140 C328 134 352 160 369 204 C388 252 408 308 410 350 C411 374 402 388 384 388 C352 380 316 378 290 382 C282 380 280 370 280 358 C280 320 280 282 280 246 C280 196 283 144 302 140Z"/></g><path d="M239 206 V121 A17 17 0 0 1 273 121 V206Z"/><path d="M245.66 205.88 L277.66 247.88 L298.34 232.12 L266.34 190.12Z"/><circle cx="256" cy="198" r="13"/><circle cx="288" cy="240" r="13"/><path d="M266.34 205.88 L234.34 247.88 L213.66 232.12 L245.66 190.12Z"/><circle cx="224" cy="240" r="13"/></g></svg>';
 const BSLOGO="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22%3E%3Ctitle%3EBreathe Strong%3C/title%3E%3Cdefs%3E%3Cmask id=%22bs-cut%22%3E%3Crect width=%22512%22 height=%22512%22 fill=%22%23fff%22/%3E%3Cg fill=%22%23000%22%3E%3Cg transform=%22translate(256 256) scale(0.92) translate(-256 -247)%22%3E%3Cpath d=%22M210 140 C184 134 160 160 143 204 C124 252 104 308 102 350 C101 374 110 388 128 388 C160 380 196 378 222 382 C230 380 232 370 232 358 C232 320 232 282 232 246 C232 196 229 144 210 140Z%22/%3E%3Cpath d=%22M302 140 C328 134 352 160 369 204 C388 252 408 308 410 350 C411 374 402 388 384 388 C352 380 316 378 290 382 C282 380 280 370 280 358 C280 320 280 282 280 246 C280 196 283 144 302 140Z%22/%3E%3Cpath d=%22M239 206 V121 A17 17 0 0 1 273 121 V206Z%22/%3E%3Cpath d=%22M245.66 205.88 L277.66 247.88 L298.34 232.12 L266.34 190.12Z%22/%3E%3Ccircle cx=%22256%22 cy=%22198%22 r=%2213%22/%3E%3Ccircle cx=%22288%22 cy=%22240%22 r=%2213%22/%3E%3Cpath d=%22M266.34 205.88 L234.34 247.88 L213.66 232.12 L245.66 190.12Z%22/%3E%3Ccircle cx=%22256%22 cy=%22198%22 r=%2213%22/%3E%3Ccircle cx=%22224%22 cy=%22240%22 r=%2213%22/%3E%3C/g%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22240%22 fill=%22%23E9B949%22 mask=%22url(%23bs-cut)%22/%3E%3C/svg%3E";
 /* While the app checks whether you're signed in. The sign-in screen only shows when you're signed out. */
 setTimeout(()=>{SLOW=true;if(!AUTHOK)render()},12000);
 function splash(){return`<div style="min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">
- <img src="${BSLOGO}" width="88" height="88" alt="">
+ ${BSLUNG}
  <div class="cond" style="font-size:30px;color:var(--acct)">Breathe Strong</div>
- <span class="spin" style="width:36px;height:36px;border-width:4px;margin-top:6px" aria-hidden="true"></span>
  <p class="mut" role="status" style="margin:0">${USER?'Loading your logs…':'Loading…'}</p>
  ${SLOW?`<p class="small mut" style="max-width:300px;margin:6px 0 0">This is taking longer than usual. Check your internet connection.</p><button class="btn2" data-act="reload" style="max-width:300px">Try again</button>`:''}</div>`}
 function login(){return`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
