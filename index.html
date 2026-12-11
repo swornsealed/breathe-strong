@@ -198,9 +198,10 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
 /* The loading mark: the lungs logo, breathing slowly. The two lobes swell a little and settle, about ten breaths a minute.
    Still for anyone who has asked their phone for less motion. */
 .bslung{width:132px;height:132px;display:block}
-.bslung .lobes{transform-box:fill-box;transform-origin:50% 22%;animation:bsbreathe 2s ease-in-out infinite}
+.bslung .lobes path{transform-box:fill-box;transform-origin:100% 0%;animation:bsbreathe 2s ease-in-out infinite}
+.bslung .lobes path+path{transform-origin:0% 0%}
 @keyframes bsbreathe{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}55%{transform:scale(1.07)}}
-@media (prefers-reduced-motion:reduce){.bslung .lobes{animation:none}}
+@media (prefers-reduced-motion:reduce){.bslung .lobes path{animation:none}}
 .bsboot{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 </style>
 </head>

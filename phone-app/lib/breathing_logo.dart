@@ -116,16 +116,20 @@ class _LungsPainter extends CustomPainter {
     canvas.scale(0.92);
     canvas.translate(-256, -247);
 
-    // The lobes swell from where they hang, near the top.
-    canvas.save();
-    const hang = Offset(256, 195);
+    // Each lobe swells outward and downward from its top inner corner, so
+    // the windpipe and the gap between the lobes never change.
     final s = 1 + swell * breath;
-    canvas.translate(hang.dx, hang.dy);
-    canvas.scale(s);
-    canvas.translate(-hang.dx, -hang.dy);
-    canvas.drawPath(_left(), navy);
-    canvas.drawPath(_right(), navy);
-    canvas.restore();
+    void lobe(Path path, Offset corner) {
+      canvas.save();
+      canvas.translate(corner.dx, corner.dy);
+      canvas.scale(s);
+      canvas.translate(-corner.dx, -corner.dy);
+      canvas.drawPath(path, navy);
+      canvas.restore();
+    }
+
+    lobe(_left(), const Offset(232, 139));
+    lobe(_right(), const Offset(280, 139));
 
     // The windpipe and its two branches stay still.
     canvas.drawRRect(
