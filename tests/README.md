@@ -67,3 +67,4 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-region.js` covers the region setting (Australia or the United States: pounds, inches, yards, 911, doctor and
   American spelling on screen, logged numbers converted on a switch, BMI unchanged, the set-up question) and the closed
   browser version (the tester page outside the phone app, the backup offer, and the phone app opening as normal).
+- `node tests/check-firstrun.js` covers the first run: set-up asks three things in the phone app (path, where you train, breathing trainer; the region and the safety question stay) and four in a browser, with no start date; in the phone app the recorder is the score source, Home opens with "Record your first night", Train goes straight to the next session, and everything returns to normal once a night exists.
