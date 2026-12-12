@@ -17,6 +17,7 @@ import 'shell.dart';
 import 'sleep_trend.dart';
 import 'storage/night_store.dart';
 import 'subscription.dart';
+import 'widget_data.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -406,6 +407,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final night = await recorder.stop();
     // A real night goes into the log by itself; a short test does not.
     await syncNights();
+    // The widgets show the new night's score.
+    widgetLink.update();
     if (!mounted) return;
     if (night == null) {
       Navigator.of(context).pop();

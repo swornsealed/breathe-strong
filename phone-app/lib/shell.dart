@@ -16,6 +16,7 @@ import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
 import 'storage/night_store.dart';
+import 'widget_data.dart';
 
 /// The Breathe Strong program itself: the same web app that runs in a
 /// browser, shown inside the installed app.
@@ -78,6 +79,41 @@ class ProgramBridge {
       return const ['ok', 'kept', 'no'].contains(text) ? text : 'none';
     } catch (_) {
       return 'none';
+    }
+  }
+
+  /// Today's sessions, week and streak for the widgets, as the program's
+  /// JSON text, or null when the program is not loaded or not set up.
+  Future<String?> widgetState() async {
+    final c = controller;
+    if (c == null || !pageReady) return null;
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsWidget&&window.bsWidget.state)?window.bsWidget.state():''",
+      );
+      if (result is! String || result.isEmpty) return null;
+      // Some platforms hand a string result back still wrapped in quotes.
+      if (result.startsWith('"')) {
+        final inner = jsonDecode(result);
+        return inner is String && inner.isNotEmpty ? inner : null;
+      }
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Opens today's sessions in the program, for the widget's button.
+  Future<bool> openSessions() async {
+    final c = controller;
+    if (c == null || !pageReady) return false;
+    try {
+      await c.runJavaScript(
+        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open('session')",
+      );
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -193,6 +229,26 @@ class _ProgramShellState extends State<ProgramShell>
     }
     bridge.controller = _web;
     _load();
+    widgetLink.onTap = _widgetTapped;
+    widgetLink.start();
+  }
+
+  /// A widget button waiting for the program to finish loading.
+  String? _widgetWants;
+
+  /// A tap on a widget: 'record' opens the recorder, 'session' opens today's
+  /// sessions, anything else just opens the app.
+  Future<void> _widgetTapped(String action) async {
+    if (!mounted) return;
+    if (action == 'record') {
+      // Already on the recorder or a night: leave it where it is.
+      if (Navigator.of(context).canPop()) return;
+      return _openRecorder();
+    }
+    if (action == 'session') {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (!await bridge.openSessions()) _widgetWants = action;
+    }
   }
 
   Future<void> _health(String m) async {
@@ -280,6 +336,12 @@ class _ProgramShellState extends State<ProgramShell>
     onPageFinished: (_) {
       bridge.pageReady = !_failed;
       if (!_failed) _syncSoon();
+      if (!_failed && _widgetWants != null) {
+        _widgetWants = null;
+        // A moment for the program to load its data before it is steered.
+        Future<void>.delayed(
+            const Duration(milliseconds: 600), bridge.openSessions);
+      }
       if (mounted) {
         setState(() {
           _loading = false;
@@ -338,12 +400,15 @@ class _ProgramShellState extends State<ProgramShell>
       syncNights();
       syncHealth();
     }
+    // Leaving the app: the widgets should show the sessions just done.
+    if (state == AppLifecycleState.inactive) widgetLink.update();
   }
 
   /// A moment after the page settles, so the program has loaded its data.
   void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
         syncNights();
         syncHealth();
+        widgetLink.update();
       });
 
   Future<void> _openNights() async {

@@ -94,7 +94,7 @@ jobs:
             CODE_SIGN_IDENTITY=""
 
       # An unsigned archive carries no entitlements, and the upload step re-signs with the entitlements it finds
-      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit, Sign in with Apple), so the distribution
+      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit, Sign in with Apple, app group), so the distribution
       # signature keeps them. Fails here, before anything is uploaded, if either is missing.
       - name: Embed entitlements
         if: env.HAS_SIGNING == 'true'
@@ -102,6 +102,19 @@ jobs:
           APP="$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app"
           find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
             -exec codesign --force --sign - --timestamp=none {} \;
+          # The widgets are signed first, with their own entitlements (the app group they share with the app),
+          # because signing the app seals what is inside it.
+          APPEX="$APP/PlugIns/BreatheWidgets.appex"
+          [ -d "$APPEX" ] || { echo "The widget extension is missing from the archive"; exit 1; }
+          codesign --force --sign - --timestamp=none \
+            --entitlements ios/BreatheWidgets/BreatheWidgets.entitlements "$APPEX"
+          codesign -d --entitlements - --xml "$APPEX" | grep -q 'group.com.breathestrong.app' \
+            || { echo "App group entitlement missing from the widgets"; exit 1; }
+          echo "Widgets: app group entitlement embedded"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPEX/Info.plist"
+          [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APPEX/Info.plist")" = \
+            "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" ] \
+            || { echo "The widgets and the app have different build numbers"; exit 1; }
           codesign --force --sign - --timestamp=none --entitlements ios/Runner/Runner.entitlements "$APP"
           codesign -d --entitlements - --xml "$APP" > "$RUNNER_TEMP/entitlements.plist"
           grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/entitlements.plist" \
@@ -110,6 +123,9 @@ jobs:
           grep -q 'com.apple.developer.applesignin' "$RUNNER_TEMP/entitlements.plist" \
             || { echo "Sign in with Apple entitlement missing from the archive"; exit 1; }
           echo "Sign in with Apple entitlement embedded"
+          grep -q 'group.com.breathestrong.app' "$RUNNER_TEMP/entitlements.plist" \
+            || { echo "App group entitlement missing from the archive"; exit 1; }
+          echo "App group entitlement embedded"
 
       - name: Sign and upload to TestFlight
         if: env.HAS_SIGNING == 'true'

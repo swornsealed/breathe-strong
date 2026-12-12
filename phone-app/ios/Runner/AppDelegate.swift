@@ -1,6 +1,7 @@
 import Flutter
 import SoundAnalysis
 import UIKit
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -16,6 +17,82 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSWidgetBridge") {
+      WidgetBridge.shared.register(registrar: registrar)
+    }
+  }
+}
+
+/// The link between the app and its lock screen and home screen widgets
+/// (ios/BreatheWidgets). The app saves what the widgets show into the shared
+/// app group and asks them to redraw; a tap on a widget arrives here as a
+/// breathestrong://widget/... link and is passed on to the app.
+final class WidgetBridge: NSObject, FlutterSceneLifeCycleDelegate {
+  static let shared = WidgetBridge()
+  static let group = "group.com.breathestrong.app"
+
+  private var channel: FlutterMethodChannel?
+
+  /// A tap that arrived before the app was ready to hear about it.
+  private var pending: String?
+
+  func register(registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "breathestrong/widget", binaryMessenger: registrar.messenger())
+    self.channel = channel
+    registrar.addSceneDelegate(self)
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "save":
+        guard let values = call.arguments as? [String: String],
+              let store = UserDefaults(suiteName: WidgetBridge.group) else {
+          result(false)
+          return
+        }
+        for (key, value) in values { store.set(value, forKey: key) }
+        WidgetCenter.shared.reloadAllTimelines()
+        result(true)
+      case "pending":
+        result(self?.pending)
+        self?.pending = nil
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// "record", "session" or "open" from a widget link, or nil for any other link.
+  private func action(_ url: URL?) -> String? {
+    guard let url = url, url.scheme == "breathestrong", url.host == "widget" else { return nil }
+    return url.lastPathComponent
+  }
+
+  /// The app was opened by a tap on a widget.
+  @objc(scene:willConnectToSession:options:)
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    if let options = connectionOptions {
+      for context in options.urlContexts {
+        if let a = action(context.url) { pending = a }
+      }
+    }
+    return false
+  }
+
+  /// A widget was tapped while the app was already running.
+  @objc(scene:openURLContexts:)
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+    var handled = false
+    for context in URLContexts {
+      if let a = action(context.url) {
+        pending = a
+        handled = true
+      }
+    }
+    if handled { channel?.invokeMethod("tapped", arguments: nil) }
+    return handled
   }
 }
 

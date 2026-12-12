@@ -1,0 +1,4 @@
+// The widget takes its version and build number from the app's, which
+// Flutter writes into Generated.xcconfig. Apple rejects an upload where the
+// two differ.
+#include? "../Flutter/Generated.xcconfig"

@@ -2303,6 +2303,13 @@ window.bsRecorder={v:2,score(d,n,opt){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d
 function wearKeys(){return[['hr','rhr'],['br','br'],['ox','oxAvg']]}
 function wearFill(d,old){const n=S.nights[d],w=(S.wear||{})[d];if(!n||!w)return;old=old||{};
  for(const[f,k]of wearKeys())if(w[k]!=null&&(n[f]==null||n[f]===''||n[f]===old[k]))n[f]=w[k]}
+/* The phone app's lock screen and home screen widgets ask for this (phone-app/lib/widget_data.dart): today's sessions
+   done out of four, the next one, the week and the streak. Nothing about health or the snore score leaves through here. */
+window.bsWidget={v:1,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
+  let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
+  return JSON.stringify({day:h.t,week:h.w,started:h.di>=0,done:h.tdn,of:4,next:h.nxt||'',streak})},
+ /* a widget button was tapped: 'session' opens today's sessions */
+ open(w){if(!S.profile)return'no';go(w==='session'?'day':'today');return'ok'}};
 function hclean(o){const r={};if(!o||typeof o!=='object')return r;for(const[k,v]of Object.entries(o)){if(k.length>12)continue;
  /* the night's stage timeline, one letter per 5 minutes (health_summary.dart) */
  if(k==='hyp'){if(typeof v==='string'&&/^[DRLAS-]{1,200}$/.test(v))r[k]=v}else if(typeof v==='number'&&isFinite(v))r[k]=v;else if(typeof v==='string'&&v.length<40)r[k]=v;else if(k==='workouts'&&Array.isArray(v))r[k]=v.slice(0,10).map(hclean)}return r}
