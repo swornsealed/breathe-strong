@@ -99,6 +99,7 @@ nav button[aria-current=page]{color:var(--acct)}
 .hti{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px}.h-me .hti{width:52px;height:52px;border-radius:15px}
 .hses{background:var(--card);border-radius:24px;padding:4px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .hsi{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;background:none;border:0;padding:8px 0;color:var(--ink);font:600 22px Barlow,sans-serif;text-align:left}.hsi+.hsi{border-top:1px solid rgba(255,255,255,.07)}
+.hgl{font:700 20px Barlow,sans-serif;color:var(--dim);padding:14px 0 2px}.hsi+.hgl{border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
 .hsi .hck{width:32px;height:32px;border-radius:16px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}.hsi .hck.on{background:#E9B949;border-color:#E9B949}.hsi.dn .hsn{color:var(--mut)}
 .hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hh .hcard{flex-direction:column;align-items:stretch;gap:0;background:var(--card);color:var(--ink);border-radius:24px;padding:16px;min-height:212px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -804,15 +805,15 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   {k:'routine',t:done.sing?'Singing session':'Airway routine',s:done.sing?'Swapped in for today':myMoves(d.p).length+' moves'+(P.palate||P.base?' · focused on your '+[P.palate?'palate':null,P.base?'tongue':null].filter(Boolean).join(' and '):' · tongue, throat, neck'),m:12},
   {k:'main',t:i.t,s:i.s,m:i.min},
   {k:'evening',t:'Evening wind-down',s:'Walk, calf raises, last drink early · less fluid round your throat overnight',m:15}];
- const left=SES.filter(x=>!done[x.k]),nx=left[0],nd=SES.length-left.length;
+ const left=SES.filter(x=>!done[x.k]),nx=left[0],nd=SES.length-left.length,core=coreSt(t);
  const logged=!!S.nights[y];
  const sring=`<svg viewBox="0 0 200 200" width="104" height="104" aria-hidden="true"><circle cx="100" cy="100" r="82" fill="none" stroke="#1F2939" stroke-width="20"/><circle cx="100" cy="100" r="82" fill="none" stroke="${stc}" stroke-width="20" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(frac*515.2).toFixed(1)} 515.2"/><text x="100" y="${st.last!=null?120:114}" text-anchor="middle" fill="#F2F0EC" font-size="${st.last!=null?64:44}" font-weight="800" font-family="Barlow Condensed,Arial Narrow,sans-serif">${st.last!=null?Math.round(st.last):'–'}</text></svg>`;
  const word=ch==null?(st.n?'Building baseline':'No score yet'):chWords(ch,st.last,st.base).word;
  const sub=ch==null?(st.n?waitTxt(st):'Log your first night to start'):chWords(ch,st.last,st.base).sub;
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
  const hero=!logged&&!firstRec()?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
-  :nx?{act:nx.k,tag:'Next up · '+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
- return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':nd+' of '+SES.length+' done')):head+'<h1 style="margin-top:2px">Today</h1>'}
+  :nx?{act:nx.k,tag:(core.ok?'Core done · next up · ':'Next up · ')+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
+ return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':core.ok?'core done':'core '+core.n+' of 2 done')):head+'<h1 style="margin-top:2px">Today</h1>'}
  ${must}
  <button data-act="tab" data-v="progress" class="row" style="${ROWS?'display:none;':''}width:100%;background:none;border:0;padding:0;margin:6px 0 16px;gap:16px;text-align:left" aria-label="${RWON()?'Avg. snore score':'Snore score'} ${st.last!=null?Math.round(st.last):'none yet'}, ${word}. Open Progress">
   ${sring}<span class="grow">${tag(RWON()?'Avg. snore score':'Snore score')}<span style="display:block;font-size:24px;font-weight:700;line-height:1.2;color:${ch==null?'var(--ink)':stc}">${word}</span><span class="small mut">${sub}</span></span>
@@ -824,9 +825,9 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   <button class="btn" data-act="${hero.act}" style="margin-bottom:0">${hero.btn}</button></div>`
  :`<div class="card" style="padding:18px;background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${tag('All done','var(--air)')}<h1 style="margin:6px 0 4px;font-size:30px">Day complete</h1><div class="small mut">Every session ticked off. Sleep well, and log your score in the morning.</div></div>`}
  ${muCard()}
- <div style="margin:20px 0 8px">${tag('Today · '+nd+' of '+SES.length+' done')}</div>
- <div style="--th:${HCOL.train}">${SES.filter(x=>!hero||x.k!==hero.act).map(x=>{const pk=x.k!=='main'?x.k:d.m.k==='w'?'workout':d.m.k==='rest'?'rest':'cardio',ic={imt:'air',routine:'mouth',evening:'evening',workout:'dumbbell',cardio:'walk'}[pk]||'moon',iz={walk:74,evening:80}[ic]||56;
-  return`<button data-act="${x.k}" class="pst tst${done[x.k]?' dn':''}" aria-label="${esc(x.t)}, ${done[x.k]?'done':x.m+' minutes'}"><span class="pim">${pico(ic,iz)}</span><span><span class="t1">${esc(x.t)}</span>${done[x.k]?'<span class="t2">Done</span>':`<span class="t2 ttag">${pico('clock',20)}${x.m} min</span>`}</span><span class="pk">${done[x.k]?ptick.replace(/16/g,'24'):pico('play',22,1)}</span></button>`}).join('')}</div>
+ ${[[coreLab(),['imt','routine']],[THENLAB,['main','evening']]].map(([lab,ks])=>{const a=SES.filter(x=>ks.includes(x.k)&&(!hero||x.k!==hero.act));return a.length?`<div style="margin:20px 0 8px">${tag(lab)}</div>
+ <div style="--th:${HCOL.train}">${a.map(x=>{const pk=x.k!=='main'?x.k:d.m.k==='w'?'workout':d.m.k==='rest'?'rest':'cardio',ic={imt:'air',routine:'mouth',evening:'evening',workout:'dumbbell',cardio:'walk'}[pk]||'moon',iz={walk:74,evening:80}[ic]||56;
+  return`<button data-act="${x.k}" class="pst tst${done[x.k]?' dn':''}" aria-label="${esc(x.t)}, ${done[x.k]?'done':x.m+' minutes'}"><span class="pim">${pico(ic,iz)}</span><span><span class="t1">${esc(x.t)}</span>${done[x.k]?'<span class="t2">Done</span>':`<span class="t2 ttag">${pico('clock',20)}${x.m} min</span>`}</span><span class="pk">${done[x.k]?ptick.replace(/16/g,'24'):pico('play',22,1)}</span></button>`}).join('')}</div>`:''}).join('')}
  ${moreBox}`}
 
 /* milestones: day index from start (0 = day 1) */
@@ -2218,13 +2219,21 @@ function safetyScr(){return`<div class="top"><button class="icon" data-act="tab"
 /* Home, "Today first". Train: today's ring, what's next and the four sessions (each starts from here);
    Sleep: last night's score and the last seven nights; Progress: the trend word and this week's dots. */
 const HHIZ={walk:.8,evening:.86};
+/* The core: the breathing session and the airway routine. They are the two that make a counted day (see cDay), so
+   Home and Train show them first, with their minutes. The main session and the evening wind-down come after,
+   when there is time. A breathing session held by the health check is excused, as it is for a counted day. */
+const coreMin=()=>(emstOn()?8:5)+12;
+function coreSt(t){const x=S.done[t]||{},sc=scr(),ex=held('b')&&!!sc&&t>=sc.date;return{n:(x.routine?1:0)+(x.imt||ex?1:0),ok:!!x.routine&&(!!x.imt||ex)}}
+const coreLab=()=>'Core · '+coreMin()+' min'+(RWON()?' · counts today':'');
+const THENLAB='Then · when you have time';
 function hhSes(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row);
  return[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session','air'],['routine',done.sing?'Singing session':'Airway routine','mouth'],['main',i.t,d.m.k==='w'?'dumbbell':d.m.k==='rest'?'moon':'walk'],['evening','Evening wind-down','evening']]}
-function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[],nx=ses.find(x=>!done[x[0]]),nd=ses.filter(x=>done[x[0]]).length;
- const ring=on?`<span class="hring" aria-hidden="true"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="10"/>${nd?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*nd/4).toFixed(1)} 263.9"/>`:''}</svg><b>${nd}/4</b></span>`:'';
- const head=`<button class="hrow h-train hhero" data-act="tab" data-v="day" aria-label="Train. ${on?nd+' of 4 done today. '+(nx?'Up next: '+esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}"><span class="hhr">${ring}<span><span class="hk"><span class="hn">Train</span> · ${on?(nx?'up next':'today'):'your program'}</span><span class="hbig">${on?(nx?esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}</span></span></span>${on&&nx?`<span class="hgo">${pico('play',22,1)}Let’s go</span>`:''}</button>`;
+function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[],nx=ses.find(x=>!done[x[0]]),c=coreSt(t);
+ const ring=on?`<span class="hring" aria-hidden="true"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="10"/>${c.n?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*c.n/2).toFixed(1)} 263.9"/>`:''}</svg><b>${c.n}/2</b></span>`:'';
+ const head=`<button class="hrow h-train hhero" data-act="tab" data-v="day" aria-label="Train. ${on?'Core: '+c.n+' of 2 done today. '+(nx?'Up next: '+esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}"><span class="hhr">${ring}<span><span class="hk"><span class="hn">Train</span> · ${on?(nx?(c.ok?'core done · next':'up next'):'today'):'your program'}</span><span class="hbig">${on?(nx?esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}</span></span></span>${on&&nx?`<span class="hgo">${pico('play',22,1)}Let’s go</span>`:''}</button>`;
  if(!on)return head;
- return head+`<div class="hses" style="--th:${HCOL.train}">${ses.map(([k,n,ic])=>`<button class="hsi${done[k]?' dn':''}" data-act="${k}" aria-label="${esc(n)}${done[k]?', done':''}"><span class="ichip hti">${pico(ic,Math.round(44*(HHIZ[ic]||.6)))}</span><span class="hsn">${esc(n)}</span><span class="hck${done[k]?' on':''}">${done[k]?checkSvg:''}</span></button>`).join('')}</div>`}
+ const row=([k,n,ic])=>`<button class="hsi${done[k]?' dn':''}" data-act="${k}" aria-label="${esc(n)}${done[k]?', done':''}"><span class="ichip hti">${pico(ic,Math.round(44*(HHIZ[ic]||.6)))}</span><span class="hsn">${esc(n)}</span><span class="hck${done[k]?' on':''}">${done[k]?checkSvg:''}</span></button>`;
+ return head+`<div class="hses" style="--th:${HCOL.train}"><div class="hgl">${coreLab()}</div>${ses.slice(0,2).map(row).join('')}<div class="hgl">${THENLAB}</div>${ses.slice(2).map(row).join('')}</div>`}
 function hhCards(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFinite(h.last)?h.last:null;
  const NI=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return[k,v!=null&&isFinite(v)?v:null]}),mx=Math.max(30,...NI.map(x=>x[1]||0));
  const bars=`<span class="hbars" aria-hidden="true">${NI.map(([k,v],j)=>`<span><i class="${v==null?'no':j===6?'ln':''}" style="height:${v==null?4:Math.max(6,Math.round(v/mx*44))}px"></i>${DAYN[(pd(k).getDay()+6)%7][0]}</span>`).join('')}</span>`;
