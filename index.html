@@ -637,6 +637,14 @@ const emstOn=()=>S.profile.emst!=='off'&&!held('b');
 const emstSets=()=>{const f=()=>phaseOf(Math.max(1,weekOf(TODAY())))==='F'?3:5;return V.test&&TSON()?tWrap(f):f()};
 const emstOpts=()=>[['no','No device: pursed lips','Blow out hard through tightly pursed lips. Free, and a good start'],['yes','I have a breath-out trainer','An EMST device, or a two-way trainer such as The Breather'],['off','Skip breathing out','Breathing-in sessions only']];
 const emstInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Why breathe out against resistance?</summary><p class="small">Newer trials train breathing in <i>and</i> out. Forceful breathing out works the muscles under the chin and at the back of the throat as well as the chest. It takes 2 minutes after your breathing-in sets.</p><p class="small">Skip it, and ask your doctor first, if you have uncontrolled high blood pressure, a hernia, or recent eye, ear or chest surgery.</p></details>';
+/* First run in the phone app: the recorder is the score source and no night exists yet, so the first thing to
+   do is record one. Nothing is asked to be logged until there is a night to log. */
+const firstRec=()=>INAPP()&&!!S&&!!S.profile&&(S.profile.scoreSrc||'snorelab')==='app'&&!Object.keys(S.nights||{}).length;
+function firstRecCard(){return`<div class="card" id="firstrec" style="padding:18px;margin-bottom:12px;background:linear-gradient(160deg,#22304A,#18202E 62%);border:1px solid #3B4D6B">
+ <div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#7E9CC4">Tonight</div>
+ <h1 style="margin:6px 0 4px;font-size:30px">Record your first night</h1>
+ <div class="small mut" style="margin-bottom:6px">Phone face down by the bed, plugged in. Wake up to your snore score.</div>
+ <button class="btn" data-act="nativerec" style="margin-bottom:0">Record tonight</button></div>`}
 const imtInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">What’s an IMT trainer?</summary><p class="small">A small handheld device with a one-way valve. You breathe in hard against its resistance for 30 breaths a day, like weights for your breathing muscles.</p><p class="small">No trainer yet? You’ll do straw breathing instead: pinch your nose and breathe in hard through an ordinary drinking straw. It’s weaker than a trainer, so it’s a stopgap. The where-to-buy list is in Settings.</p></details>';
 
 function setup2(){return`
@@ -651,11 +659,11 @@ function setup2(){return`
  ${imtInfo}
  <button class="btn" data-act="setup2">Save and continue</button>`}
 
-function setup(){const t=TODAY(),pth=V.path||'snorer';return`
+function setup(){const pth=V.path||'snorer',ia=INAPP();return`
  <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Let’s set you up</h1>
- <p class="mut small">Six quick choices. You can change them later in Settings.</p>
+ <p class="mut small">${ia?'Three':'Four'} quick choices. You can change them later in Settings.</p>
  <h2>Where you are</h2>
  ${radios('region',[['au','Australia','Kilograms, centimetres and the 000 emergency number'],['us','United States','Pounds, inches and 911']],REGGUESS())}
  <h2>1 · Your path</h2>
@@ -672,14 +680,12 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <h2>3 · Breathing trainer</h2>
  ${radios('imtq',imtOpts(),'no')}
  ${imtInfo}
- <h2>4 · Snore score</h2>
+ ${ia?'':`<h2>4 · Snore score</h2>
  <p class="mut small" style="margin-top:0">Where your nightly snore score comes from.</p>
- ${radios('src',srcOpts(),INAPP()?'app':'snorelab')}
- <h2>5 · Start date</h2>
- <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${t}"></label>
- <p class="tiny mut">Tip: log your snore score for a week or two first, for a baseline.</p>
+ ${radios('src',srcOpts(),'snorelab')}`}
  <button class="btn" data-act="setup" data-v="go">Start now</button>
- <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>`}
+ <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>
+ <p class="tiny mut">Your program starts today${ia?', and the app’s recorder scores your snoring':''}. You can change this in Settings.</p>`}
 
 function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
  const urgent=!!gpFlag();
@@ -804,7 +810,7 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
  const word=ch==null?(st.n?'Building baseline':'No score yet'):chWords(ch,st.last,st.base).word;
  const sub=ch==null?(st.n?waitTxt(st):'Log your first night to start'):chWords(ch,st.last,st.base).sub;
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
- const hero=!logged?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
+ const hero=!logged&&!firstRec()?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
   :nx?{act:nx.k,tag:'Next up · '+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
  return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':nd+' of '+SES.length+' done')):head+'<h1 style="margin-top:2px">Today</h1>'}
  ${must}
@@ -2127,7 +2133,7 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
  if(di>=0){const d=dayPlan(t),i=info(d.m,d.p,d.row),L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']],f=L.find(x=>!done[x[0]]);nxt=f?f[1]:null}
  const st=stats(),rs=RWON()&&di>=0?rstats():null,ch=rs?rs.change:st.change;
  return{t,di,w,last,logged:!!y,tdn,nxt,
-  sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':'Log last night',
+  sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':firstRec()?'Record tonight':'Log last night',
   train:di<0?'Starts '+fmt(S.profile.start):nxt?'Next: '+nxt:'All done for today',
   prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):chWords(ch).line}}
 /* ---------- the see-your-doctor flag ----------
@@ -2222,11 +2228,11 @@ function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[]
 function hhCards(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFinite(h.last)?h.last:null;
  const NI=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return[k,v!=null&&isFinite(v)?v:null]}),mx=Math.max(30,...NI.map(x=>x[1]||0));
  const bars=`<span class="hbars" aria-hidden="true">${NI.map(([k,v],j)=>`<span><i class="${v==null?'no':j===6?'ln':''}" style="height:${v==null?4:Math.max(6,Math.round(v/mx*44))}px"></i>${DAYN[(pd(k).getDay()+6)%7][0]}</span>`).join('')}</span>`;
- const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':'Log last night'}</span>`;
+ const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':firstRec()?'Record tonight':'Log last night'}</span>`;
  return`<div class="hpair"><button class="hrow h-sleep hcard" style="--th:${HCOL.sleep}" data-act="tab" data-v="hsleep"><span class="hn">Sleep</span>${sl}${bars}</button><button class="hrow h-prog hcard" style="--th:${HCOL.prog}" data-act="tab" data-v="hprog"><span class="hn">Progress</span><span class="hw">${esc(h.prog)}</span>${h.di>=0?hweek(t):''}</button></div>`}
 function hubHome(){const h=hubInfo();
  return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
- ${hubMust()}
+ ${hubMust()}${firstRec()?firstRecCard():''}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  <div class="hh">${hhTrain(h)}${hhCards(h)}<button class="hrow dark h-me" data-act="tab" data-v="hme"><span class="ichip hti" style="--th:${HCOL.me}">${pico('me',30)}</span><span><span class="hn">Me</span><span class="hs">Level, health, settings</span></span><span class="hc" aria-hidden="true">›</span></button></div>${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> A fitness program, not a medical service. Follow your doctor, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
@@ -2481,7 +2487,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
  if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to United States':'Set to Australia')}render();if(US())usNode(document.body);return}
- if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
+ if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:($('#start')||{}).value||t,scoreSrc:g('src')||(INAPP()?'app':'snorelab'),path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
  if(a==='aadd'){const d=$('#adate').value;if(!d){toast('Add the date');return}HL().appts.push({date:d,who:$('#awho').value,why:$('#awhy').value});save();render();return}

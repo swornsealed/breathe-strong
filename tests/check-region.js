@@ -86,7 +86,7 @@ const ok = m => console.log('  ok  ' + m);
   // ----- set-up asks the region -----
   app = await open(null, null, { rawState: '', rows: true });
   t = await text(app);
-  assert.ok(t.includes('Where you are') && t.includes('United States') && t.includes('Six quick choices'));
+  assert.ok(t.includes('Where you are') && t.includes('United States') && t.includes('quick choices'));
   await app.page.check('[name=region][value=us]');
   await app.page.click('[data-act=setup][data-v=go]');
   assert.strictEqual(await app.ev('S.profile.region'), 'us');
