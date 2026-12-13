@@ -15,6 +15,7 @@ import 'health/health_sync.dart';
 import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
+import 'reminders.dart';
 import 'storage/night_store.dart';
 
 /// The Breathe Strong program itself: the same web app that runs in a
@@ -112,6 +113,40 @@ class ProgramBridge {
     }
   }
 
+  /// The reminder choice and times, as the program's own JSON text. Null
+  /// when the page is not loaded, is an older version, or is not set up.
+  Future<String?> reminderState() async {
+    final c = controller;
+    if (c == null || !pageReady) return null;
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsReminders&&window.bsReminders.state)"
+        "?window.bsReminders.state():''",
+      );
+      if (result is! String || result.isEmpty) return null;
+      // Some platforms hand a string result back still wrapped in quotes.
+      if (result.startsWith('"')) {
+        final inner = jsonDecode(result);
+        return inner is String && inner.isNotEmpty ? inner : null;
+      }
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Tells the program whether the iPhone allowed notifications.
+  Future<void> remindersGranted(bool granted) async {
+    final c = controller;
+    if (c == null || !pageReady) return;
+    try {
+      await c.runJavaScript(
+        'window.bsReminders&&window.bsReminders.granted'
+        '&&window.bsReminders.granted($granted)',
+      );
+    } catch (_) {}
+  }
+
   /// Tells the program how connecting or syncing went, so it can say so.
   Future<void> healthStatus(String status) async {
     final c = controller;
@@ -188,6 +223,16 @@ class _ProgramShellState extends State<ProgramShell>
         'BSNativeAuthApple',
         onMessageReceived: (message) {
           if (message.message == 'apple') _appleSignIn();
+        },
+      );
+      // Reminders. The channel's presence tells the program this build can
+      // set them. 'ask' asks the iPhone for permission first; 'sync' sets
+      // them again after a change in Settings.
+      _web.addJavaScriptChannel(
+        'BSNativeReminders',
+        onMessageReceived: (message) {
+          if (message.message == 'ask') reminderLink.ask();
+          if (message.message == 'sync') reminderLink.update();
         },
       );
     }
@@ -338,12 +383,19 @@ class _ProgramShellState extends State<ProgramShell>
       syncNights();
       syncHealth();
     }
+    // Opening and leaving the app: set the reminders again, so today's is
+    // dropped once the core is done and the week ahead is always covered.
+    if (state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive) {
+      reminderLink.update();
+    }
   }
 
   /// A moment after the page settles, so the program has loaded its data.
   void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
         syncNights();
         syncHealth();
+        reminderLink.update();
       });
 
   Future<void> _openNights() async {

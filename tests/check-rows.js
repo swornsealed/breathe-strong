@@ -44,17 +44,23 @@ const ok = m => console.log('  ok  ' + m);
   await tap('Me'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
   await tap('Health'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   await app.page.click('.hback');
-  await tap('Train'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(/‹ Home TRAIN/.test(t) && t.includes('0 of 4 done') && t.includes('This week’s plan') && !/No score yet|where you started/.test(t));
+  await tap('Train'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(/‹ Home TRAIN/.test(t) && t.includes('core 0 of 2 done') && t.includes('This week’s plan') && !/No score yet|where you started/.test(t));
   await tap('This week’s plan'); assert.strictEqual(await app.ev('V.s'), 'plan');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
   ok('every row opens its list, every list leads on, and Back returns one step');
 
   // the status line on each row follows what he has done
   await app.ev("V={s:'today'};render()"); t = await text();
-  assert.ok(t.includes('Log last night') && t.includes('up next Breathing trainer') && t.includes('0/4'));
+  assert.ok(t.includes('Log last night') && t.includes('up next Breathing trainer') && t.includes('0/2') && /Core · \d+ min/.test(t) && t.includes('Then · when you have time'));
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
+  // the core (breathing and airway) is what Home counts; the main session and the wind-down come after it
+  await app.ev("S.done[TODAY()]={imt:1};render()"); t = await text(); assert.ok(t.includes('1/2') && t.includes('up next Airway routine'));
+  await app.ev("S.done[TODAY()]={imt:1,routine:1};render()"); t = await text(); assert.ok(t.includes('2/2') && t.includes('core done · next'), t.slice(0, 200));
+  await app.ev("S.nights[addD(TODAY(),-1)]={snore:31,tags:[]};V={s:'day'};render()"); t = await text(); assert.ok(/TRAIN .* · core done/.test(t) && /Core done · next up · \d+ min/i.test(t) && /Then · when you have time/i.test(t), t.slice(0, 300));
+  await app.ev("delete S.nights[addD(TODAY(),-1)];S.done[TODAY()]={};V={s:'today'};render()");
+  ok('Home and Train show the core first with its minutes, and say so when it is done');
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:31,tags:[]};S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};render()"); t = await text();
-  assert.ok(t.includes('Last night 31') && t.includes('All done for today') && t.includes('4/4'));
+  assert.ok(t.includes('Last night 31') && t.includes('All done for today') && t.includes('2/2'));
   ok('Sleep shows last night’s score and Train shows what is next and today’s four sessions, then that the day is done');
 
   // inside the phone app the Sleep list carries the recorder

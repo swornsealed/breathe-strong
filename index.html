@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grow{flex:1;display:flex;flex-direction:column}
 .t1{font-weight:600}.t2{font-size:20px;color:var(--mut)}
 label{display:block}
-input[type=number],input[type=date]{font:inherit;font-size:20px;background:#121A28;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:54px;padding:0 10px;width:100%}
+input[type=number],input[type=date],input[type=time]{font:inherit;font-size:20px;background:#121A28;color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:54px;padding:0 10px;width:100%}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
 input[type=range]{width:100%;accent-color:var(--acct);height:32px}
 input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;height:22px;flex:none}
@@ -99,6 +99,7 @@ nav button[aria-current=page]{color:var(--acct)}
 .hti{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:12px}.h-me .hti{width:52px;height:52px;border-radius:15px}
 .hses{background:var(--card);border-radius:24px;padding:4px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .hsi{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;background:none;border:0;padding:8px 0;color:var(--ink);font:600 22px Barlow,sans-serif;text-align:left}.hsi+.hsi{border-top:1px solid rgba(255,255,255,.07)}
+.hgl{font:700 20px Barlow,sans-serif;color:var(--dim);padding:14px 0 2px}.hsi+.hgl{border-top:1px solid rgba(255,255,255,.07);margin-top:4px}
 .hsi .hck{width:32px;height:32px;border-radius:16px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center;margin-left:auto}.hsi .hck.on{background:#E9B949;border-color:#E9B949}.hsi.dn .hsn{color:var(--mut)}
 .hpair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .hh .hcard{flex-direction:column;align-items:stretch;gap:0;background:var(--card);color:var(--ink);border-radius:24px;padding:16px;min-height:212px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
@@ -637,6 +638,14 @@ const emstOn=()=>S.profile.emst!=='off'&&!held('b');
 const emstSets=()=>{const f=()=>phaseOf(Math.max(1,weekOf(TODAY())))==='F'?3:5;return V.test&&TSON()?tWrap(f):f()};
 const emstOpts=()=>[['no','No device: pursed lips','Blow out hard through tightly pursed lips. Free, and a good start'],['yes','I have a breath-out trainer','An EMST device, or a two-way trainer such as The Breather'],['off','Skip breathing out','Breathing-in sessions only']];
 const emstInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Why breathe out against resistance?</summary><p class="small">Newer trials train breathing in <i>and</i> out. Forceful breathing out works the muscles under the chin and at the back of the throat as well as the chest. It takes 2 minutes after your breathing-in sets.</p><p class="small">Skip it, and ask your doctor first, if you have uncontrolled high blood pressure, a hernia, or recent eye, ear or chest surgery.</p></details>';
+/* First run in the phone app: the recorder is the score source and no night exists yet, so the first thing to
+   do is record one. Nothing is asked to be logged until there is a night to log. */
+const firstRec=()=>INAPP()&&!!S&&!!S.profile&&(S.profile.scoreSrc||'snorelab')==='app'&&!Object.keys(S.nights||{}).length;
+function firstRecCard(){return`<div class="card" id="firstrec" style="padding:18px;margin-bottom:12px;background:linear-gradient(160deg,#22304A,#18202E 62%);border:1px solid #3B4D6B">
+ <div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#7E9CC4">Tonight</div>
+ <h1 style="margin:6px 0 4px;font-size:30px">Record your first night</h1>
+ <div class="small mut" style="margin-bottom:6px">Phone face down by the bed, plugged in. Wake up to your snore score.</div>
+ <button class="btn" data-act="nativerec" style="margin-bottom:0">Record tonight</button></div>`}
 const imtInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">What’s an IMT trainer?</summary><p class="small">A small handheld device with a one-way valve. You breathe in hard against its resistance for 30 breaths a day, like weights for your breathing muscles.</p><p class="small">No trainer yet? You’ll do straw breathing instead: pinch your nose and breathe in hard through an ordinary drinking straw. It’s weaker than a trainer, so it’s a stopgap. The where-to-buy list is in Settings.</p></details>';
 
 function setup2(){return`
@@ -651,11 +660,11 @@ function setup2(){return`
  ${imtInfo}
  <button class="btn" data-act="setup2">Save and continue</button>`}
 
-function setup(){const t=TODAY(),pth=V.path||'snorer';return`
+function setup(){const pth=V.path||'snorer',ia=INAPP();return`
  <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
  <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
  <h1>Let’s set you up</h1>
- <p class="mut small">Six quick choices. You can change them later in Settings.</p>
+ <p class="mut small">${ia?'Three':'Four'} quick choices. You can change them later in Settings.</p>
  <h2>Where you are</h2>
  ${radios('region',[['au','Australia','Kilograms, centimetres and the 000 emergency number'],['us','United States','Pounds, inches and 911']],REGGUESS())}
  <h2>1 · Your path</h2>
@@ -672,14 +681,12 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <h2>3 · Breathing trainer</h2>
  ${radios('imtq',imtOpts(),'no')}
  ${imtInfo}
- <h2>4 · Snore score</h2>
+ ${ia?'':`<h2>4 · Snore score</h2>
  <p class="mut small" style="margin-top:0">Where your nightly snore score comes from.</p>
- ${radios('src',srcOpts(),INAPP()?'app':'snorelab')}
- <h2>5 · Start date</h2>
- <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${t}"></label>
- <p class="tiny mut">Tip: log your snore score for a week or two first, for a baseline.</p>
+ ${radios('src',srcOpts(),'snorelab')}`}
  <button class="btn" data-act="setup" data-v="go">Start now</button>
- <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>`}
+ <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>
+ <p class="tiny mut">Your program starts today${ia?', and the app’s recorder scores your snoring':''}. You can change this in Settings.</p>`}
 
 function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
  const urgent=!!gpFlag();
@@ -798,15 +805,15 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   {k:'routine',t:done.sing?'Singing session':'Airway routine',s:done.sing?'Swapped in for today':myMoves(d.p).length+' moves'+(P.palate||P.base?' · focused on your '+[P.palate?'palate':null,P.base?'tongue':null].filter(Boolean).join(' and '):' · tongue, throat, neck'),m:12},
   {k:'main',t:i.t,s:i.s,m:i.min},
   {k:'evening',t:'Evening wind-down',s:'Walk, calf raises, last drink early · less fluid round your throat overnight',m:15}];
- const left=SES.filter(x=>!done[x.k]),nx=left[0],nd=SES.length-left.length;
+ const left=SES.filter(x=>!done[x.k]),nx=left[0],nd=SES.length-left.length,core=coreSt(t);
  const logged=!!S.nights[y];
  const sring=`<svg viewBox="0 0 200 200" width="104" height="104" aria-hidden="true"><circle cx="100" cy="100" r="82" fill="none" stroke="#1F2939" stroke-width="20"/><circle cx="100" cy="100" r="82" fill="none" stroke="${stc}" stroke-width="20" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="${(frac*515.2).toFixed(1)} 515.2"/><text x="100" y="${st.last!=null?120:114}" text-anchor="middle" fill="#F2F0EC" font-size="${st.last!=null?64:44}" font-weight="800" font-family="Barlow Condensed,Arial Narrow,sans-serif">${st.last!=null?Math.round(st.last):'–'}</text></svg>`;
  const word=ch==null?(st.n?'Building baseline':'No score yet'):chWords(ch,st.last,st.base).word;
  const sub=ch==null?(st.n?waitTxt(st):'Log your first night to start'):chWords(ch,st.last,st.base).sub;
  const tag=(x,c)=>`<div class="tiny" style="font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${c||'var(--dim)'}">${x}</div>`;
- const hero=!logged?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
-  :nx?{act:nx.k,tag:'Next up · '+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
- return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':nd+' of '+SES.length+' done')):head+'<h1 style="margin-top:2px">Today</h1>'}
+ const hero=!logged&&!firstRec()?{act:'tab" data-v="log',tag:'First · 1 min',t:'Log last night',s:'Snore score and how you feel',btn:'Log it'}
+  :nx?{act:nx.k,tag:(core.ok?'Core done · next up · ':'Next up · ')+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
+ return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':core.ok?'core done':'core '+core.n+' of 2 done')):head+'<h1 style="margin-top:2px">Today</h1>'}
  ${must}
  <button data-act="tab" data-v="progress" class="row" style="${ROWS?'display:none;':''}width:100%;background:none;border:0;padding:0;margin:6px 0 16px;gap:16px;text-align:left" aria-label="${RWON()?'Avg. snore score':'Snore score'} ${st.last!=null?Math.round(st.last):'none yet'}, ${word}. Open Progress">
   ${sring}<span class="grow">${tag(RWON()?'Avg. snore score':'Snore score')}<span style="display:block;font-size:24px;font-weight:700;line-height:1.2;color:${ch==null?'var(--ink)':stc}">${word}</span><span class="small mut">${sub}</span></span>
@@ -818,9 +825,9 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   <button class="btn" data-act="${hero.act}" style="margin-bottom:0">${hero.btn}</button></div>`
  :`<div class="card" style="padding:18px;background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${tag('All done','var(--air)')}<h1 style="margin:6px 0 4px;font-size:30px">Day complete</h1><div class="small mut">Every session ticked off. Sleep well, and log your score in the morning.</div></div>`}
  ${muCard()}
- <div style="margin:20px 0 8px">${tag('Today · '+nd+' of '+SES.length+' done')}</div>
- <div style="--th:${HCOL.train}">${SES.filter(x=>!hero||x.k!==hero.act).map(x=>{const pk=x.k!=='main'?x.k:d.m.k==='w'?'workout':d.m.k==='rest'?'rest':'cardio',ic={imt:'air',routine:'mouth',evening:'evening',workout:'dumbbell',cardio:'walk'}[pk]||'moon',iz={walk:74,evening:80}[ic]||56;
-  return`<button data-act="${x.k}" class="pst tst${done[x.k]?' dn':''}" aria-label="${esc(x.t)}, ${done[x.k]?'done':x.m+' minutes'}"><span class="pim">${pico(ic,iz)}</span><span><span class="t1">${esc(x.t)}</span>${done[x.k]?'<span class="t2">Done</span>':`<span class="t2 ttag">${pico('clock',20)}${x.m} min</span>`}</span><span class="pk">${done[x.k]?ptick.replace(/16/g,'24'):pico('play',22,1)}</span></button>`}).join('')}</div>
+ ${[[coreLab(),['imt','routine']],[THENLAB,['main','evening']]].map(([lab,ks])=>{const a=SES.filter(x=>ks.includes(x.k)&&(!hero||x.k!==hero.act));return a.length?`<div style="margin:20px 0 8px">${tag(lab)}</div>
+ <div style="--th:${HCOL.train}">${a.map(x=>{const pk=x.k!=='main'?x.k:d.m.k==='w'?'workout':d.m.k==='rest'?'rest':'cardio',ic={imt:'air',routine:'mouth',evening:'evening',workout:'dumbbell',cardio:'walk'}[pk]||'moon',iz={walk:74,evening:80}[ic]||56;
+  return`<button data-act="${x.k}" class="pst tst${done[x.k]?' dn':''}" aria-label="${esc(x.t)}, ${done[x.k]?'done':x.m+' minutes'}"><span class="pim">${pico(ic,iz)}</span><span><span class="t1">${esc(x.t)}</span>${done[x.k]?'<span class="t2">Done</span>':`<span class="t2 ttag">${pico('clock',20)}${x.m} min</span>`}</span><span class="pk">${done[x.k]?ptick.replace(/16/g,'24'):pico('play',22,1)}</span></button>`}).join('')}</div>`:''}).join('')}
  ${moreBox}`}
 
 /* milestones: day index from start (0 = day 1) */
@@ -933,6 +940,11 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  <h2>Breathing out</h2>
  ${radios('emstq',emstOpts(),pr.emst||'no')}
  ${emstInfo}
+ ${INREM()?`<h2>Reminders</h2>
+ <p class="tiny mut" style="margin-top:0">One for your core and one at bedtime to record. Set on this phone only.</p>
+ ${radios('remq',[['on','On'],['off','Off']],REM().on?'on':'off')}
+ <label class="card"><div class="lab">Core reminder</div><input type="time" id="remcore" value="${REM().core}"></label>
+ <label class="card"><div class="lab">Bedtime reminder</div><input type="time" id="remnight" value="${REM().night}"></label>`:''}
  <h2>Watch and data</h2>
  <button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">${esc((WATCH[pr.watch]||{n:'Not set'}).n)}</span><span class="t2">Where to find each number, and automatic sync later</span></span><span class="small" style="color:var(--acct)">Change</span></button>
  <h2>Snore score source</h2>
@@ -2127,7 +2139,7 @@ function hubInfo(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),done=S.d
  if(di>=0){const d=dayPlan(t),i=info(d.m,d.p,d.row),L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']],f=L.find(x=>!done[x[0]]);nxt=f?f[1]:null}
  const st=stats(),rs=RWON()&&di>=0?rstats():null,ch=rs?rs.change:st.change;
  return{t,di,w,last,logged:!!y,tdn,nxt,
-  sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':'Log last night',
+  sleep:last!=null?'Last night: '+Math.round(last)+(recNight(y)?' · '+sband(last)[2]:''):y?'Last night is logged':firstRec()?'Record tonight':'Log last night',
   train:di<0?'Starts '+fmt(S.profile.start):nxt?'Next: '+nxt:'All done for today',
   prog:ch==null?(st.n?'Building your baseline':'Log nights to see your trend'):chWords(ch).line}}
 /* ---------- the see-your-doctor flag ----------
@@ -2212,21 +2224,48 @@ function safetyScr(){return`<div class="top"><button class="icon" data-act="tab"
 /* Home, "Today first". Train: today's ring, what's next and the four sessions (each starts from here);
    Sleep: last night's score and the last seven nights; Progress: the trend word and this week's dots. */
 const HHIZ={walk:.8,evening:.86};
+/* The core: the breathing session and the airway routine. They are the two that make a counted day (see cDay), so
+   Home and Train show them first, with their minutes. The main session and the evening wind-down come after,
+   when there is time. A breathing session held by the health check is excused, as it is for a counted day. */
+const coreMin=()=>(emstOn()?8:5)+12;
+function coreSt(t){const x=S.done[t]||{},sc=scr(),ex=held('b')&&!!sc&&t>=sc.date;return{n:(x.routine?1:0)+(x.imt||ex?1:0),ok:!!x.routine&&(!!x.imt||ex)}}
+const coreLab=()=>'Core · '+coreMin()+' min'+(RWON()?' · counts today':'');
+const THENLAB='Then · when you have time';
+/* Reminders (iPhone app): two daily reminders set on the phone itself, nothing through a server. BSNativeReminders is
+   there only in a build that can set them. The program keeps the choice and the two times in profile.rem; the app
+   reads them (bsReminders.state) whenever it opens or is left, and sets the week ahead (phone-app/lib/reminders.dart).
+   Nothing about health or the snore score leaves through here. */
+const INREM=()=>!!(window.BSNativeReminders&&window.BSNativeReminders.postMessage);
+const REM=()=>Object.assign({on:false,core:'07:30',night:'21:30',asked:null},S&&S.profile&&S.profile.rem||{});
+const remOK=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'');
+const remMsg=m=>{if(INREM())window.BSNativeReminders.postMessage(m)};
+const anyDone=()=>Object.values(S.done||{}).some(x=>x&&(x.imt||x.routine||x.main||x.evening));
+/* Offered once, after the first finished session, so he knows what the iPhone's question is about. */
+function remCard(){if(!INREM()||REM().on||REM().asked||!anyDone())return'';return`<div class="card" id="remcard" style="margin-bottom:12px">
+ <div class="t1">Want a reminder?</div>
+ <div class="small mut" style="margin:4px 0 10px">One for your ${coreMin()}-minute core and one at bedtime to record. Set on this phone only. Change the times in Settings.</div>
+ <button class="btn" data-act="remon">Turn on reminders</button>
+ <button class="btn2" data-act="remno" style="margin-bottom:0">Not now</button></div>`}
+window.bsReminders={v:1,
+ state(){if(!S||!S.profile)return'';const r=REM(),t=TODAY();return JSON.stringify({on:!!r.on,core:r.core,night:r.night,day:t,started:t>=S.profile.start,coreDone:coreSt(t).ok,coreMin:coreMin()})},
+ /* the iPhone's answer to "allow notifications?" */
+ granted(ok){if(!S||!S.profile)return'no';S.profile.rem=Object.assign(REM(),{on:!!ok,asked:TODAY()});save();toast(ok?'Reminders are on':'Notifications are off for Breathe Strong. Allow them in iPhone Settings, then turn reminders on here');render();return'ok'}};
 function hhSes(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row);
  return[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session','air'],['routine',done.sing?'Singing session':'Airway routine','mouth'],['main',i.t,d.m.k==='w'?'dumbbell':d.m.k==='rest'?'moon':'walk'],['evening','Evening wind-down','evening']]}
-function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[],nx=ses.find(x=>!done[x[0]]),nd=ses.filter(x=>done[x[0]]).length;
- const ring=on?`<span class="hring" aria-hidden="true"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="10"/>${nd?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*nd/4).toFixed(1)} 263.9"/>`:''}</svg><b>${nd}/4</b></span>`:'';
- const head=`<button class="hrow h-train hhero" data-act="tab" data-v="day" aria-label="Train. ${on?nd+' of 4 done today. '+(nx?'Up next: '+esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}"><span class="hhr">${ring}<span><span class="hk"><span class="hn">Train</span> · ${on?(nx?'up next':'today'):'your program'}</span><span class="hbig">${on?(nx?esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}</span></span></span>${on&&nx?`<span class="hgo">${pico('play',22,1)}Let’s go</span>`:''}</button>`;
+function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?hhSes(t):[],nx=ses.find(x=>!done[x[0]]),c=coreSt(t);
+ const ring=on?`<span class="hring" aria-hidden="true"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="10"/>${c.n?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*c.n/2).toFixed(1)} 263.9"/>`:''}</svg><b>${c.n}/2</b></span>`:'';
+ const head=`<button class="hrow h-train hhero" data-act="tab" data-v="day" aria-label="Train. ${on?'Core: '+c.n+' of 2 done today. '+(nx?'Up next: '+esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}"><span class="hhr">${ring}<span><span class="hk"><span class="hn">Train</span> · ${on?(nx?(c.ok?'core done · next':'up next'):'today'):'your program'}</span><span class="hbig">${on?(nx?esc(nx[1]):'All done for today'):'Starts '+fmt(S.profile.start)}</span></span></span>${on&&nx?`<span class="hgo">${pico('play',22,1)}Let’s go</span>`:''}</button>`;
  if(!on)return head;
- return head+`<div class="hses" style="--th:${HCOL.train}">${ses.map(([k,n,ic])=>`<button class="hsi${done[k]?' dn':''}" data-act="${k}" aria-label="${esc(n)}${done[k]?', done':''}"><span class="ichip hti">${pico(ic,Math.round(44*(HHIZ[ic]||.6)))}</span><span class="hsn">${esc(n)}</span><span class="hck${done[k]?' on':''}">${done[k]?checkSvg:''}</span></button>`).join('')}</div>`}
+ const row=([k,n,ic])=>`<button class="hsi${done[k]?' dn':''}" data-act="${k}" aria-label="${esc(n)}${done[k]?', done':''}"><span class="ichip hti">${pico(ic,Math.round(44*(HHIZ[ic]||.6)))}</span><span class="hsn">${esc(n)}</span><span class="hck${done[k]?' on':''}">${done[k]?checkSvg:''}</span></button>`;
+ return head+`<div class="hses" style="--th:${HCOL.train}"><div class="hgl">${coreLab()}</div>${ses.slice(0,2).map(row).join('')}<div class="hgl">${THENLAB}</div>${ses.slice(2).map(row).join('')}</div>`}
 function hhCards(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFinite(h.last)?h.last:null;
  const NI=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return[k,v!=null&&isFinite(v)?v:null]}),mx=Math.max(30,...NI.map(x=>x[1]||0));
  const bars=`<span class="hbars" aria-hidden="true">${NI.map(([k,v],j)=>`<span><i class="${v==null?'no':j===6?'ln':''}" style="height:${v==null?4:Math.max(6,Math.round(v/mx*44))}px"></i>${DAYN[(pd(k).getDay()+6)%7][0]}</span>`).join('')}</span>`;
- const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':'Log last night'}</span>`;
+ const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':firstRec()?'Record tonight':'Log last night'}</span>`;
  return`<div class="hpair"><button class="hrow h-sleep hcard" style="--th:${HCOL.sleep}" data-act="tab" data-v="hsleep"><span class="hn">Sleep</span>${sl}${bars}</button><button class="hrow h-prog hcard" style="--th:${HCOL.prog}" data-act="tab" data-v="hprog"><span class="hn">Progress</span><span class="hw">${esc(h.prog)}</span>${h.di>=0?hweek(t):''}</button></div>`}
 function hubHome(){const h=hubInfo();
  return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
- ${hubMust()}
+ ${hubMust()}${firstRec()?firstRecCard():''}${remCard()}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
  <div class="hh">${hhTrain(h)}${hhCards(h)}<button class="hrow dark h-me" data-act="tab" data-v="hme"><span class="ichip hti" style="--th:${HCOL.me}">${pico('me',30)}</span><span><span class="hn">Me</span><span class="hs">Level, health, settings</span></span><span class="hc" aria-hidden="true">›</span></button></div>${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> A fitness program, not a medical service. Follow your doctor, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
@@ -2270,7 +2309,7 @@ function hubMe(){const lv=Y52?lvName(lvOf('s'),lvOf('c')):'';
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
 /* an icon for each folded section row, by its name */
-const FICON={'your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
+const FICON={'your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','reminders':'clock','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
 function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
  [...v.children].flatMap(el=>el.tagName==='DIV'&&el.style.getPropertyValue('--th')?[...el.children]:[el]).forEach(el=>{
   if(el.tagName==='H2'){const key=V.s+':'+el.textContent.trim(),d=document.createElement('details');d.className='hfold';d.open=HOPEN.has(key);
@@ -2481,7 +2520,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
  if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to United States':'Set to Australia')}render();if(US())usNode(document.body);return}
- if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
+ if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:($('#start')||{}).value||t,scoreSrc:g('src')||(INAPP()?'app':'snorelab'),path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}
  if(a==='aadd'){const d=$('#adate').value;if(!d){toast('Add the date');return}HL().appts.push({date:d,who:$('#awho').value,why:$('#awhy').value});save();render();return}
@@ -2539,7 +2578,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='gpshow'){S.profile.gpQuiet=false;V.gpOpen=1;save();render();return}
  if(a==='y1open'){S.y1Seen=TODAY();save();go('yeardone');return}
  if(a==='weekplan'){S.profile.weekPlan=v==='min'?'min':'full';save();render();return}
- if(a==='saveplan'){S.profile.start=$('#start').value||S.profile.start;S.profile.path=document.querySelector('[name=path]:checked').value;S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;const sr=document.querySelector('[name=src]:checked');if(sr)S.profile.scoreSrc=sr.value;const em=document.querySelector('[name=emstq]:checked');if(em)S.profile.emst=em.value;const cq=document.querySelector('[name=cardioq]:checked');if(cq)S.profile.cardioMode=cq.value;const wq=document.querySelector('[name=weekq]:checked');if(wq)S.profile.weekPlan=wq.value;W=null;save();toast('Settings saved');V.confirm=false;render();window.scrollTo(0,0);return}
+ if(a==='remon'){remMsg('ask');return}
+ if(a==='remno'){S.profile.rem=Object.assign(REM(),{asked:TODAY()});save();render();return}
+ if(a==='saveplan'){S.profile.start=$('#start').value||S.profile.start;S.profile.path=document.querySelector('[name=path]:checked').value;S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;const sr=document.querySelector('[name=src]:checked');if(sr)S.profile.scoreSrc=sr.value;const em=document.querySelector('[name=emstq]:checked');if(em)S.profile.emst=em.value;const cq=document.querySelector('[name=cardioq]:checked');if(cq)S.profile.cardioMode=cq.value;const wq=document.querySelector('[name=weekq]:checked');if(wq)S.profile.weekPlan=wq.value;const rq=document.querySelector('[name=remq]:checked');let rask=false;if(rq){const r=REM(),c=($('#remcore')||{}).value,n=($('#remnight')||{}).value;if(remOK(c))r.core=c;if(remOK(n))r.night=n;rask=rq.value==='on'&&!r.on;if(rq.value==='off')r.on=false;S.profile.rem=r}W=null;save();toast('Settings saved');V.confirm=false;render();window.scrollTo(0,0);if(rq)remMsg(rask?'ask':'sync');return}
  if(a==='buy'){go('buy',{from:V.s});return}
  if(a==='gotimt'){S.profile.imt='yes';save();toast('Trainer sessions on');I=null;render();return}
  if(a==='imt'){I=null;keepAwake();go('imt');return}

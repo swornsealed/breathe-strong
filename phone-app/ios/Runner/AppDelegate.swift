@@ -1,6 +1,7 @@
 import Flutter
 import SoundAnalysis
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -15,6 +16,52 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSReminders") {
+      Reminders.register(messenger: registrar.messenger())
+    }
+  }
+}
+
+/// Daily reminders, set on the phone itself: nothing goes through a server.
+/// The app hands over the reminders for the week ahead and they replace
+/// whatever was waiting. Only requests whose id starts "bs-" are touched.
+enum Reminders {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/reminders", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      let center = UNUserNotificationCenter.current()
+      switch call.method {
+      case "ask":
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+          DispatchQueue.main.async { result(granted) }
+        }
+      case "set":
+        let args = call.arguments as? [String: Any]
+        let items = args?["items"] as? [[String: Any]] ?? []
+        center.getPendingNotificationRequests { pending in
+          let old = pending.map { $0.identifier }.filter { $0.hasPrefix("bs-") }
+          center.removePendingNotificationRequests(withIdentifiers: old)
+          for item in items {
+            guard let id = item["id"] as? String, id.hasPrefix("bs-"),
+                  let title = item["title"] as? String,
+                  let body = item["body"] as? String,
+                  let at = (item["at"] as? NSNumber)?.doubleValue else { continue }
+            let date = Date(timeIntervalSince1970: at / 1000)
+            if date <= Date() { continue }
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = body
+            content.sound = .default
+            let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+            center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: nil)
+          }
+          DispatchQueue.main.async { result(true) }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
   }
 }
