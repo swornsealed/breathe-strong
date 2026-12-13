@@ -201,3 +201,19 @@ flutter analyze
 - `lib/recorder/night_recorder.dart` - microphone stream, background service, watchdog, files
 - `lib/storage/night_store.dart` - night folders, WAV, ZIP
 - `lib/main.dart` - the three screens
+
+## Reminders (iPhone)
+
+Two daily reminders, set on the phone itself. Nothing goes through a server, and no account or push service is involved.
+
+- **Core**: at the time he picks (07:30 to start with). Today's is dropped once the breathing session and the airway routine are both done.
+- **Record tonight**: at his bedtime (21:30 to start with). Tonight's is dropped while a recording is running.
+- After three days without the app being opened the core reminder asks him back, and after seven days the reminders stop until he opens the app again.
+- The words never mention snoring, because they show on a locked screen.
+
+How it fits together:
+
+- The program keeps the choice and the two times (`profile.rem`) and offers reminders once, after the first finished session. Settings > Reminders changes them.
+- The app adds a `BSNativeReminders` channel, which is how the program knows this build can set reminders. `ask` asks the iPhone for permission; `sync` sets them again.
+- Each time the app is opened or left it reads `window.bsReminders.state()` and hands the iPhone the week ahead (`lib/reminders.dart`, and `Reminders` in `ios/Runner/AppDelegate.swift`). Only notifications whose id starts `bs-` are touched.
+- Android has no reminders yet: the channel is not added there, so the program offers nothing.
