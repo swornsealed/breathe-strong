@@ -44,9 +44,11 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(t.includes('Not down yet') && t.includes('Now 26 · baseline 20') && t.includes('target 13'), t.slice(0, 200));
   assert.ok(!/Snoring up|Worse|above|\+\d+%/.test(t), 'no rising percentage');
   await app.ev("V={s:'today'};render()"); t = await text();
+  assert.ok(!/Up \d+%|Worse/.test(t));
+  await app.ev("V={s:'hprog'};render()"); t = await text();
   assert.ok(t.includes('Not down yet') && !/Up \d+%/.test(t));
   await app.ev("V={s:'overview'};render()"); assert.ok(!/above where you started|Worse/.test(await text()));
-  ok('a higher score reads "Not down yet" with the two scores side by side, on Progress and on Home');
+  ok('a higher score reads "Not down yet" with the two scores side by side, on Progress and its list; Home shows no rising figure');
 
   // level
   await nights([...Array(10).fill(20), 20, 20, 21, 20, 20]);

@@ -27,7 +27,14 @@ Code: `phone-app/lib/subscription.dart`, `phone-app/lib/paywall.dart`. Tests: `p
    | Monthly | `com.breathestrong.app.monthly` | 1 month |
 
    A Product ID cannot be changed or reused once saved, so copy them exactly.
-4. For each: set the **price**, then under **Subscription Prices > Introductory Offers** add **Free**, **1 week**,
+4. For each: set the **price** with the United States as the base country (owner's decision, 12 December 2026,
+   matching the website):
+   - Monthly: **US$9.99**
+   - Yearly: **US$79** if Apple's price list offers it, otherwise **US$79.99** (then the website must say US$79.99).
+   - Apple works out every other country's price from the US price. The Australian price will come out higher
+     than A$9.99; it can be set by hand for Australia if wanted.
+
+   Then under **Subscription Prices > Introductory Offers** add **Free**, **1 week**,
    for all countries, for new subscribers. The app describes the trial as 7 days; if this is changed, the
    `trialDays` number in `subscription.dart` must change too.
 5. For each: add the **localization** (display name and a one-line description) and a **review screenshot** (a
@@ -54,4 +61,4 @@ Do this only after steps 1 to 5, or the build will show a paywall with nothing t
 
 - The program is also reachable in a web browser at its web address, with no paywall there.
 - Someone whose subscription lapses is shown the paywall again; their data stays on the phone or in their account.
-- Prices shown in this document's examples are placeholders. The paywall shows whatever is set in App Store Connect.
+- The paywall shows whatever prices are set in App Store Connect, in the buyer's own currency. No price is written into the app.
