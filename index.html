@@ -118,6 +118,17 @@ body.hasnav .toast{bottom:108px}
 @media(min-height:880px){.hxs{-webkit-line-clamp:2}}
 @media(max-width:350px){.hsn{white-space:normal}.hxdots{gap:3px}.hxdots i{width:16px;height:16px}}
 .hmeb{position:relative}.hmedot{position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:7px;background:#E08A5B;border:2px solid var(--bg)}
+h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.hxcard{flex:1 0 auto;max-height:440px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;border-radius:26px;padding:16px 18px;background:linear-gradient(160deg,#22304A,#18202E);border:1px solid rgba(126,156,196,.35)}
+.hxsc{display:flex;align-items:baseline;gap:12px;margin-top:4px}.hxsc b{font:800 64px/1 'Barlow Condensed',sans-serif}.hxsc span{font-size:24px;font-weight:700}
+.hxwhy{background:none;border:0;padding:0;min-height:44px;margin:-12px 0;color:var(--mut);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.hxex{margin:8px 0 0;font-size:20px;line-height:1.4}
+.hxlog{display:block;width:100%;height:52px;margin-top:12px;border:0;border-radius:26px;background:#2B3A58;color:var(--ink);font:700 20px Barlow,sans-serif}
+.hxbig{flex:none;width:100%;height:68px;border:0;border-radius:34px;background:#7E9CC4;color:#17181B;display:flex;align-items:center;justify-content:center;gap:10px;font:700 24px Barlow,sans-serif;box-shadow:0 6px 14px -4px rgba(0,0,0,.5)}
+.hxn7{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px;margin-top:8px}.hxn7>span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-height:0}
+.hxn7 b{font:700 20px/1 Barlow,sans-serif;color:var(--mut)}.hxn7 .ln b{color:#fff}.hxn7 em{font:600 20px/1 Barlow,sans-serif;font-style:normal;color:var(--mut)}
+.hxn7 i{display:block;width:100%;max-width:28px;border-radius:6px;flex:0 1 auto;min-height:6px}.hxn7 i.no{height:4px;min-height:4px;background:var(--edge)}.hxn7 .ln i{box-shadow:0 0 0 2px #fff}
+.hsleep .hses{padding:0 14px}.hsleep>.card{margin:0}
 body.hasnav::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,20,32,0),var(--bg) 60%)}
 .hh{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.hh .hrow{margin:0}
 .hh .hhero{display:block;padding:20px;border-radius:28px;background:linear-gradient(160deg,#F4D57E,#E9B949 55%,#D6A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(0,0,0,.6)}
@@ -2442,7 +2453,7 @@ function hubHome(){const h=hubInfo(),extra=gpTri()||y1().earned;
    the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (set by the owner,
    2026-12-02). Only for recorder nights: SnoreLab's score is on its own scale. */
 /* The score bar uses the colours everyone already reads: green, yellow, orange, red. They are not the app's own palette on purpose. */
-const SBANDS=[[5,'Quiet night','quiet','#4CB782'],[15,'Light snoring','light','#F2CC4D'],[30,'Moderate snoring','moderate','#F08C3A'],[Infinity,'Heavy snoring','heavy','#E5484D']];
+const SBANDS=[[5,'Quiet night','quiet','#4CB782'],[15,'Light snoring','light','#F2CC4D'],[30,'Moderate snoring','moderate','#E27A2C'],[Infinity,'Heavy snoring','heavy','#E5484D']];
 const sband=v=>SBANDS.find(b=>v<b[0]);
 const SWHY='100 would mean very loud snoring all night, so most snorers score well under 50.';
 const SKEY='Quiet under 5 · Light 5–14 · Moderate 15–29 · Heavy 30+';
@@ -2452,15 +2463,24 @@ function scoreBar(v){const pos=Math.min(Math.max(v,0),50)/50*100,b=sband(v);
 function scoreCard(v,k){const b=sband(v),fl=k?nightTags(k).filter(g=>FLAGS.includes(g)):[];
  return`<div class="card"><div class="lab">Last night’s score</div><div class="row" style="align-items:baseline;gap:12px"><span class="cond" style="font-size:44px;line-height:1">${Math.round(v)}</span><span class="t1" style="font-size:22px;color:${b[3]}">${b[1]}</span></div>${scoreBar(v)}
  ${fl.length?`<div class="small" style="margin-top:10px;color:#E8B04B"><b>Flagged:</b> ${fl.join(', ').toLowerCase()}. This can raise your score, and it still counts.</div>`:''}<p class="small" style="margin:10px 0 4px">${SWHY}</p><p class="tiny mut" style="margin:0">${SKEY}</p></div>`}
-function hubSleep(){const h=hubInfo(),app=INAPP(),yn=S.nights[addD(h.t,-1)];
- return`${hband('sleep','Sleep',esc(h.sleep))}
- ${h.last!=null&&recNight(yn)?scoreCard(h.last,addD(h.t,-1)):''}${wearCard(addD(h.t,-1))}
- ${app?`<button class="btn hbtn" data-act="nativerec">Record tonight</button>`:''}${INHEALTH()?S.profile.health!=='on'?hlink('Connect '+esc(HSTORE()),'See your sleep, oxygen and heart rate as charts','go','watch'):hlink(HUP?'Updating from '+esc(HSTORE())+'…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):''}
- ${wearOffer()?hlink('Your watch data',wearDays().length?'Sleep stages, oxygen, heart rate and steps, as charts':'Charts appear after your first night with a watch or ring','go','wear'):''}
- ${hlink(h.logged?'Last night':'Log last night',h.logged?'What you logged, and anything to add':'Your score and how you slept','tab','log')}
- ${app?hlink('My nights','Calendar, trend and clips','nativenights'):''}
- ${hlink('Snore score trend','Week by week against your baseline','tab','progress')}
- ${app?'':`<p class="small mut" style="margin-top:14px">Recording your night is in the Breathe Strong phone app.</p>`}`}
+/* one slim row of an area's list: icon, name, a word or two on the right */
+const hslim=(ic,name,sub,act,v)=>`<button class="hsi" data-act="${act}"${v?` data-v="${v}"`:''}><span class="ichip hti">${pico(ic,26)}</span><span class="hsn">${name}</span><span class="hsm">${sub}<span aria-hidden="true">›</span></span></button>`;
+/* the last seven nights as bars: recorder nights take their band's colour, other sources the Sleep blue; a night with no score is a dash */
+function hhNights(t){const N=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return{k,n,v:v!=null&&isFinite(v)?v:null}}),mx=Math.max(30,...N.map(x=>x.v||0)),got=N.filter(x=>x.v!=null);
+ return`<div class="hxn7" role="img" aria-label="Last 7 nights: ${got.length?got.map(x=>DAYN[(pd(x.k).getDay()+6)%7]+' '+Math.round(x.v)).join(', '):'no scores yet'}">${N.map((x,j)=>`<span${j===6?' class="ln"':''}><b>${x.v==null?'':Math.round(x.v)}</b><i${x.v==null?' class="no"':` style="height:${Math.max(6,Math.round(x.v/mx*68))}%;background:${recNight(x.n)?sband(x.v)[3]:HCOL.sleep}"`}></i><em>${DAYN[(pd(x.k).getDay()+6)%7][0]}</em></span>`).join('')}</div>`}
+function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk],last=h.last!=null&&isFinite(h.last)?h.last:null,rec=recNight(yn),b=last!=null&&rec?sband(last):null;
+ const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HCOL.sleep}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}</div>
+  <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
+  :`<span class="hxlab" style="color:${HCOL.sleep}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
+ const rows=[h.logged?hslim('nights','Last night','Details','tab','log'):'',app?hslim('cal','My nights','Calendar, clips','nativenights'):'',hslim('chart','Snore trend','Week by week','tab','progress'),
+  INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',HUP?'Updating…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):'',
+  wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):''].join('');
+ return`<div class="hhome hsleep" style="--th:${HCOL.sleep}"><div class="between" style="align-items:center"><h1 class="hxh" style="color:${HCOL.sleep}">Sleep</h1>${hmeBtn()}</div>
+ <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><span class="hxlab">Last 7 nights</span>${hhNights(h.t)}</div></div>
+ ${wearCard(yk)}
+ ${app?`<button class="hxbig" data-act="nativerec"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${HICO.sleep}</svg>Record tonight</button>`:''}
+ <div class="hses">${rows}</div>
+ ${app?'':`<p class="small mut" style="margin:4px 4px 0">Recording your night is in the Breathe Strong phone app.</p>`}</div>`}
 function hubProg(){const h=hubInfo(),rw=RWON();
  return`${hband('prog','Progress',h.di<0?'Before the program':'Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL()))}
  ${y1().over?hlink('Year one',y1().earned?'Complete · shield earned':y1().left+' counted days to your shield','go','yeardone'):''}
@@ -2801,6 +2821,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
+ if(a==='swhy'){V.swhy=!V.swhy;render();return}
  if(a==='rkpost'){if(!RWON()||!rkCan()){toast('Posting needs an account');return}
   const i=($('#rki').value||'').trim().toUpperCase(),c=$('#rkc').value,tw=($('#rkt').value||'').trim().replace(/\s+/g,' ');
   if(!/^[A-Z]{2,3}$/.test(i)){toast('Initials: 2 or 3 letters');return}

@@ -44,8 +44,9 @@ const ok = m => console.log('  ok  ' + m);
   ok('a new man is Iron 1; each bar is a step, and five steps reach the next rank at step 1');
 
   // each row opens its list, and Home brings him back
-  await app.page.click('.hxsleep .hxmain'); t = await text(); assert.ok(/‹ Home SLEEP/.test(t) && t.includes('Log last night') && !t.includes('Record tonight'));
-  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'today');
+  await app.page.click('.hxsleep .hxmain'); t = await text(); assert.ok(/^SLEEP/i.test(t) && /LAST NIGHT Not logged/i.test(t) && t.includes('Log last night') && /LAST 7 NIGHTS/i.test(t) && t.includes('Snore trend') && !t.includes('Record tonight') && !t.includes('‹ Home'), t);
+  assert.ok(await app.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
   await app.page.click('button.hxrow'); assert.strictEqual(await app.ev('V.s'), 'overview'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   t = await text(); assert.ok(t.includes('Snore score') && t.includes('Rank and goals') && t.includes('Iron 1'));
   await tap('This week'); t = await text();
@@ -99,10 +100,16 @@ const ok = m => console.log('  ok  ' + m);
   // inside the phone app the Sleep list carries the recorder
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
   await app.ev("V={s:'hsleep'};render()"); t = await text(); assert.ok(/record tonight/i.test(t) && t.includes('My nights'));
-  await app.page.click('[data-act=nativerec]'); await tap('My nights');
+  await app.page.click('[data-act=nativerec]'); await app.page.click('.hsi:has(.hsn:text-is("My nights"))');
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);
+  // a recorder night shows its score, band and the week's bars; the explanation opens on a tap
+  await app.ev("S.nights[addD(TODAY(),-1)]={snore:17,src:'app'};S.nights[addD(TODAY(),-3)]={snore:6,src:'app'};V={s:'hsleep'};render()"); t = await text();
+  assert.ok(/LAST NIGHT What’s this\? 17 Moderate snoring/i.test(t) && !t.includes('100 would mean') && !t.includes('Log last night'), t);
+  assert.strictEqual(await app.page.getAttribute('.hxn7', 'aria-label'), 'Last 7 nights: ' + await app.ev("DAYN[(pd(addD(TODAY(),-3)).getDay()+6)%7]+' 6, '+DAYN[(pd(addD(TODAY(),-1)).getDay()+6)%7]+' 17'"));
+  await app.page.click('.hxwhy'); t = await text(); assert.ok(t.includes('100 would mean very loud snoring') && t.includes('Quiet under 5'));
+  await app.page.click('.hsi:has(.hsn:text-is("Last night"))'); assert.strictEqual(await app.ev('V.s'), 'log');
   await app.page.evaluate(() => { delete window.BSNative; });
-  ok('in the phone app, Sleep opens the recorder and the recorded nights');
+  ok('in the phone app, Sleep opens the recorder and the recorded nights, and shows last night with the week beside it');
 
   // safety notices stay on Home
   await app.ev("S.profile.flags=['choke'];S.profile.gpOk=false;V={s:'today'};render()"); t = await text();
