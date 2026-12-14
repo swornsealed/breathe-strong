@@ -266,7 +266,7 @@ class NightAnalyzer {
   /// in the snoring, when [PauseRule] counts it.
   final void Function(AudioClip clip)? onPauseClip;
   /// Called once, when the first measurement of the room is done: the
-  /// moment for the chime.
+  /// moment for the buzz.
   final void Function()? onCalibrated;
   final NightStats stats = NightStats();
 
@@ -286,7 +286,7 @@ class NightAnalyzer {
         1, config.settleSeconds + config.calibrationSeconds + wait - _sec);
   }
 
-  /// Seconds until the first room check is done and the chime sounds.
+  /// Seconds until the first room check is done and the phone buzzes.
   int get secondsUntilChime => _calibrated
       ? 0
       : math.max(1, config.settleSeconds + config.calibrationSeconds - _sec);

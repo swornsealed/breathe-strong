@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
@@ -91,8 +90,7 @@ class NightRecorder extends ChangeNotifier {
           audioSource: AndroidAudioSource.unprocessed,
           manageBluetooth: false,
         ),
-        // The loudspeaker, not the earpiece, for the chime that says the
-        // room has been measured and for clips played afterwards.
+        // The loudspeaker, not the earpiece, for clips played afterwards.
         iosConfig: const IosRecordConfig(
             categoryOptions: [IosAudioCategoryOption.defaultToSpeaker]),
         // Android mutes the mic during a call and un-mutes it afterwards, so
@@ -146,7 +144,7 @@ class NightRecorder extends ChangeNotifier {
       _withheld = 0;
       _voiceChecked = 0;
       _voiceUnchecked = 0;
-      _chimeResult = null;
+      _buzzResult = null;
       _runClip = null;
       _analyzer = NightAnalyzer(
         startMs: started.millisecondsSinceEpoch,
@@ -155,7 +153,7 @@ class NightRecorder extends ChangeNotifier {
         onClip: _onClip,
         onRun: _onRun,
         onPauseClip: _onPauseClip,
-        onCalibrated: _chime,
+        onCalibrated: _buzz,
       );
       _recorder = recorder;
       _stateSub = recorder.onStateChanged().listen((s) => _state = s);
@@ -279,8 +277,8 @@ class NightRecorder extends ChangeNotifier {
   /// in the night's summary so a problem with the check can be seen.
   int _voiceChecked = 0, _voiceUnchecked = 0;
 
-  /// How the chime went: null until it is due, then 'played', or why not.
-  String? _chimeResult;
+  /// How the buzz went: null until it is due, then 'sent', or why not.
+  String? _buzzResult;
   final List<Future<void>> _checks = [];
 
   /// Keeps a clip just written only if it has no voice in it: talking,
@@ -309,39 +307,13 @@ class NightRecorder extends ChangeNotifier {
     }());
   }
 
-  /// The room has been measured: a short chime says so, and the phone
-  /// buzzes, so he is told even if the sound does not come out. The chime
-  /// plays through the loudspeaker with the audio set up exactly as the
-  /// recording has it, so playing it cannot stop the microphone. How it went
-  /// is kept in the night's summary.
-  Future<void> _chime() async {
-    _chimeResult = 'started';
-    _buzz();
-    try {
-      final player = AudioPlayer();
-      if (Platform.isIOS) {
-        await player.setAudioContext(
-            AudioContextConfig(route: AudioContextConfigRoute.speaker).build());
-      }
-      final done = player.onPlayerComplete.first;
-      await player.setVolume(1);
-      await player.play(AssetSource('sounds/ready.wav'));
-      _chimeResult = 'playing';
-      await done.timeout(const Duration(seconds: 10));
-      _chimeResult = 'played';
-      await player.dispose();
-    } on TimeoutException {
-      _chimeResult = 'did not finish';
-    } catch (e) {
-      _chimeResult = 'failed: $e';
-      debugPrint('chime failed: $e');
-    }
-    _writeSummary(inProgress: true);
-  }
-
-  /// Three buzzes. On iPhone this goes through the app's own code, which
-  /// first allows vibration while the microphone is in use.
+  /// The room has been measured: the phone buzzes three times to say so.
+  /// (It used to chime, but the sound did not reliably come out with the
+  /// microphone in use.) On iPhone the buzz goes through the app's own
+  /// code, which first allows vibration while the microphone is in use.
+  /// How it went is kept in the night's summary.
   Future<void> _buzz() async {
+    _buzzResult = 'started';
     try {
       if (Platform.isIOS) {
         await SoundClassifier.channel.invokeMethod<void>('buzz');
@@ -351,9 +323,12 @@ class NightRecorder extends ChangeNotifier {
           await Future<void>.delayed(const Duration(milliseconds: 600));
         }
       }
+      _buzzResult = 'sent';
     } catch (e) {
+      _buzzResult = 'failed: $e';
       debugPrint('buzz failed: $e');
     }
+    _writeSummary(inProgress: true);
   }
 
   void _deleteClip(String name) {
@@ -462,7 +437,7 @@ class NightRecorder extends ChangeNotifier {
         'clips_withheld_voice': _withheld,
         'clips_voice_checked': _voiceChecked,
         'clips_voice_unchecked': _voiceUnchecked,
-        'chime': _chimeResult,
+        'buzz': _buzzResult,
         'rules': {
           'threshold_db_above_floor': config.thresholdDb,
           'event_seconds': [config.minEventSeconds, config.maxEventSeconds],
