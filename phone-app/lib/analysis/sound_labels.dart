@@ -50,8 +50,13 @@ class Suggestion {
 
 /// A clip is thrown away when the phone's classifier is at least this sure
 /// it holds a voice. Set low on purpose: losing the odd snoring clip is the
-/// right mistake to make, keeping someone's words is not.
-const speechAtLeast = 0.3;
+/// right mistake to make, keeping someone's words is not. It was 0.3 until a
+/// night kept a clip of quiet talking across the room.
+const speechAtLeast = 0.15;
+
+/// A fainter voice than [speechAtLeast] still counts when the classifier is
+/// no surer of snoring than of the voice.
+const speechTrace = 0.08;
 
 /// The classifier's names for a human voice doing anything but sleeping.
 /// Humming is left out on purpose: a steady snore can sound like it.
@@ -63,10 +68,15 @@ const _voiceWords = [
 
 /// True when the classifier heard a voice in a clip: talking, whispering,
 /// laughing, a television. [scores] is sound name -> how sure (0 to 1).
-bool speechLikely(Map<String, double> scores, {double atLeast = speechAtLeast}) =>
-    scores.entries.any((e) =>
-        e.value >= atLeast &&
-        _voiceWords.any(e.key.toLowerCase().contains));
+bool speechLikely(Map<String, double> scores, {double atLeast = speechAtLeast}) {
+  var voice = 0.0, snore = 0.0;
+  for (final e in scores.entries) {
+    final id = e.key.toLowerCase();
+    if (_voiceWords.any(id.contains)) voice = math.max(voice, e.value);
+    if (id.contains('snor')) snore = math.max(snore, e.value);
+  }
+  return voice >= atLeast || (voice >= speechTrace && voice >= snore);
+}
 
 /// A guess is only offered when the phone is at least this sure.
 const suggestAtLeast = 0.5;

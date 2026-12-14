@@ -142,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
             '• Plug the phone in and tap Start night.\n'
             '• Lay it face down by the bed, an arm’s length away, bottom '
             'edge towards you. Same spot each night.\n'
-            '• Stay quiet until the chime (25 seconds).\n'
+            '• Stay quiet until the chime and buzz (25 seconds).\n'
             '• Then ${quietStart.inMinutes} minutes with nothing recorded: talk freely.\n'
             '• Clips with talking are deleted.',
             style: theme.textTheme.bodyMedium,
@@ -441,7 +441,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
       // The phone is face down by now, so there is nothing to count down
       // on screen: the chime is what tells him.
       headline = 'Put the phone face down';
-      detail = 'Stay quiet until the chime.';
+      detail = 'Stay quiet until the chime and buzz.';
     } else if (analyzer.phase == AnalyzerPhase.waiting) {
       final left = analyzer.quietSecondsLeft;
       headline = 'Say goodnight';

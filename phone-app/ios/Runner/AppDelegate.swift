@@ -1,3 +1,5 @@
+import AVFoundation
+import AudioToolbox
 import Flutter
 import SoundAnalysis
 import UIKit
@@ -26,6 +28,20 @@ enum SoundLabels {
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "breathestrong/sound_labels", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
+      if call.method == "buzz" {
+        // Three buzzes when the room has been measured. Vibration is off
+        // while the microphone is in use unless the app asks for it.
+        if #available(iOS 13.0, *) {
+          try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+        }
+        for i in 0..<3 {
+          DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
+            AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+          }
+        }
+        result(nil)
+        return
+      }
       guard call.method == "classify",
             let args = call.arguments as? [String: Any],
             let paths = args["paths"] as? [String] else {
