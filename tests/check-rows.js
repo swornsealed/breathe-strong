@@ -62,8 +62,22 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('#view .hmeb'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
   await tap('Health'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   await app.page.click('.hback');
-  await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(/‹ Home TRAIN/.test(t) && t.includes('0 of 4 done') && t.includes('This week’s plan') && !/No score yet|where you started/.test(t));
-  await tap('This week’s plan'); assert.strictEqual(await app.ev('V.s'), 'plan');
+  // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
+  await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text();
+  assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
+  assert.strictEqual(await app.page.locator('.trd').count(), 7); assert.strictEqual(await app.page.locator('.trd.td.sel').count(), 1);
+  assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Train');
+  // another day shows that day's sessions without start buttons, and a way back
+  await app.page.click('.trd:not(.td) >> nth=-1'); t = await text(); assert.ok(/Back to today/.test(t) && !/of 4 done/i.test(t) || /Back to today/.test(t));
+  assert.strictEqual(await app.page.locator('.trmid button.hsi').count(), 0);
+  await app.page.click('text=Back to today'); assert.strictEqual(await app.page.locator('.trmid button.hsi').count(), 4);
+  // a done session drops to the bottom and the day's tick only shows when all four are done
+  await app.ev("S.done[TODAY()]={imt:1};save();render()"); assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['routine', 'main', 'evening', 'imt']);
+  assert.strictEqual(await app.page.locator('.trd.td i').count(), 0);
+  await app.ev("S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};save();render()"); assert.strictEqual(await app.page.locator('.trd.td i').count(), 1); assert.ok(/all done/i.test(await text()));
+  await app.ev("delete S.done[TODAY()];save();render()");
+  await app.page.click('.htrain .hsi:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
   ok('every row opens its list, every list leads on, and Back returns one step');
 
