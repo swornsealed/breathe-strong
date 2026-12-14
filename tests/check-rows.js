@@ -48,22 +48,37 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(await app.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
   await app.page.click('button.hxrow'); assert.strictEqual(await app.ev('V.s'), 'overview'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  t = await text(); assert.ok(t.includes('Snore score') && t.includes('Rank and goals') && t.includes('Iron 1'));
-  await tap('This week'); t = await text();
+  t = await text(); assert.ok(/^PROGRESS/i.test(t) && !t.includes('‹ Home') && /Snore score/i.test(t) && /Iron 1/i.test(t) && /days? to Iron 2/.test(t) && t.includes('At Bronze') && t.includes('At Silver'), t);
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Progress');
+  await app.page.click('.pgmain'); assert.strictEqual(await app.ev('V.s'), 'progress'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
+  await app.page.click('.pgweek'); t = await text();
   assert.ok(/‹ Progress THIS WEEK Week 10 of 52/.test(t) && t.includes('of 5 days counted') && t.includes('Sessions this week') && t.includes('Nights logged') && t.includes('Next review at week 13'));
   assert.ok(!/snore score|Iron 1|Log last night/i.test(t), 'This week repeats nothing from Home');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  await tap('Rank and goals'); assert.strictEqual(await app.ev('V.s'), 'missions');
+  await app.page.click('.pgrank'); assert.strictEqual(await app.ev('V.s'), 'missions');
   t = await text(); assert.ok(/‹ Progress RANK AND GOALS/.test(t) && t.includes('Step 1 of 5 · Bronze next') && t.includes('This week’s goals'.toUpperCase()) && !/of 5 bars/.test(t));
   await tap('Rank ladder'); t = await text(); assert.ok(t.includes('Iron 1 to Iron 5, then Bronze 1') && t.includes('Step 1 of 5') && !/of 5 bars/.test(t));
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  await app.page.click('.hback');
-  await app.page.click('#view .hmeb'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
-  await tap('Health'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
-  await app.page.click('.hback');
-  await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(/‹ Home TRAIN/.test(t) && t.includes('0 of 4 done') && t.includes('This week’s plan') && !/No score yet|where you started/.test(t));
-  await tap('This week’s plan'); assert.strictEqual(await app.ev('V.s'), 'plan');
+  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^ME/i.test(t) && !t.includes('‹ Home') && /Started .* Week 10 of 52/.test(t) && t.includes('Training level') && t.includes('Health') && t.includes('Settings') && t.includes('Safety'), t);
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Me');
+  await app.page.click('.hmev .hsi:has-text("Health")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
+  // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
+  await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text();
+  assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
+  assert.strictEqual(await app.page.locator('.trd').count(), 7); assert.strictEqual(await app.page.locator('.trd.td.sel').count(), 1);
+  assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Train');
+  // another day shows that day's sessions without start buttons, and a way back
+  await app.page.click('.trd:not(.td) >> nth=-1'); t = await text(); assert.ok(/Back to today/.test(t) && !/of 4 done/i.test(t) || /Back to today/.test(t));
+  assert.strictEqual(await app.page.locator('.trmid button.hsi').count(), 0);
+  await app.page.click('text=Back to today'); assert.strictEqual(await app.page.locator('.trmid button.hsi').count(), 4);
+  // a done session drops to the bottom and the day's tick only shows when all four are done
+  await app.ev("S.done[TODAY()]={imt:1};save();render()"); assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['routine', 'main', 'evening', 'imt']);
+  assert.strictEqual(await app.page.locator('.trd.td i').count(), 0);
+  await app.ev("S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};save();render()"); assert.strictEqual(await app.page.locator('.trd.td i').count(), 1); assert.ok(/all done/i.test(await text()));
+  await app.ev("delete S.done[TODAY()];save();render()");
+  await app.page.click('.htrain .hsi:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
   ok('every row opens its list, every list leads on, and Back returns one step');
 
@@ -92,7 +107,7 @@ const ok = m => console.log('  ok  ' + m);
   // things to set up wait on Me, marked by a dot on the Me button
   await app.ev("S.profile.levelPrompt=true;S.goals=[];delete S.reviews.base;V={s:'today'};render()"); t = await text();
   assert.ok(!t.includes('Three training levels') && !t.includes('Set your goals')); assert.strictEqual(await app.page.isVisible('.hmeb .hmedot'), true);
-  await app.page.click('#view .hmeb'); t = await text(); assert.ok(t.includes('Three training levels are here') && t.includes('Set your goals'));
+  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/TO DO/i.test(t) && t.includes('Check your level') && t.includes('Set your goals') && t.includes('Keep my plan as it is'));
   await app.page.click('[data-act=lvdismiss]'); await app.ev("S.reviews.base={d:TODAY()};V={s:'today'};render()");
   assert.strictEqual(await app.page.isVisible('.hmeb .hmedot'), false);
   ok('set-up prompts live on Me, and the Me button carries a dot until they are dealt with');
