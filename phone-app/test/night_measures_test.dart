@@ -250,9 +250,18 @@ void main() {
           isFalse);
     });
 
-    test('a faint trace of a voice, under 30%, is not enough', () {
-      expect(speechLikely({'speech': 0.29, 'snoring': 0.9}), isFalse);
-      expect(speechLikely({'speech': 0.3, 'snoring': 0.9}), isTrue);
+    test('a faint trace of a voice, under 15%, is not enough beside clear '
+        'snoring', () {
+      expect(speechLikely({'speech': 0.14, 'snoring': 0.9}), isFalse);
+      expect(speechLikely({'speech': 0.15, 'snoring': 0.9}), isTrue);
+    });
+
+    test('a faint voice counts when snoring is no surer than it', () {
+      // Quiet talking across the room: nothing scores high.
+      expect(speechLikely({'speech': 0.1, 'snoring': 0.06}), isTrue);
+      expect(speechLikely({'speech': 0.1}), isTrue);
+      expect(speechLikely({'speech': 0.1, 'snoring': 0.3}), isFalse);
+      expect(speechLikely({'speech': 0.05}), isFalse);
     });
   });
 }
