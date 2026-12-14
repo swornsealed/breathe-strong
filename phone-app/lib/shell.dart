@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -37,6 +38,56 @@ String newAppleNonce([Random? random]) {
 
 String appleNonceHash(String rawNonce) =>
     sha256.convert(utf8.encode(rawNonce)).toString();
+
+/// True when [html] is the whole program page and not an error page, a
+/// sign-in wall or a cut-off download. Only such a page is kept for
+/// opening with no connection.
+bool looksLikeProgram(String html) =>
+    html.length > 100000 &&
+    html.contains('id="bnav"') &&
+    html.trimRight().endsWith('</html>');
+
+/// The copy of the program kept on the phone, so it opens with no
+/// connection. It is replaced after each successful load, so the phone
+/// always tries the live page first and only falls back to this.
+class ProgramCopy {
+  static Future<File> _file() async {
+    final dir = await getApplicationSupportDirectory();
+    return File('${dir.path}/program.html');
+  }
+
+  static Future<String?> read() async {
+    try {
+      final f = await _file();
+      if (!await f.exists()) return null;
+      final html = await f.readAsString();
+      return looksLikeProgram(html) ? html : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Downloads the live page and keeps it. Any failure leaves the last
+  /// good copy in place.
+  static Future<void> refresh() async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+    try {
+      final req = await client.getUrl(Uri.parse(programUrl));
+      final res = await req.close().timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) return;
+      final html = await res.transform(utf8.decoder).join();
+      if (!looksLikeProgram(html)) return;
+      final f = await _file();
+      final tmp = File('${f.path}.new');
+      await tmp.writeAsString(html, flush: true);
+      await tmp.rename(f.path);
+    } catch (_) {
+    } finally {
+      client.close(force: true);
+    }
+  }
+}
 
 const _insideHosts = [
   'swornsealed.github.io',
@@ -157,6 +208,13 @@ class _ProgramShellState extends State<ProgramShell>
   /// True once the program has been shown at least once.
   bool _opened = false;
   bool _failed = false;
+
+  /// True while the screen shows the copy kept on the phone, because the
+  /// live page could not be reached.
+  bool _offline = false;
+
+  /// True once the kept copy has been refreshed in this run of the app.
+  bool _copied = false;
 
   @override
   void initState() {
@@ -295,6 +353,10 @@ class _ProgramShellState extends State<ProgramShell>
     onPageFinished: (_) {
       bridge.pageReady = !_failed;
       if (!_failed) _syncSoon();
+      if (!_failed && !_offline && !_copied) {
+        _copied = true;
+        ProgramCopy.refresh();
+      }
       if (mounted) {
         setState(() {
           _loading = false;
@@ -305,12 +367,7 @@ class _ProgramShellState extends State<ProgramShell>
     onWebResourceError: (error) {
       if (error.isForMainFrame != true) return;
       bridge.pageReady = false;
-      if (mounted) {
-        setState(() {
-          _failed = true;
-          _loading = false;
-        });
-      }
+      _openCopyOrFail();
     },
     onNavigationRequest: (request) {
       final uri = Uri.tryParse(request.url);
@@ -336,9 +393,28 @@ class _ProgramShellState extends State<ProgramShell>
   void _load() {
     setState(() {
       _failed = false;
+      _offline = false;
       _loading = true;
     });
     _web.loadRequest(Uri.parse(programUrl));
+  }
+
+  /// The live page could not be reached: show the copy kept on the phone.
+  /// It loads under the program's own address, so his saved data is there.
+  /// With no copy yet (first ever open), or if the copy itself fails, the
+  /// "can't reach the program" screen is shown.
+  Future<void> _openCopyOrFail() async {
+    final html = _offline ? null : await ProgramCopy.read();
+    if (!mounted) return;
+    if (html == null) {
+      setState(() {
+        _failed = true;
+        _loading = false;
+      });
+      return;
+    }
+    setState(() => _offline = true);
+    await _web.loadHtmlString(html, baseUrl: programUrl);
   }
 
   @override
@@ -350,6 +426,8 @@ class _ProgramShellState extends State<ProgramShell>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      // Back in the app while on the kept copy: try the live page again.
+      if (_offline) _load();
       syncNights();
       syncHealth();
     }

@@ -19,6 +19,15 @@ void main() {
         'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   });
 
+  test('only the whole program page is kept for opening offline', () {
+    final page = '<html><div id="bnav"></div>${'x' * 120000}</html>\n';
+    expect(looksLikeProgram(page), isTrue);
+    // An error page, a cut-off download and a page without the menu.
+    expect(looksLikeProgram('<html>404 Not Found</html>'), isFalse);
+    expect(looksLikeProgram(page.substring(0, page.length - 9)), isFalse);
+    expect(looksLikeProgram(page.replaceFirst('bnav', 'other')), isFalse);
+  });
+
   test('with no program page loaded the score is not sent', () async {
     expect(await ProgramBridge().sendScore(DateTime(2026, 3, 14, 22), 12),
         'none');
