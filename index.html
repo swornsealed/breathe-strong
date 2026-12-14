@@ -92,10 +92,10 @@ body.hasnav .toast{bottom:108px}
 .hrow .hc{margin-left:auto;font-size:30px;opacity:.55}
 .hrow.dark{background:var(--card);color:var(--ink);min-height:76px;margin:10px 0;padding:14px 14px 14px 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.ichev{width:40px;height:40px;border-radius:20px;background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5 L16 12 L9 19' fill='none' stroke='%23B9B6B0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;flex:none}.item>.hli{--th:var(--amb)}.ichip,.hli,.hfi,.pst span.pim{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%,rgba(0,0,0,.12)) var(--th,var(--acct))!important;color:#17181B!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.pst.on span.pim{background:#17181B!important;color:var(--th)!important;box-shadow:none}.ptl[aria-pressed=true]:not(.lvt) span.pim{background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 60%,rgba(0,0,0,.12)) var(--th);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.h-me .hic{background:linear-gradient(160deg,#2A3346,#121826);color:#EDE6D6;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .hli{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--th)}.hrow.dark .hc{width:40px;height:40px;border-radius:20px;background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5 L16 12 L9 19' fill='none' stroke='%23B9B6B0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat;color:transparent!important;font-size:20px;flex:none}.hrow.dark .hs{color:var(--mut);opacity:1}.hrow.dark .hc{color:var(--dim);opacity:1}
-.hband{margin:-20px -16px 14px;padding:14px 18px 18px;color:#17181B}
+.hband{margin:0 0 12px}
 /* Train uses the brand orange; its second line is less faded so dark text keeps 4.5:1 contrast */
 .hrow.h-train .hs{opacity:.92}.hband.h-train>div{opacity:.92!important}
-.hband h1{margin:8px 0 2px;font-size:40px}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:20px;color:inherit}
+.hband h1{margin:2px 0 2px;font-size:40px;line-height:1.05}.hback{display:inline-flex;align-items:center;gap:6px;min-height:48px;background:none;border:0;padding:0 8px 0 0;font-weight:700;font-size:20px;color:inherit}
 .hlogo{width:.9em;height:.9em;vertical-align:-.1em;margin-right:.22em}
 /* logo + name stay on one line next to the rank shield on narrow phones */
 /* home fills the screen: the four main rows grow into spare height (capped), the disclaimer sits at the bottom */
@@ -151,6 +151,12 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 .pgweek{flex-direction:column;align-items:stretch;gap:8px;flex-wrap:nowrap}.pgweek b{font-weight:600}
 .hmev .hses{padding:0 14px}.hmev .hsi .hsn{white-space:normal}.mecard{flex:1 1 auto;max-height:230px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;background:linear-gradient(160deg,#27303F,#18202E);border-color:rgba(154,165,180,.35)}
 .mecard>div{min-width:0;display:flex;flex-direction:column;gap:4px}.mecard b{font-weight:600}.mekeep{align-self:flex-start;margin:0 4px}
+#view[data-area] h1:not([style]){font-size:40px;color:var(--area);margin:2px 0 12px}#view[data-area] .top>.hback+span{margin-left:auto;text-align:right}#view[data-area] .top>.hback~span[style*="width:44px"]{display:none}
+#view[data-area] .hses{--th:var(--area);padding:0 14px}
+#view[data-area] .hfold{margin:0;border-radius:0;box-shadow:none}#view[data-area] .hfold+.hfold{border-top:1px solid rgba(255,255,255,.07)}
+#view[data-area] :not(.hfold)+.hfold,#view[data-area] .hfold:first-child{border-radius:22px 22px 0 0;margin-top:10px}#view[data-area] .hfold:not(:has(+.hfold)){border-bottom-left-radius:22px;border-bottom-right-radius:22px;margin-bottom:10px}
+#view[data-area] .hfold>summary{min-height:60px;padding:0 14px;font:600 20px Barlow,sans-serif}#view[data-area] .hfi{width:40px;height:40px;border-radius:12px;color:#17181B;background:linear-gradient(160deg,color-mix(in srgb,var(--area) 80%,#fff),var(--area))}#view[data-area] .hfi svg{width:26px;height:26px}
+#view[data-area] .hfold>summary::after{width:auto;height:auto;background:none;content:'›';color:var(--mut);font-weight:400}#view[data-area] .hfold[open]>summary{color:var(--area)}
 body.hasnav::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,20,32,0),var(--bg) 60%)}
 .hh{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.hh .hrow{margin:0}
 .hh .hhero{display:block;padding:20px;border-radius:28px;background:linear-gradient(160deg,#F4D57E,#E9B949 55%,#D6A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(0,0,0,.6)}
@@ -1032,7 +1038,7 @@ function watch(){const cur=S.profile.watch||'';return`
 function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct:${HCOL.me}">
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close settings">${back}</button><span class="small mut">Settings</span><span style="width:44px"></span></div>
  <h1>Settings</h1>
- ${Y52?`<button class="item" data-act="go" data-v="level"><span class="grow"><span class="t1">Training level: ${lvName(lvOf('s'),lvOf('c'))}</span><span class="t2">Foundation, Standard or Advanced. See what suits you, or change it</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
+ ${Y52?(ROWS?`<div class="hses">${hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level')}</div>`:`<button class="item" data-act="go" data-v="level"><span class="grow"><span class="t1">Training level: ${lvName(lvOf('s'),lvOf('c'))}</span><span class="t2">Foundation, Standard or Advanced. See what suits you, or change it</span></span><span class="small" style="color:var(--acct)">Open</span></button>`):''}
  <h2>Where you are</h2>
  <div class="row" style="gap:8px;flex-wrap:wrap">${[['au','Australia'],['us','United States']].map(([k,l])=>`<button class="chip" data-act="region" data-v="${k}" aria-pressed="${REG()===k}">${l}</button>`).join('')}</div>
  <p class="tiny mut" style="margin:8px 0 0">${US()?'Pounds, inches, yards and 911.':'Kilograms, centimetres, metres and 000.'} Changing this converts the weights and measurements you have already logged.</p>
@@ -2019,7 +2025,7 @@ function missions(){const t=TODAY(),m=wkM(monOf(t)),sc=rwScore(),left=6-((pd(t).
  <h2>Your bests</h2>
  <div class="card" style="padding:4px 16px">${bests().map(b=>`<div class="check"><span class="grow"><span class="t1">${b.n}</span><span class="t2">${b.v==null?'Not checked yet':(b.u==='level'?'Level '+b.v:b.v+' s')}${b.next?' · '+TIER[b.tier]+' at '+(b.u==='level'?'level '+b.next:b.next+' s'):''}</span></span><b class="tiny" style="color:${b.tier?TIERC[b.tier-1]:'var(--dim)'}">${b.tier?TIER[b.tier-1].toUpperCase():'–'}</b></div>`).join('')}</div>
  <p class="tiny mut" style="margin:6px 2px">From your 28-day checks and your trainer level. A tier, once reached, stays.</p>
- ${ROWS?hlink('Rank ladder','All six ranks and the rules','go','rank')+hlink('Last week’s summary','Your week in numbers','go','wsum')+hlink(rwS().post?'Your rankings entry':'Post my score','The Breathe Strong rankings','go','post')
+ ${ROWS?`<div class="hses" style="margin-top:12px">${hslim('rank','Rank ladder','Six ranks','go','rank')+hslim('file','Last week','Summary','go','wsum')+hslim('trophy',rwS().post?'Your entry':'Post my score','Rankings','go','post')}</div>`
  :`<button class="btn" data-act="go" data-v="post">${rwS().post?'Your rankings entry':'Post my score'}</button>
  <button class="btn2" data-act="go" data-v="rank">See the rank ladder</button>
  <button class="btn2" data-act="go" data-v="wsum">Last week’s summary</button>`}`}
@@ -2150,7 +2156,7 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav'
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
  const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day:ROWS?hubTrain:day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
- v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');
+ v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');const ra=ROWS&&!hs?RAREA[V.s]:null;if(ra){v.dataset.area=ra;v.style.setProperty('--area',HCOL[ra]);const cp=v.querySelector('.top>.hback+span'),h1=v.querySelector('h1');if(cp&&h1&&h1.textContent.toLowerCase().includes(cp.textContent.trim().toLowerCase()))cp.textContent=''}else{delete v.dataset.area;v.style.removeProperty('--area')}
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
@@ -2362,7 +2368,7 @@ const HLI=[['Connect','plug'],['Health','health'],['Last week','file'],['Last ni
 const HLCOL={hsleep:'sleep',hprog:'prog',hme:'me',day:'train'};
 const hlink=(name,sub,act,v)=>{const ic=(HLI.find(x=>name.startsWith(x[0]))||[])[1],c=HCOL[HLCOL[V.s]]||'var(--acct)';
  return`<button class="hrow dark" data-act="${act}"${v?` data-v="${v}"`:''}>${ic?`<span class="hli ichip" style="--th:${c}">${pico(ic,30)}</span>`:''}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`};
-const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}" style="background:${HCOL[k]}"><div class="between"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button>${k==='me'?'':hmeBtn()}</div><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
+const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1 style="color:${HCOL[k]}">${title}</h1><div class="mut">${sub}</div></div>`;
 /* The rank emblem: a shield in the rank's metal. The number is the step inside the rank, 1 to 5: a man starts at
    Iron 1 and reaches Iron 2 with his first bar. Prestige stars sit above the Diamond shield. */
 const RKMETAL=[['#C9CED6','#6F757D'],['#E0A777','#8A5A36'],['#E6E9EE','#9097A0'],['#F1C96A','#A8782A'],['#F4F2ED','#A9A6A0'],['#B5E6F5','#4F9DB8']];
@@ -2567,7 +2573,7 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
 /* an icon for each folded section row, by its name */
-const FICON={'your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
+const FICON={'where you are':'list','your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
 function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
  [...v.children].flatMap(el=>el.tagName==='DIV'&&el.style.getPropertyValue('--th')?[...el.children]:[el]).forEach(el=>{
   if(el.tagName==='H2'){const key=V.s+':'+el.textContent.trim(),d=document.createElement('details');d.className='hfold';d.open=HOPEN.has(key);
@@ -2575,7 +2581,12 @@ function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
    sm.addEventListener('click',()=>{d.open?HOPEN.delete(key):HOPEN.add(key)});el.replaceWith(d)}
   else if(box){if(el.matches('.btn,.top'))box=null;else box.appendChild(el)}})}
 /* what the rows layout adds around a screen from the tab era: a way back, and on today's sessions a way to the week */
-function rowsWrap(html){const par=HPAR[V.s];
+/* Inner screens in the rows layout share one header: a "‹ Parent" link, then the title large in the colour of its area.
+   Sessions (trainer, routine, workout, cardio, evening) keep their close button: they are a task, not a place. */
+const RAREA={overview:'prog',missions:'prog',rank:'prog',run:'prog',pbs:'prog',proof:'prog',year:'prog',progress:'prog',wsum:'prog',yeardone:'prog',goals:'prog',review:'prog',log:'sleep',wear:'sleep',plan:'train',stage:'train',missed:'train',maint:'train',buy:'train',level:'me',retest:'me',checks:'me',settings:'me',safety:'me',report:'me',record:'me',watch:'me'};
+const RBACK={settings:'hme',safety:'hme',level:'hme',year:'hprog',watch:'settings'},RNAME={today:'Home',hsleep:'Sleep',day:'Train',hprog:'Progress',hme:'Me',missions:'Rank',plan:'Year plan',retest:'Health',settings:'Settings'};
+function rowsWrap(html){const par=HPAR[V.s],ar=RAREA[V.s];
+ if(ar&&!par)html=html.replace(/<div class="top"><button class="icon" data-act="(\w+)"(?: data-v="([\w:]*)")?[^>]*>[\s\S]*?<\/button>/,(m,a,v)=>{const to=RBACK[V.s],nm=RNAME[to||(a==='tab'||a==='go'?v:'')]||'Back';return`<div class="top"><button class="hback" data-act="${to?'tab':a}"${to||v?` data-v="${to||v}"`:''}><span aria-hidden="true">‹</span> ${nm}</button>`});
  return(par?`<div class="top" style="margin-bottom:4px"><button class="hback" data-act="tab" data-v="${par[0]}"><span aria-hidden="true">‹</span> ${par[1]}</button></div>`:'')+html}
 
 /* ---------- installed app: the built-in sleep recorder hands over a night's score ----------

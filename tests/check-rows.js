@@ -8,7 +8,7 @@ const ok = m => console.log('  ok  ' + m);
 (async () => {
   const app = await open({ equip: 'gym', level: { s: 'F', c: 'F' } }, null, { rows: true });
   const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
-  const tap = async name => app.page.click(`.hrow:has(.hn:text-is("${name}"))`);
+  const tap = async name => app.page.click(`.hsi:has(.hsn:text-is("${name}"))`);
   await app.setDay(9 * 7 + 1); await app.ev("V={s:'today'};render()");
 
   let t = await text();
@@ -26,7 +26,7 @@ const ok = m => console.log('  ok  ' + m);
     if (sub) { await app.ev(`go('${sub}')`); assert.strictEqual(await menu(), want); }
     assert.ok(await app.page.$$eval('#bnav button', bs => bs.every(b => b.scrollWidth <= b.clientWidth)), 'menu names fit');
   }
-  await app.page.click('#view .hmeb'); assert.strictEqual(await app.ev('V.s'), 'hme'); assert.strictEqual(await menu(), 'Home Sleep Train Progress');
+  await app.ev("go('hprog')"); await app.page.click('#view .hmeb'); assert.strictEqual(await app.ev('V.s'), 'hme'); assert.strictEqual(await menu(), 'Home Sleep Train Progress');
   assert.strictEqual(await app.page.isVisible('#view .hmeb'), false);
   for (const v of ['imt', 'log', 'settings']) { await app.ev(`go('${v}')`); assert.strictEqual(await app.page.isVisible('#bnav'), false, v); }
   await app.page.evaluate(() => window.scrollTo(0, 0)); await app.ev("go('today')");
