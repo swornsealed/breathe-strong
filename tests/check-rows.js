@@ -13,9 +13,25 @@ const ok = m => console.log('  ok  ' + m);
 
   let t = await text();
   assert.ok(/^BREATHE STRONG/i.test(t));
-  assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), ['Train', 'Sleep', 'Progress', 'Me']);
+  assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), ['Train', 'Sleep', 'Progress']);
   assert.strictEqual(await app.page.isVisible('#nav'), false);
-  ok('Home is the name and four areas, Train first, with no tab bar');
+  assert.strictEqual(await app.page.isVisible('#view .hmeb'), true);
+  ok('Home is the name and three areas, Train first, Me top right, and no old tab bar');
+
+  // the bottom menu: four areas, the current one lit, absent in a session and on a form
+  const menu = () => app.page.$$eval('#bnav button', bs => bs.map(b => b.textContent + (b.getAttribute('aria-current') ? '*' : '')).join(' '));
+  assert.strictEqual(await app.page.isVisible('#bnav'), true); assert.strictEqual(await menu(), 'Home* Sleep Train Progress');
+  for (const [name, v, sub, want] of [['Sleep', 'hsleep', null, 'Home Sleep* Train Progress'], ['Train', 'day', 'plan', 'Home Sleep Train* Progress'], ['Progress', 'hprog', 'missions', 'Home Sleep Train Progress*']]) {
+    await app.page.click(`#bnav button:text-is("${name}")`); assert.strictEqual(await app.ev('V.s'), v); assert.strictEqual(await menu(), want);
+    if (sub) { await app.ev(`go('${sub}')`); assert.strictEqual(await menu(), want); }
+    assert.ok(await app.page.$$eval('#bnav button', bs => bs.every(b => b.scrollWidth <= b.clientWidth)), 'menu names fit');
+  }
+  await app.page.click('#view .hmeb'); assert.strictEqual(await app.ev('V.s'), 'hme'); assert.strictEqual(await menu(), 'Home Sleep Train Progress');
+  assert.strictEqual(await app.page.isVisible('#view .hmeb'), false);
+  for (const v of ['imt', 'log', 'settings']) { await app.ev(`go('${v}')`); assert.strictEqual(await app.page.isVisible('#bnav'), false, v); }
+  await app.page.evaluate(() => window.scrollTo(0, 0)); await app.ev("go('today')");
+  await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
+  ok('the bottom menu has four areas, lights the one he is in, and stays out of sessions and forms');
 
   // the emblem: the number is the step inside the rank, starting at Iron 1
   const label = () => app.page.getAttribute('#view [role=img]', 'aria-label');
@@ -41,7 +57,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('.hback');
-  await tap('Me'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
+  await app.page.click('#view .hmeb'); t = await text(); assert.ok(t.includes('Training level') && t.includes('Health') && t.includes('Settings'));
   await tap('Health'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   await app.page.click('.hback');
   await tap('Train'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text(); assert.ok(/‹ Home TRAIN/.test(t) && t.includes('0 of 4 done') && t.includes('This week’s plan') && !/No score yet|where you started/.test(t));

@@ -77,6 +77,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--acct);width:22px;heigh
 nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;background:rgba(15,16,18,.72);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.09);border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;transition:transform .25s,opacity .25s}nav.mini{transform:scale(.9) translateY(6px);opacity:.92}
 nav button{background:none;border:0;color:var(--dim);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px}
 nav button[aria-current=page]{color:var(--acct)}
+/* the bottom menu of the rows layout: a floating pill; where he is shows as a gold button. Me sits top right of each area. */
+#bnav{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:504px;margin:0 auto;z-index:5;display:none;gap:0;padding:5px;border-radius:40px;background:#1B2436;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#bnav.on{display:flex}
+#bnav button{flex:1 1 0;min-width:0;min-height:64px;border:0;background:none;color:#C9D0DB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;border-radius:34px;font:600 20px/1.1 Barlow,system-ui,sans-serif;white-space:nowrap}
+#bnav button[aria-current=page]{background:linear-gradient(160deg,#F4D57E,#E9B949);color:#1A1405;font-weight:700}
+@media(max-width:350px){#bnav button{font-family:'Barlow Condensed',sans-serif}}
+body.hasnav .toast{bottom:108px}
+.hmeb{flex:none;width:48px;height:48px;border-radius:24px;border:0;padding:0;background:#273450;color:#EDE6D6;display:inline-flex;align-items:center;justify-content:center}
+.hband .hmeb{background:rgba(23,24,27,.86)}
 /* ---------- rows layout: one short list of large coloured rows on every level, for older eyes and thumbs ---------- */
 .hrow{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;border-radius:22px;padding:18px;margin:12px 0;min-height:88px;color:#17181B}
 .hrow svg{flex:none}.hrow .hn{display:block;font-weight:700;font-size:24px;line-height:1.2}.hrow .hs{display:block;font-size:20px;opacity:.78}
@@ -242,6 +251,12 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
   <button data-act="tab" data-v="missions" id="navm" style="display:none"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21 V4 M6 4 H17 L15 8 L17 12 H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span data-s="Goals">Missions</span></button>
   <button data-act="tab" data-v="retest"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z M9 12 L11.5 14.5 L15.5 9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Health</button>
 </nav>
+<div id="bnav" role="navigation" aria-label="Main">
+  <button data-act="tab" data-v="today"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11 L12 4 L20 11 V20 H4 Z"/></svg>Home</button>
+  <button data-act="tab" data-v="hsleep"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/></svg>Sleep</button>
+  <button data-act="tab" data-v="day"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9 V15 M7 6 V18 M17 6 V18 M21 9 V15 M7 12 H17"/></svg>Train</button>
+  <button data-act="tab" data-v="hprog"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/></svg>Progress</button>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="hbar" id="hbar" role="status" aria-live="polite"></div>
 <script>window.FIREBASE_CONFIG={apiKey:"AIzaSyDaPTF0p4L-hFVs_yzoMpMCgCmqBfi58kg",authDomain:"breathe-strong-a0c3a.firebaseapp.com",projectId:"breathe-strong-a0c3a",storageBucket:"breathe-strong-a0c3a.firebasestorage.app",messagingSenderId:"830158514136",appId:"1:830158514136:web:17ac675d1955bc44f1f4ad"};</script>
@@ -2044,7 +2059,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
-function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
+function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
  if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
@@ -2055,7 +2070,7 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
  const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
- v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full')+(V.s==='routine'?' wide':'');
+ v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
@@ -2255,13 +2270,17 @@ const HICO={sleep:'<path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/>',train:
 const hico=k=>PHI[k]?pico(k,30):`<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO[k]}</svg>`;
 /* which list each tab-era screen now sits under: [screen to go back to, its name] */
 const HPAR={plan:['day','Train'],log:['hsleep','Sleep'],progress:['hprog','Progress'],retest:['hme','Me']};
+/* the bottom menu: which of its four areas each screen belongs to ('me' shows the menu with nothing lit). Screens not
+   listed (sessions, forms, set-up) have no menu, so nothing sits over a Save button or pulls him out of a session. */
+const BNAV={today:'today',hsleep:'hsleep',wear:'hsleep',day:'day',plan:'day',maint:'day',hprog:'hprog',progress:'hprog',missions:'hprog',rank:'hprog',run:'hprog',proof:'hprog',pbs:'hprog',year:'hprog',overview:'hprog',yeardone:'hprog',hme:'me'};
+const hmeBtn=()=>`<button class="hmeb" data-act="tab" data-v="hme" aria-label="Me"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO.me}</svg></button>`;
 const hrow=(k,name,sub,act,v,more)=>`<button class="hrow h-${k}" style="background-color:${HCOL[k]}" data-act="${act}"${v?` data-v="${v}"`:''}><span class="hic">${hico(k)}</span><span><span class="hn">${name}</span><span class="hs">${sub}</span></span>${more||''}<span class="hc" aria-hidden="true">${pico('caret',22)}</span></button>`;
 /* each list row's icon, by the start of its name; the box takes the colour of the list's home tile */
 const HLI=[['Connect','plug'],['Health','health'],['Last week','file'],['Last night','nights'],['Log last night','nights'],['Maintenance','cal'],['My nights','nights'],['My year','trophy'],['Rank ladder','rank'],['Safety','shield'],['Settings','gear'],['Snore score trend','chart'],['Snore score','snout'],['This week’s plan','list'],['This week','week'],['Training level','levels'],['Year one','trophy'],['Your watch','watch']];
 const HLCOL={hsleep:'sleep',hprog:'prog',hme:'me',day:'train'};
 const hlink=(name,sub,act,v)=>{const ic=(HLI.find(x=>name.startsWith(x[0]))||[])[1],c=HCOL[HLCOL[V.s]]||'var(--acct)';
  return`<button class="hrow dark" data-act="${act}"${v?` data-v="${v}"`:''}>${ic?`<span class="hli ichip" style="--th:${c}">${pico(ic,30)}</span>`:''}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`};
-const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}" style="background:${HCOL[k]}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
+const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}" style="background:${HCOL[k]}"><div class="between"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button>${k==='me'?'':hmeBtn()}</div><h1>${title}</h1><div style="font-size:20px;opacity:.82">${sub}</div></div>`;
 /* The rank emblem: a shield in the rank's metal. The number is the step inside the rank, 1 to 5: a man starts at
    Iron 1 and reaches Iron 2 with his first bar. Prestige stars sit above the Diamond shield. */
 const RKMETAL=[['#C9CED6','#6F757D'],['#E0A777','#8A5A36'],['#E6E9EE','#9097A0'],['#F1C96A','#A8782A'],['#F4F2ED','#A9A6A0'],['#B5E6F5','#4F9DB8']];
@@ -2378,10 +2397,10 @@ function hhCards(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFini
  const sl=last!=null?`<span class="hs">Last night</span><span class="hsc"><b>${Math.round(last)}</b>${recNight(y)?`<span>${sband(last)[2]}</span>`:''}</span>`:`<span class="hw">${y?'Last night is logged':'Log last night'}</span>`;
  return`<div class="hpair"><button class="hrow h-sleep hcard" style="--th:${HCOL.sleep}" data-act="tab" data-v="hsleep"><span class="hn">Sleep</span>${sl}${bars}</button><button class="hrow h-prog hcard" style="--th:${HCOL.prog}" data-act="tab" data-v="hprog"><span class="hn">Progress</span><span class="hw">${esc(h.prog)}</span>${h.di>=0?hweek(t):''}</button></div>`}
 function hubHome(){const h=hubInfo();
- return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}</span></div>
+ return`<div class="hhome"><div class="between" style="margin:2px 0 8px;align-items:flex-start"><div><div class="hname haslogo"${y1().earned?' style="font-size:clamp(20px,calc((100vw - 170px) / 7.8),30px)"':gpTri()?' style="font-size:clamp(22px,calc((100vw - 140px) / 7.8),36px)"':''}><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:6px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:flex-start;flex:none">${emblem(58)}${y1().earned?y1Shield(58,0,1):''}${hmeBtn()}</span></div>
  ${hubMust()}
  ${y1().over&&!S.y1Seen?`<button class="hrow dark" style="border:1.5px solid var(--air)" data-act="y1open"><span><span class="hn">Year one complete</span><span class="hs">See your year and what comes next</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
- <div class="hh">${hhTrain(h)}${hhCards(h)}<button class="hrow dark h-me" data-act="tab" data-v="hme"><span class="ichip hti" style="--th:${HCOL.me}">${pico('me',30)}</span><span><span class="hn">Me</span><span class="hs">Level, health, settings</span></span><span class="hc" aria-hidden="true">›</span></button></div>${Y52?levelCards()+reviewCard():''}
+ <div class="hh">${hhTrain(h)}${hhCards(h)}</div>${Y52?levelCards()+reviewCard():''}
  <p class="tiny mut hdisc"><b>Not medical advice.</b> A fitness program, not a medical service. Follow your doctor, and keep using any treatment they’ve prescribed.<button class="hdlink" data-act="go" data-v="safety">Safety and disclaimer</button></p></div>`}
 /* Breathe Strong recorder score: 100 = very loud snoring every minute of the night, so real nights sit low on
    the scale and a 25 is already "moderate". Bands from docs/sleep/sleep-analysis.md section 2 (set by the owner,
