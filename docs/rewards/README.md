@@ -16,6 +16,27 @@ Nothing here has had clinical or legal review.
 - A sixth tab, Missions, with the Rank ladder and the Week summary behind it.
 - Real screenshots are in `built/`, including the posting screen and the rankings page with sample entries.
 
+### Moments, the run, the proof and personal bests (December 2026)
+- **Promotion overlay.** A new rank (or a Prestige star) plays over whatever screen he is on: the old shield goes, the
+  new one spins in and lands, with a flash, sparks and a buzz. It stays until he taps Carry on, and it is stored until
+  then, so closing the app does not lose it. It never interrupts a session in progress. With Reduce Motion on, nothing
+  moves.
+- **Banner.** A step inside a rank, or a new personal best, gets a short banner at the top and a lighter buzz.
+- **The buzz** goes to the phone through the app (`haptic:heavy`, `medium`, `light`). A browser on an iPhone cannot buzz.
+- **Your run.** Weeks, Monday to Sunday, with five counted days, in a row. Two rest days a week are built in. The best
+  run is kept and never goes down.
+- **Your proof.** His typical snore score on nights after a counted day beside nights after any other day. It needs
+  five nights on each side. A gap under 10%, or the wrong way round, is reported as "no clear gap" with both figures
+  still shown. It says plainly that it is a pattern and not a promise, and keeps the treatment wording.
+- **Personal bests.** Quietest night and week, longest run, most days counted in a week, the three bests from the
+  health checks and the heaviest weight carried. A new one is marked NEW for a week.
+- **What rank opens.** Bronze opens Personal bests; Silver opens Your proof. Extras only: the program is never locked,
+  and rank still never changes a training level.
+- **Tests.** `tests/check-moments.js`. The overlay and banners are off in the older tests (`bs-moments` = `0`), because
+  they jump whole stages in one step.
+- **Saved data.** `S.rw.seen` (the rank last shown), `S.rw.promo` (a promotion waiting for Carry on), `S.rw.run` (best
+  run), `S.rw.pb` (each best and the day it was set).
+
 ### World rankings and posting
 - **Posting screen** (Missions, then "Post my score"): a preview of exactly what will be shown, initials, country, an
   optional city, a consent tick that is separate from sign-up, and "Remove my entry".

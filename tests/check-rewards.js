@@ -149,6 +149,8 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   app = await open({ level: { s: 'S', c: 'S' } }); await app.ev(HELP);
   await app.page.evaluate(() => localStorage.setItem('bs-rewards', '0')); await app.page.reload();
   await app.page.waitForFunction(() => typeof window.__bsEval === 'function'); await app.ev(HELP);
+  // the first load above ran with rewards on and noted where he stood; start the switched-off run from a clean record
+  await app.ev('delete S.rw;save();1');
   await app.ev(`_tick(0,20);for(let n=0;n<=20;n++)_night(n,40,['Drinks']);1`); await app.setDay(21); await app.ev("go('today')"); t = await text(app);
   has(t, 'day streak'); has(t, 'Snore score'); hasnt(t, 'Your rank'); hasnt(t, 'Avg. snore score'); hasnt(t, 'missions');
   assert.deepStrictEqual(await tabs(app), ['Home', 'Plan', 'Log', 'Progress', 'Health']);

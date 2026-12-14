@@ -140,6 +140,32 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary::af
 textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#17181B;padding:10px 16px;border-radius:20px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+/* the promotion overlay: sits over whatever screen he is on, and stays until Carry on */
+@keyframes pvIn{0%{opacity:0}100%{opacity:1}}
+@keyframes pvOld{0%{opacity:1;transform:translateX(0)}10%{transform:translateX(-5px)}20%{transform:translateX(5px)}30%{transform:translateX(-5px)}40%{transform:translateX(5px)}50%{transform:translateX(-4px)}60%{transform:translateX(4px) scale(1)}100%{opacity:0;transform:scale(.6)}}
+@keyframes pvSlam{0%{opacity:0;transform:scale(3.6) rotateY(-540deg) rotate(-10deg)}30%{opacity:1}62%{transform:scale(.88) rotateY(0deg) rotate(0deg)}80%{transform:scale(1.07) rotateY(0deg)}100%{opacity:1;transform:scale(1) rotateY(0deg)}}
+@keyframes pvFlash{0%{opacity:0}30%{opacity:.9}100%{opacity:0}}
+@keyframes pvShake{0%,100%{transform:none}15%{transform:translate(-7px,5px)}30%{transform:translate(6px,-5px)}45%{transform:translate(-5px,3px)}60%{transform:translate(4px,-2px)}80%{transform:translate(-2px,1px)}}
+@keyframes pvRing{0%{opacity:0;transform:scale(.4)}10%{opacity:.9}100%{opacity:0;transform:scale(2.6)}}
+@keyframes pvSpark{0%{opacity:0;transform:rotate(var(--a)) translateY(-50px) scaleY(.3)}12%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1*var(--d))) scaleY(1)}}
+@keyframes pvShine{0%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes pvGlow{0%{filter:drop-shadow(0 0 0 rgba(233,185,73,0))}40%{filter:drop-shadow(0 0 44px var(--pg))}100%{filter:drop-shadow(0 0 20px var(--pg))}}
+@keyframes pvUp{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@keyframes pvPop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+.pv{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 42%,rgba(6,9,16,.55),rgba(6,9,16,.86));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;animation:pvIn .25s ease-out both}
+.pv .in{width:100%;max-width:420px}
+.pv .stage{position:relative;height:240px;display:flex;align-items:center;justify-content:center;perspective:700px}
+.pv .stage>*{position:absolute}
+.pv .sp{position:absolute;left:50%;top:50%;width:5px;height:30px;margin:-15px 0 0 -2.5px;border-radius:2px;background:linear-gradient(#FFE9B0,#E9B949);opacity:0}
+.pv .shw{width:150px;height:190px;clip-path:polygon(50% 17%,90% 29%,90% 55%,82% 75%,50% 96%,18% 75%,10% 55%,10% 29%);overflow:hidden;pointer-events:none}
+.pv .shw i{position:absolute;top:0;bottom:0;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-160%)}
+.pv .ring{width:170px;height:170px;border-radius:50%;opacity:0}
+.pv .ts{text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.pvshake{animation:pvShake .45s ease-out 1.1s both}
+/* a smaller win: a step inside a rank, or a new personal best */
+.bnr{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:98;max-width:520px;margin:0 auto;background:linear-gradient(170deg,#1C2740,#121A2B);border:1px solid rgba(233,185,73,.45);border-radius:20px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,.9,.3,1.1)}
+.bnr.show{transform:none}
+@media (prefers-reduced-motion:reduce){.pv,.pv *{animation:none!important}.pv .old,.pv .sp,.pv .ring,.pv .fl{display:none}.pvshake{animation:none}.bnr{transition:none}}
 /* health store banner: "Updating…" then "Updated" */
 .hbar{position:fixed;left:12px;right:12px;top:10px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--card2);border:1.5px solid var(--air);color:var(--ink);padding:14px 18px;border-radius:18px;font-size:20px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-160%);transition:transform .25s;pointer-events:none}
 .hbar.show{transform:none}.hbar.err{border-color:var(--amb)}
@@ -1742,6 +1768,130 @@ function rwHold(){const ds=cDays(),t=TODAY();if(!ds.length)return false;let from
  for(let j=1;j<ds.length;j++)if(gapD(ds[j-1],ds[j])>14)from=j;
  if(gapD(ds[ds.length-1],t)>14)return true;if(from==null)return false;
  for(let j=from;j+4<ds.length;j++)if(gapD(ds[j],ds[j+4])<=6)return false;return true}
+/* ---------- the run, the proof, personal bests, and the moments that mark them ----------
+   None of this changes a training level, a held session or the plan, and nothing here is ever taken away.
+   What a rank opens. Extras only: the program itself is never locked. */
+const UNLOCK=[[1,'pbs','Personal bests'],[2,'proof','Your proof']];
+const opened=k=>{const u=UNLOCK.find(x=>x[1]===k),r=rankOf(cTotal());return!u||r.full||r.i>=u[0]};
+const opensAt=k=>RANKS[UNLOCK.find(x=>x[1]===k)[0]][0];
+/* Your run: weeks, Monday to Sunday, with five counted days, in a row. Two rest days a week are built in, so one missed day
+   never ends it. A first week that began too late to hold five days is left out. The best run is kept and never goes down. */
+function runInfo(){const t=TODAY(),st=S.profile.start,cur=monOf(t),ds=new Set(cDays()),days=m=>[...Array(7)].map((_,i)=>addD(m,i)).filter(k=>k>=st);
+ const wks=[];for(let m=monOf(st),i=0;m<=cur&&i<600;m=addD(m,7),i++){const d=days(m);if(d.length<5)continue;wks.push({m,c:d.filter(k=>ds.has(k)).length,cur:m===cur})}
+ let r=0,best=0;for(const w of wks){if(w.cur)break;if(w.c>=5){r++;best=Math.max(best,r)}else r=0}
+ const now=wks.find(w=>w.cur)||null,c=now?now.c:0,open=now?days(cur).filter(k=>k>=t&&!ds.has(k)).length:0,won=c>=5;
+ const run=r+(won?1:0);best=Math.max(best,run,rwS().run||0);
+ /* can: this week can still reach five. rest: how many of the days left he could still sit out */
+ return{run,best,wks,now,c,won,can:won||c+open>=5,rest:Math.max(0,Math.min(2,c+open-5)),need:Math.max(0,5-c),before:t<st}}
+/* Your proof: his own nights, split by whether that day was counted. The night's key is the evening it began, so the day's
+   sessions come before it. Shown once there are five nights on each side. It reports; it does not promise. */
+const PROOFMIN=5;
+function proofInfo(){const st=S.profile.start,ks=scored().filter(k=>k>=st),f=ks.filter(cDay),o=ks.filter(k=>!cDay(k));
+ const fv=med(f.map(k=>S.nights[k].snore)),ov=med(o.map(k=>S.nights[k].snore)),ready=f.length>=PROOFMIN&&o.length>=PROOFMIN;
+ const gap=ready&&ov>0?(ov-fv)/ov:null,last=ks.length?ks[ks.length-1]:null;
+ return{f:f.length,o:o.length,fv,ov,ready,gap,last,lastFull:last?cDay(last):null,lastV:last?S.nights[last].snore:null}}
+/* Personal bests: him against himself. low: a lower figure is the better one. */
+function pbList(){const st=S.profile.start,ks=scored().filter(k=>k>=st),L=[],ri=runInfo();
+ if(ks.length){const k=ks.reduce((a,b)=>S.nights[b].snore<S.nights[a].snore?b:a);L.push({k:'night',n:'Quietest night',sub:fmt(k),v:Math.round(S.nights[k].snore),show:''+Math.round(S.nights[k].snore),low:1})}
+ const byW={};ks.forEach(k=>{const m=monOf(k);(byW[m]=byW[m]||[]).push(S.nights[k].snore)});
+ const wk=Object.keys(byW).filter(m=>byW[m].length>=4).map(m=>[m,med(byW[m])]).sort((a,b)=>a[1]-b[1])[0];
+ if(wk)L.push({k:'week',n:'Quietest week',sub:'Week of '+fmt(wk[0])+' · typical score',v:Math.round(wk[1]),show:''+Math.round(wk[1]),low:1});
+ if(ri.best>0)L.push({k:'run',n:'Longest run',sub:'Weeks with 5 days counted',v:ri.best,show:ri.best+' wk'});
+ const mx=ri.wks.reduce((a,w)=>Math.max(a,w.c),0);if(mx>0)L.push({k:'days',n:'Most days counted',sub:'In one week',v:mx,show:''+mx});
+ bests().forEach(b=>{if(b.v!=null)L.push({k:'b:'+b.n,n:b.n,sub:b.u==='level'?'Level':'From your health checks',v:b.v,show:b.u==='level'?''+b.v:b.v+' '+b.u,body:1})});
+ const cw={};S.sessions.forEach(x=>(x.ex||[]).forEach(e=>{const v=num(e.kg);if(e.wt&&v!=null&&v>0&&(!cw[e.n]||v>cw[e.n].v))cw[e.n]={v,ws:e.ws||''}}));
+ Object.keys(cw).forEach(n=>L.push({k:'w:'+n,n,sub:cw[n].ws?cw[n].ws[0].toUpperCase()+cw[n].ws.slice(1):'Weight',v:cw[n].v,show:cw[n].v+' kg',body:1}));
+ const P=rwS().pb||{},t=TODAY();L.forEach(x=>{const d=P[x.k]&&P[x.k].d;x.isNew=!!d&&gapD(d,t)<7});return L}
+/* What has just been earned, waiting to be shown. A promotion is stored until he taps Carry on, so it is never missed;
+   steps and bests are a banner and are not kept. */
+let RWQ=[];
+/* 'bs-moments'='0' keeps the overlay and banners off (the older tests jump whole stages in one step) */
+let MOM=true;try{MOM=localStorage.getItem('bs-moments')!=='0'}catch(e){}
+function rwMoments(){const R=rwS(),t=TODAY(),r=rankOf(cTotal()),now={i:r.i,b:r.full?5:r.bars,s:r.stars,f:r.full?1:0};let ch=false;
+ const ri=runInfo();if(ri.best>(R.run||0)){R.run=ri.best;ch=true}
+ if(!R.seen){R.seen=now;ch=true}
+ else{const o=R.seen,up=now.s>o.s||now.i>o.i;
+  if(up){R.promo={from:o.i,to:now.i,s:now.s,d:t};ch=true}
+  else if(now.b>o.b&&!now.f)RWQ.push({t:rkStepName(),s:'Step '+(now.b+1)+' of 5 · '+(now.i<5?RANKS[now.i+1][0]:'Prestige')+' next',em:1});
+  if(up||now.b!==o.b||now.f!==o.f||now.s!==o.s||now.i!==o.i){R.seen=now;ch=true}}
+ const L=pbList();
+ if(!R.pb){R.pb={};L.forEach(x=>{R.pb[x.k]={v:x.v,d:null}});ch=true}
+ else L.forEach(x=>{const p=R.pb[x.k];if(!p||(x.low?x.v<p.v:x.v>p.v)){R.pb[x.k]={v:x.v,d:t};ch=true;if(opened('pbs'))RWQ.push({t:'New personal best',s:x.n+': '+x.show})}});
+ if(ch)save()}
+/* The phone's buzz. In the app it goes to the native side; a browser on Android can vibrate; an iPhone browser cannot. */
+function buzz(k){try{if(INAPP())window.BSNative.postMessage('haptic:'+k);else if(navigator.vibrate)navigator.vibrate(k==='heavy'?70:k==='medium'?35:15)}catch(e){}}
+const BUSY=()=>['routine','imt','workout','cardio','evening','sing','checkin','check'].includes(V.s);
+function rwShow(){if(!RWON()||BUSY())return;const R=rwS();if(!MOM){RWQ=[];if(R.promo)delete R.promo;return}
+ if(R.promo&&!$('#promo')){promoShow(R.promo);RWQ=[];return}
+ /* one banner at a time: anything that arrives while one is up is dropped, not queued behind it */
+ if($('#bnr')){RWQ=[];return}
+ if(RWQ.length&&!$('#promo')){const q=RWQ.shift();RWQ=[];bannerShow(q)}}
+function promoName(p){return p.s?(p.s===1?'1 star':p.s+' stars'):RANKS[p.to][0]}
+function promoShow(p){const star=!!p.s,c=star?'#F1C96A':RANKS[p.to][1],nm=promoName(p),K=(i,st)=>({i,step:1,stars:st||0,hold:false,name:RANKS[i][0]});
+ const svg=k=>(emblem(170,{bare:1,k}).match(/<svg[\s\S]*<\/svg>/)||[''])[0];
+ const un=star?null:UNLOCK.find(x=>x[0]===p.to),n=cTotal(),r=rankOf(n);
+ const next=r.full?'Next star in '+(RKALL-(n-RKALL)%RKALL)+' counted days':'Next: '+(r.i<5?RANKS[r.i+1][0]:'Prestige')+', in '+((5-r.bars)*r.per-r.into)+' counted days';
+ const sparks=[...Array(26)].map((_,i)=>`<div class="sp" style="--a:${Math.round(i*360/26+(i%2)*9)}deg;--d:${185+(i%3)*22}px;animation:pvSpark ${(.7+(i%3)*.12).toFixed(2)}s cubic-bezier(.1,.7,.3,1) ${(1.08+(i%4)*.03).toFixed(2)}s both"></div>`).join('');
+ const el=document.createElement('div');el.id='promo';el.className='pv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',(star?'Star earned: ':'Promotion: ')+nm);
+ el.style.setProperty('--pg',c+'cc');
+ el.innerHTML=`<div class="in">
+  <div class="lab" style="color:var(--acct);animation:pvUp .35s ease-out .15s both">${star?'Star earned':'Promotion'}</div>
+  <div class="stage" aria-hidden="true">
+   ${star?'':`<div class="old" style="animation:pvOld .85s ease-in .25s both">${svg(K(p.from))}</div>`}
+   <div class="ring" style="border:4px solid #FFE9B0;animation:pvRing .8s ease-out 1.08s both"></div>
+   <div class="ring" style="border:2px solid ${c};animation:pvRing 1.1s ease-out 1.2s both"></div>
+   <div style="inset:0">${sparks}</div>
+   <div style="animation:pvSlam .8s cubic-bezier(.5,0,.2,1) .65s both"><div style="animation:pvGlow 1.3s ease-out 1.1s both">${svg(K(p.to,p.s))}</div></div>
+   <div class="shw"><i style="animation:pvShine .7s ease-in-out 1.65s both"></i></div>
+   <div class="fl" style="inset:-40px -18px;background:radial-gradient(circle,#fff 0%,rgba(255,233,176,.6) 35%,transparent 70%);opacity:0;animation:pvFlash .5s ease-out 1.06s both"></div>
+  </div>
+  <div class="cond ts" style="font-size:${nm.length<=4?88:64}px;line-height:1;text-transform:uppercase;color:${c};animation:pvPop .45s cubic-bezier(.2,.9,.3,1.2) 1.45s both">${nm}</div>
+  <div class="ts" style="font-size:24px;font-weight:700;margin-top:6px;animation:pvUp .4s ease-out 1.65s both">${star?'All six ranks, and '+nm:'Rank '+(p.to+1)+' of 6'}</div>
+  <div class="ts" style="font-size:20px;margin-top:6px;color:var(--acct);animation:pvUp .4s ease-out 1.95s both">${un?'Unlocked: '+un[2]:next}</div>
+  <button class="btn" data-act="promook" style="width:100%;margin-top:26px;animation:pvUp .45s ease-out 2.4s both">Carry on</button></div>`;
+ document.body.appendChild(el);const v=$('#view');v.classList.remove('pvshake');void v.offsetWidth;v.classList.add('pvshake');
+ const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ setTimeout(()=>buzz('heavy'),still?150:1080);setTimeout(()=>buzz('light'),still?400:1480);setTimeout(()=>buzz('light'),still?520:1600);
+ setTimeout(()=>{const b=el.querySelector('button');if(b)b.focus()},still?0:2500)}
+function promoDone(){const el=$('#promo');if(el)el.remove();const v=$('#view');if(v)v.classList.remove('pvshake');const R=rwS();if(R.promo){delete R.promo;save()}render()}
+function bannerShow(q){const el=document.createElement('div');el.id='bnr';el.className='bnr';el.setAttribute('role','status');
+ el.innerHTML=`${q.em?emblem(40,{bare:1}):`<span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:20px;background:var(--acc);color:#0E1420;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px">↑</span>`}<span><span class="t1" style="display:block">${esc(q.t)}</span><span class="small mut">${esc(q.s)}</span></span>`;
+ document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));buzz('medium');
+ setTimeout(()=>{el.classList.remove('show');setTimeout(()=>el.remove(),400)},3800)}
+function lockCard(k){return`<div class="card" style="text-align:center;padding:24px 16px">${emblem(64,{bare:1,k:{i:UNLOCK.find(x=>x[1]===k)[0],step:1,stars:0,hold:false,name:opensAt(k)}})}<div style="font-size:24px;font-weight:700;margin-top:10px">Opens at ${opensAt(k)}</div><div class="small mut" style="margin-top:4px">Rank is earned by counted days: the airway routine and the breathing session, both done.</div></div><button class="btn2" data-act="go" data-v="rank">See the rank ladder</button>`}
+function runScr(){const ri=runInfo(),t=TODAY(),cur=monOf(t),ds=new Set(cDays()),st=S.profile.start;
+ const blocks=ri.wks.slice(-8).map(w=>`<div style="flex:1;max-width:44px;height:44px;border-radius:10px;${w.cur?(ri.won?'background:var(--air)':'border:2px solid var(--acct)'):w.c>=5?'background:var(--air)':'background:var(--card2)'}"></div>`).join('');
+ const dots=[...Array(7)].map((_,j)=>{const k=addD(cur,j),on=ds.has(k),fut=k>t||(k===t&&!on),out=k<st;return`<div style="text-align:center"><div class="${k===t?'':'mut'}" style="${k===t?'color:var(--acct);font-weight:700':''}">${DAYN[j][0]}</div><div style="margin:6px auto 0;width:36px;height:36px;border-radius:18px;${on?'background:var(--air)':fut&&!out?'border:2px dashed var(--line)':'background:var(--card2)'}"></div></div>`}).join('');
+ const line=ri.before?'Your run starts with your first week.':!ri.now?'Your first full week starts on Monday.':ri.won?'This week is in. Anything more is a bonus.':ri.can?ri.need+' more day'+(ri.need===1?'':'s')+' by Sunday '+(ri.run?'keeps the run going.':'starts a run.'):'This week can’t reach five days now. A new run starts on Monday.';
+ return`${hband('prog','Your run','Weeks with 5 days counted','hprog','Progress')}
+ ${onCPAP()?CPAPNOTE:''}
+ <div class="card" style="text-align:center;padding:20px 16px"><div class="cond" id="runn" style="font-size:88px;line-height:1;color:var(--air)">${ri.run}</div><div style="font-size:24px;font-weight:700">week${ri.run===1?'':'s'} in a row</div><div class="small mut" style="margin-top:4px">Your best run: ${ri.best} week${ri.best===1?'':'s'}</div>
+  ${blocks?`<div style="display:flex;gap:6px;margin-top:16px;justify-content:center" aria-hidden="true">${blocks}</div>`:''}</div>
+ <div class="card" style="padding:16px"><div class="lab">This week</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px" aria-hidden="true">${dots}</div>
+  <div style="font-size:24px;font-weight:700;margin-top:14px">${Math.min(ri.c,7)} of 5 days counted</div><div class="small mut">${line}</div></div>
+ ${ri.now&&!ri.won&&ri.can?`<div class="card"><div class="between"><span><span style="font-size:24px;font-weight:700;display:block">Rest days</span><span class="small mut">Two a week are built in.</span></span><span class="cond" style="font-size:40px;color:#F2CC4D;white-space:nowrap">${ri.rest} left</span></div></div>`:''}
+ <p class="small mut" style="margin:6px 2px">A day counts when your airway routine and your breathing session are both done. Miss a week and the run starts again. Your best run and your rank stay.</p>`}
+function proofScr(){const head=hband('prog','Your proof','Your own nights, side by side','hprog','Progress');
+ if(!opened('proof'))return head+lockCard('proof');
+ const p=proofInfo(),G='#4CB782',mx=Math.max(p.fv||0,p.ov||0,1);
+ const bar=(v,c)=>`<div style="height:22px;border-radius:11px;background:var(--card2);margin-top:6px"><div style="width:${Math.max(4,Math.round(v/mx*100))}%;height:100%;border-radius:11px;background:${c}"></div></div>`;
+ if(!p.ready)return`${head}${onCPAP()?CPAPNOTE:''}<div class="card"><div style="font-size:24px;font-weight:700">Not enough nights yet</div><div class="small mut" style="margin-top:4px">This compares your snore score on nights after a counted day with nights after any other day. It needs ${PROOFMIN} nights on each side.</div>
+  <div class="check"><span class="grow t1">After a counted day</span><span class="cond" style="font-size:30px">${Math.min(p.f,PROOFMIN)} of ${PROOFMIN}</span></div><div class="check" style="border:0"><span class="grow t1">After any other day</span><span class="cond" style="font-size:30px">${Math.min(p.o,PROOFMIN)} of ${PROOFMIN}</span></div></div>`;
+ const pct=Math.round(p.gap*100),say=pct>=10?(pct>=45&&pct<=55?'About half as loud':pct+'% quieter')+' after a counted day.':'No clear gap between the two so far.';
+ return`${head}${onCPAP()?CPAPNOTE:''}
+ <div class="card" style="padding:18px 16px"><div class="lab">Typical snore score</div>
+  <div class="between" style="margin-top:8px;align-items:flex-end"><span><span style="font-size:24px;font-weight:700;display:block">After a counted day</span><span class="small mut">${p.f} nights</span></span><span class="cond" id="pfv" style="font-size:64px;line-height:1;color:${G}">${Math.round(p.fv)}</span></div>${bar(p.fv,G)}
+  <div class="between" style="margin-top:18px;align-items:flex-end"><span><span style="font-size:24px;font-weight:700;display:block">After any other day</span><span class="small mut">${p.o} nights</span></span><span class="cond" id="pov" style="font-size:64px;line-height:1;color:var(--mut)">${Math.round(p.ov)}</span></div>${bar(p.ov,'var(--mut)')}</div>
+ <div class="card"><div id="psay" style="font-size:24px;font-weight:700">${say}</div><div class="small mut" style="margin-top:4px">A counted day is the airway routine and the breathing session, both done. Drinks, a blocked nose and sleeping on your back also move the score, so this shows a pattern in your own nights. It is not a promise about any one night.</div></div>
+ <p class="small mut" style="margin:6px 2px">A snore score is not a health measure. If you use CPAP or another treatment, keep using it as prescribed.</p>`}
+function pbScr(){const head=hband('prog','Personal bests','You against you','hprog','Progress');
+ if(!opened('pbs'))return head+lockCard('pbs');
+ const L=pbList(),row=x=>`<div class="check" style="min-height:76px"><span class="grow"><span class="t1">${esc(x.n)}${x.isNew?' <span style="background:var(--acc);color:#0E1420;font-size:20px;font-weight:800;border-radius:8px;padding:1px 8px;margin-left:6px">NEW</span>':''}</span><span class="t2">${esc(x.sub)}</span></span><span class="cond" style="font-size:40px;white-space:nowrap">${esc(x.show)}</span></div>`;
+ const a=L.filter(x=>!x.body),b=L.filter(x=>x.body);
+ return`${head}${onCPAP()?CPAPNOTE:''}
+ ${a.length?`<div class="card" style="padding:4px 16px">${a.map(row).join('')}</div>`:''}${b.length?`<div class="card" style="padding:4px 16px">${b.map(row).join('')}</div>`:''}
+ ${L.length?'':`<div class="card small">Your bests appear here as you log nights, count days and do your health checks.</div>`}
+ <p class="small mut" style="margin:6px 2px">A new best is marked NEW for a week. A quiet night is a record, not a health measure.</p>`}
 function bests(){const R=rwS();return BESTS.map(([n,u,th,get])=>{const v=get(),tier=Math.max(R.bt[n]||0,v==null?0:th.filter(x=>v>=x).length);return{n,u,v,tier,next:tier<4?th[tier]:null}}).filter(b=>!(b.n==='Breathing trainer'&&S.profile.imt==='no'))}
 /* Score: 10 a counted day, 20 a best tier, 10 for each 1% the avg. snore score has sat below baseline (capped at the 33% target). It only goes up. */
 function rwScore(){const R=rwS(),n=cTotal(),b=bests().reduce((a,x)=>a+x.tier,0);return{days:n*10,bests:b*20,snore:R.ch*10,total:n*10+b*20+R.ch*10}}
@@ -1785,6 +1935,9 @@ function rankScr(){const n=cTotal(),r=rankOf(n),hold=rwHold();
  <h2>Six ranks</h2>
  <div class="card" style="padding:4px 16px">${RANKS.map(([nm,c,per],j)=>{const dn=r.full||j<r.i,cur=!r.full&&j===r.i;return`<div class="check" style="${ROWS?'min-height:76px':''}">${ROWS?emblem(40,{bare:1,k:{i:j,step:dn?5:cur?r.bars+1:1,stars:0,hold:false,name:nm}}):`<span class="cond" aria-hidden="true" style="flex:none;width:36px;height:36px;border:2px solid ${c};border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;color:${c}">${j+1}</span>`}<span class="grow"><span class="cond" style="font-size:24px;line-height:1.1;text-transform:uppercase;color:${c}">${nm}</span>${cur?'<span class="t2">You are here</span>':''}</span><span class="tiny ${cur?'':'mut'}" style="white-space:nowrap${cur?';color:'+c+';font-weight:700':''}">${ROWS?(dn?'Done':cur?'Step '+(r.bars+1)+' of 5':per===1?'Every day':'Every '+per+' days'):dn?'5 of 5 bars':cur?r.bars+' of 5 bars':'A bar every '+(per===1?'day':per+' days')}</span></div>`}).join('')}</div>
  <p class="tiny mut" style="margin:6px 2px">${ROWS?'The right-hand side shows how often a step comes. ':''}30 ${ROWS?'steps':'bars'} over ${RKALL} counted days: about one stage at five days a week.</p>
+ <h2>What rank opens</h2>
+ <div class="card" style="padding:4px 16px">${UNLOCK.map(([i,k,nm])=>`<div class="check"><span class="grow"><span class="t1">${nm}</span><span class="t2">Opens at ${RANKS[i][0]}</span></span><span class="small" style="font-weight:700;color:${opened(k)?'var(--air)':'var(--mut)'}">${opened(k)?'Open':'Locked'}</span></div>`).join('')}</div>
+ <p class="tiny mut" style="margin:6px 2px">Rank opens extras. The program itself is never locked.</p>
  <h2>Prestige</h2>
  <div class="card"><div class="small">After Diamond, every further ${RKALL} counted days earns a star. That is about one stage, and the stars keep coming for as long as you train.</div>
   ${r.full?`<div class="row" style="margin-top:12px"><span aria-hidden="true" style="color:var(--amb);font-size:24px">${r.stars?'★'.repeat(Math.min(r.stars,12)):'☆'}</span><span class="small"><b>${r.stars} star${r.stars===1?'':'s'}</b> <span class="mut">· next in ${RKALL-(n-RKALL)%RKALL} counted days</span></span></div>`:''}</div>
@@ -1898,9 +2051,9 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  if(!S.ack||S.ack.v<ACKV){v.innerHTML=ackScr();nav.style.display='none';v.className='wrap full';return}
- const rw=RWON();if(rw)rwSync();else if(['missions','rank','wsum','post'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
+ const rw=RWON();if(rw){rwSync();rwMoments();setTimeout(rwShow,0)}else if(['missions','rank','wsum','post','run','proof','pbs'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
+ const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab?'':' full')+(V.s==='routine'?' wide':'');
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -2257,7 +2410,10 @@ function hubProg(){const h=hubInfo(),rw=RWON();
  return`${hband('prog','Progress',h.di<0?'Before the program':'Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL()))}
  ${y1().over?hlink('Year one',y1().earned?'Complete · shield earned':y1().left+' counted days to your shield','go','yeardone'):''}
  ${hlink('Snore score',esc(h.prog),'tab','progress')}
- ${rw?`<button class="hrow dark" data-act="tab" data-v="missions">${emblem(40)}<span><span class="hn">Rank and goals</span><span class="hs">${esc(rkStepName())}</span></span><span class="hc" aria-hidden="true">›</span></button>`:''}
+ ${rw?`<button class="hrow dark" data-act="tab" data-v="missions">${emblem(40)}<span><span class="hn">Rank and goals</span><span class="hs">${esc(rkStepName())}</span></span><span class="hc" aria-hidden="true">›</span></button>
+ ${(()=>{const ri=runInfo();return hlink('Your run',ri.run?ri.run+' week'+(ri.run===1?'':'s')+' in a row':ri.now&&ri.can?ri.need+' more day'+(ri.need===1?'':'s')+' this week starts one':'Weeks with 5 days counted','go','run')})()}
+ ${hlink('Personal bests',opened('pbs')?'You against you':'Opens at '+opensAt('pbs'),'go','pbs')}
+ ${hlink('Your proof',opened('proof')?'Counted days against the rest':'Opens at '+opensAt('proof'),'go','proof')}`:''}
  ${Y52?hlink('My year','The four stages and your reviews','year'):''}
  ${hlink('This week','Days counted, sessions and your stage','tab','overview')}`}
 function hubMe(){const lv=Y52?lvName(lvOf('s'),lvOf('c')):'';
@@ -2588,6 +2744,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='imtskip'){T=null;I.set++;I.b=0;I.ph='go';render();return}
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
+ if(a==='promook'){promoDone();return}
  if(a==='rkpost'){if(!RWON()||!rkCan()){toast('Posting needs an account');return}
   const i=($('#rki').value||'').trim().toUpperCase(),c=$('#rkc').value,tw=($('#rkt').value||'').trim().replace(/\s+/g,' ');
   if(!/^[A-Z]{2,3}$/.test(i)){toast('Initials: 2 or 3 letters');return}

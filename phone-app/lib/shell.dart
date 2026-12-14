@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -51,6 +52,19 @@ String nightDateOf(DateTime started) {
   final d = started.subtract(const Duration(hours: 12));
   String two(int n) => n.toString().padLeft(2, '0');
   return '${d.year}-${two(d.month)}-${two(d.day)}';
+}
+
+/// The phone's buzz for a moment in the program: 'heavy' for a promotion
+/// landing, 'medium' for a smaller win, 'light' for a tap.
+void buzz(String kind) {
+  switch (kind) {
+    case 'heavy':
+      HapticFeedback.heavyImpact();
+    case 'medium':
+      HapticFeedback.mediumImpact();
+    case 'light':
+      HapticFeedback.lightImpact();
+  }
 }
 
 /// Hands a recorded night's score to the program's nightly log.
@@ -158,6 +172,7 @@ class _ProgramShellState extends State<ProgramShell>
         onMessageReceived: (message) {
           if (!mounted) return;
           final m = message.message;
+          if (m.startsWith('haptic:')) return buzz(m.substring(7));
           if (m == 'recorder') _openRecorder();
           if (m == 'nights') _openNights();
           if (m.startsWith('night:')) _openNight(m.substring(6));
