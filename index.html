@@ -17,7 +17,41 @@
    COLOUR and TYPE: iron #17181B, steel cards, chalk text, plate-orange actions, air-green progress; Barlow Condensed + Barlow
    LAYOUT: one phone column, max 520px, bottom tab bar */
 :root{color-scheme:dark;--bg:#0E1420;--card:#18202E;--card2:#1F2939;--deep:#0A0F18;--ink:#F2F0EC;--mut:#AEB6C2;--dim:#8C96A5;--acc:#E9B949;--acct:#F2CC6B;--amb:#D98A55;--air:#7E9CC4;--line:#2E3A4E;--edge:#3F4C62;--wrn:#E5735F}
-:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+/* LIGHT: the white version. Set by applyTheme() from his choice on Me (Light, Dark, or match the phone). */
+:root[data-theme=light]{color-scheme:light;--bg:#FFFFFF;--card:#F2F4F8;--card2:#E4E8F0;--deep:#EEF1F6;--ink:#141A26;--mut:#566072;--dim:#667083;--line:#DDE2EA;--edge:#C9D0DC;--acct:#9A6B00}
+:root[data-theme=light] body{background:#fff!important;color:var(--ink)}
+:root[data-theme=light] body.hasnav::after{background:linear-gradient(to top,#fff 55%,rgba(255,255,255,0))!important}
+:root[data-theme=light] .hses,:root[data-theme=light] .hxrow{background:#F2F4F8!important;box-shadow:0 0 0 1px #E3E7EE!important;color:var(--ink)!important}
+:root[data-theme=light] .hsi{color:var(--ink)!important}
+:root[data-theme=light] .hsi+.hsi,:root[data-theme=light] .hsi{border-color:#DDE2EA!important}
+:root[data-theme=light] .hxcard{background:linear-gradient(160deg,#E6EEFA,#F2F4F8)!important;border-color:#C5D4EC!important}
+:root[data-theme=light] .trwk{background:linear-gradient(160deg,#FBF1D3,#F6F1E3 70%)!important;border-color:#E6CF8C!important}
+:root[data-theme=light] .mecard{background:linear-gradient(160deg,#ECEFF4,#F6F7F9)!important;border-color:#D3D9E3!important}
+:root[data-theme=light] .hmeb{background:#E4E8F0!important;color:#141A26!important}
+:root[data-theme=light] .hxlab{color:#566072}
+:root[data-theme=light] .trd>span{background:#E4E8F0!important;color:#3B4556!important}
+:root[data-theme=light] .trd.on>span{background:linear-gradient(160deg,#F4D57E,#E9B949)!important;color:#17181B!important}
+:root[data-theme=light] .trd.miss>span{color:#A9B1BE!important}
+:root[data-theme=light] .trd.sel>span{box-shadow:0 0 0 3px #C9920A!important}
+:root[data-theme=light] .trd.sel b{color:#141A26!important}
+:root[data-theme=light] .trd.td em{color:#A9770A!important}
+:root[data-theme=light] .trd i{background-color:#fff!important}
+:root[data-theme=light] .hxdots i{border-color:#B4BCC9!important}
+:root[data-theme=light] .hxdots i.on{background:#1B2436!important;border-color:#1B2436!important}
+:root[data-theme=light] .hxdots i.part{background:radial-gradient(circle,#1B2436 0 3px,transparent 4px)!important}
+:root[data-theme=light] .pgbar,:root[data-theme=light] .pgsteps i{background:#DDE2EA!important}
+:root[data-theme=light] .pgbar i{background:linear-gradient(90deg,#3E5F92,#1B2436)!important}
+:root[data-theme=light] .pgsteps i.on{background:#3E6FB5!important}
+:root[data-theme=light] .pgnow .hxsc,:root[data-theme=light] .hxsc{color:#141A26!important}
+:root[data-theme=light] .pgnow b.dn{color:#1E8A52!important}
+:root[data-theme=light] .pgmain{color:var(--ink)!important}
+:root[data-theme=light] .hxn7 .ln b{color:#141A26!important}
+:root[data-theme=light] .hxn7 .ln i{box-shadow:0 0 0 2px #141A26!important}
+:root[data-theme=light] .hxwhy{color:#566072!important}
+:root[data-theme=light] .hxlog{background:#DCE4F2!important;color:#141A26!important}
+:root[data-theme=light] .hsi.dn .hsn{color:#7A8494!important}
+:root[data-theme=light] .hpl svg,:root[data-theme=light] .hpl{color:#A9770A!important;fill:#A9770A}
+:root[data-theme=light] .hxtom,:root[data-theme=light] .hxl2{color:#566072!important}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -151,12 +185,43 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 .pgweek{flex-direction:column;align-items:stretch;gap:8px;flex-wrap:nowrap}.pgweek b{font-weight:600}
 .hmev .hses{padding:0 14px}.hmev .hsi .hsn{white-space:normal}.mecard{flex:1 1 auto;max-height:230px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;background:linear-gradient(160deg,#27303F,#18202E);border-color:rgba(154,165,180,.35)}
 .mecard>div{min-width:0;display:flex;flex-direction:column;gap:4px}.mecard b{font-weight:600}.mekeep{align-self:flex-start;margin:0 4px}
-#view[data-area] h1:not([style]){font-size:40px;color:var(--area);margin:2px 0 12px}#view[data-area] .top>.hback+span{margin-left:auto;text-align:right}#view[data-area] .top>.hback~span[style*="width:44px"]{display:none}
+#view[data-area] h1:not([style]){font-size:40px;color:var(--areat,var(--area));margin:2px 0 12px}#view[data-area] .top>.hback+span{margin-left:auto;text-align:right}#view[data-area] .top>.hback~span[style*="width:44px"]{display:none}
 #view[data-area] .hses{--th:var(--area);padding:0 14px}
 #view[data-area] .hfold{margin:0;border-radius:0;box-shadow:none}#view[data-area] .hfold+.hfold{border-top:1px solid rgba(255,255,255,.07)}
 #view[data-area] :not(.hfold)+.hfold,#view[data-area] .hfold:first-child{border-radius:22px 22px 0 0;margin-top:10px}#view[data-area] .hfold:not(:has(+.hfold)){border-bottom-left-radius:22px;border-bottom-right-radius:22px;margin-bottom:10px}
 #view[data-area] .hfold>summary{min-height:60px;padding:0 14px;font:600 20px Barlow,sans-serif}#view[data-area] .hfi{width:40px;height:40px;border-radius:12px;color:#17181B;background:linear-gradient(160deg,color-mix(in srgb,var(--area) 80%,#fff),var(--area))}#view[data-area] .hfi svg{width:26px;height:26px}
-#view[data-area] .hfold>summary::after{width:auto;height:auto;background:none;content:'›';color:var(--mut);font-weight:400}#view[data-area] .hfold[open]>summary{color:var(--area)}
+#view[data-area] .hfold>summary::after{width:auto;height:auto;background:none;content:'›';color:var(--mut);font-weight:400}#view[data-area] .hfold[open]>summary{color:var(--areat,var(--area))}
+/* LIGHT, second pass: buttons, boxes to type in, rings and the rank names, which were made for a dark page. */
+:root[data-theme=light] .btn2{background:#E4E8F0!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px #D3D9E3!important}
+:root[data-theme=light] input[type=number],:root[data-theme=light] input[type=date],:root[data-theme=light] input[type=text],:root[data-theme=light] select{background:#fff!important;color:var(--ink)!important}
+:root[data-theme=light] .hname{color:var(--acct)!important}
+:root[data-theme=light] [style*="color:var(--acc)"]{color:var(--acct)!important}
+:root[data-theme=light] svg text[fill="#F2F0EC"]{fill:#141A26}
+:root[data-theme=light] svg circle[stroke="#1F2939"]{stroke:#DDE2EA}
+:root[data-theme=light] [style*="linear-gradient(160deg,#1A2A40"]{background:#EAF0F9!important;border-color:#C5D4EC!important}
+:root[data-theme=light] [style*="color:#8D9299"]{color:#5F656D!important}
+:root[data-theme=light] [style*="color:#C98A5B"]{color:#9A5A2B!important}
+:root[data-theme=light] [style*="color:#C9CCD1"]{color:#667080!important}
+:root[data-theme=light] [style*="color:#E8B04B"]{color:#9A6B00!important}
+:root[data-theme=light] [style*="color:#EDEBE6"]{color:#4E5766!important}
+:root[data-theme=light] [style*="color:#8FD3E8"]{color:#1F7F9C!important}
+:root[data-theme=light] [style*="color:#F1C96A"]{color:#9A6B00!important}
+:root[data-theme=light] .dword{color:var(--acct)!important}
+:root[data-theme=light] [style*="color:#F2CC4D"]{color:#9A6B00!important}
+:root[data-theme=light] [style*="color:var(--air)"]{color:#2F5F9E!important}
+:root[data-theme=light] [style*="color:#7E9CC4"]{color:#2F5F9E!important}
+:root[data-theme=light] [style*="color:#9AA5B4"]{color:#566072!important}
+:root[data-theme=light] [style*="color:var(--amb)"]{color:#A9561F!important}
+:root[data-theme=light] [style*="background:#1F2E45"]{background:#DCE4F2!important}
+:root[data-theme=light] .chip[aria-pressed=true]{background:#DCE4F2!important;border-color:#3E6FB5!important}
+:root[data-theme=light] [style*="background:#3a2a22"]{background:#F6E3B4!important}
+:root[data-theme=light] [style*="background:#33291c"]{background:#FBEFE6!important}
+:root[data-theme=light] .rp-tab{background:#E4E8F0!important}
+:root[data-theme=light] .rp-tab.on{background:var(--acc)!important}
+:root[data-theme=light] .rp-tab.on span{color:#141A26!important}
+:root[data-theme=light] svg text[fill="#B9B6B0"]{fill:#566072}
+:root[data-theme=light] svg text[fill="#E9B949"]{fill:#9A6B00}
+.thseg{display:flex;gap:6px;padding:6px;border-radius:24px;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.thseg button{flex:1;min-height:48px;border:0;border-radius:18px;background:none;color:var(--ink);font:600 20px Barlow,sans-serif}.thseg button[aria-pressed=true]{background:linear-gradient(160deg,#F4D57E,#E9B949);color:#1A1405;font-weight:700}
 body.hasnav::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,20,32,0),var(--bg) 60%)}
 .hh{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.hh .hrow{margin:0}
 .hh .hhero{display:block;padding:20px;border-radius:28px;background:linear-gradient(160deg,#F4D57E,#E9B949 55%,#D6A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(0,0,0,.6)}
@@ -652,6 +717,13 @@ const WATCH={
 const NOWATCH='Before getting up: count your pulse for 30 s and double it. Then count your breaths for 60 s, lying still.';
 /* inside the installed phone app the page is given a BSNative channel; in a browser the built-in recorder is not available */
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
+/* Appearance: Light, Dark, or Auto (match the phone). Kept on the device, not in his account, so each phone keeps its own. */
+const THEMEPREF=()=>{try{const p=localStorage.getItem('bs-theme');return p==='light'||p==='dark'?p:'auto'}catch(e){return'auto'}};
+const LIGHT=()=>document.documentElement.dataset.theme==='light';
+function applyTheme(){const p=THEMEPREF(),mq=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches),t=p==='auto'?(mq?'light':'dark'):p;document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#FFFFFF':'#0E1420';try{if(INAPP())window.BSNative.postMessage('theme:'+t)}catch(e){}}
+applyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{applyTheme();if(typeof render==='function')render()})}catch(e){}
+/* an area's colour as text: on white the pale tints would not read, so each has a darker ink */
+const HTX=k=>LIGHT()?({sleep:'#2F5F9E',train:'#A9770A',prog:'#141A26',me:'#566072'})[k]:HCOL[k],HSL=()=>LIGHT()?'#2F5F9E':'#9DB8DC';
 
 /* ---------- region: Australia or the United States ----------
    Asked at set-up and changed in Settings (S.profile.region: 'au' or 'us'). A profile saved before the question existed
@@ -876,12 +948,12 @@ const TRPH=t=>{const w=weekOf(t);return w<1?'52 weeks':w>TOTAL()?'Year one done'
 /* ---------- Train, rows layout: the week as seven days, the chosen day's four sessions, then the extras ---------- */
 const TRK={w:['dumbbell','Lift'],z2:['bike','Easy'],z2long:['walk','Walk'],int:['run','Fast'],rest:['moon','Rest']};
 function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='retest',must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${gpFlag()?gpCard():''}`;
- const head=`<div class="between" style="align-items:center"><h1 class="hxh" style="color:${HCOL.train}">Train</h1>${hmeBtn()}</div>`;
+ const head=`<div class="between" style="align-items:center"><h1 class="hxh" style="color:${HTX('train')}">Train</h1>${hmeBtn()}</div>`;
  const more=trainMore(),mu=S.mu&&S.mu[t],nmiss=mu||(S.done[t]||{}).main?0:missed().length;
  const foot=`<div class="hses">${[mu?hslim('cal','Making up '+esc(fmt(mu)),'Change','go','missed'):nmiss?hslim('cal','Make up a session',nmiss+' missed','go','missed'):'',
   more.length?`<button class="hsi" data-act="trmore" aria-expanded="${V.more?'true':'false'}"><span class="ichip hti">${pico('star',26)}</span><span class="hsn">Extras</span><span class="hsm">${more.length} for you<span aria-hidden="true">${V.more?'–':'+'}</span></span></button>`:'',
   y1().over?hslim('week','Maintenance week','Your seven days','go','maint'):'',hslim('list','Year plan',di<0?'52 weeks':TRPH(t),'tab','plan')].join('')}</div>${V.more&&more.length?`<div class="trmore">${more.join('')}</div>`:''}`;
- if(di<0)return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}<div class="hxcard" style="flex:0 0 auto;background:linear-gradient(160deg,#2A2616,#18202E 70%);border-color:rgba(233,185,73,.3)"><div><span class="hxlab" style="color:${HCOL.train}">Baseline time</span><div class="hxt">Starts ${fmt(S.profile.start)}</div><div class="hxex mut">Log your snore score each morning until then.</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button></div></div>${foot}</div>`;
+ if(di<0)return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}<div class="hxcard" style="flex:0 0 auto;background:linear-gradient(160deg,#2A2616,#18202E 70%);border-color:rgba(233,185,73,.3)"><div><span class="hxlab" style="color:${HTX('train')}">Baseline time</span><div class="hxt">Starts ${fmt(S.profile.start)}</div><div class="hxex mut">Log your snore score each morning until then.</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button></div></div>${foot}</div>`;
  const mon=addD(t,-((pd(t).getDay()+6)%7)),sel=V.d&&V.d>=mon&&V.d<=addD(mon,6)?V.d:t,keys=['imt','routine','main','evening'];
  const week=[...Array(7)].map((_,j)=>{const k=addD(mon,j),d=dayPlan(k),x=S.done[k]||{},c=keys.filter(z=>x[z]).length,on=c>=4||(rw&&cDay(k)),inf=info(d.m,d.p,d.row),K=inf.held?[TRK[d.m.k][0],'Hold']:TRK[d.m.k]||TRK.rest,before=k<S.profile.start;
   return`<button class="trd${on?' on':k<t&&!before?' miss':''}${k===sel?' sel':''}${k===t?' td':''}" data-act="trday" data-v="${k}" aria-pressed="${k===sel}" aria-label="${DAYN[j]}${k===t?', today':''}: ${esc(inf.t)}${c>=4?', done':c?', '+c+' of 4 done':''}"><em>${DAYN[j][0]}</em><span>${pico(K[0],K[0]==='walk'||K[0]==='run'?30:24)}${c>=4?'<i></i>':''}</span><b>${K[1]}</b></button>`}).join('');
@@ -889,7 +961,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const lab=today?'Today · '+(nd===4?'all done':nd+' of 4 done'):(sel===addD(t,1)?'Tomorrow':sel===addD(t,-1)?'Yesterday':DAYN[(pd(sel).getDay()+6)%7])+' · '+fmt(sel)+(sel<t?' · '+nd+' of 4 done':'');
  const rows=L.map(x=>{const dn=!!done[x.k],tag=today?'button':'div';return`<${tag} class="hsi${dn?' dn':''}${x===nx?' nx':''}"${today?` data-act="${x.k}" aria-label="${esc(x.t)}, ${dn?'done':x.m+' minutes'}"`:''}><span class="ichip hti">${pico(x.ic,Math.round(40*(HHIZ[x.ic]||.6)))}</span><span class="hsn"><span>${esc(x.t)}</span>${x===nx?`<span class="hss">${esc(x.s)}</span>`:''}</span><span class="hsm">${dn?`Done<span class="hck on">${checkSvg}</span>`:`${x.m?x.m+' min':''}${today?`<span class="hpl">${PLAY()}</span>`:''}`}</span></${tag}>`}).join('');
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
- <div class="trwk"><div class="between"><span class="hxlab" style="color:${HCOL.train}">This week</span><span class="mut">Week ${weekOf(t)}${weekOf(t)>TOTAL()?'':' of '+TOTAL()}</span></div><div class="trds">${week}</div></div>
+ <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">Week ${weekOf(t)}${weekOf(t)>TOTAL()?'':' of '+TOTAL()}</span></div><div class="trds">${week}</div></div>
  <div class="trmid"><div class="between" style="margin:4px 4px 6px;gap:10px"><span class="hxlab">${esc(lab)}</span>${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
  ${foot}</div>`}
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
@@ -1036,7 +1108,7 @@ function watch(){const cur=S.profile.watch||'';return`
  <h2>What the numbers show</h2>
  <div class="card small"><p style="margin:0 0 8px"><b>Resting heart rate:</b> falls as you get fitter. Alcohol, poor sleep and illness raise it.</p><p style="margin:0 0 8px"><b>Sleep breathing rate:</b> usually 12–20 a minute. A jump can mean illness, alcohol or stress.</p><p style="margin:0 0 8px"><b>Blood oxygen:</b> repeated dips below your normal can go with breathing problems.</p><p style="margin:0 0 8px"><b>Breathing disturbances</b> (Apple Watch): often “elevated”? Talk to your doctor.</p><p class="tiny mut" style="margin:0">Watch the trend, not single nights. Watch readings are estimates.</p></div>`}
 
-function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct:${HCOL.me}">
+function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct:${HTX('me')}">
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close settings">${back}</button><span class="small mut">Settings</span><span style="width:44px"></span></div>
  <h1>Settings</h1>
  ${Y52?(ROWS?`<div class="hses">${hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level')}</div>`:`<button class="item" data-act="go" data-v="level"><span class="grow"><span class="t1">Training level: ${lvName(lvOf('s'),lvOf('c'))}</span><span class="t2">Foundation, Standard or Advanced. See what suits you, or change it</span></span><span class="small" style="color:var(--acct)">Open</span></button>`):''}
@@ -1429,7 +1501,7 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S
  const TAGI={'Training day':'dumbbell','Drinks':'wine','Late meal':'fork','Blocked nose':'nose','Slept on back':'back','Long day sitting':'chair','Poor sleep':'zz'};
  const tagCard=`<div class="lab" style="margin:16px 2px 8px">That night</div><div class="ptg">${TAGS.map(g=>`<button class="ptl" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}"><span class="pim">${pico(TAGI[g]||'moon',34)}</span>${g}</button>`).join('')}</div>`;
  const aside=`<div class="card small" id="flagnote" style="border:1px solid var(--amb);background:transparent;${tags.some(g=>FLAGS.includes(g))?'':'display:none'}"><b>Flagged.</b> <span class="mut">This can raise your snore score. The night still counts.</span></div>`;
- return`<div style="--th:${HCOL.sleep};--acct:${HCOL.sleep}"><h1>Log last night</h1>
+ return`<div style="--th:${HCOL.sleep};--acct:${HTX('sleep')}"><h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See the timeline and clips</button>`:''}
@@ -2157,7 +2229,7 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav'
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
  const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day:ROWS?hubTrain:day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
- v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');const ra=ROWS&&!hs?RAREA[V.s]:null;if(ra){v.dataset.area=ra;v.style.setProperty('--area',HCOL[ra]);const cp=v.querySelector('.top>.hback+span'),h1=v.querySelector('h1');if(cp&&h1&&h1.textContent.toLowerCase().includes(cp.textContent.trim().toLowerCase()))cp.textContent=''}else{delete v.dataset.area;v.style.removeProperty('--area')}
+ v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');const ra=ROWS&&!hs?RAREA[V.s]:null;if(ra){v.dataset.area=ra;v.style.setProperty('--area',HCOL[ra]);v.style.setProperty('--areat',HTX(ra));const cp=v.querySelector('.top>.hback+span'),h1=v.querySelector('h1');if(cp&&h1&&h1.textContent.toLowerCase().includes(cp.textContent.trim().toLowerCase()))cp.textContent=''}else{delete v.dataset.area;v.style.removeProperty('--area')}
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
@@ -2363,13 +2435,13 @@ const BNAV={today:'today',hsleep:'hsleep',wear:'hsleep',day:'day',plan:'day',mai
 /* things to set up live on Me; a dot on the Me button says something is waiting there */
 const meTodo=()=>Y52&&!!S.profile&&(!!S.profile.levelNew||!!S.profile.levelPrompt||(!S.goals.length&&!S.reviews.base));
 const hmeBtn=()=>`<button class="hmeb" data-act="tab" data-v="hme" aria-label="Me${meTodo()?', something to set up':''}">${meTodo()?'<i class="hmedot" aria-hidden="true"></i>':''}<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO.me}</svg></button>`;
-const hrow=(k,name,sub,act,v,more)=>`<button class="hrow h-${k}" style="background-color:${HCOL[k]}" data-act="${act}"${v?` data-v="${v}"`:''}><span class="hic">${hico(k)}</span><span><span class="hn">${name}</span><span class="hs">${sub}</span></span>${more||''}<span class="hc" aria-hidden="true">${pico('caret',22)}</span></button>`;
+const hrow=(k,name,sub,act,v,more)=>`<button class="hrow h-${k}" style="background-color:${HTX(k)}" data-act="${act}"${v?` data-v="${v}"`:''}><span class="hic">${hico(k)}</span><span><span class="hn">${name}</span><span class="hs">${sub}</span></span>${more||''}<span class="hc" aria-hidden="true">${pico('caret',22)}</span></button>`;
 /* each list row's icon, by the start of its name; the box takes the colour of the list's home tile */
 const HLI=[['Connect','plug'],['Health','health'],['Last week','file'],['Last night','nights'],['Log last night','nights'],['Maintenance','cal'],['My nights','nights'],['My year','trophy'],['Rank ladder','rank'],['Safety','shield'],['Settings','gear'],['Snore score trend','chart'],['Snore score','snout'],['This week’s plan','list'],['This week','week'],['Training level','levels'],['Year one','trophy'],['Your watch','watch']];
 const HLCOL={hsleep:'sleep',hprog:'prog',hme:'me',day:'train'};
 const hlink=(name,sub,act,v)=>{const ic=(HLI.find(x=>name.startsWith(x[0]))||[])[1],c=HCOL[HLCOL[V.s]]||'var(--acct)';
  return`<button class="hrow dark" data-act="${act}"${v?` data-v="${v}"`:''}>${ic?`<span class="hli ichip" style="--th:${c}">${pico(ic,30)}</span>`:''}<span><span class="hn">${name}</span><span class="hs">${sub}</span></span><span class="hc" aria-hidden="true">›</span></button>`};
-const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1 style="color:${HCOL[k]}">${title}</h1><div class="mut">${sub}</div></div>`;
+const hband=(k,title,sub,to,toName)=>`<div class="hband h-${k}"><button class="hback" data-act="tab" data-v="${to||'today'}"><span aria-hidden="true">‹</span> ${toName||'Home'}</button><h1 style="color:${HTX(k)}">${title}</h1><div class="mut">${sub}</div></div>`;
 /* The rank emblem: a shield in the rank's metal. The number is the step inside the rank, 1 to 5: a man starts at
    Iron 1 and reaches Iron 2 with his first bar. Prestige stars sit above the Diamond shield. */
 const RKMETAL=[['#C9CED6','#6F757D'],['#E0A777','#8A5A36'],['#E6E9EE','#9097A0'],['#F1C96A','#A8782A'],['#F4F2ED','#A9A6A0'],['#B5E6F5','#4F9DB8']];
@@ -2377,7 +2449,7 @@ function rkStep(){const r=rankOf(cTotal());return{i:r.i,step:Math.min(5,r.bars+1
 function rkStepName(){const k=rkStep();return k.name+' '+k.step+(k.stars?' · '+k.stars+' star'+(k.stars===1?'':'s'):'')}
 function emblem(size,o){if(!RWON())return'';o=o||{};const k=o.k||rkStep(),[c1,c2]=RKMETAL[k.i],h=Math.round(size*76/60),id='rk'+k.i+'s'+size;
  const stars=k.stars?(k.stars<=3?[...Array(k.stars)].map((_,j)=>`<path transform="translate(${30-6*k.stars+12*j},-10) scale(.5)" d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="${c1}"/>`).join(''):`<text x="30" y="-1" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="11" fill="${c1}">★ ${k.stars}</text>`):'';
- return`<span role="img" aria-label="Your rank: ${rkStepName()}${k.hold?', on hold':''}" style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;${k.hold?'opacity:.5':''}"><svg width="${size}" height="${h}" viewBox="0 -10 60 76" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>${stars}<path d="M30 3 L54 12 V32 C54 47 44 58 30 63 C16 58 6 47 6 32 V12 Z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M30 9 L49 16 V32 C49 44 41 53 30 57 C19 53 11 44 11 32 V16 Z" fill="none" stroke="rgba(23,24,27,.35)" stroke-width="1.5"/><text x="30" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="36" fill="#17181B">${k.step}</text></svg>${o.bare?'':`<span aria-hidden="true" style="font:800 ${o.big?30:17}px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;color:${c1}">${k.hold?'On hold':k.name+' '+k.step}</span>`}</span>`}
+ return`<span role="img" aria-label="Your rank: ${rkStepName()}${k.hold?', on hold':''}" style="display:inline-flex;flex-direction:column;align-items:center;gap:1px;${k.hold?'opacity:.5':''}"><svg width="${size}" height="${h}" viewBox="0 -10 60 76" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>${stars}<path d="M30 3 L54 12 V32 C54 47 44 58 30 63 C16 58 6 47 6 32 V12 Z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M30 9 L49 16 V32 C49 44 41 53 30 57 C19 53 11 44 11 32 V16 Z" fill="none" stroke="rgba(23,24,27,.35)" stroke-width="1.5"/><text x="30" y="44" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="36" fill="#17181B">${k.step}</text></svg>${o.bare?'':`<span aria-hidden="true" style="font:800 ${o.big?30:17}px 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;color:${LIGHT()?c2:c1}">${k.hold?'On hold':k.name+' '+k.step}</span>`}</span>`}
 /* Home tile extras: an ink line picture, and this week's days as dots (full = day done or counted, grey = some done) */
 const hart=k=>`<span class="hart" aria-hidden="true" style="-webkit-mask-image:url(${HMASK[k]});mask-image:url(${HMASK[k]})"></span>`;
 function hweek(t){const mon=addD(t,-((pd(t).getDay()+6)%7)),rw=RWON(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
@@ -2497,7 +2569,7 @@ function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?sesList(t):
 /* Last night, and the one sleep job for this time of day: log last night in the morning if it is missing, record tonight in the app. */
 function hhSleep(h){const t=h.t,y=S.nights[addD(t,-1)],last=h.last!=null&&isFinite(h.last)?h.last:null,app=INAPP(),b=last!=null&&recNight(y)?sband(last):null;
  const act=!h.logged&&(!app||HOUR()<17)?['tab" data-v="log','Log last night']:app?['nativerec','Record tonight']:null;
- return`<div class="hxrow hxsleep"><button class="hxmain" data-act="tab" data-v="hsleep" aria-label="Sleep. ${esc(h.sleep)}"><span class="hxlab" style="color:${HCOL.sleep}">Last night</span><span class="hxv">${last!=null?`<b>${Math.round(last)}</b>${b?`<span style="color:${b[3]}">${b[2].charAt(0).toUpperCase()+b[2].slice(1)}</span>`:''}`:`<span>${y?'Logged':'Not logged'}</span>`}</span></button>${act?`<button class="hxrec" data-act="${act[0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${HICO.sleep}</svg>${act[1]}</button>`:'<span class="hxch" aria-hidden="true">›</span>'}</div>`}
+ return`<div class="hxrow hxsleep"><button class="hxmain" data-act="tab" data-v="hsleep" aria-label="Sleep. ${esc(h.sleep)}"><span class="hxlab" style="color:${HTX('sleep')}">Last night</span><span class="hxv">${last!=null?`<b>${Math.round(last)}</b>${b?`<span style="color:${b[3]}">${b[2].charAt(0).toUpperCase()+b[2].slice(1)}</span>`:''}`:`<span>${y?'Logged':'Not logged'}</span>`}</span></button>${act?`<button class="hxrec" data-act="${act[0]}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${HICO.sleep}</svg>${act[1]}</button>`:'<span class="hxch" aria-hidden="true">›</span>'}</div>`}
 /* how far to the next step of rank, in counted days */
 function rkNext(){const r=rankOf(cTotal()),left=r.per-r.into,nm=r.bars<4?RANKS[r.i][0]+' '+(r.bars+2):r.i<5?RANKS[r.i+1][0]+' 1':'your next star';return{left,nm}}
 /* This week: days done as seven dots, and the next step of rank */
@@ -2529,13 +2601,13 @@ const hslim=(ic,name,sub,act,v)=>`<button class="hsi" data-act="${act}"${v?` dat
 function hhNights(t){const N=[...Array(7)].map((_,j)=>{const k=addD(t,j-7),n=S.nights[k],v=n&&n.snore!=null?num(n.snore):null;return{k,n,v:v!=null&&isFinite(v)?v:null}}),mx=Math.max(30,...N.map(x=>x.v||0)),got=N.filter(x=>x.v!=null);
  return`<div class="hxn7" role="img" aria-label="Last 7 nights: ${got.length?got.map(x=>DAYN[(pd(x.k).getDay()+6)%7]+' '+Math.round(x.v)).join(', '):'no scores yet'}">${N.map((x,j)=>`<span${j===6?' class="ln"':''}><b>${x.v==null?'':Math.round(x.v)}</b><i${x.v==null?' class="no"':` style="height:${Math.max(6,Math.round(x.v/mx*68))}%;background:${recNight(x.n)?sband(x.v)[3]:HCOL.sleep}"`}></i><em>${DAYN[(pd(x.k).getDay()+6)%7][0]}</em></span>`).join('')}</div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk],last=h.last!=null&&isFinite(h.last)?h.last:null,rec=recNight(yn),b=last!=null&&rec?sband(last):null;
- const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HCOL.sleep}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}</div>
+ const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HTX('sleep')}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}</div>
   <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
-  :`<span class="hxlab" style="color:${HCOL.sleep}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
+  :`<span class="hxlab" style="color:${HTX('sleep')}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
  const rows=[h.logged?hslim('nights','Last night','Details','tab','log'):'',app?hslim('cal','My nights','Calendar, clips','nativenights'):'',hslim('chart','Snore trend','Week by week','tab','progress'),
   INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',HUP?'Updating…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):'',
   wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):''].join('');
- return`<div class="hhome hsleep" style="--th:${HCOL.sleep}"><div class="between" style="align-items:center"><h1 class="hxh" style="color:${HCOL.sleep}">Sleep</h1>${hmeBtn()}</div>
+ return`<div class="hhome hsleep" style="--th:${HCOL.sleep}"><div class="between" style="align-items:center"><h1 class="hxh" style="color:${HTX('sleep')}">Sleep</h1>${hmeBtn()}</div>
  <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><span class="hxlab">Last 7 nights</span>${hhNights(h.t)}</div></div>
  ${wearCard(yk)}
  ${app?`<button class="hxbig" data-act="nativerec"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${HICO.sleep}</svg>Record tonight</button>`:''}
@@ -2545,10 +2617,10 @@ function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk
 const PLOCK='<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true" style="flex:none"><rect x="2" y="9" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M5 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 function pgChart(pts){if(pts.length<2)return'';const P=pts.slice(-26),vs=P.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),sp=Math.max(6,hi-lo),X=i=>12+i*(316/(P.length-1)),Y=v=>12+(hi-v)/sp*48,L=P.length-1;
  const d=P.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
- return`<svg viewBox="0 0 340 80" class="pgch" role="img" aria-label="Snore score by week: ${P.map(p=>p.label+' '+Math.round(p.v)).join(', ')}"><defs><linearGradient id="pgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9CC4" stop-opacity=".35"/><stop offset="1" stop-color="#7E9CC4" stop-opacity="0"/></linearGradient></defs><path d="${d} L${X(L)} 79 L${X(0)} 79 Z" fill="url(#pgf)"/><path d="${d}" fill="none" stroke="#9DB8DC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${P.map((p,i)=>i===L?`<circle cx="${X(i)}" cy="${Y(p.v)}" r="8" fill="#F4D57E"/>`:P.length<=12?`<circle cx="${X(i)}" cy="${Y(p.v)}" r="5" fill="#18202E" stroke="#9DB8DC" stroke-width="3"/>`:'').join('')}</svg><div class="between mut"><span>${P[0].w?'Week '+P[0].w:'Baseline'}</span><span>Week ${P[L].w}</span></div>`}
+ return`<svg viewBox="0 0 340 80" class="pgch" role="img" aria-label="Snore score by week: ${P.map(p=>p.label+' '+Math.round(p.v)).join(', ')}"><defs><linearGradient id="pgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9CC4" stop-opacity=".35"/><stop offset="1" stop-color="#7E9CC4" stop-opacity="0"/></linearGradient></defs><path d="${d} L${X(L)} 79 L${X(0)} 79 Z" fill="url(#pgf)"/><path d="${d}" fill="none" stroke="${LIGHT()?'#3E6FB5':'#9DB8DC'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${P.map((p,i)=>i===L?`<circle cx="${X(i)}" cy="${Y(p.v)}" r="8" fill="#F4D57E"/>`:P.length<=12?`<circle cx="${X(i)}" cy="${Y(p.v)}" r="5" fill="${LIGHT()?'#fff':'#18202E'}" stroke="${LIGHT()?'#3E6FB5':'#9DB8DC'}" stroke-width="3"/>`:'').join('')}</svg><div class="between mut"><span>${P[0].w?'Week '+P[0].w:'Baseline'}</span><span>Week ${P[L].w}</span></div>`}
 function hubProg(){const h=hubInfo(),rw=RWON(),t=h.t,st=stats(),rs=rw&&h.di>=0?rstats():null,ch=rs?rs.change:st.change,now=rs?rs.v:st.last,W=chWords(ch,now,st.base),pts=weekly();
- const head=`<div class="between" style="align-items:center"><h1 class="hxh" style="color:${HCOL.prog}">Progress</h1>${hmeBtn()}</div>`;
- const top=`<div class="between"><span class="hxlab" style="color:#9DB8DC;margin:0">Snore score</span><span class="mut">${ch!=null?'Trend':h.di<0?'Before the program':'Week '+h.w}<span aria-hidden="true"> ›</span></span></div>`;
+ const head=`<div class="between" style="align-items:center"><h1 class="hxh" style="color:${HTX('prog')}">Progress</h1>${hmeBtn()}</div>`;
+ const top=`<div class="between"><span class="hxlab" style="color:${HSL()};margin:0">Snore score</span><span class="mut">${ch!=null?'Trend':h.di<0?'Before the program':'Week '+h.w}<span aria-hidden="true"> ›</span></span></div>`;
  const trend=ch!=null?`${top}<div class="pgnow"><span class="hxsc">${Math.round(now)}</span><span><b class="${W.down?'dn':''}">${W.down?'<span aria-hidden="true">▼ </span>':''}${W.word}</b><span class="mut">${esc(W.sub)}</span></span></div>${pgChart(pts)}`
   :(()=>{const wt=waitTxt(st,rs),set=/^Baseline set/.test(wt),sub=set?wt.replace(/^Baseline set( · t)?/,m=>m.length>12?'T':''):wt;return`${top}<div class="hxt" style="margin-top:8px">${set?'Baseline set':'Your baseline'}</div><div class="mut" style="line-height:1.3;margin-top:6px">${esc(sub||'Keep logging each morning.')}</div>`})()+`${st.n<BASEN?`<div class="pgsteps" aria-hidden="true">${[...Array(BASEN)].map((_,i)=>`<i${i<st.n?' class="on"':''}></i>`).join('')}</div>`:pgChart(pts)}`;
  const log=!h.logged&&ch==null?`<button class="pglog" data-act="tab" data-v="log">Log last night</button>`:'';
@@ -2566,10 +2638,11 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
  const todo=(ic,name,sub,act,v)=>`<button class="hsi" data-act="${act}" data-v="${v}"><span class="ichip hti" style="--th:#E8A06A">${pico(ic,26)}</span><span class="hsn">${name}</span><span class="hsm">${sub}<i class="hmedot" style="position:static" aria-hidden="true"></i><span aria-hidden="true">›</span></span></button>`;
  const T=Y52?[p.levelNew?todo('levels','Set your level','2 min','ck',nx):p.levelPrompt?todo('levels','Check your level','2 min','ck',nx):'',!S.goals.length&&!S.reviews.base?todo('goal','Set your goals','1 min','review','base'):''].join(''):'';
  const sd=fmt(p.start).replace(/^[A-Za-z]+, /,''),sub=di<0?'Starts '+sd:'Started '+sd+' · Week '+w+(w>TOTAL()?'':' of '+TOTAL());
- return`<div class="hhome hmev" style="--th:${C}"><h1 class="hxh" style="color:${C}">Me</h1>
+ return`<div class="hhome hmev" style="--th:${C}"><h1 class="hxh" style="color:${HTX('me')}">Me</h1>
  <div class="hxcard mecard">${emblem(56,{bare:1})}<div><div class="hxt">${esc(lv?LV[lvOf('s')].n:'Your program')}</div>${rw||lv.includes(',')?`<b>${esc([lv.includes(',')?lv:'',rw?rkStepName():''].filter(Boolean).join(' · '))}</b>`:''}<span class="mut">${esc(sub)}</span></div></div>
  ${T?`<span class="hxlab">To do</span><div class="hses">${T}</div>${Y52&&!p.levelNew&&p.levelPrompt?`<button class="hxwhy mekeep" data-act="lvdismiss">Keep my plan as it is</button>`:''}`:''}
- <span class="hxlab">Your set-up</span><div class="hses">${[Y52?hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level'):'',Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Health','Checks','tab','retest'),hslim('gear','Settings','Reminders','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}</div></div>`}
+ <span class="hxlab">Your set-up</span><div class="hses">${[Y52?hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level'):'',Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Health','Checks','tab','retest'),hslim('gear','Settings','Reminders','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}</div>
+ <span class="hxlab">Appearance</span><div class="thseg" role="group" aria-label="Appearance">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>`<button data-act="theme" data-v="${x[0]}" aria-pressed="${THEMEPREF()===x[0]}">${x[1]}</button>`).join('')}</div><span class="mut" style="margin:0 4px">Auto follows your phone’s light or dark setting.</span></div>`}
 /* Long screens fold: each headed section becomes one large row that opens. A man sees a short list of names first,
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
@@ -2899,6 +2972,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
+ if(a==='theme'){try{v==='auto'?localStorage.removeItem('bs-theme'):localStorage.setItem('bs-theme',v)}catch(e){}applyTheme();render();return}
  if(a==='trday'){V.d=v;render();return}
  if(a==='trmore'){V.more=!V.more;render();const m=$('.trmore');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});return}
  if(a==='rkpost'){if(!RWON()||!rkCan()){toast('Posting needs an account');return}

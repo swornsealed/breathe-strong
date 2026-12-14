@@ -47,6 +47,11 @@ bool looksLikeProgram(String html) =>
     html.contains('id="bnav"') &&
     html.trimRight().endsWith('</html>');
 
+/// The colour behind the program: white for its white version, the app's
+/// navy for the dark one.
+Color shellBackground(bool light) =>
+    light ? const Color(0xFFFFFFFF) : const Color(0xFF0E1420);
+
 /// The copy of the program kept on the phone, so it opens with no
 /// connection. It is replaced after each successful load, so the phone
 /// always tries the live page first and only falls back to this.
@@ -216,6 +221,16 @@ class _ProgramShellState extends State<ProgramShell>
   /// True once the kept copy has been refreshed in this run of the app.
   bool _copied = false;
 
+  /// True while the program is showing its white version, so the strip
+  /// around it (behind the clock and battery) is white too.
+  bool _light = false;
+
+  void _setLight(bool light) {
+    if (light == _light) return;
+    setState(() => _light = light);
+    _web.setBackgroundColor(shellBackground(light));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -231,6 +246,7 @@ class _ProgramShellState extends State<ProgramShell>
           if (!mounted) return;
           final m = message.message;
           if (m.startsWith('haptic:')) return buzz(m.substring(7));
+          if (m.startsWith('theme:')) return _setLight(m == 'theme:light');
           if (m == 'recorder') _openRecorder();
           if (m == 'nights') _openNights();
           if (m.startsWith('night:')) _openNight(m.substring(6));
@@ -435,9 +451,9 @@ class _ProgramShellState extends State<ProgramShell>
 
   /// A moment after the page settles, so the program has loaded its data.
   void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
-        syncNights();
-        syncHealth();
-      });
+    syncNights();
+    syncHealth();
+  });
 
   Future<void> _openNights() async {
     await Navigator.of(context)
@@ -469,9 +485,8 @@ class _ProgramShellState extends State<ProgramShell>
       return _openNights();
     }
     final night = match;
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => NightScreen(night: night)),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
   }
 
   Future<void> _openRecorder() async {
@@ -498,62 +513,69 @@ class _ProgramShellState extends State<ProgramShell>
           await Navigator.of(context).maybePop();
         }
       },
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0E1420),
-        // No bar of the app's own: the program fills the screen and its Sleep
-        // tab opens the recorder and the recorded nights.
-        body: SafeArea(
-          bottom: false,
-          child: _failed
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Can’t reach the program',
-                          style: theme.textTheme.titleLarge,
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'It needs an internet connection to open. The sleep '
-                          'recorder works without one.',
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 16),
-                        FilledButton(
-                          onPressed: _load,
-                          child: const BsCaps('Try again'),
-                        ),
-                        const SizedBox(height: 8),
-                        // The program's Sleep tab is out of reach while it
-                        // cannot load, so the recorder is offered here.
-                        OutlinedButton.icon(
-                          onPressed: _openNights,
-                          icon: const Icon(Icons.bedtime),
-                          label: const Text('Open Sleep'),
-                        ),
-                      ],
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        // Dark clock and battery on the white version, light on the dark.
+        value: _light && !_failed
+            ? SystemUiOverlayStyle.dark
+            : SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: shellBackground(_light && !_failed),
+          // No bar of the app's own: the program fills the screen and its Sleep
+          // tab opens the recorder and the recorded nights.
+          body: SafeArea(
+            bottom: false,
+            child: _failed
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Can’t reach the program',
+                            style: theme.textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'It needs an internet connection to open. The sleep '
+                            'recorder works without one.',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: _load,
+                            child: const BsCaps('Try again'),
+                          ),
+                          const SizedBox(height: 8),
+                          // The program's Sleep tab is out of reach while it
+                          // cannot load, so the recorder is offered here.
+                          OutlinedButton.icon(
+                            onPressed: _openNights,
+                            icon: const Icon(Icons.bedtime),
+                            label: const Text('Open Sleep'),
+                          ),
+                        ],
+                      ),
                     ),
+                  )
+                : Stack(
+                    children: [
+                      WebViewWidget(controller: _web),
+                      // While the program opens for the first time there is
+                      // nothing behind it to show, so the mark covers the
+                      // screen. Later loads keep the page and a thin bar.
+                      if (_loading && !_opened)
+                        const ColoredBox(
+                          color: BS.bg,
+                          child: Center(
+                            child: BreathingLogo(label: 'Loading...'),
+                          ),
+                        )
+                      else if (_loading)
+                        const LinearProgressIndicator(minHeight: 2),
+                    ],
                   ),
-                )
-              : Stack(
-                  children: [
-                    WebViewWidget(controller: _web),
-                    // While the program opens for the first time there is
-                    // nothing behind it to show, so the mark covers the
-                    // screen. Later loads keep the page and a thin bar.
-                    if (_loading && !_opened)
-                      const ColoredBox(
-                        color: BS.bg,
-                        child: Center(
-                            child: BreathingLogo(label: 'Loading...')),
-                      )
-                    else if (_loading)
-                      const LinearProgressIndicator(minHeight: 2),
-                  ],
-                ),
+          ),
         ),
       ),
     );
