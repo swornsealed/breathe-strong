@@ -149,6 +149,8 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 .pgrank{flex-wrap:nowrap;gap:14px}.pgr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pgr b{font:800 30px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .pgbar{display:block;height:12px;border-radius:6px;background:#2B3750;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#C9B88A,#EDE6D6)}
 .pgweek{flex-direction:column;align-items:stretch;gap:8px;flex-wrap:nowrap}.pgweek b{font-weight:600}
+.hmev .hses{padding:0 14px}.hmev .hsi .hsn{white-space:normal}.mecard{flex:1 1 auto;max-height:230px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;background:linear-gradient(160deg,#27303F,#18202E);border-color:rgba(154,165,180,.35)}
+.mecard>div{min-width:0;display:flex;flex-direction:column;gap:4px}.mecard b{font-weight:600}.mekeep{align-self:flex-start;margin:0 4px}
 body.hasnav::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));z-index:4;pointer-events:none;background:linear-gradient(180deg,rgba(14,20,32,0),var(--bg) 60%)}
 .hh{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}.hh .hrow{margin:0}
 .hh .hhero{display:block;padding:20px;border-radius:28px;background:linear-gradient(160deg,#F4D57E,#E9B949 55%,#D6A23A);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -10px rgba(0,0,0,.6)}
@@ -2552,13 +2554,15 @@ function hubProg(){const h=hubInfo(),rw=RWON(),t=h.t,st=stats(),rs=rw&&h.di>=0?r
   Y52?`<button class="hsi" data-act="year"><span class="ichip hti">${pico('list',26)}</span><span class="hsn">My year</span><span class="hsm">${h.di>=0&&stageOf(h.w)?'Stage '+(STAGES.indexOf(stageOf(h.w))+1)+' of '+STAGES.length:'Four stages'}<span aria-hidden="true">›</span></span></button>`:'',
   rw?hslim('week','Your run',ri.run?ri.run+' week'+(ri.run===1?'':'s'):'Not started','go','run'):'',rw?lock('star','Personal bests','pbs'):'',rw?lock('cal','Your proof','proof'):''].join('');
  return`<div class="hhome hprog" style="--th:${HCOL.prog}">${head}<div class="hxcard pgcard"><button class="pgmain" data-act="tab" data-v="progress" aria-label="Snore score trend">${trend}</button>${log}</div>${rank}${week}${rows?`<div class="hses">${rows}</div>`:''}</div>`}
-function hubMe(){const lv=Y52?lvName(lvOf('s'),lvOf('c')):'';
- return`${hband('me','Me',esc(lv||'Your details'))}
- ${Y52?`<div style="--th:${HCOL.me}">${levelCards()+reviewCard('setup')}</div>`:''}
- ${Y52?hlink('Training level',esc(lv),'go','level'):''}
- ${hlink('Health','Checks and doctor summary','tab','retest')}
- ${hlink('Settings','Equipment, reminders, backup','go','settings')}
- ${hlink('Safety and disclaimer','What this app is and isn’t','go','safety')}`}
+/* ---------- Me, rows layout: who he is in the program, what is still to set up, then his set-up as slim rows ---------- */
+function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),lv=Y52?lvName(lvOf('s'),lvOf('c')):'',nx=S.screen?'fitness':'screen',C=HCOL.me;
+ const todo=(ic,name,sub,act,v)=>`<button class="hsi" data-act="${act}" data-v="${v}"><span class="ichip hti" style="--th:#E8A06A">${pico(ic,26)}</span><span class="hsn">${name}</span><span class="hsm">${sub}<i class="hmedot" style="position:static" aria-hidden="true"></i><span aria-hidden="true">›</span></span></button>`;
+ const T=Y52?[p.levelNew?todo('levels','Set your level','2 min','ck',nx):p.levelPrompt?todo('levels','Check your level','2 min','ck',nx):'',!S.goals.length&&!S.reviews.base?todo('goal','Set your goals','1 min','review','base'):''].join(''):'';
+ const sd=fmt(p.start).replace(/^[A-Za-z]+, /,''),sub=di<0?'Starts '+sd:'Started '+sd+' · Week '+w+(w>TOTAL()?'':' of '+TOTAL());
+ return`<div class="hhome hmev" style="--th:${C}"><h1 class="hxh" style="color:${C}">Me</h1>
+ <div class="hxcard mecard">${emblem(56,{bare:1})}<div><div class="hxt">${esc(lv?LV[lvOf('s')].n:'Your program')}</div>${rw||lv.includes(',')?`<b>${esc([lv.includes(',')?lv:'',rw?rkStepName():''].filter(Boolean).join(' · '))}</b>`:''}<span class="mut">${esc(sub)}</span></div></div>
+ ${T?`<span class="hxlab">To do</span><div class="hses">${T}</div>${Y52&&!p.levelNew&&p.levelPrompt?`<button class="hxwhy mekeep" data-act="lvdismiss">Keep my plan as it is</button>`:''}`:''}
+ <span class="hxlab">Your set-up</span><div class="hses">${[Y52?hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level'):'',Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Health','Checks','tab','retest'),hslim('gear','Settings','Reminders','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}</div></div>`}
 /* Long screens fold: each headed section becomes one large row that opens. A man sees a short list of names first,
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
