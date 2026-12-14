@@ -8,7 +8,7 @@ const ok = m => console.log('  ok  ' + m);
 (async () => {
   const app = await open({ equip: 'gym', level: { s: 'F', c: 'F' } }, null, { rows: true });
   const text = async () => (await app.page.innerText('#view')).replace(/\s+/g, ' ');
-  const tap = async name => app.page.click(`.hrow:has(.hn:text-is("${name}"))`);
+  const tap = async name => app.page.click(`.hsi:has(.hsn:text-is("${name}"))`);
   await app.setDay(9 * 7 + 1); await app.ev("V={s:'today'};render()");
 
   let t = await text();
