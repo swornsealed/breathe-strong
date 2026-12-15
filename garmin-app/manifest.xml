@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!-- Breathe Strong for Garmin watches. Add a watch model by adding a product line below. -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="6f0a3c1e-52b7-4d7e-9c41-b5e0a2d8f317" type="watch-app" name="@Strings.AppName" entry="BreatheStrongApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.1.0">
+        <iq:products>
+            <iq:product id="fr245m"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

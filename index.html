@@ -590,7 +590,7 @@ if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
    if(await delFinish(u,Au,auth))return;
    const prev=PEND;PEND=null;LKEY='bs-state-'+u.uid;S=blank();loadLocal();if(prev&&prev.profile&&(!S.profile||(prev.at||0)>(S.at||0))){S=prev;S.at=Date.now();try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}dbRef=F.doc(FB.db,'users',u.uid);
    try{const snap=await F.getDoc(dbRef);if(snap.exists())adopt(snap.data());else if(S.profile){dirty=true;flush()}mode='account'}catch(e){toast('Can’t reach the server. Saving on this phone for now.')}
-   AUTHOK=true;render();sendConsents()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
+   AUTHOK=true;render();sendConsents();wlPull()})}catch(e){FBERR='Sign-in couldn’t load. Check your internet connection and refresh.';render()}})()}
 else(async()=>{const C=window.claude;if(!C||!C.use)return;
  try{const[db,user]=await Promise.all([C.use('db'),C.use('user')]);const uid=user?await user.id():null;
   if(db&&uid){dbRef=db.doc('data/users/'+uid+'/state');const snap=await dbRef.get();
@@ -644,6 +644,7 @@ function restResume(){if(!REST)return;unlock();const left=(REST.end-Date.now())/
   if(REST.nodes)REST.nodes.forEach(o=>{try{o.stop()}catch(e){}});
   if(left>.3){REST.at=ac?ac.currentTime+left:0;REST.nodes=ac?chimeAt(REST.at):null}else{REST.nodes=chimeAt(0)||[];REST.at=0}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)restResume()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof wlPull==='function')wlPull()});
 let T=null;
 function startT(sec,end){T={end:Date.now()+sec*1000,left:sec,tot:sec,cb:end,paused:false}}
 setInterval(()=>{if(SW)document.querySelectorAll('[data-swd]').forEach(el=>el.textContent=Math.floor((Date.now()-SW.start)/1000));if(!T||T.paused)return;T.left=(T.end-Date.now())/1000;document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent=mmss(T.left));rpTick();if(T.left<=0){const f=T.cb;T=null;f&&f()}},200);
@@ -1098,6 +1099,35 @@ function stage(){const g=STAGES.find(x=>x.k===V.k)||STAGES[0],now=Math.max(1,wee
   return G.map(r=>`<button class="item" data-act="week" data-v="${r.a}" data-to="${r.b}" ${r.a===now?'style="box-shadow:inset 3px 0 0 var(--acc)"':''}><span class="grow"><span class="t1">${r.a===r.b?'Week '+r.a:'Weeks '+r.a+'–'+r.b}${r.a===now?' · now':''}${[13,26,39,52].includes(r.a)?' <span style="color:var(--amb)">★ review</span>':''}</span><span class="t2">${esc(r.sub)}</span></span></button>`).join('')})()}
  <p class="tiny mut">Every day: airway routine, breathing trainer and evening wind-down.</p>`}
 
+/* GARMIN WATCH APP LINK. The watch app has no sign-in. Linking gives it a long random key; with that key it can
+   leave "session done" notes in watch/{key}/done and nothing else. The program collects the notes when it opens,
+   ticks the sessions and deletes the notes. A four-digit code, good for ten minutes, is how the watch learns the key.
+   The database rule is in docs/watch/garmin-link-rules.md. */
+let WLC=null,WLT=null;
+const WLNAME={imt:'Breathing trainer',routine:'Airway routine',sing:'Humming'};
+function wlKey(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')}
+/* notes: [{s,d}] as the watch wrote them. Returns the names ticked. Only a real date from the last week counts, never a future one. */
+function wlApply(notes){const t=TODAY(),got=[];if(!S.wl)return got;
+ notes.forEach(n=>{if(!n||typeof n.s!=='string')return;if(n.s==='hello'){S.wl.on=true;return}
+  if(!WLNAME[n.s]||typeof n.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n.d)||n.d>t||n.d<addD(t,-7))return;
+  S.wl.on=true;const x=dn(n.d);if(n.s==='sing'){if(!x.sing)got.push(WLNAME.sing);x.sing=true;x.routine=true}else{if(!x[n.s])got.push(WLNAME[n.s]);x[n.s]=true}});
+ return got}
+async function wlPull(){if(!FB||!USER||!S.wl||!S.wl.k)return;const F=FB.F,was=!!S.wl.on;
+ try{const snap=await F.getDocs(F.collection(FB.db,'watch',S.wl.k,'done'));if(snap.empty)return;const notes=[];snap.forEach(d=>notes.push(d.data()));
+  const got=wlApply(notes);save();snap.forEach(d=>{F.deleteDoc(d.ref).catch(()=>{})});
+  if(S.wl.on&&!was){WLC=null;toast('Watch linked')}else if(got.length)toast('From your watch: '+got.join(', '));
+  if(['today','day','hme','hprog','watch','settings'].includes(V.s))render()}catch(e){}}
+async function wlStart(){if(!FB||!USER){toast('Sign in first, then link your watch');return}const F=FB.F;
+ try{if(!S.wl||!S.wl.k){const k=wlKey();await F.setDoc(F.doc(FB.db,'watch',k),{uid:USER.uid});S.wl={k,on:false};save()}
+  for(let i=0;i<8;i++){const code=String(Math.floor(Math.random()*10000)).padStart(4,'0');
+   try{await F.setDoc(F.doc(FB.db,'watchpair',code),{k:S.wl.k,exp:F.Timestamp.fromMillis(Date.now()+10*60000)});WLC={code,until:Date.now()+10*60000};render();
+    clearInterval(WLT);WLT=setInterval(()=>{if(!WLC||Date.now()>WLC.until||(S.wl&&S.wl.on)){clearInterval(WLT);if(WLC&&Date.now()>WLC.until){WLC=null;if(V.s==='watch')render()}return}wlPull()},5000);return}catch(e){}}
+  toast('Couldn’t make a code. Try again in a minute.')}catch(e){toast('Can’t reach the server. Check your connection.')}}
+async function wlStop(){const k=S.wl&&S.wl.k;S.wl=null;WLC=null;clearInterval(WLT);save();render();if(k&&FB&&USER){try{await FB.F.deleteDoc(FB.F.doc(FB.db,'watch',k))}catch(e){}}toast('Watch unlinked')}
+function wlCard(){if(!FBC)return'';const on=S.wl&&S.wl.on,code=WLC&&Date.now()<WLC.until?WLC.code:null;
+ return`<h2>Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p><button class="btn2" data-act="wlstop">Unlink this watch</button>`
+ :code?`<p class="small" style="margin:0">On your watch open <b>Breathe Strong</b>, choose <b>Link phone</b> and enter:</p><div class="cond" aria-label="Code ${code.split('').join(' ')}" style="font-size:64px;letter-spacing:10px;text-align:center;margin:10px 0">${code}</div><p class="tiny mut" style="margin:0">Good for 10 minutes. Keep this screen open and your phone near the watch.</p>`
+ :`<p class="small" style="margin:0 0 10px">The Breathe Strong app on a Garmin watch leads the breathing, airway and humming sessions. Link it once and finished sessions are ticked off here.</p>${USER?`<button class="btn2" data-act="wlstart">Link my Garmin</button>`:`<p class="tiny mut" style="margin:0">Sign in to link a watch.</p>`}`}</div>`}
 function watch(){const cur=S.profile.watch||'';return`
  <div class="top"><button class="icon" data-act="tab" data-v="${V.from&&V.from!=='watch'?V.from:'today'}" aria-label="Close">${back}</button><span class="small mut">Watch and data</span><span style="width:44px"></span></div>
  <h1>Your watch</h1>
@@ -1105,6 +1135,7 @@ function watch(){const cur=S.profile.watch||'';return`
  ${radios('watch',Object.entries(WATCH).map(([k,w])=>[k,w.n,k==='none'?'Measure by hand each morning':'']),cur)}
  <button class="btn" data-act="savewatch">Save</button>
  ${INHEALTH()?healthCard():'<p class="tiny mut">Automatic sync works in the Breathe Strong phone app.</p>'}
+ ${wlCard()}
  <h2>What the numbers show</h2>
  <div class="card small"><p style="margin:0 0 8px"><b>Resting heart rate:</b> falls as you get fitter. Alcohol, poor sleep and illness raise it.</p><p style="margin:0 0 8px"><b>Sleep breathing rate:</b> usually 12–20 a minute. A jump can mean illness, alcohol or stress.</p><p style="margin:0 0 8px"><b>Blood oxygen:</b> repeated dips below your normal can go with breathing problems.</p><p style="margin:0 0 8px"><b>Breathing disturbances</b> (Apple Watch): often “elevated”? Talk to your doctor.</p><p class="tiny mut" style="margin:0">Watch the trend, not single nights. Watch readings are estimates.</p></div>`}
 
@@ -2972,6 +3003,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
+ if(a==='wlstart'){wlStart();return}
+ if(a==='wlstop'){wlStop();return}
  if(a==='theme'){try{v==='auto'?localStorage.removeItem('bs-theme'):localStorage.setItem('bs-theme',v)}catch(e){}applyTheme();render();return}
  if(a==='trday'){V.d=v;render();return}
  if(a==='trmore'){V.more=!V.more;render();const m=$('.trmore');if(m)m.scrollIntoView({block:'start',behavior:'smooth'});return}
