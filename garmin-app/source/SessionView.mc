@@ -12,9 +12,13 @@ using Toybox.Lang;
 //   COUNT    breathing trainer: yellow, breaths counted by the Start button
 //   SETREST  breathing trainer: blue, rest between sets
 //   DONE     green
+//   CODE     enter the four-digit code the program shows, to link the phone
 class SessionView extends WatchUi.View {
 
-    enum { MENU, INTRO, WORK, REST, COUNT, SETREST, DONE }
+    enum { MENU, INTRO, WORK, REST, COUNT, SETREST, DONE, CODE, LINKING, LINKMSG }
+
+    const ITEMS = 4;     // three sessions and Link phone
+    const NOTES = ["imt", "routine", "sing"];
 
     const YELLOW = 0xFFAA00;
     const BLUE = 0x55AAFF;
@@ -31,9 +35,16 @@ class SessionView extends WatchUi.View {
     var left = 0;        // seconds left in this hold or rest
     var breaths = 0;     // breathing trainer: breaths counted so far
     var timer = null;
+    var link = null;     // tells the phone program what was finished
+    var digits = [0, 0, 0, 0];
+    var pos = 0;
+    var linkMsg = "";
+    var linkOk = false;
 
     function initialize() {
         View.initialize();
+        link = new PhoneLink();
+        link.send();   // anything still waiting from last time
     }
 
     function onShow() {
@@ -65,8 +76,16 @@ class SessionView extends WatchUi.View {
         } else if (state == SETREST) {
             state = COUNT;
             buzz(:work);
-        } else if (state == DONE) {
+        } else if (state == DONE || state == LINKMSG) {
             state = MENU;
+        } else if (state == CODE) {
+            pos += 1;
+            if (pos >= 4) {
+                state = LINKING;
+                link.pair("" + digits[0] + digits[1] + digits[2] + digits[3], method(:paired));
+            }
+        } else if (state == LINKING) {
+            // waiting for the phone
         } else {
             paused = true;   // WORK or REST
         }
@@ -78,7 +97,9 @@ class SessionView extends WatchUi.View {
         if (state == MENU) {
             return false;
         }
-        if (state == DONE || state == INTRO || paused) {
+        if (state == CODE && pos > 0) {
+            pos -= 1;
+        } else if (state == DONE || state == INTRO || state == CODE || state == LINKING || state == LINKMSG || paused) {
             paused = false;
             state = MENU;
         } else {
@@ -91,7 +112,9 @@ class SessionView extends WatchUi.View {
     // Down button, or a swipe up: next session on the menu, next move in a routine.
     function next() {
         if (state == MENU) {
-            pick = (pick + 1) % Sessions.NAMES.size();
+            pick = (pick + 1) % ITEMS;
+        } else if (state == CODE) {
+            digits[pos] = (digits[pos] + 9) % 10;
         } else if (state == INTRO || state == WORK || state == REST) {
             paused = false;
             nextMove();
@@ -102,9 +125,11 @@ class SessionView extends WatchUi.View {
     // Up button, or a swipe down.
     function previous() {
         if (state == MENU) {
-            pick = (pick + Sessions.NAMES.size() - 1) % Sessions.NAMES.size();
-            WatchUi.requestUpdate();
+            pick = (pick + ITEMS - 1) % ITEMS;
+        } else if (state == CODE) {
+            digits[pos] = (digits[pos] + 1) % 10;
         }
+        WatchUi.requestUpdate();
     }
 
     // ---- the session ----------------------------------------------------
@@ -114,7 +139,11 @@ class SessionView extends WatchUi.View {
         rep = 0;
         breaths = 0;
         paused = false;
-        if (pick == 0) {
+        if (pick == 3) {
+            digits = [0, 0, 0, 0];
+            pos = 0;
+            state = CODE;
+        } else if (pick == 0) {
             moves = null;
             state = COUNT;
             buzz(:work);
@@ -154,7 +183,17 @@ class SessionView extends WatchUi.View {
 
     function finish() {
         state = DONE;
+        link.done(NOTES[pick]);
         buzz(:done);
+    }
+
+    // The phone's answer to the code.
+    function paired(result) {
+        linkOk = (result == :ok);
+        linkMsg = linkOk ? "LINKED" : (result == :wrong ? "WRONG\nCODE" : "NO\nPHONE");
+        state = LINKMSG;
+        buzz(linkOk ? :done : :rest);
+        WatchUi.requestUpdate();
     }
 
     // Once a second.
@@ -214,9 +253,14 @@ class SessionView extends WatchUi.View {
             tab(dc, false, true, "END", DARK, Gfx.COLOR_WHITE);
         } else if (state == MENU) {
             fill(dc, Gfx.COLOR_BLACK);
-            word(dc, cx, h * 0.47, Gfx.FONT_LARGE, Sessions.NAMES[pick], Gfx.COLOR_WHITE);
-            word(dc, cx, h * 0.63, Gfx.FONT_SMALL, Sessions.TIMES[pick], GREY);
-            dots(dc, cx, h * 0.86, Sessions.NAMES.size(), pick);
+            if (pick < 3) {
+                word(dc, cx, h * 0.47, Gfx.FONT_LARGE, Sessions.NAMES[pick], Gfx.COLOR_WHITE);
+                word(dc, cx, h * 0.63, Gfx.FONT_SMALL, Sessions.TIMES[pick], GREY);
+            } else {
+                word(dc, cx, h * 0.47, Gfx.FONT_LARGE, link.linked() ? "LINKED" : "LINK PHONE", Gfx.COLOR_WHITE);
+                word(dc, cx, h * 0.63, Gfx.FONT_XTINY, link.linked() ? "Start to link again" : "Code is in the app", GREY);
+            }
+            dots(dc, cx, h * 0.86, ITEMS, pick);
             tab(dc, true, true, "START", YELLOW, Gfx.COLOR_BLACK);
             tab(dc, false, false, "NEXT", DARK, Gfx.COLOR_WHITE);
         } else if (state == INTRO) {
@@ -250,11 +294,26 @@ class SessionView extends WatchUi.View {
             word(dc, cx, h * 0.58, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "Set " + (breaths / Sessions.BREATHS_PER_SET + 1) + " next", Gfx.COLOR_BLACK);
             tab(dc, true, true, "SKIP", Gfx.COLOR_BLACK, Gfx.COLOR_WHITE);
+        } else if (state == CODE) {
+            fill(dc, Gfx.COLOR_BLACK);
+            word(dc, cx * 0.75, h * 0.30, Gfx.FONT_SMALL, "CODE", GREY);
+            var step = w * 0.17;
+            for (var i = 0; i < 4; i += 1) {
+                word(dc, cx + (i - 1.5) * step, h * 0.56, Gfx.FONT_NUMBER_MEDIUM, digits[i].toString(), i == pos ? YELLOW : (i < pos ? Gfx.COLOR_WHITE : DARK));
+            }
+            word(dc, cx, h * 0.84, Gfx.FONT_XTINY, "Up / Down to change", GREY);
+            tab(dc, true, true, pos < 3 ? "NEXT" : "OK", YELLOW, Gfx.COLOR_BLACK);
+        } else if (state == LINKING) {
+            fill(dc, Gfx.COLOR_BLACK);
+            word(dc, cx, h * 0.50, Gfx.FONT_LARGE, "LINKING", Gfx.COLOR_WHITE);
+        } else if (state == LINKMSG) {
+            fill(dc, linkOk ? GREEN : Gfx.COLOR_BLACK);
+            word(dc, cx, h * 0.50, Gfx.FONT_LARGE, linkMsg, Gfx.COLOR_WHITE);
         } else {
             fill(dc, GREEN);
             word(dc, cx, h * 0.40, Gfx.FONT_LARGE, "DONE", Gfx.COLOR_WHITE);
             word(dc, cx, h * 0.60, Gfx.FONT_SMALL, Sessions.NAMES[pick], Gfx.COLOR_WHITE);
-            word(dc, cx, h * 0.80, Gfx.FONT_XTINY, "Tick it off in the app", Gfx.COLOR_WHITE);
+            word(dc, cx, h * 0.80, Gfx.FONT_XTINY, link.linked() ? "Goes to your phone" : "Tick it off in the app", Gfx.COLOR_WHITE);
         }
     }
 
