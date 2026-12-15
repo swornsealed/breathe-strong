@@ -40,11 +40,13 @@ class SessionView extends WatchUi.View {
     var pos = 0;
     var linkMsg = "";
     var linkOk = false;
+    var idle = 0;        // seconds spent on the menu
 
     function initialize() {
         View.initialize();
         link = new PhoneLink();
         link.send();   // anything still waiting from last time
+        link.askPlan(method(:planned));   // did he press Do it on my watch?
     }
 
     function onShow() {
@@ -148,7 +150,7 @@ class SessionView extends WatchUi.View {
             state = COUNT;
             buzz(:work);
         } else {
-            moves = (pick == 1) ? Sessions.airway() : Sessions.humming();
+            moves = (pick == 1) ? Sessions.airwayFor(Toybox.Application.Storage.getValue("m")) : Sessions.humming();
             state = INTRO;
         }
     }
@@ -187,6 +189,20 @@ class SessionView extends WatchUi.View {
         buzz(:done);
     }
 
+    // The phone asked for a session: go straight to it, if nothing is running.
+    function planned(what) {
+        if (state != MENU) {
+            return;
+        }
+        for (var i = 0; i < NOTES.size(); i += 1) {
+            if (NOTES[i].equals(what)) {
+                pick = i;
+                begin();
+                WatchUi.requestUpdate();
+            }
+        }
+    }
+
     // The phone's answer to the code.
     function paired(result) {
         linkOk = (result == :ok);
@@ -198,6 +214,13 @@ class SessionView extends WatchUi.View {
 
     // Once a second.
     function tick() as Void {
+        if (state == MENU) {
+            idle += 1;
+            if (idle % 10 == 0) {
+                link.askPlan(method(:planned));
+            }
+            return;
+        }
         if (paused || !(state == WORK || state == REST || state == SETREST)) {
             return;
         }

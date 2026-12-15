@@ -29,6 +29,47 @@ module Sessions {
         ];
     }
 
+    // The airway routine with this man's own numbers, as the phone sent them:
+    // "reps,hold,rest" for each move in order, joined by ";". Anything that
+    // does not read as ten sensible moves is ignored.
+    function airwayFor(numbers) {
+        var list = airway();
+        if (numbers == null) {
+            return list;
+        }
+        var rows = split(numbers, ";");
+        if (rows.size() != list.size()) {
+            return list;
+        }
+        var mine = [];
+        for (var i = 0; i < rows.size(); i += 1) {
+            var n = split(rows[i], ",");
+            if (n.size() != 3) {
+                return list;
+            }
+            var reps = n[0].toNumber();
+            var hold = n[1].toNumber();
+            var rest = n[2].toNumber();
+            if (reps == null || hold == null || rest == null || reps < 1 || reps > 200 || hold < 1 || hold > 600 || rest < 0 || rest > 300) {
+                return list;
+            }
+            mine.add([list[i][0], list[i][1], reps, hold, rest, list[i][5]]);
+        }
+        return mine;
+    }
+
+    function split(text, sep) {
+        var out = [];
+        var i = text.find(sep);
+        while (i != null) {
+            out.add(text.substring(0, i));
+            text = text.substring(i + 1, text.length());
+            i = text.find(sep);
+        }
+        out.add(text);
+        return out;
+    }
+
     function humming() {
         return [
             ["Humming\nslides", "HUM", 1, 60, 0, "Low to high and back"],
