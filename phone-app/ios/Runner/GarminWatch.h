@@ -13,10 +13,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (class, nonatomic, readonly) NSString *urlScheme;
 
 /// True once a watch has been chosen on this phone.
-- (BOOL)hasWatch;
+- (BOOL)hasWatch NS_SWIFT_NAME(hasWatch());
 
 /// Opens Garmin Connect so he can choose which watch this app may talk to.
-- (void)chooseWatch;
+- (void)chooseWatch NS_SWIFT_NAME(chooseWatch());
 
 /// Garmin Connect's reply. Returns the number of watches chosen, or -1 if
 /// the link was not Garmin's.
