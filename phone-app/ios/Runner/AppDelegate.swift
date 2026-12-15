@@ -18,6 +18,53 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSGarmin") {
+      GarminChannel.register(messenger: registrar.messenger())
+      registrar.addSceneDelegate(GarminChannel.links)
+    }
+  }
+}
+
+/// The Garmin watch, as the Flutter side sees it: "known" (has a watch been
+/// chosen on this phone), "choose" (open Garmin Connect to choose one) and
+/// "open" (ask the watch to open the Breathe Strong watch app). When Garmin
+/// Connect hands a chosen watch back, Flutter is told with "chosen".
+enum GarminChannel {
+  private static var channel: FlutterMethodChannel?
+  static let links = GarminLinks()
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/garmin", binaryMessenger: messenger)
+    GarminChannel.channel = channel
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "known":
+        result(GarminWatch.shared().hasWatch())
+      case "choose":
+        GarminWatch.shared().chooseWatch()
+        result(nil)
+      case "open":
+        GarminWatch.shared().openApp(done: { answer in result(answer) })
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  static func chosen(_ count: Int) {
+    channel?.invokeMethod("chosen", arguments: count)
+  }
+}
+
+/// Garmin Connect hands the chosen watch back through a link to this app.
+/// Any other link (Google sign-in) is left for Flutter's plugins.
+final class GarminLinks: NSObject, FlutterSceneLifeCycleDelegate {
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+    for context in URLContexts where context.url.scheme == GarminWatch.urlScheme {
+      GarminChannel.chosen(GarminWatch.shared().handle(url: context.url))
+      return true
+    }
+    return false
   }
 }
 

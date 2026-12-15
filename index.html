@@ -1129,15 +1129,24 @@ async function wlStop(){const k=S.wl&&S.wl.k;S.wl=null;WLC=null;clearInterval(WL
    that session. In the phone app the shell is also asked to wake the watch (garmin:open); where it can't, he opens the
    watch app himself and the same plan is waiting. */
 let WLW=null;
+/* GWAKE: can this phone wake the watch? null = not known (the web page, or an older build of the phone app that does not
+   answer), false = no watch chosen on this phone yet, true = chosen. The shell answers through bsGarmin(what,value). */
+let GWAKE=null;
+window.bsGarmin=(what,val)=>{if(what==='known'){GWAKE=!!val;if(V.s==='watch')render()}
+ else if(what==='chosen'){GWAKE=val>0;toast(GWAKE?'This phone can now wake your watch':'No watch was chosen');if(V.s==='watch')render()}
+ else if(what==='open'&&val==='asked')toast('Look at your watch and press Start')};
+if(INAPP())try{BSNative.postMessage('garmin:known')}catch(e){}
+const wlWake=()=>GWAKE===null?'':GWAKE?`<p class="tiny mut" style="margin:10px 0 0">This phone wakes your watch when you tap Do it on my watch. <button class="link" data-act="wlwake" style="font:inherit;color:var(--acct);background:none;border:0;padding:0;text-decoration:underline">Choose a different watch</button></p>`
+ :`<button class="btn2" data-act="wlwake">Let this phone wake my watch</button><p class="tiny mut" style="margin:0">Opens Garmin Connect once so you can choose your watch. Your iPhone will ask to use Bluetooth. Without it, you open the watch app yourself.</p>`;
 function wlPlan(k){return{s:k,t:Math.floor(Date.now()/1000),m:myMoves(dayPlan(TODAY()).p).map(m=>[m.reps,m.hold,m.rest].join(',')).join(';')}}
 const wlBtn=k=>S.wl&&S.wl.on&&FB&&USER?`<button class="btn2" data-act="wlsend" data-v="${k}" style="gap:10px">${pico('watch',26)}Do it on my watch</button>`:'';
 async function wlSend(k){if(!FB||!USER||!S.wl||!S.wl.on||!WLNAME[k])return;
  try{await FB.F.setDoc(FB.F.doc(FB.db,'watch',S.wl.k,'plan','next'),wlPlan(k))}catch(e){toast('Can’t reach the server. Check your connection.');return}
- if(INAPP())try{BSNative.postMessage('garmin:open')}catch(e){}
+ if(GWAKE)try{BSNative.postMessage('garmin:open')}catch(e){}
  R=I=G=null;WLW={k,until:Date.now()+45*60000};clearInterval(WLT);WLT=setInterval(()=>{if(!WLW||Date.now()>WLW.until){clearInterval(WLT);WLW=null;return}wlPull()},15000);
  go('day');toast(WLNAME[k]+' is ready on your watch. Open Breathe Strong there.')}
 function wlCard(){if(!FBC)return'';const on=S.wl&&S.wl.on,code=WLC&&Date.now()<WLC.until?WLC.code:null;
- return`<h2 id="wlc">Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p><button class="btn2" data-act="wlstop">Unlink this watch</button>`
+ return`<h2 id="wlc">Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p>${wlWake()}<button class="btn2" data-act="wlstop" style="margin-top:10px">Unlink this watch</button>`
  :code?`<p class="small" style="margin:0">On your watch open <b>Breathe Strong</b>, choose <b>Link phone</b> and enter:</p><div class="cond" aria-label="Code ${code.split('').join(' ')}" style="font-size:64px;letter-spacing:10px;text-align:center;margin:10px 0">${code}</div><p class="tiny mut" style="margin:0">Good for 10 minutes. Keep this screen open and your phone near the watch.</p>`
  :`<p class="small" style="margin:0 0 10px">The Breathe Strong app on a Garmin watch leads the breathing, airway and humming sessions. Link it once and finished sessions are ticked off here.</p>${USER?`<button class="btn2" data-act="wlstart">Link my Garmin</button>`:`<p class="tiny mut" style="margin:0">Sign in to link a watch.</p>`}`}</div>`}
 function watch(){const cur=S.profile.watch||'';return`
@@ -3017,6 +3026,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
  if(a==='wlgo'){go('watch');setTimeout(()=>{const e=$('#wlc');if(e)e.scrollIntoView({block:'start'})},60);return}
+ if(a==='wlwake'){try{BSNative.postMessage('garmin:choose')}catch(e){}return}
  if(a==='wlsend'){wlSend(v);return}
  if(a==='wlstart'){wlStart();return}
  if(a==='wlstop'){wlStop();return}

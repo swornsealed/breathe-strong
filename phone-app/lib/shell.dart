@@ -225,6 +225,49 @@ class _ProgramShellState extends State<ProgramShell>
   /// around it (behind the clock and battery) is white too.
   bool _light = false;
 
+  /// The Garmin watch (iPhone only). The program sends 'known' to ask
+  /// whether a watch has been chosen on this phone, 'choose' to open Garmin
+  /// Connect and choose one, and 'open' to ask the watch to open the watch
+  /// app. Answers go back to the page as bsGarmin(what, value).
+  static const _garminChannel = MethodChannel('breathestrong/garmin');
+  bool _garminListening = false;
+
+  void _garminTell(String what, Object? value) {
+    if (!mounted) return;
+    _web.runJavaScript(
+      'window.bsGarmin&&window.bsGarmin(${jsonEncode(what)},${jsonEncode(value)})',
+    );
+  }
+
+  Future<void> _garmin(String what) async {
+    if (!Platform.isIOS) {
+      return _garminTell(what, what == 'open' ? 'nowatch' : false);
+    }
+    if (!_garminListening) {
+      _garminListening = true;
+      _garminChannel.setMethodCallHandler((call) async {
+        if (call.method == 'chosen') _garminTell('chosen', call.arguments);
+      });
+    }
+    try {
+      if (what == 'known') {
+        _garminTell(
+          'known',
+          await _garminChannel.invokeMethod<bool>('known') ?? false,
+        );
+      } else if (what == 'choose') {
+        await _garminChannel.invokeMethod<void>('choose');
+      } else if (what == 'open') {
+        _garminTell(
+          'open',
+          await _garminChannel.invokeMethod<String>('open') ?? 'failed',
+        );
+      }
+    } catch (_) {
+      _garminTell(what, what == 'open' ? 'failed' : false);
+    }
+  }
+
   void _setLight(bool light) {
     if (light == _light) return;
     setState(() => _light = light);
@@ -247,6 +290,10 @@ class _ProgramShellState extends State<ProgramShell>
           final m = message.message;
           if (m.startsWith('haptic:')) return buzz(m.substring(7));
           if (m.startsWith('theme:')) return _setLight(m == 'theme:light');
+          if (m.startsWith('garmin:')) {
+            _garmin(m.substring(7));
+            return;
+          }
           if (m == 'recorder') _openRecorder();
           if (m == 'nights') _openNights();
           if (m.startsWith('night:')) _openNight(m.substring(6));
