@@ -240,14 +240,14 @@ class SessionView extends WatchUi.View {
             word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "" + (rep + 1) + " of " + moves[mi][2], Gfx.COLOR_BLACK);
         } else if (state == COUNT) {
             fill(dc, YELLOW);
-            word(dc, cx * 0.80, h * 0.16, Gfx.FONT_MEDIUM, "BREATHE IN", Gfx.COLOR_BLACK);
-            word(dc, cx * 0.90, h * 0.56, Gfx.FONT_NUMBER_THAI_HOT, breaths.toString(), Gfx.COLOR_BLACK);
+            beside(dc, "BREATHE IN", "+1");
+            word(dc, cx, h * 0.58, Gfx.FONT_NUMBER_THAI_HOT, breaths.toString(), Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "of " + (Sessions.BREATHS_PER_SET * Sessions.SETS), Gfx.COLOR_BLACK);
             tab(dc, true, true, "+1", Gfx.COLOR_BLACK, Gfx.COLOR_WHITE);
         } else if (state == SETREST) {
             fill(dc, BLUE);
-            word(dc, cx * 0.80, h * 0.16, Gfx.FONT_LARGE, "REST", Gfx.COLOR_BLACK);
-            word(dc, cx, h * 0.56, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
+            beside(dc, "REST", "SKIP");
+            word(dc, cx, h * 0.58, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "Set " + (breaths / Sessions.BREATHS_PER_SET + 1) + " next", Gfx.COLOR_BLACK);
             tab(dc, true, true, "SKIP", Gfx.COLOR_BLACK, Gfx.COLOR_WHITE);
         } else {
@@ -297,6 +297,24 @@ class SessionView extends WatchUi.View {
         dc.setColor(fg, Gfx.COLOR_TRANSPARENT);
         dc.fillPolygon([[ax, y - 6], [ax + d, y], [ax, y + 6]]);
         dc.drawText(right ? x + (tw - 12) / 2 : x + 12 + (tw - 12) / 2, y, font, label, Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // A word on the same line as the top-right tab, to its left, in the
+    // biggest type that fits between the screen edge and the tab.
+    function beside(dc, text, tabLabel) {
+        var w = dc.getWidth();
+        var inset = (w * 0.07).toNumber();
+        var tabW = dc.getTextWidthInPixels(tabLabel, Gfx.FONT_TINY) + 22;
+        var room = w - 2 * inset - tabW - 12;
+        var fonts = [Gfx.FONT_LARGE, Gfx.FONT_MEDIUM, Gfx.FONT_SMALL, Gfx.FONT_TINY, Gfx.FONT_XTINY];
+        var font = fonts[fonts.size() - 1];
+        for (var i = 0; i < fonts.size(); i += 1) {
+            if (dc.getTextWidthInPixels(text, fonts[i]) <= room) {
+                font = fonts[i];
+                break;
+            }
+        }
+        word(dc, inset + 6 + room / 2, dc.getHeight() * 0.30, font, text, Gfx.COLOR_BLACK);
     }
 
     function dots(dc, cx, y, n, on) {
