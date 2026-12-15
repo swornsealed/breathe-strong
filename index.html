@@ -2658,7 +2658,7 @@ function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk
   <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
   :`<span class="hxlab" style="color:${HTX('sleep')}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
  const rows=[h.logged?hslim('nights','Last night','Details','tab','log'):'',app?hslim('cal','My nights','Calendar, clips','nativenights'):'',hslim('chart','Snore trend','Week by week','tab','progress'),
-  INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',HUP?'Updating…':'Update from '+esc(HSTORE()),esc(hAgo()),'hsync'):'',
+  INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',esc(HSTORE()),HUP?'Updating…':esc(hAgo()),'hsync'):'',
   wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):''].join('');
  return`<div class="hhome hsleep" style="--th:${HCOL.sleep}"><div class="between" style="align-items:center"><h1 class="hxh" style="color:${HTX('sleep')}">Sleep</h1>${hmeBtn()}</div>
  <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><span class="hxlab">Last 7 nights</span>${hhNights(h.t)}</div></div>
