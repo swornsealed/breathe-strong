@@ -1125,7 +1125,7 @@ async function wlStart(){if(!FB||!USER){toast('Sign in first, then link your wat
   toast('Couldn’t make a code. Try again in a minute.')}catch(e){toast('Can’t reach the server. Check your connection.')}}
 async function wlStop(){const k=S.wl&&S.wl.k;S.wl=null;WLC=null;clearInterval(WLT);save();render();if(k&&FB&&USER){try{await FB.F.deleteDoc(FB.F.doc(FB.db,'watch',k))}catch(e){}}toast('Watch unlinked')}
 function wlCard(){if(!FBC)return'';const on=S.wl&&S.wl.on,code=WLC&&Date.now()<WLC.until?WLC.code:null;
- return`<h2>Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p><button class="btn2" data-act="wlstop">Unlink this watch</button>`
+ return`<h2 id="wlc">Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p><button class="btn2" data-act="wlstop">Unlink this watch</button>`
  :code?`<p class="small" style="margin:0">On your watch open <b>Breathe Strong</b>, choose <b>Link phone</b> and enter:</p><div class="cond" aria-label="Code ${code.split('').join(' ')}" style="font-size:64px;letter-spacing:10px;text-align:center;margin:10px 0">${code}</div><p class="tiny mut" style="margin:0">Good for 10 minutes. Keep this screen open and your phone near the watch.</p>`
  :`<p class="small" style="margin:0 0 10px">The Breathe Strong app on a Garmin watch leads the breathing, airway and humming sessions. Link it once and finished sessions are ticked off here.</p>${USER?`<button class="btn2" data-act="wlstart">Link my Garmin</button>`:`<p class="tiny mut" style="margin:0">Sign in to link a watch.</p>`}`}</div>`}
 function watch(){const cur=S.profile.watch||'';return`
@@ -1165,6 +1165,7 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  ${emstInfo}
  <h2>Watch and data</h2>
  <button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">${esc((WATCH[pr.watch]||{n:'Not set'}).n)}</span><span class="t2">Where to find each number, and automatic sync later</span></span><span class="small" style="color:var(--acct)">Change</span></button>
+ ${FBC?`<button class="item" data-act="wlgo"><span class="grow"><span class="t1">Garmin watch app</span><span class="t2">${S.wl&&S.wl.on?'Sessions done on your watch are ticked off here':'Link it so sessions done on your watch are ticked off here'}</span></span><span class="small" style="color:var(--acct)">${S.wl&&S.wl.on?'Linked':'Link'}</span></button>`:''}
  <h2>Snore score source</h2>
  ${radios('src',srcOpts(),pr.scoreSrc||'snorelab')}
  <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${pr.start}"></label>
@@ -3003,6 +3004,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
+ if(a==='wlgo'){go('watch');setTimeout(()=>{const e=$('#wlc');if(e)e.scrollIntoView({block:'start'})},60);return}
  if(a==='wlstart'){wlStart();return}
  if(a==='wlstop'){wlStop();return}
  if(a==='theme'){try{v==='auto'?localStorage.removeItem('bs-theme'):localStorage.setItem('bs-theme',v)}catch(e){}applyTheme();render();return}
