@@ -1,8 +1,8 @@
 # Garmin watch link: the database rule
 
-Status: **not yet published. Linking a watch will not work until the owner adds this rule.**
+Status: **the link rule was published by the owner on 15 December 2026 and linking worked on a real watch. The `plan` part below ("Do it on my watch") is not yet published.**
 
-Checked on a local copy of the database (Firebase emulator), 29 checks, all passed. Not yet checked on the live database.
+Checked on a local copy of the database (Firebase emulator), 38 checks, all passed.
 
 ## What it opens
 
@@ -14,6 +14,7 @@ Two collections.
 - Under it, `done` holds notes from the watch. Anyone holding the key can **add** a note; nobody but the owner can read or delete them.
 - A note is `s` (one of `hello`, `imt`, `routine`, `sing`) and, for a session, `d` (a date like `2026-12-15`). No other field is accepted.
 - Once the owner deletes the link (Unlink), notes for that key are refused.
+- Also under it, `plan/next` is what the program leaves when he taps **Do it on my watch**: `s` (the session), `t` (when, in seconds) and `m` (his reps, hold and rest for the ten airway moves). Only the owner can write it; anyone holding the key can read that one document.
 
 **`watchpair/{code}`** — the four-digit code shown while linking.
 
@@ -46,6 +47,18 @@ match /watch/{key} {
               && request.resource.data.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
     allow read, delete: if request.auth != null
       && get(/databases/$(database)/documents/watch/$(key)).data.uid == request.auth.uid;
+  }
+
+  match /plan/{id} {
+    allow get: if id == 'next';
+    allow delete: if request.auth != null
+      && get(/databases/$(database)/documents/watch/$(key)).data.uid == request.auth.uid;
+    allow create, update: if id == 'next' && request.auth != null
+      && get(/databases/$(database)/documents/watch/$(key)).data.uid == request.auth.uid
+      && request.resource.data.keys().hasOnly(['s', 't', 'm']) && request.resource.data.keys().hasAll(['s', 't', 'm'])
+      && request.resource.data.s in ['imt', 'routine', 'sing']
+      && request.resource.data.t is int
+      && request.resource.data.m is string && request.resource.data.m.size() <= 300;
   }
 }
 

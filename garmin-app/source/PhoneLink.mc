@@ -54,6 +54,53 @@ class PhoneLink {
         }
     }
 
+    // ---- the plan the phone leaves ("Do it on my watch") -----------------
+
+    var onPlan = null;     // called with "imt", "routine" or "sing" when a fresh plan is waiting
+    var asking = false;
+
+    function askPlan(callback) {
+        var k = Storage.getValue("k");
+        if (k == null || asking) {
+            return;
+        }
+        onPlan = callback;
+        asking = true;
+        Comm.makeWebRequest(BASE + "watch/" + k + "/plan/next", null, {
+            :method => Comm.HTTP_REQUEST_METHOD_GET,
+            :responseType => Comm.HTTP_RESPONSE_CONTENT_TYPE_JSON
+        }, method(:gotPlan));
+    }
+
+    function gotPlan(code, data) {
+        asking = false;
+        if (code != 200 || data == null || data["fields"] == null) {
+            return;
+        }
+        var f = data["fields"];
+        // his own airway numbers: kept for every later routine, however it is started
+        if (f["m"] != null && f["m"]["stringValue"] != null) {
+            Storage.setValue("m", f["m"]["stringValue"]);
+        }
+        if (f["s"] == null || f["t"] == null || f["t"]["integerValue"] == null) {
+            return;
+        }
+        var t = f["t"]["integerValue"].toNumber();
+        var what = f["s"]["stringValue"];
+        if (t == null || what == null) {
+            return;
+        }
+        var age = Time.now().value() - t;
+        // only a plan asked for in the last half hour, and only once
+        if (age > 1800 || age < -300 || t == Storage.getValue("t")) {
+            return;
+        }
+        Storage.setValue("t", t);
+        if (onPlan != null) {
+            onPlan.invoke(what);
+        }
+    }
+
     // ---- notes ----------------------------------------------------------
 
     // what: "imt", "routine" or "sing"

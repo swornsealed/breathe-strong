@@ -1115,7 +1115,7 @@ function wlApply(notes){const t=TODAY(),got=[];if(!S.wl)return got;
 async function wlPull(){if(!FB||!USER||!S.wl||!S.wl.k)return;const F=FB.F,was=!!S.wl.on;
  try{const snap=await F.getDocs(F.collection(FB.db,'watch',S.wl.k,'done'));if(snap.empty)return;const notes=[];snap.forEach(d=>notes.push(d.data()));
   const got=wlApply(notes);save();snap.forEach(d=>{F.deleteDoc(d.ref).catch(()=>{})});
-  if(S.wl.on&&!was){WLC=null;toast('Watch linked')}else if(got.length)toast('From your watch: '+got.join(', '));
+  if(S.wl.on&&!was){WLC=null;toast('Watch linked')}else if(got.length){WLW=null;toast('From your watch: '+got.join(', '))}
   if(['today','day','hme','hprog','watch','settings'].includes(V.s))render()}catch(e){}}
 async function wlStart(){if(!FB||!USER){toast('Sign in first, then link your watch');return}const F=FB.F;
  try{if(!S.wl||!S.wl.k){const k=wlKey();await F.setDoc(F.doc(FB.db,'watch',k),{uid:USER.uid});S.wl={k,on:false};save()}
@@ -1124,6 +1124,18 @@ async function wlStart(){if(!FB||!USER){toast('Sign in first, then link your wat
     clearInterval(WLT);WLT=setInterval(()=>{if(!WLC||Date.now()>WLC.until||(S.wl&&S.wl.on)){clearInterval(WLT);if(WLC&&Date.now()>WLC.until){WLC=null;if(V.s==='watch')render()}return}wlPull()},5000);return}catch(e){}}
   toast('Couldn’t make a code. Try again in a minute.')}catch(e){toast('Can’t reach the server. Check your connection.')}}
 async function wlStop(){const k=S.wl&&S.wl.k;S.wl=null;WLC=null;clearInterval(WLT);save();render();if(k&&FB&&USER){try{await FB.F.deleteDoc(FB.F.doc(FB.db,'watch',k))}catch(e){}}toast('Watch unlinked')}
+/* HANDOVER: "Do it on my watch". The program leaves a plan for the watch: which session, when it was asked for, and this
+   man's own airway numbers (reps, hold, rest for the ten moves in order). The watch app reads it when it opens and starts
+   that session. In the phone app the shell is also asked to wake the watch (garmin:open); where it can't, he opens the
+   watch app himself and the same plan is waiting. */
+let WLW=null;
+function wlPlan(k){return{s:k,t:Math.floor(Date.now()/1000),m:myMoves(dayPlan(TODAY()).p).map(m=>[m.reps,m.hold,m.rest].join(',')).join(';')}}
+const wlBtn=k=>S.wl&&S.wl.on&&FB&&USER?`<button class="btn2" data-act="wlsend" data-v="${k}" style="gap:10px">${pico('watch',26)}Do it on my watch</button>`:'';
+async function wlSend(k){if(!FB||!USER||!S.wl||!S.wl.on||!WLNAME[k])return;
+ try{await FB.F.setDoc(FB.F.doc(FB.db,'watch',S.wl.k,'plan','next'),wlPlan(k))}catch(e){toast('Can’t reach the server. Check your connection.');return}
+ if(INAPP())try{BSNative.postMessage('garmin:open')}catch(e){}
+ R=I=G=null;WLW={k,until:Date.now()+45*60000};clearInterval(WLT);WLT=setInterval(()=>{if(!WLW||Date.now()>WLW.until){clearInterval(WLT);WLW=null;return}wlPull()},15000);
+ go('day');toast(WLNAME[k]+' is ready on your watch. Open Breathe Strong there.')}
 function wlCard(){if(!FBC)return'';const on=S.wl&&S.wl.on,code=WLC&&Date.now()<WLC.until?WLC.code:null;
  return`<h2 id="wlc">Garmin watch app</h2><div class="card">${on?`<p class="small" style="margin:0 0 10px"><b>Linked.</b> Sessions you finish on your Garmin are ticked off here next time you open the program.</p><button class="btn2" data-act="wlstop">Unlink this watch</button>`
  :code?`<p class="small" style="margin:0">On your watch open <b>Breathe Strong</b>, choose <b>Link phone</b> and enter:</p><div class="cond" aria-label="Code ${code.split('').join(' ')}" style="font-size:64px;letter-spacing:10px;text-align:center;margin:10px 0">${code}</div><p class="tiny mut" style="margin:0">Good for 10 minutes. Keep this screen open and your phone near the watch.</p>`
@@ -1391,7 +1403,7 @@ function routine(){const p=dayPlan(TODAY()).p,M=myMoves(p);if(!R)R={i:0,rep:1,ph
  if(R.ph==='done')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div><h1>Routine done</h1><p class="mut">${M.length} moves, about 12 minutes. Same again tomorrow.</p><button class="btn" data-act="rdone">Save and close</button>`;
  return dock(`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>
  <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
- ${ciNeckNote()}${rpView(m,'top')}
+ ${R.i===0&&R.ph==='ready'?wlBtn('routine'):''}${ciNeckNote()}${rpView(m,'top')}
  ${m.focus?'<div class="tiny" style="color:var(--air);margin-top:-6px">Your focus move: extra reps</div>':''}
  ${m.steps?`<ol style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 20px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--amb)"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
@@ -1416,7 +1428,7 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${has?`<p class="mut">Fast and forceful through the trainer, then out slow and full. Tap once per breath.</p>`
  :`<p class="mut">Pinch your nose. Breathe in as hard and fast as you can through an ordinary drinking straw, then breathe out slowly through your mouth. Tap once per breath.</p>
  <div class="card tiny mut">A straw gives some resistance but much less than a trainer, so treat this as a stopgap until yours arrives. Stop if you feel dizzy.</div>`}`}
- ${has?`<div class="card between"><span class="small">Trainer level</span><span class="row"><button class="chip" data-act="lvl" data-v="-1" aria-label="Lower level">−</button><span class="cond" style="font-size:24px">${S.imtLevel}</span><button class="chip" data-act="lvl" data-v="1" aria-label="Raise level">+</button></span></div>
+ ${I.ph==='go'&&I.set===1&&!I.b?wlBtn('imt'):''}${has?`<div class="card between"><span class="small">Trainer level</span><span class="row"><button class="chip" data-act="lvl" data-v="-1" aria-label="Lower level">−</button><span class="cond" style="font-size:24px">${S.imtLevel}</span><button class="chip" data-act="lvl" data-v="1" aria-label="Raise level">+</button></span></div>
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}</div>`;
  if(I.ph==='ask')return body;const n=(I.set-1)*6+I.b;
@@ -1512,7 +1524,7 @@ function sing(){if(!G)G={i:0,ph:'ready'};const st=SING[G.i];
  <div style="--th:${HCOL.train}"><div style="display:grid;grid-template-columns:repeat(${SING.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${SING.map((_,k)=>`<div style="height:6px;border-radius:3px;background:${k<=G.i?'var(--th)':'var(--card)'};opacity:${k<G.i?.45:1}"></div>`).join('')}</div>
  <div class="art" style="height:160px;display:flex;align-items:center;justify-content:center;color:var(--th);margin-bottom:12px;overflow:hidden">${TRIMG.sing?`<img src="${TRIMG.sing}" alt="" style="height:160px;width:160px">`:pico('note',96)}</div>
  ${G.i===0&&G.ph==='ready'?'<details class="card lfold"><summary><span class="t1">Why singing?</span></summary><p class="small mut" style="margin:0">Singing works the soft palate and throat. In a 3-month trial, daily singing exercises reduced how loud and how often people snored. The tongue moves reach the tongue base better, so keep singing to 2 days a week.</p></details>':''}
- <h1>${st[0]}</h1><p class="mut" style="margin-top:0">${st[1]}</p>
+ <h1>${st[0]}</h1><p class="mut" style="margin-top:0">${st[1]}</p>${G.i===0&&G.ph==='ready'?wlBtn('sing'):''}
  </div>`,`<div class="drow"><div style="flex:1"><div class="small mut">${st[0]} · ${G.i+1} of ${SING.length}</div><div class="cond" data-tmr style="font-size:64px;line-height:1;color:var(--acct)">${T?mmss(T.left):mmss(st[2])}</div></div></div>
  <div class="grid2">${G.ph==='ready'?`<button class="btn" data-act="sgo">Start</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="snext">${G.i===SING.length-1?'Finish':'Next'}</button></div>`)}
 function sNext(){T=null;if(G.i>=SING.length-1){G.ph='done';beep(990,.4);render();return}G.i++;G.ph='ready';beep(990,.3);render()}
@@ -3005,6 +3017,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
  if(a==='wlgo'){go('watch');setTimeout(()=>{const e=$('#wlc');if(e)e.scrollIntoView({block:'start'})},60);return}
+ if(a==='wlsend'){wlSend(v);return}
  if(a==='wlstart'){wlStart();return}
  if(a==='wlstop'){wlStop();return}
  if(a==='theme'){try{v==='auto'?localStorage.removeItem('bs-theme'):localStorage.setItem('bs-theme',v)}catch(e){}applyTheme();render();return}
