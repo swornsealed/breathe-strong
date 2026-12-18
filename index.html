@@ -369,13 +369,13 @@ textarea{width:100%;min-height:200px;font:20px/1.5 ui-monospace,Menlo,monospace;
    Text stays at 20 px or more (the app's rule for older eyes). Everything here sits on top of the rules above,
    so turning the look off is a matter of removing this block. */
 :root{--bg:#0F1115;--card:#1C1F26;--card2:#262A33;--deep:#14171C;--ink:#F2F3F5;--mut:#B0B6C1;--dim:#A3AAB6;--acc:#3D7FE6;--acct:#8FBBFF;--amb:#F0A469;--air:#8FBBFF;--line:#2C313B;--edge:#434A57;--wrn:#FF8A7A;
- --blue:#3D7FE6;--tint:rgba(143,187,255,.16);--tintink:#8FBBFF;--glass:rgba(30,33,41,.78);--glassedge:rgba(255,255,255,.12);--sh:0 1px 2px rgba(0,0,0,.45);--good:#4CC384;--goodbg:rgba(76,195,132,.16);--indigo:#B9B3FF;--indigobg:rgba(154,147,255,.18)}
+ --blue:#3D7FE6;--tint:rgba(143,187,255,.16);--tintink:#8FBBFF;--glass:#1C1F26;--glassedge:#2C313B;--sh:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5);--good:#4CC384;--goodbg:rgba(76,195,132,.16);--indigo:#B9B3FF;--indigobg:rgba(154,147,255,.18)}
 :root[data-theme=light]{--bg:#F0F2F5;--card:#FFFFFF;--card2:#F0F2F5;--deep:#E9ECF0;--ink:#1C1E21;--mut:#5E6673;--dim:#5E6673;--acc:#1A56B0;--acct:#1A56B0;--amb:#A84A12;--air:#1A56B0;--line:#E4E6EB;--edge:#C3C8D0;--wrn:#C2412D;
- --blue:#1A56B0;--tint:#E3ECFA;--tintink:#1A56B0;--glass:rgba(255,255,255,.74);--glassedge:rgba(255,255,255,.95);--sh:0 1px 2px rgba(16,24,40,.05),0 6px 16px rgba(16,24,40,.05);--good:#1B7F4B;--goodbg:#E6F4EC;--indigo:#5146C4;--indigobg:#EEEDFB}
+ --blue:#1A56B0;--tint:#E3ECFA;--tintink:#1A56B0;--glass:#FFFFFF;--glassedge:#DDE1E7;--sh:0 0 0 1px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--good:#1B7F4B;--goodbg:#E6F4EC;--indigo:#5146C4;--indigobg:#EEEDFB}
 html[data-theme]:root,html[data-theme]:root body{background:var(--bg)!important;color:var(--ink)}
-html[data-theme]:root body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[data-theme]:root body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Inter,system-ui,sans-serif}
 html[data-theme]:root body *{font-family:inherit!important;text-transform:none!important}
-html[data-theme]:root body.hasnav::after{background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 70%)!important;height:calc(96px + env(safe-area-inset-bottom))}
+html[data-theme]:root body.hasnav::after{background:var(--bg)!important;height:calc(18px + env(safe-area-inset-bottom))}
 /* type: bold sentence-case titles, quieter section labels */
 html[data-theme]:root h1,html[data-theme]:root h1.hxh,html[data-theme]:root .hband h1{font-weight:700;font-size:32px;line-height:1.15;letter-spacing:-.5px}
 html[data-theme]:root h2{font-weight:600;font-size:20px;letter-spacing:0;color:var(--mut)}
@@ -394,7 +394,7 @@ html[data-theme]:root .warn{border-color:var(--wrn);background:var(--card)}
 html[data-theme]:root .ichip,html[data-theme]:root .hli,html[data-theme]:root .hfi,html[data-theme]:root .pst span.pim,html[data-theme]:root .ptl span.pim,html[data-theme]:root .pfc span.pim{background:color-mix(in srgb,var(--th,var(--blue)) 15%,var(--card))!important;color:var(--th,var(--blue))!important;box-shadow:none!important;border-radius:12px}
 html[data-theme]:root .hsi.dn .hti{filter:none;opacity:.6}
 /* buttons: one solid blue for the main action, a blue tint for the second */
-html[data-theme]:root .btn{background:var(--acc)!important;background-image:none!important;color:#fff!important;border-radius:16px;min-height:58px;font-weight:600;font-size:20px;letter-spacing:0;box-shadow:0 8px 20px -12px color-mix(in srgb,var(--acc) 80%,transparent)!important}
+html[data-theme]:root .btn{background:var(--acc)!important;background-image:none!important;color:#fff!important;border-radius:16px;min-height:58px;font-weight:600;font-size:20px;letter-spacing:0;box-shadow:none!important}
 html[data-theme]:root .btnapple{background:#000!important;color:#fff!important}
 html[data-theme]:root[data-theme=dark] .btnapple{background:#fff!important;color:#000!important}
 html[data-theme]:root .btn2,html[data-theme]:root .hxlog{background:var(--tint)!important;color:var(--tintink)!important;box-shadow:none!important;border-radius:16px;font-weight:600}
@@ -404,7 +404,7 @@ html[data-theme]:root .dot.on,html[data-theme]:root .hsi .hck.on{background:var(
 html[data-theme]:root input[type=number],html[data-theme]:root input[type=date],html[data-theme]:root input[type=text],html[data-theme]:root input[type=email],html[data-theme]:root select,html[data-theme]:root textarea{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--edge)!important;border-radius:12px}
 html[data-theme]:root input[type=range],html[data-theme]:root input[type=checkbox],html[data-theme]:root input[type=radio]{accent-color:var(--acc)}
 /* Home: the next session is one solid blue card with a white Start button */
-html[data-theme]:root .hxhero{background:var(--blue)!important;background-image:none!important;color:#fff!important;border-radius:24px;box-shadow:0 12px 26px -12px color-mix(in srgb,var(--blue) 75%,transparent)!important}
+html[data-theme]:root .hxhero{background:var(--blue)!important;background-image:none!important;color:#fff!important;border-radius:24px;box-shadow:0 2px 6px rgba(16,24,40,.18)!important}
 html[data-theme]:root .hxhero .hxk,html[data-theme]:root .hxhero .hxs{color:rgba(255,255,255,.86);opacity:1}
 html[data-theme]:root .hxring circle{stroke:rgba(255,255,255,.28)}
 html[data-theme]:root .hxring circle+circle{stroke:#fff}
@@ -416,7 +416,7 @@ html[data-theme]:root .hpl,html[data-theme]:root .hpl svg{color:var(--blue)!impo
 html[data-theme]:root .hsi .hck{border-color:var(--edge)}
 /* Home: last night, the week, and the record button */
 html[data-theme]:root .hxrec{background:var(--indigobg)!important;color:var(--indigo)!important;border-radius:16px}
-html[data-theme]:root .hxbig{background:var(--blue)!important;color:#fff!important;border-radius:16px;box-shadow:0 12px 26px -12px color-mix(in srgb,var(--blue) 75%,transparent)!important}
+html[data-theme]:root .hxbig{background:var(--blue)!important;color:#fff!important;border-radius:16px;box-shadow:0 2px 6px rgba(16,24,40,.18)!important}
 html[data-theme]:root .hxl2{color:var(--mut)!important}
 html[data-theme]:root .hxdots i{border-color:var(--edge)!important}
 html[data-theme]:root .hxdots i.on{background:var(--good)!important;border-color:var(--good)!important}
@@ -454,8 +454,9 @@ html[data-theme]:root .hmedot{border-color:var(--card)}
 .hrkd i.on{background:var(--good);border-color:var(--good)}
 .hrkln svg{flex:none;color:var(--blue)}
 /* the floating glass menu */
-html[data-theme]:root #bnav{background:var(--glass)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--glassedge)!important;box-shadow:0 10px 30px rgba(16,24,40,.18),inset 0 1px 0 var(--glassedge)!important;border-radius:36px}
-html[data-theme]:root #bnav button{color:var(--ink)!important;opacity:.8;font-weight:500;font-size:20px;border-radius:30px}
+html[data-theme]:root #bnav{background:var(--glass)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--glassedge)!important;box-shadow:0 2px 8px rgba(16,24,40,.12)!important;border-radius:36px}
+html[data-theme]:root nav.mini{transform:none;opacity:1}
+html[data-theme]:root #bnav button{color:var(--mut)!important;opacity:1;font-weight:600;font-size:20px;border-radius:30px}
 html[data-theme]:root #bnav button[aria-current=page]{background:var(--tint)!important;background-image:none!important;color:var(--tintink)!important;opacity:1;font-weight:700}
 html[data-theme]:root nav button[aria-current=page]{color:var(--acc)}
 /* area pages: plain titles, blue back links */
