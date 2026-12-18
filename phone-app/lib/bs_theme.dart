@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The Breathe Strong look, taken from the program's own stylesheet: iron
-/// background, steel cards, chalk text, plate-orange actions, air-green
-/// for progress and sleep data, set in Barlow and Barlow Condensed.
+/// The Breathe Strong look, taken from the program's own stylesheet (the
+/// clean look, December 2026): a near-black page, dark cards, light text and
+/// one blue for actions, with air blue for sleep data.
 class BS {
-  static const bg = Color(0xFF0E1420);
-  static const card = Color(0xFF18202E);
-  static const card2 = Color(0xFF1F2939);
-  static const deep = Color(0xFF0A0F18);
-  static const ink = Color(0xFFF2F0EC);
-  static const mut = Color(0xFFAEB6C2);
-  static const dim = Color(0xFF8C96A5);
-  static const acc = Color(0xFFE9B949);
-  static const acct = Color(0xFFF2CC6B);
+  static const bg = Color(0xFF0F1115);
+  static const card = Color(0xFF1C1F26);
+  static const card2 = Color(0xFF262A33);
+  static const deep = Color(0xFF14171C);
+  static const ink = Color(0xFFF2F3F5);
+  static const mut = Color(0xFFB0B6C1);
+  static const dim = Color(0xFFA3AAB6);
+  static const acc = Color(0xFF3D7FE6);
+  static const acct = Color(0xFF8FBBFF);
   static const amb = Color(0xFFD98A55);
   static const air = Color(0xFF7E9CC4);
-  static const line = Color(0xFF2E3A4E);
-  static const edge = Color(0xFF3F4C62);
+  static const line = Color(0xFF2C313B);
+  static const edge = Color(0xFF434A57);
 
   /// The colour of sleep data: the chart lines and the calendar shading.
   /// Air green, the same as the snore score card on the program's Home.
@@ -45,7 +45,7 @@ class BS {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
       primary: acc,
-      onPrimary: bg,
+      onPrimary: Colors.white,
       secondary: air,
       onSecondary: bg,
       secondaryContainer: card2,
@@ -110,7 +110,7 @@ class BS {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: acc,
-          foregroundColor: bg,
+          foregroundColor: Colors.white,
           disabledBackgroundColor: card2,
           disabledForegroundColor: dim,
           minimumSize: const Size.fromHeight(54),

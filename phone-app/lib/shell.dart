@@ -50,7 +50,7 @@ bool looksLikeProgram(String html) =>
 /// The colour behind the program: white for its white version, the app's
 /// navy for the dark one.
 Color shellBackground(bool light) =>
-    light ? const Color(0xFFFFFFFF) : const Color(0xFF0E1420);
+    light ? const Color(0xFFF0F2F5) : const Color(0xFF0F1115);
 
 /// The copy of the program kept on the phone, so it opens with no
 /// connection. It is replaced after each successful load, so the phone
@@ -237,7 +237,7 @@ class _ProgramShellState extends State<ProgramShell>
     WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF0E1420))
+      ..setBackgroundColor(const Color(0xFF0F1115))
       // Its presence tells the program it is running inside the app, which
       // switches on the built-in recorder option. 'recorder' opens it.
       ..addJavaScriptChannel(

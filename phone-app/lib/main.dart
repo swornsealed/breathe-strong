@@ -128,10 +128,10 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 72,
             child: FilledButton.icon(
               onPressed: _starting ? null : _start,
-              // Sleep blue, the same as Record tonight on the Sleep screen.
+              // The one blue for actions, the same as Record tonight in the program.
               style: FilledButton.styleFrom(
-                  backgroundColor: BS.air,
-                  foregroundColor: const Color(0xFF0E1420)),
+                  backgroundColor: BS.acc,
+                  foregroundColor: Colors.white),
               icon: const Icon(Icons.bedtime),
               label: BsCaps(_starting ? 'Starting...' : 'Start night',
                   style: const TextStyle(fontSize: 24)),
