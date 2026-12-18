@@ -36,7 +36,7 @@ const call = (app, d, n) => app.page.evaluate(([d, n]) => window.bsRecorder.scor
   assert.strictEqual(await app.page.isVisible('#navs'), false);                         // no Sleep tab in a browser
   assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), true);
   await app.ev("go('settings')"); assert.ok((await text()).includes('Only in the Breathe Strong phone app'));
-  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   await app.ev("go('settings')"); t = await text(); assert.ok(t.includes('Built into this app') && !/coming/i.test(t.split('Breathe Strong recorder')[1].slice(0, 120)));
   await app.ev("go('log')"); t = await text(); assert.ok(!t.includes('phone app only'));
   assert.strictEqual(await app.page.isDisabled('input[name=nsrc][value=app]'), false);
@@ -54,7 +54,7 @@ const call = (app, d, n) => app.page.evaluate(([d, n]) => window.bsRecorder.scor
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['nights', 'night:' + last]);
   await app.ev("go('progress')"); assert.ok((await text()).includes('Your recorded nights')); await app.page.click('[data-act=nativenights].item');
   await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("go('progress')"); assert.ok(!(await text()).includes('Your recorded nights'));
-  await app.page.evaluate(() => { window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   ok('inside the phone app, the log and progress screens open the recorded nights and a single night');
 
   // sent automatically by the app after a night

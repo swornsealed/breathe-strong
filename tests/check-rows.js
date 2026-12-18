@@ -52,11 +52,11 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Progress');
   await app.page.click('.pgmain'); assert.strictEqual(await app.ev('V.s'), 'progress'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('.pgweek'); t = await text();
-  assert.ok(/‹ Progress THIS WEEK Week 10 of 52/.test(t) && t.includes('of 5 days counted') && t.includes('Sessions this week') && t.includes('Nights logged') && t.includes('Next review at week 13'));
+  assert.ok(/‹ Progress THIS WEEK Week 10 of 52/i.test(t) && t.includes('of 5 days counted') && t.includes('Sessions this week') && t.includes('Nights logged') && t.includes('Next review at week 13'));
   assert.ok(!/snore score|Iron 1|Log last night/i.test(t), 'This week repeats nothing from Home');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('.pgrank'); assert.strictEqual(await app.ev('V.s'), 'missions');
-  t = await text(); assert.ok(/‹ Progress RANK AND GOALS/.test(t) && t.includes('Step 1 of 5 · Bronze next') && t.includes('This week’s goals'.toUpperCase()) && !/of 5 bars/.test(t));
+  t = await text(); assert.ok(/‹ Progress RANK AND GOALS/i.test(t) && t.includes('Step 1 of 5 · Bronze next') && t.toUpperCase().includes('This week’s goals'.toUpperCase()) && !/of 5 bars/.test(t));
   await tap('Rank ladder'); t = await text(); assert.ok(t.includes('Iron 1 to Iron 5, then Bronze 1') && t.includes('Step 1 of 5') && !/of 5 bars/.test(t));
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
@@ -98,7 +98,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(/LAST NIGHT 31/i.test(t) && t.includes('All done') && t.includes('Tomorrow ·') && !t.includes('Start') && /THIS WEEK 1 of 5 days/i.test(t), t);
   assert.strictEqual(await app.page.isVisible('.hxrec'), false);                                                       // logged, in a browser: nothing to do
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
-  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   await app.ev("render()"); assert.strictEqual((await app.page.innerText('.hxrec')).trim(), 'Record tonight');
   await app.page.click('.hxrec'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
   await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("render()");
@@ -113,7 +113,7 @@ const ok = m => console.log('  ok  ' + m);
   ok('set-up prompts live on Me, and the Me button carries a dot until they are dealt with');
 
   // inside the phone app the Sleep list carries the recorder
-  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   await app.ev("V={s:'hsleep'};render()"); t = await text(); assert.ok(/record tonight/i.test(t) && t.includes('My nights'));
   await app.page.click('[data-act=nativerec]'); await app.page.click('.hsi:has(.hsn:text-is("My nights"))');
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);

@@ -8,6 +8,7 @@ import 'analysis/night_analyzer.dart';
 import 'analysis/trends.dart';
 import 'breathing_logo.dart';
 import 'bs_theme.dart';
+import 'live_bridge.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
@@ -103,6 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _starting = true);
     try {
       await recorder.start();
+      LiveBridge.recordingStarted(DateTime.now());
       if (!mounted) return;
       await Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const RecordingScreen()));
@@ -408,6 +410,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
     if (confirmed != true || !mounted) return;
     setState(() => _stopping = true);
     final night = await recorder.stop();
+    LiveBridge.recordingStopped();
     // A real night goes into the log by itself; a short test does not.
     await syncNights();
     if (!mounted) return;

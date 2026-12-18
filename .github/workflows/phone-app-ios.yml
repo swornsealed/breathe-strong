@@ -94,7 +94,7 @@ jobs:
             CODE_SIGN_IDENTITY=""
 
       # An unsigned archive carries no entitlements, and the upload step re-signs with the entitlements it finds
-      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit, Sign in with Apple), so the distribution
+      # in the app. Sign it ad hoc with Runner.entitlements (HealthKit, Sign in with Apple, the App Group), so the distribution
       # signature keeps them. Fails here, before anything is uploaded, if either is missing.
       - name: Embed entitlements
         if: env.HAS_SIGNING == 'true'
@@ -102,6 +102,12 @@ jobs:
           APP="$RUNNER_TEMP/Runner.xcarchive/Products/Applications/Runner.app"
           find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
             -exec codesign --force --sign - --timestamp=none {} \;
+          # The widget extension (Home Screen widgets, Live Activity, Dynamic Island) is signed before the app that
+          # contains it, with its own entitlements (the App Group it shares with the app).
+          if [ -d "$APP/PlugIns/BreatheStrongWidgets.appex" ]; then
+            codesign --force --sign - --timestamp=none --entitlements ios/BreatheStrongWidgets/BreatheStrongWidgets.entitlements "$APP/PlugIns/BreatheStrongWidgets.appex"
+            echo "Widget extension signed with its App Group"
+          fi
           codesign --force --sign - --timestamp=none --entitlements ios/Runner/Runner.entitlements "$APP"
           codesign -d --entitlements - --xml "$APP" > "$RUNNER_TEMP/entitlements.plist"
           grep -q 'com.apple.developer.healthkit' "$RUNNER_TEMP/entitlements.plist" \
@@ -110,6 +116,9 @@ jobs:
           grep -q 'com.apple.developer.applesignin' "$RUNNER_TEMP/entitlements.plist" \
             || { echo "Sign in with Apple entitlement missing from the archive"; exit 1; }
           echo "Sign in with Apple entitlement embedded"
+          grep -q 'group.com.breathestrong.app' "$RUNNER_TEMP/entitlements.plist" \
+            || { echo "App Group entitlement missing from the archive"; exit 1; }
+          echo "App Group entitlement embedded"
 
       - name: Sign and upload to TestFlight
         if: env.HAS_SIGNING == 'true'
