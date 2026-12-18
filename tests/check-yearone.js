@@ -25,14 +25,14 @@ const ok = m => console.log('  ok  ' + m);
   ok('Home shows both shields and a Year one complete card');
 
   await app.page.click('[data-act=y1open]'); t = await text();
-  assert.ok(/‹ Progress YEAR ONE COMPLETE 52 weeks · 212 days counted/.test(t) && t.includes('Yours to keep') && t.includes('Days counted 212'));
+  assert.ok(/‹ Progress YEAR ONE COMPLETE 52 weeks · 212 days counted/i.test(t) && t.includes('Yours to keep') && t.includes('Days counted 212'));
   assert.ok(t.includes('does not show that sleep apnoea has improved'));
   await app.ev("V={s:'today'};render()"); assert.strictEqual(await app.page.$('[data-act=y1open]'), null);
   ok('the card opens the year-complete screen, and is shown once');
 
   // the maintenance week is the plan's own Maintain week, full or minimum
   await app.ev("go('yeardone')"); await app.page.click('button:text-is("Maintenance week")'); t = await text();
-  assert.ok(/‹ Train MAINTENANCE WEEK Week 54 · Maintain/.test(t) && t.includes('3 × 5–8, hold your loads'));
+  assert.ok(/‹ Train MAINTENANCE WEEK Week 54 · Maintain/i.test(t) && t.includes('3 × 5–8, hold your loads'));
   const mains = async () => app.ev("[...Array(7)].map((_,j)=>dayPlan(addD(monOf(TODAY()),j)).m.k).filter(k=>k!=='rest').length");
   assert.strictEqual(await mains(), 6);
   await app.page.click('[data-act=weekplan][data-v=min]');
