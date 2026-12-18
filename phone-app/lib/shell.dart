@@ -14,6 +14,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'breathing_logo.dart';
 import 'bs_theme.dart';
 import 'health/health_sync.dart';
+import 'live_bridge.dart';
 import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
@@ -50,7 +51,7 @@ bool looksLikeProgram(String html) =>
 /// The colour behind the program: white for its white version, the app's
 /// navy for the dark one.
 Color shellBackground(bool light) =>
-    light ? const Color(0xFFFFFFFF) : const Color(0xFF0E1420);
+    light ? const Color(0xFFF0F2F5) : const Color(0xFF0F1115);
 
 /// The copy of the program kept on the phone, so it opens with no
 /// connection. It is replaced after each successful load, so the phone
@@ -237,7 +238,7 @@ class _ProgramShellState extends State<ProgramShell>
     WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF0E1420))
+      ..setBackgroundColor(const Color(0xFF0F1115))
       // Its presence tells the program it is running inside the app, which
       // switches on the built-in recorder option. 'recorder' opens it.
       ..addJavaScriptChannel(
@@ -245,6 +246,7 @@ class _ProgramShellState extends State<ProgramShell>
         onMessageReceived: (message) {
           if (!mounted) return;
           final m = message.message;
+          if (LiveBridge.fromWeb(m)) return;
           if (m.startsWith('haptic:')) return buzz(m.substring(7));
           if (m.startsWith('theme:')) return _setLight(m == 'theme:light');
           if (m == 'recorder') _openRecorder();

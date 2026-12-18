@@ -67,3 +67,6 @@ The tests never modify `index.html`. See the comments in `harness.js`.
 - `node tests/check-region.js` covers the region setting (Australia or the United States: pounds, inches, yards, 911, doctor and
   American spelling on screen, logged numbers converted on a switch, BMI unchanged, the set-up question) and the closed
   browser version (the tester page outside the phone app, the backup offer, and the phone app opening as normal).
+- `node tests/check-live.js` covers what the program tells the iPhone app for the Lock Screen, Dynamic Island and Home Screen
+  widgets: today's figures on Home (sent once per change), the routine's Live Activity (move, phase, time left) starting,
+  updating and ending, and nothing sent in a browser.

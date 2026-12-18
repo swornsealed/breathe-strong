@@ -98,7 +98,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(/LAST NIGHT 31/i.test(t) && t.includes('All done') && t.includes('Tomorrow ·') && !t.includes('Start') && /THIS WEEK 1 of 5 days/i.test(t), t);
   assert.strictEqual(await app.page.isVisible('.hxrec'), false);                                                       // logged, in a browser: nothing to do
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
-  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   await app.ev("render()"); assert.strictEqual((await app.page.innerText('.hxrec')).trim(), 'Record tonight');
   await app.page.click('.hxrec'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
   await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("render()");
@@ -113,7 +113,7 @@ const ok = m => console.log('  ok  ' + m);
   ok('set-up prompts live on Me, and the Me button carries a dot until they are dealt with');
 
   // inside the phone app the Sleep list carries the recorder
-  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
+  await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => /^(widget|live):/.test(m) || window.__msgs.push(m) }; });
   await app.ev("V={s:'hsleep'};render()"); t = await text(); assert.ok(/record tonight/i.test(t) && t.includes('My nights'));
   await app.page.click('[data-act=nativerec]'); await app.page.click('.hsi:has(.hsn:text-is("My nights"))');
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);

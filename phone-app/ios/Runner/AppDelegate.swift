@@ -18,6 +18,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSLiveBridge") {
+      LiveBridge.register(messenger: registrar.messenger())
+    }
   }
 }
 

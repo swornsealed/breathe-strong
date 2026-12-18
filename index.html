@@ -2376,7 +2376,28 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
-function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
+/* ---------- the iPhone's Lock Screen, Dynamic Island and Home Screen widgets (phone app only) ----------
+   The program tells the shell what to show: 'live:routine:{...}' while the airway routine runs, 'live:end' when it
+   stops, and 'widget:{...}' with today's figures whenever they change. The shell hands them to iOS (Live Activity
+   and WidgetKit). Nothing is sent in a browser, and each message goes only when its content changes. */
+let LIVEK='',WIDK='';
+function widgetData(){const t=TODAY(),di=dayIdx(t),h=hubInfo(),done=S.done[t]||{},ses=di>=0?sesList(t):[],rw=RWON();
+ const o={done:ses.filter(x=>done[x.k]).length,total:ses.length,items:ses.map(x=>({t:x.t,k:x.k,d:!!done[x.k]})),weekNo:h.w,weeks:TOTAL()};
+ if(h.last!=null&&isFinite(h.last)){o.last=Math.round(h.last);const y=S.nights[addD(t,-1)];if(recNight(y)){const b=sband(h.last);o.band=b[1];o.bandColor=b[3]}}
+ o.nights=[...Array(7)].map((_,j)=>{const n=S.nights[addD(t,j-7)],v=n?num(n.snore):null;return v!=null&&isFinite(v)?Math.round(v):null});
+ const mon=addD(t,-((pd(t).getDay()+6)%7)),keys=['imt','routine','main','evening'];
+ o.week=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return c>=4||(rw&&cDay(k))?2:c>0?1:0});o.todayIdx=(pd(t).getDay()+6)%7;
+ if(rw){const r=rankOf(cTotal()),nx=rkNext();Object.assign(o,{rank:rkStepName(),ri:r.i,score:rwScore().total,next:nx.nm,left:nx.left,hold:rwHold(),bars:Math.min(5,r.bars),into:r.per?r.into/r.per:0,missions:wkM(monOf(t)).got})}
+ return o}
+function nativeLive(){if(!INAPP()||!S||!S.profile)return;try{
+ if(V.s==='routine'&&R&&R.ph!=='done'){const M=rMoves(),m=M[R.i]||{},per=x=>phList(x).reduce((a,[k])=>a+phDur(x,k),0)||7;
+  const left=M.slice(R.i).reduce((a,x,j)=>a+per(x)*Math.max(1,(x.reps||1)-(j?0:R.rep-1)),0);
+  const st={title:'Airway routine',move:m.n||'Airway routine',index:R.i+1,total:M.length,rep:R.rep,reps:m.reps||1,phase:R.ph==='ready'?'Ready':((phList(m).find(([k])=>k===R.ph)||[0,'Hold'])[1]),paused:!!(T&&T.paused)};
+  const k=JSON.stringify(st);if(k!==LIVEK){LIVEK=k;st.endsAt=Date.now()+left*1000;window.BSNative.postMessage('live:routine:'+JSON.stringify(st))}}
+ else if(LIVEK){LIVEK='';window.BSNative.postMessage('live:end')}
+ const w=widgetData(),wk=JSON.stringify(w);if(wk!==WIDK){WIDK=wk;window.BSNative.postMessage('widget:'+wk)}
+}catch(e){}}
+function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);setTimeout(nativeLive,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
  if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
