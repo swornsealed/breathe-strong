@@ -605,8 +605,10 @@ html[data-theme]:root .hsleep .hxbig{height:60px}
 .hsleep,.htrain{gap:8px!important}.hsleep .hsec,.htrain .hsec{margin:2px 4px 6px}
 html[data-theme]:root .htrain .trwk{padding-top:10px;padding-bottom:10px}.htrain .trds{margin-top:6px}
 .htrain .trd b{display:none}
-.wrap:has(.hsleep),.wrap:has(.htrain){padding-top:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-.hsleep,.htrain{min-height:0!important}
+.wrap:has(.hsleep),.wrap:has(.htrain),.wrap:has(.hprog){padding-top:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.hsleep,.htrain,.hprog{min-height:0!important}
+.hprog{gap:8px!important}.hprog .hsec{margin:2px 4px 6px}.hprog .hsi{min-height:44px!important;padding:1px 0!important}
+.hprog .pgch{margin-top:0}html[data-theme]:root .hprog .hxcard{padding-top:12px;padding-bottom:10px}html[data-theme]:root .hprog .pgweek{padding:10px 16px 12px}
 .ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ptile{display:flex;align-items:center;gap:6px;min-width:0;height:54px;padding:0 10px 0 8px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;text-align:left}
 .ptile .ichip{width:32px;height:32px;border-radius:10px;flex:none}.ptile b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptile i{font-style:normal;color:var(--mut);white-space:nowrap}
