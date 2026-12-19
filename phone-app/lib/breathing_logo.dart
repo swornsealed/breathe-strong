@@ -9,12 +9,15 @@ import 'bs_theme.dart';
 /// something is loading. It keeps still when the phone is set to reduce
 /// motion.
 class BreathingLogo extends StatefulWidget {
-  const BreathingLogo({super.key, this.size = 132, this.label});
+  const BreathingLogo({super.key, this.size = 132, this.label, this.labelColor});
 
   final double size;
 
   /// A line under the mark, such as "Loading...".
   final String? label;
+
+  /// The label's colour; the default suits the dark page.
+  final Color? labelColor;
 
   @override
   State<BreathingLogo> createState() => _BreathingLogoState();
@@ -65,7 +68,7 @@ class _BreathingLogoState extends State<BreathingLogo>
           if (widget.label != null) ...[
             const SizedBox(height: 16),
             Text(widget.label!,
-                style: theme.textTheme.bodyLarge?.copyWith(color: BS.mut)),
+                style: theme.textTheme.bodyLarge?.copyWith(color: widget.labelColor ?? BS.mut)),
           ],
         ],
       ),
@@ -109,8 +112,10 @@ class _LungsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final k = size.width / 512;
     canvas.scale(k);
-    canvas.drawCircle(const Offset(256, 256), 240, Paint()..color = BS.acc);
-    final navy = Paint()..color = BS.bg;
+    canvas.drawCircle(const Offset(256, 256), 240, Paint()..color = BS.logo);
+    // White lungs on the blue disc, the same as the program's logo, so the mark
+    // reads on the light page and the dark one.
+    final navy = Paint()..color = const Color(0xFFFFFFFF);
     // The lungs sit a touch smaller than the grid, centred on the disc.
     canvas.translate(256, 256);
     canvas.scale(0.92);
@@ -138,7 +143,7 @@ class _LungsPainter extends CustomPainter {
             topRight: const Radius.circular(17)),
         navy);
     final branch = Paint()
-      ..color = BS.bg
+      ..color = const Color(0xFFFFFFFF)
       ..strokeWidth = 26
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(const Offset(256, 198), const Offset(288, 240), branch);

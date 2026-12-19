@@ -13,6 +13,9 @@ class BS {
   static const dim = Color(0xFFA3AAB6);
   static const acc = Color(0xFF3D7FE6);
   static const acct = Color(0xFF8FBBFF);
+
+  /// The logo's blue disc, the same on the light page and the dark one.
+  static const logo = Color(0xFF1A56B0);
   static const amb = Color(0xFFD98A55);
   static const air = Color(0xFF7E9CC4);
   static const line = Color(0xFF2C313B);
