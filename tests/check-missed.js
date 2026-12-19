@@ -30,7 +30,7 @@ const missed = app => app.ev(`JSON.stringify(missed().map(c=>[dayIdx(c.k),c.m.k,
   assert.strictEqual(await app.ev(`S.mu[TODAY()]===${D(4)}`), true);
   assert.deepStrictEqual(await app.ev('(d=>[d.m.k,d.m.x,dayIdx(d.mu)])(dayPlan(TODAY()))'), ['w', 'A', 4]);
   assert.deepStrictEqual(await app.ev('(d=>[d.m.k,d.mu===undefined])(dayPlan0(TODAY()))'), ['rest', true]);
-  has(t, 'Making up Fri'); has(t, 'Workout A'); hasnt(t, 'Rest + mobility'); await shot(app, 'missed-set-for-today');
+  has(t, 'missed session from Fri'); has(t, 'Workout A'); hasnt(t, 'Rest + mobility'); await shot(app, 'missed-set-for-today');
   ok('picking Friday’s workout makes it today’s main session; the plan underneath is unchanged');
 
   await app.page.click('[data-act=main]'); t = await text(app); has(t, 'Workout A');
@@ -52,7 +52,7 @@ const missed = app => app.ev(`JSON.stringify(missed().map(c=>[dayIdx(c.k),c.m.k,
   await app.setDay(7); await app.ev("go('day')"); t = await text(app);
   assert.strictEqual(await missed(app), JSON.stringify([[5, 'z2long', '']])); has(t, 'in place of today’s'); has(t, 'Workout B');
   await app.ev("go('missed')"); t = await text(app); has(t, 'in place of Workout B'); has(t, 'Today’s own session then joins this list');
-  await app.page.click('[data-act=mupick]'); t = await text(app); has(t, 'Making up Sat'); has(t, 'Long easy session');
+  await app.page.click('[data-act=mupick]'); t = await text(app); has(t, 'missed session from Sat'); has(t, 'Long easy session');
   assert.strictEqual(await app.ev('dayPlan(TODAY()).m.k'), 'z2long');
   await app.ev("go('missed')"); await app.page.click('[data-act=muundo]'); t = await text(app);
   assert.strictEqual(await app.ev('S.mu[TODAY()]===undefined'), true); assert.strictEqual(await app.ev('dayPlan(TODAY()).m.x'), 'B'); has(t, 'Missed a session?');
