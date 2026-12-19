@@ -808,10 +808,11 @@ try{LOCAL=localStorage.getItem('bs-local')==='1'}catch(e){}
 function loadLocal(){try{const s=localStorage.getItem(LKEY);if(s){const r=JSON.parse(s);keepV1(s,r);S=migrate(Object.assign(blank(),r));mode='device'}}catch(e){}}
 if(!FBC||LOCAL)loadLocal();
 function save(){S.at=Date.now();const js=JSON.stringify(S);try{localStorage.setItem(LKEY,js);if(mode==='memory')mode='device'}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,800)}
-async function flush(){if(!dbRef||writing||!dirty)return;writing=true;dirty=false;
+async function flush(){if(!dbRef||writing||!dirty)return;writing=true;dirty=false;let wait=false;
  try{const body={s:JSON.stringify(S),at:S.at};if(FB)await FB.F.setDoc(dbRef,body);else await dbRef.set(body);mode='account'}
- catch(e){const c=e&&e.code;if(FB||c==='unavailable'||c==='resource_exhausted'){dirty=true;setTimeout(flush,3000+Math.random()*3000)}else{dbRef=null}}
- writing=false;if(dirty&&dbRef)flush()}
+ catch(e){const c=e&&e.code;if(FB||c==='unavailable'||c==='resource_exhausted'){dirty=true;wait=true;setTimeout(flush,3000+Math.random()*3000)}else{dbRef=null}}
+ /* a failed write waits for its retry timer: writing again at once would spin (and, if the write threw before it began, overflow the stack) */
+ writing=false;if(dirty&&dbRef&&!wait)flush()}
 function adopt(d){if(d&&typeof d.s==='string'){const r=JSON.parse(d.s);if(!S.at||(r.at||0)>=S.at){keepV1(d.s,r);S=migrate(Object.assign(blank(),r));try{localStorage.setItem(LKEY,d.s)}catch(e){}}else{dirty=true;flush()}}}
 if(FBC){(async()=>{try{const b='https://www.gstatic.com/firebasejs/10.12.2/';
   const[A,Au,F]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
