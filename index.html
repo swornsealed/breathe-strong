@@ -1225,7 +1225,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const more=trainMore(),mu=S.mu&&S.mu[t],nmiss=mu||(S.done[t]||{}).main?0:missed().length;
  /* tiles, two to a row, so Train fits one screen (owner, Dec 2026) */
  const ptile=(ic,name,sub,act,v,x)=>`<button class="ptile" data-act="${act}"${v?` data-v="${v}"`:''}${x||''}><span class="ichip hti">${pico(ic,22)}</span><b>${name}</b><i>${sub}</i></button>`;
- const foot=`<div class="ptiles">${[mu?ptile('cal','Making up','›','go','missed',` aria-label="Making up ${esc(fmt(mu))}, change"`):nmiss?ptile('cal','Make up',nmiss+' ›','go','missed',` aria-label="Make up a session, ${nmiss} missed"`):'',
+ const foot=`<div class="ptiles">${[mu?ptile('cal','Missed','Today ›','go','missed',` aria-label="Doing the missed session from ${esc(fmt(mu))} today, change"`):nmiss?ptile('cal','Missed',nmiss+' ›','go','missed',` aria-label="Missed sessions, ${nmiss}"`):'',
   more.length?ptile('star','Extras',more.length+(V.more?' –':' +'),'trmore','',` aria-expanded="${V.more?'true':'false'}" aria-label="Extras, ${more.length} for you"`):'',
   y1().over?ptile('week','Maintenance','›','go','maint',' aria-label="Maintenance week"'):'',ptile('list','Year plan','›','tab','plan'),Y52?ptile('levels','Level','›','go','level',` aria-label="Training level, ${esc(LV[lvOf('s')].n)}"`):''].join('')}</div>${V.more&&more.length?`<div class="trmore">${more.join('')}</div>`:''}`;
  if(di<0)return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}<div class="hxcard" style="flex:0 0 auto;background:linear-gradient(160deg,#2A2616,#18202E 70%);border-color:rgba(233,185,73,.3)"><div><span class="hxlab" style="color:${HTX('train')}">Baseline time</span><div class="hxt">Starts ${fmt(S.profile.start)}</div><div class="hxex mut">Log your snore score each morning until then.</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button></div></div>${foot}</div>`;
@@ -2500,7 +2500,7 @@ function missed(){const t=TODAY(),out=[];if(!S.profile||dayIdx(t)<0)return out;c
   out.push({k,m:d.m,i:info(d.m,T0.p,Object.assign({},T0.row,{thu:d.wd===3}))})}
  return out}
 function muCard(){const t=TODAY();if(!S.profile||dayIdx(t)<0)return'';const cur=S.mu&&S.mu[t],dn0=!!(S.done[t]||{}).main;
- if(cur)return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Making up ${fmt(cur)}.</b> Today’s main session is the one you missed${dn0?', and it is done.':'.'}${dn0?'':`<button class="btn2" data-act="go" data-v="missed">Change</button>`}</div>`;
+ if(cur)return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>Doing your missed session from ${fmt(cur)}.</b> It takes the place of today’s main session${dn0?', and it is done.':'.'}${dn0?'':`<button class="btn2" data-act="go" data-v="missed">Change</button>`}</div>`;
  const n=dn0?0:missed().length;if(!n)return'';const rest=dayPlan0(t).m.k==='rest';
  return`<button class="item" data-act="go" data-v="missed"><span class="hli ichip" style="--th:${HCOL.train}">${pico('cal',30)}</span><span class="grow"><span class="t1">Missed a session?</span><span class="t2">${n} from the last six days. Do one today${rest?', on your rest day':' in place of today’s'}</span><span class="dopill">Choose</span></span></button>`}
 function missedScr(){const t=TODAY(),L=missed(),own=dayPlan0(t),cur=S.mu&&S.mu[t],dn0=!!(S.done[t]||{}).main,oi=info(own.m,own.p,own.row);
