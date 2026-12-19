@@ -840,6 +840,10 @@ const WATCH={
 const NOWATCH='Before getting up: count your pulse for 30 s and double it. Then count your breaths for 60 s, lying still.';
 /* inside the installed phone app the page is given a BSNative channel; in a browser the built-in recorder is not available */
 const INAPP=()=>!!(window.BSNative&&window.BSNative.postMessage);
+const OWNERLINE='© 2026 Palladium Labs Pty Ltd (ACN 704 792 656, ABN 18 704 792 656), trading as Breathe Strong, Queensland, Australia.';
+function ownerCard(){return`<div class="card small" id="owner"><p style="margin-top:0">Breathe Strong is owned and operated by Palladium Labs Pty Ltd, an Australian company that trades as Breathe Strong.</p>
+ <p><b>Company</b> Palladium Labs Pty Ltd<br><b>ACN</b> 704 792 656<br><b>ABN</b> 18 704 792 656<br><b>Based in</b> Queensland, Australia<br><b>Contact</b> <a href="mailto:hello@breathestrong.com.au" style="color:var(--acct)">hello@breathestrong.com.au</a></p>
+ <p style="margin-bottom:0">The Breathe Strong name, the program and the app are owned by Palladium Labs Pty Ltd. © 2026 Palladium Labs Pty Ltd. All rights reserved.</p></div>`}
 /* Appearance: Light, Dark, or Auto (match the phone). Kept on the device, not in his account, so each phone keeps its own. */
 const THEMEPREF=()=>{try{const p=localStorage.getItem('bs-theme');return p==='light'||p==='dark'?p:'auto'}catch(e){return'auto'}};
 const LIGHT=()=>document.documentElement.dataset.theme==='light';
@@ -899,7 +903,8 @@ function closedScr(){let has=false;try{has=!!localStorage.getItem('bs-state')&&!
  <p class="small mut">Opens an email to hello@breathestrong.com.au. We’ll send your invitation through Apple’s TestFlight.</p>
  <p class="small mut">Android is coming soon.</p>
  ${has?`<div class="card"><div class="t1">Your records are still on this device</div><p class="small">Save a backup file now. You can restore it in the iPhone app, from Settings.</p><button class="btn2" data-act="backup">Save a backup file</button></div>`:''}
- <p class="tiny mut"><a href="https://breathestrong.com.au" style="color:var(--acct)">breathestrong.com.au</a></p></div>`}
+ <p class="tiny mut"><a href="https://breathestrong.com.au" style="color:var(--acct)">breathestrong.com.au</a></p>
+ <p class="tiny mut">${OWNERLINE} All rights reserved.</p></div>`}
 /* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */
 const NATIVEAUTH=()=>!!(window.BSNativeAuth&&window.BSNativeAuth.postMessage);
 /* the iPhone app also offers Sign in with Apple (App Store rule: an app with Google sign-in must offer it too). It signs in natively and calls bsAuth.apple. A separate channel, so an older app build without it never shows the button */
@@ -1322,7 +1327,9 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  <p class="tiny mut">On iPhone, choose <b>Save to Files</b> then <b>iCloud Drive</b>. To restore, pick that file here.</p>`:''}
  <button class="btn2" data-act="go" data-v="safety">Safety and disclaimer</button>
  ${V.restore?`<div class="warn">Restore the backup from ${esc(V.restore.date)}? It replaces everything in the app now.<button class="btn" data-act="restoreok" data-v="yes">Yes, restore</button><button class="btn2" data-act="restoreok" data-v="no">Cancel</button></div>`:''}
- ${V.confirm?`<div class="warn">This deletes all your logs, workouts and checks. It can’t be undone.<button class="btn" data-act="reset" data-v="yes">Yes, delete everything</button><button class="btn2" data-act="reset" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="reset">Reset all data</button>`}</div>`}
+ ${V.confirm?`<div class="warn">This deletes all your logs, workouts and checks. It can’t be undone.<button class="btn" data-act="reset" data-v="yes">Yes, delete everything</button><button class="btn2" data-act="reset" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="reset">Reset all data</button>`}
+ <h2>About</h2>
+ ${ownerCard()}</div>`}
 
 function checks(){return`
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close">${back}</button><span class="small mut">Personalise</span><span style="width:44px"></span></div>

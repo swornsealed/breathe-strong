@@ -16,6 +16,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("go('settings')");
   t = await text(app);
   assert.ok(t.includes('Where you are') && t.includes('Kilograms, centimetres, metres and 000.'));
+  assert.ok(t.includes('owned and operated by Palladium Labs Pty Ltd') && t.includes('ACN 704 792 656') && t.includes('ABN 18 704 792 656'), 'ownership details in Settings');
   assert.strictEqual(await app.page.getAttribute('[data-act=region][data-v=au]', 'aria-pressed'), 'true');
   ok('Australia: kilograms and metres, as before, with the region shown in Settings');
 
