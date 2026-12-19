@@ -200,12 +200,14 @@ enum NightActivityCard {
     }
   }
 
-  /// Takes a card off the lock screen that no night stands behind any more
-  /// (the app was closed while one was showing).
+  /// Takes the card off the lock screen: one that no night stands behind any
+  /// more (the app was closed while it was showing), or the finished one once
+  /// the owner has tapped it or opened the app.
   static func clear(result: @escaping FlutterResult) {
     Task { @MainActor in
-      for activity in Activity<NightActivityAttributes>.activities
-      where activity.activityState == .active || activity.activityState == .stale {
+      // Every card, the finished "Night recorded" one included: a card that
+      // has ended still sits on the lock screen until it is dismissed.
+      for activity in Activity<NightActivityAttributes>.activities {
         await activity.end(nil, dismissalPolicy: .immediate)
       }
       result("cleared")
