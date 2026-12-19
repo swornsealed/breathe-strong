@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WidgetKit
 
 // The Breathe Strong widgets: a round one and a wide one for the lock screen,
@@ -96,6 +97,33 @@ struct BSState {
 
   var streakLine: String { "Streak: \(streak) day\(streak == 1 ? "" : "s")" }
 
+  /// True once the program is loaded and has begun.
+  var ready: Bool { hasProgram && started }
+
+  /// The next session's name, when there is one that suits a lock screen.
+  /// The lock screen never says "snore", whatever a session is called.
+  var nextName: String? {
+    if next.isEmpty || next.lowercased().contains("snor") { return nil }
+    return next
+  }
+
+  /// The bottom line of the wide lock screen widget.
+  var lockLine: String {
+    if !ready { return todayLine }
+    if done >= of { return streak > 1 ? "All done · \(streak) day streak" : "All done today" }
+    if let name = nextName { return "Next: \(name)" }
+    return todayLine
+  }
+
+  /// The line above the clock.
+  var inlineLine: String {
+    if !ready { return "Breathe Strong" }
+    if done >= of { return "All done today" }
+    let count = "\(done) of \(of) done"
+    if let name = nextName { return "\(count) · Next: \(name)" }
+    return count
+  }
+
   /// "Last night" when the latest recorded night is the one just gone.
   func nightTitle(on date: Date) -> String {
     guard let night = night else { return "NO NIGHT YET" }
@@ -150,9 +178,26 @@ struct BSProvider: TimelineProvider {
 // MARK: - Colours and the lungs mark
 
 extension Color {
-  static let bsNavy = Color(red: 0x0E / 255, green: 0x14 / 255, blue: 0x20 / 255)
-  static let bsGold = Color(red: 0xE9 / 255, green: 0xB9 / 255, blue: 0x49 / 255)
-  static let bsMuted = Color(red: 0xAE / 255, green: 0xB6 / 255, blue: 0xC4 / 255)
+  /// A colour with a light and a dark value (0xRRGGBB), following the
+  /// iPhone's appearance. The values are the program's own: its light page
+  /// and its dark page.
+  static func bs(_ light: Int, _ dark: Int) -> Color {
+    func ui(_ hex: Int) -> UIColor {
+      UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+              blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+    return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+  }
+
+  static let bsPage = bs(0xFFFFFF, 0x1C1F26)
+  static let bsInk = bs(0x1C1E21, 0xF2F3F5)
+  static let bsMuted = bs(0x5E6673, 0xB0B6C1)
+  static let bsLine = bs(0xE4E6EB, 0x2C313B)
+  /// Filled buttons, and text in the accent colour.
+  static let bsAccent = bs(0x1A56B0, 0x3D7FE6)
+  static let bsAccentText = bs(0x1A56B0, 0x8FBBFF)
+  /// The logo's blue disc, the same on both pages.
+  static let bsLogo = bs(0x1A56B0, 0x1A56B0)
 
   /// Quiet, light, moderate, heavy: the same colours as the app's score bar.
   static let bsBands: [Color] = [
@@ -219,63 +264,103 @@ struct LungsPart: Shape {
   }
 }
 
-/// The gold disc with navy lungs.
+/// The blue disc with white lungs: the program's logo.
 struct Mark: View {
   var body: some View {
     ZStack {
-      Circle().fill(Color.bsGold)
-      Lungs().foregroundColor(.bsNavy).padding(3.5)
+      Circle().fill(Color.bsLogo)
+      Lungs().foregroundColor(.white).padding(3.5)
     }
   }
 }
 
 // MARK: - Lock screen, round
 
+/// Today's four sessions as four arcs of a ring, filled as each is done,
+/// around the streak in days.
 struct RoundView: View {
   let state: BSState
-
-  /// How much of the ring is filled: a score of 50 or more fills it.
-  var fill: CGFloat { CGFloat(min(max(state.score ?? 0, 0), 50)) / 50 }
 
   var body: some View {
     ZStack {
       AccessoryWidgetBackground()
-      Circle().stroke(lineWidth: 4).opacity(0.3).padding(2)
-      Circle()
-        .trim(from: 0, to: fill)
-        .stroke(style: StrokeStyle(lineWidth: 4, lineCap: .round))
-        .rotationEffect(.degrees(-90))
-        .padding(2)
-      VStack(spacing: 0) {
-        Lungs().frame(width: 15, height: 13)
-        Text(state.score.map { "\($0)" } ?? "–")
-          .font(.system(size: 22, weight: .bold, design: .rounded))
-          .minimumScaleFactor(0.6)
+      ForEach(0..<4, id: \.self) { i in
+        Circle()
+          .trim(from: CGFloat(i) / 4 + 0.035, to: CGFloat(i + 1) / 4 - 0.035)
+          .stroke(style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+          .opacity(state.ready && i < state.done ? 1 : 0.3)
+          .padding(3)
+      }
+      if state.ready {
+        VStack(spacing: -1) {
+          Text("\(state.streak)")
+            .font(.system(size: 22, weight: .bold, design: .rounded))
+            .minimumScaleFactor(0.6)
+          Text(state.streak == 1 ? "DAY" : "DAYS")
+            .font(.system(size: 8, weight: .bold))
+        }
+      } else {
+        Lungs().frame(width: 22, height: 19)
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(state.score.map { "Breathe Strong, latest score \($0)" } ?? "Breathe Strong")
+    .accessibilityLabel(state.ready
+      ? "Breathe Strong. \(state.todayLine). \(state.streakLine)"
+      : "Breathe Strong")
   }
 }
 
 // MARK: - Lock screen, wide
 
+/// Today at a glance: four blocks that fill in as the sessions are done,
+/// and what is next.
 struct WideView: View {
   let state: BSState
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 1) {
-      HStack(spacing: 5) {
-        Lungs().frame(width: 15, height: 13)
-        Text("Breathe Strong").font(.headline)
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: .firstTextBaseline) {
+        Text(state.ready && state.week > 0 ? "TODAY · WEEK \(state.week)" : "BREATHE STRONG")
+          .font(.system(size: 11, weight: .bold))
+          .opacity(0.8)
+        Spacer(minLength: 4)
+        if state.ready {
+          Text("\(min(state.done, state.of)) of \(state.of)")
+            .font(.system(size: 13, weight: .bold))
+        }
       }
-      Text(state.todayLine)
-      if state.hasProgram && state.started { Text(state.streakLine) }
+      HStack(spacing: 4) {
+        ForEach(0..<4, id: \.self) { i in
+          if state.ready && i < state.done {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+              .frame(height: 11)
+          } else {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+              .strokeBorder(lineWidth: 1.5)
+              .opacity(0.8)
+              .frame(height: 11)
+          }
+        }
+      }
+      Text(state.lockLine)
+        .font(.system(size: 14, weight: .bold))
     }
-    .font(.system(size: 14, weight: .medium))
     .lineLimit(1)
-    .minimumScaleFactor(0.8)
+    .minimumScaleFactor(0.75)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Breathe Strong. \(state.todayLine). \(state.lockLine)")
+  }
+}
+
+// MARK: - Lock screen, the line above the clock
+
+struct InlineView: View {
+  let state: BSState
+
+  var body: some View {
+    Label(state.inlineLine, systemImage: "lungs.fill")
   }
 }
 
@@ -302,7 +387,7 @@ struct ScoreBar: View {
         }
         .clipShape(Capsule())
         .frame(height: 7)
-        Capsule().fill(Color.white)
+        Capsule().fill(Color.bsInk)
           .frame(width: 4, height: 15)
           .offset(x: min(max(position * g.size.width - 2, 0), g.size.width - 4))
       }
@@ -321,15 +406,15 @@ struct PillLabel: View {
       .font(.system(size: 14, weight: .bold))
       .lineLimit(1)
       .minimumScaleFactor(0.8)
-      .foregroundColor(filled ? .bsNavy : .bsGold)
+      .foregroundColor(filled ? .white : .bsAccentText)
       .frame(maxWidth: .infinity)
       .frame(height: 36)
       .background(
         ZStack {
           if filled {
-            RoundedRectangle(cornerRadius: 11).fill(Color.bsGold)
+            RoundedRectangle(cornerRadius: 11).fill(Color.bsAccent)
           } else {
-            RoundedRectangle(cornerRadius: 11).stroke(Color.bsGold, lineWidth: 1.5)
+            RoundedRectangle(cornerRadius: 11).stroke(Color.bsAccentText, lineWidth: 1.5)
           }
         }
       )
@@ -354,7 +439,7 @@ struct MediumView: View {
           Mark().frame(width: 18, height: 18)
           Text(state.nightTitle(on: date))
             .font(.system(size: 12, weight: .bold))
-            .foregroundColor(.bsGold)
+            .foregroundColor(.bsAccentText)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         }
@@ -362,8 +447,8 @@ struct MediumView: View {
           HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text("\(score)")
               .font(.system(size: 46, weight: .heavy, design: .rounded))
-              .foregroundColor(Color.bsBands[min(max(state.band ?? 0, 0), 3)])
-            Text("snore")
+              .foregroundColor(.bsInk)
+            Text("score")
               .font(.system(size: 13, weight: .semibold))
               .foregroundColor(.bsMuted)
           }
@@ -384,7 +469,7 @@ struct MediumView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
+      Rectangle().fill(Color.bsLine).frame(width: 1)
 
       VStack(alignment: .leading, spacing: 6) {
         VStack(alignment: .leading, spacing: 1) {
@@ -393,7 +478,7 @@ struct MediumView: View {
             .foregroundColor(.bsMuted)
           Text(sessionLine)
             .font(.system(size: 15, weight: .bold))
-            .foregroundColor(.white)
+            .foregroundColor(.bsInk)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
@@ -423,8 +508,10 @@ struct BSWidgetView: View {
       RoundView(state: entry.state).bsBackground(Color.clear)
     case .accessoryRectangular:
       WideView(state: entry.state).bsBackground(Color.clear)
+    case .accessoryInline:
+      InlineView(state: entry.state).bsBackground(Color.clear)
     default:
-      MediumView(state: entry.state, date: entry.date).bsBackground(Color.bsNavy)
+      MediumView(state: entry.state, date: entry.date).bsBackground(Color.bsPage)
     }
   }
 }
@@ -450,6 +537,6 @@ struct BreatheWidgets: Widget {
     }
     .configurationDisplayName("Breathe Strong")
     .description("Your latest night and today's sessions.")
-    .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular])
+    .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
   }
 }

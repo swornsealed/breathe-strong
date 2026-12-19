@@ -48,6 +48,39 @@ bool looksLikeProgram(String html) =>
     html.contains('id="bnav"') &&
     html.trimRight().endsWith('</html>');
 
+/// Whether the program was on its light page when it was last open, or null
+/// if it has never said. The loading screen uses this, so it matches the
+/// program even when the phone itself is set the other way.
+bool? rememberedLight;
+File? _themeNote;
+
+/// Reads the remembered page colour. Called once, before the app is drawn.
+Future<void> loadRememberedLight() async {
+  try {
+    final dir = await getApplicationSupportDirectory();
+    final note = File('${dir.path}/theme');
+    _themeNote = note;
+    if (note.existsSync()) {
+      rememberedLight = note.readAsStringSync().trim() == 'light';
+    }
+  } catch (_) {}
+}
+
+void rememberLight(bool light) {
+  if (rememberedLight == light) return;
+  rememberedLight = light;
+  try {
+    _themeNote?.writeAsStringSync(light ? 'light' : 'dark');
+  } catch (_) {}
+}
+
+/// Light or dark for a screen shown before the program has loaded: as the
+/// program was last time, or as the phone is set if it has never opened.
+bool startsLight() =>
+    rememberedLight ??
+    WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.light;
+
 /// The colour behind the program: white for its white version, the app's
 /// navy for the dark one.
 Color shellBackground(bool light) =>
@@ -262,7 +295,7 @@ class _ProgramShellState extends State<ProgramShell>
   /// Starts from the phone's own setting, so the first loading screen matches the
   /// launch screen and the program's own colours (the program then says which
   /// it is showing).
-  bool _light = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light;
+  bool _light = startsLight();
 
   /// The Garmin watch (iPhone only). The program sends 'known' to ask
   /// whether a watch has been chosen on this phone, 'choose' to open Garmin
@@ -328,7 +361,10 @@ class _ProgramShellState extends State<ProgramShell>
           if (!mounted) return;
           final m = message.message;
           if (m.startsWith('haptic:')) return buzz(m.substring(7));
-          if (m.startsWith('theme:')) return _setLight(m == 'theme:light');
+          if (m.startsWith('theme:')) {
+            rememberLight(m == 'theme:light');
+            return _setLight(m == 'theme:light');
+          }
           if (m.startsWith('garmin:')) {
             _garmin(m.substring(7));
             return;
@@ -483,7 +519,9 @@ class _ProgramShellState extends State<ProgramShell>
         _widgetWants = null;
         // A moment for the program to load its data before it is steered.
         Future<void>.delayed(
-            const Duration(milliseconds: 600), bridge.openSessions);
+          const Duration(milliseconds: 600),
+          bridge.openSessions,
+        );
       }
       if (mounted) {
         setState(() {
@@ -565,10 +603,10 @@ class _ProgramShellState extends State<ProgramShell>
 
   /// A moment after the page settles, so the program has loaded its data.
   void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
-        syncNights();
-        syncHealth();
-        widgetLink.update();
-      });
+    syncNights();
+    syncHealth();
+    widgetLink.update();
+  });
 
   Future<void> _openNights() async {
     await Navigator.of(context)
@@ -684,8 +722,11 @@ class _ProgramShellState extends State<ProgramShell>
                           color: shellBackground(_light),
                           child: Center(
                             child: BreathingLogo(
-                                label: 'Loading...',
-                                labelColor: _light ? const Color(0xFF5E6673) : null),
+                              label: 'Loading...',
+                              labelColor: _light
+                                  ? const Color(0xFF5E6673)
+                                  : null,
+                            ),
                           ),
                         )
                       else if (_loading)

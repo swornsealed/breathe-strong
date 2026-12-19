@@ -19,8 +19,13 @@ import 'storage/night_store.dart';
 import 'subscription.dart';
 import 'widget_data.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // So the first screen is light or dark as the program was last time.
+  await loadRememberedLight().timeout(
+    const Duration(seconds: 1),
+    onTimeout: () {},
+  );
   NightRecorder.initForegroundService();
   subscription.start();
   runApp(const BreatheStrongApp());
@@ -31,7 +36,8 @@ void main() {
 const quietStart = Duration(minutes: 10);
 
 final recorder = NightRecorder(
-    config: AnalyzerConfig(quietStartSeconds: quietStart.inSeconds));
+  config: AnalyzerConfig(quietStartSeconds: quietStart.inSeconds),
+);
 
 class BreatheStrongApp extends StatelessWidget {
   const BreatheStrongApp({super.key});
@@ -48,11 +54,11 @@ class BreatheStrongApp extends StatelessWidget {
         listenable: subscription,
         builder: (context, _) => switch (subscription.access) {
           Access.open => const ProgramShell(),
-          // Light or dark to match the phone, like the launch screen before it.
+          // Light or dark as the program was last time.
           Access.checking => Scaffold(
-              backgroundColor: shellBackground(
-                  MediaQuery.platformBrightnessOf(context) == Brightness.light),
-              body: const Center(child: BreathingLogo())),
+            backgroundColor: shellBackground(startsLight()),
+            body: const Center(child: BreathingLogo()),
+          ),
           Access.closed => PaywallScreen(subscription: subscription),
         },
       ),
@@ -66,14 +72,25 @@ String formatClock(DateTime t) => '${_two(t.hour)}:${_two(t.minute)}';
 
 String formatDate(DateTime t) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
   ];
   return '${t.day} ${months[t.month - 1]} ${t.year}';
 }
 
-String formatDuration(int minutes) =>
-    minutes < 60 ? '$minutes min' : '${minutes ~/ 60} h ${_two(minutes % 60)} min';
+String formatDuration(int minutes) => minutes < 60
+    ? '$minutes min'
+    : '${minutes ~/ 60} h ${_two(minutes % 60)} min';
 
 // ---------------------------------------------------------------- Home
 
@@ -108,8 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await recorder.start();
       if (!mounted) return;
-      await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const RecordingScreen()));
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const RecordingScreen()));
     } on StartFailure catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -134,11 +151,14 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _starting ? null : _start,
               // The one blue for actions, the same as Record tonight in the program.
               style: FilledButton.styleFrom(
-                  backgroundColor: BS.acc,
-                  foregroundColor: Colors.white),
+                backgroundColor: BS.acc,
+                foregroundColor: Colors.white,
+              ),
               icon: const Icon(Icons.bedtime),
-              label: BsCaps(_starting ? 'Starting...' : 'Start night',
-                  style: const TextStyle(fontSize: 24)),
+              label: BsCaps(
+                _starting ? 'Starting...' : 'Start night',
+                style: const TextStyle(fontSize: 24),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -158,11 +178,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 leading: const Icon(Icons.battery_alert),
                 title: const Text('Allow unrestricted battery use'),
                 subtitle: const Text(
-                    'Stops Android from pausing the recording overnight.'),
+                  'Stops Android from pausing the recording overnight.',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
-                  await FlutterForegroundTask
-                      .requestIgnoreBatteryOptimization();
+                  await FlutterForegroundTask.requestIgnoreBatteryOptimization();
                   _refresh();
                 },
               ),
@@ -239,8 +259,8 @@ class _NightsScreenState extends State<NightsScreen> {
       for (final d in days)
         NightPoint(d, byDay[d]!.stats['score'] as int, [
           for (final h in (byDay[d]!.stats['hours'] as List?) ?? const [])
-            if (h is Map) h.cast<String, dynamic>()
-        ], pauses: (byDay[d]!.stats['possible_pauses'] as num?)?.toInt() ?? 0)
+            if (h is Map) h.cast<String, dynamic>(),
+        ], pauses: (byDay[d]!.stats['possible_pauses'] as num?)?.toInt() ?? 0),
     ]);
     if (!mounted) return;
     setState(() {
@@ -260,8 +280,8 @@ class _NightsScreenState extends State<NightsScreen> {
     final nights = _nights;
     final month = _month ?? DateTime.now();
     Future<void> openNight(Night night) async {
-      await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => NightScreen(night: night)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
       _refresh();
     }
 
@@ -285,26 +305,32 @@ class _NightsScreenState extends State<NightsScreen> {
                   height: 64,
                   child: FilledButton.icon(
                     onPressed: () async {
-                      await Navigator.of(context).push(MaterialPageRoute(
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
                           builder: (_) => recorder.isRunning
                               ? const RecordingScreen()
-                              : const HomeScreen()));
+                              : const HomeScreen(),
+                        ),
+                      );
                       _refresh();
                     },
                     icon: const Icon(Icons.bedtime),
                     label: BsCaps(
-                        recorder.isRunning
-                            ? 'Recording now: open'
-                            : 'Record tonight',
-                        style: const TextStyle(fontSize: 24)),
+                      recorder.isRunning
+                          ? 'Recording now: open'
+                          : 'Record tonight',
+                      style: const TextStyle(fontSize: 24),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
                 if (nights.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text('No nights recorded yet.',
-                        style: theme.textTheme.bodyMedium),
+                    child: Text(
+                      'No nights recorded yet.',
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 if (_trend.attention) ...[
                   AttentionCard(trend: _trend),
@@ -312,9 +338,10 @@ class _NightsScreenState extends State<NightsScreen> {
                 ],
                 if (_trend.points.isNotEmpty) ...[
                   TrendCard(
-                      trend: _trend,
-                      clipsChecked: _clipsChecked,
-                      clipsNotSnoring: _clipsNotSnoring),
+                    trend: _trend,
+                    clipsChecked: _clipsChecked,
+                    clipsNotSnoring: _clipsNotSnoring,
+                  ),
                   const SizedBox(height: 18),
                 ],
                 NightCalendar(
@@ -331,28 +358,40 @@ class _NightsScreenState extends State<NightsScreen> {
                 for (final night in inMonth)
                   Card(
                     child: ListTile(
-                      title: Text(night.started == null
-                          ? night.id
-                          : '${formatDate(nightDay(night.started!))}, '
-                              'from ${formatClock(night.started!)}'),
-                      subtitle: Text(night.inProgress
-                          ? 'Ended unexpectedly - partial data'
-                          : '${night.stats['label'] ?? ''} - '
-                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'
-                              '${night.summary['cut_short'] == true ? ' - stopped early' : ''}'),
-                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (((night.stats['possible_pauses'] ?? 0) as num) > 0)
-                          const Padding(
-                            padding: EdgeInsets.only(right: 8),
-                            child: Icon(Icons.warning_amber_rounded,
+                      title: Text(
+                        night.started == null
+                            ? night.id
+                            : '${formatDate(nightDay(night.started!))}, '
+                                  'from ${formatClock(night.started!)}',
+                      ),
+                      subtitle: Text(
+                        night.inProgress
+                            ? 'Ended unexpectedly - partial data'
+                            : '${night.stats['label'] ?? ''} - '
+                                  '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'
+                                  '${night.summary['cut_short'] == true ? ' - stopped early' : ''}',
+                      ),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (((night.stats['possible_pauses'] ?? 0) as num) >
+                              0)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 8),
+                              child: Icon(
+                                Icons.warning_amber_rounded,
                                 color: BS.amb,
                                 size: 26,
                                 semanticLabel:
-                                    'Snoring stopped and restarted loudly'),
+                                    'Snoring stopped and restarted loudly',
+                              ),
+                            ),
+                          Text(
+                            '${night.stats['score'] ?? '-'}',
+                            style: theme.textTheme.headlineSmall,
                           ),
-                        Text('${night.stats['score'] ?? '-'}',
-                            style: theme.textTheme.headlineSmall),
-                      ]),
+                        ],
+                      ),
                       onTap: () => openNight(night),
                     ),
                   ),
@@ -402,11 +441,13 @@ class _RecordingScreenState extends State<RecordingScreen> {
         content: const Text('Recording stops and your results are shown.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Keep recording')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep recording'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const BsCaps('End night')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const BsCaps('End night'),
+          ),
         ],
       ),
     );
@@ -424,7 +465,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
       // Read it back so the results show whether it reached the log.
       final shown = NightStore.load(night.dir) ?? night;
       Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => NightScreen(night: shown)));
+        MaterialPageRoute(builder: (_) => NightScreen(night: shown)),
+      );
     }
   }
 
@@ -442,7 +484,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
       detail = '';
     } else if (recorder.micInterrupted) {
       headline = 'Microphone paused';
-      detail = 'Another app or a call is using it. Recording picks up '
+      detail =
+          'Another app or a call is using it. Recording picks up '
           'again by itself.';
     } else if (!analyzer.calibrated) {
       // The phone is face down by now, so there is nothing to count down
@@ -452,7 +495,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     } else if (analyzer.phase == AnalyzerPhase.waiting) {
       final left = analyzer.quietSecondsLeft;
       headline = 'Say goodnight';
-      detail = 'Nothing is being recorded. Recording starts in '
+      detail =
+          'Nothing is being recorded. Recording starts in '
           '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}.';
     } else if (analyzer.phase == AnalyzerPhase.calibrating) {
       headline = 'Starting';
@@ -460,7 +504,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     } else {
       headline = 'Recording';
       final level = analyzer.lastDbRel;
-      detail = '${analyzer.stats.candidateEvents} loud sounds, '
+      detail =
+          '${analyzer.stats.candidateEvents} loud sounds, '
           '${analyzer.stats.snoreEvents} snores flagged'
           '${level == null ? '' : ' - now ${level.toStringAsFixed(0)} dB above the room'}';
     }
@@ -477,31 +522,40 @@ class _RecordingScreenState extends State<RecordingScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(),
-                Text(headline,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineMedium
-                        ?.copyWith(color: Colors.white70)),
+                Text(
+                  headline,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineMedium?.copyWith(
+                    color: Colors.white70,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Text(detail, textAlign: TextAlign.center, style: dim),
                 const SizedBox(height: 12),
                 if (started != null)
-                  Text('Started ${formatClock(started)}',
-                      textAlign: TextAlign.center, style: dim),
+                  Text(
+                    'Started ${formatClock(started)}',
+                    textAlign: TextAlign.center,
+                    style: dim,
+                  ),
                 const Spacer(),
                 Text(
                   'You can lock the screen. Keep the phone plugged in and '
                   'do not swipe the app away.',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: Colors.white38),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white38,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
                   height: 60,
                   child: OutlinedButton(
                     onPressed: _stopping || analyzer == null ? null : _stop,
-                    child: Text(_stopping ? 'Saving...' : 'End night',
-                        style: const TextStyle(fontSize: 20)),
+                    child: Text(
+                      _stopping ? 'Saving...' : 'End night',
+                      style: const TextStyle(fontSize: 20),
+                    ),
                   ),
                 ),
               ],

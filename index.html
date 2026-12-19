@@ -371,9 +371,9 @@ textarea{width:100%;min-height:200px;font:18px/1.5 ui-monospace,Menlo,monospace;
    Text stays at 20 px or more (the app's rule for older eyes). Everything here sits on top of the rules above,
    so turning the look off is a matter of removing this block. */
 :root{--bg:#0F1115;--card:#1C1F26;--card2:#262A33;--deep:#14171C;--ink:#F2F3F5;--mut:#B0B6C1;--dim:#A3AAB6;--acc:#3D7FE6;--acct:#8FBBFF;--amb:#F0A469;--air:#8FBBFF;--line:#2C313B;--edge:#434A57;--wrn:#FF8A7A;
- --blue:#3D7FE6;--tint:rgba(143,187,255,.16);--tintink:#8FBBFF;--glass:#1C1F26;--glassedge:#2C313B;--sh:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5);--good:#4CC384;--goodbg:rgba(76,195,132,.16);--indigo:#B9B3FF;--indigobg:rgba(154,147,255,.18)}
+ --blue:#3D7FE6;--tint:rgba(143,187,255,.16);--tintink:#8FBBFF;--glass:#1C1F26;--glassedge:#2C313B;--sh:0 0 0 1px rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5);--good:#4CC384;--goodbg:rgba(76,195,132,.16);--indigo:#8FBBFF;--indigobg:rgba(143,187,255,.16)}
 :root[data-theme=light]{--bg:#F0F2F5;--card:#FFFFFF;--card2:#F0F2F5;--deep:#E9ECF0;--ink:#1C1E21;--mut:#5E6673;--dim:#5E6673;--acc:#1A56B0;--acct:#1A56B0;--amb:#A84A12;--air:#1A56B0;--line:#E4E6EB;--edge:#C3C8D0;--wrn:#C2412D;
- --blue:#1A56B0;--tint:#E3ECFA;--tintink:#1A56B0;--glass:#FFFFFF;--glassedge:#DDE1E7;--sh:0 0 0 1px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--good:#1B7F4B;--goodbg:#E6F4EC;--indigo:#5146C4;--indigobg:#EEEDFB}
+ --blue:#1A56B0;--tint:#E3ECFA;--tintink:#1A56B0;--glass:#FFFFFF;--glassedge:#DDE1E7;--sh:0 0 0 1px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--good:#1B7F4B;--goodbg:#E6F4EC;--indigo:#1A56B0;--indigobg:#E3ECFA}
 html[data-theme]:root,html[data-theme]:root body{background:var(--bg)!important;color:var(--ink)}
 html[data-theme]:root body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Inter,system-ui,sans-serif}
 html[data-theme]:root body *{font-family:inherit!important;text-transform:none!important}
@@ -393,7 +393,9 @@ html[data-theme]:root .hsi,html[data-theme]:root .hsi .hsn{color:var(--ink)!impo
 html[data-theme]:root .hsi.dn .hsn{color:var(--mut)!important;text-decoration:line-through;text-decoration-color:var(--edge)}
 html[data-theme]:root .warn{border-color:var(--wrn);background:var(--card)}
 /* icon tiles: a soft tint of the area colour with the icon in that colour */
-html[data-theme]:root .ichip,html[data-theme]:root .hli,html[data-theme]:root .hfi,html[data-theme]:root .pst span.pim,html[data-theme]:root .ptl span.pim,html[data-theme]:root .pfc span.pim{background:color-mix(in srgb,var(--th,var(--blue)) 15%,var(--card))!important;color:var(--th,var(--blue))!important;box-shadow:none!important;border-radius:12px}
+html[data-theme]:root .ichip,html[data-theme]:root .hli,html[data-theme]:root .hfi,html[data-theme]:root .pst span.pim,html[data-theme]:root .ptl span.pim,html[data-theme]:root .pfc span.pim{background:color-mix(in srgb,var(--blue) 15%,var(--card))!important;color:var(--tintink)!important;box-shadow:none!important;border-radius:12px}
+/* one accent on every tab (owner, Dec 2026): titles, section labels and icon tiles are the same blue on Home, Sleep, Train and Progress */
+html[data-theme]:root h1.hxh,html[data-theme]:root .hxlab[style*="color"]{color:var(--tintink)!important}
 html[data-theme]:root .hsi.dn .hti{filter:none;opacity:.6}
 /* buttons: one solid blue for the main action, a blue tint for the second */
 html[data-theme]:root .btn{background:var(--acc)!important;background-image:none!important;color:#fff!important;border-radius:16px;min-height:58px;font-weight:600;font-size:18px;letter-spacing:0;box-shadow:none!important}
@@ -2792,16 +2794,15 @@ function hhWeekRow(h){const t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),rw=RWON(),
  const nx=rw?rkNext():null,line=rw?(rwHold()?'Rank on hold':nx.left+' day'+(nx.left===1?'':'s')+' to '+nx.nm):esc(h.prog);
  return`<button class="hxrow" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}. ${line}"><span class="hxmain"><span class="hxlab">This week</span><span class="hxv"><span>${n}${rw?' of 5 days':' full day'+(n===1?'':'s')}</span></span></span><span class="hxdots" aria-hidden="true">${st.map(x=>`<i class="${x.on?'on':x.part?'part':''}${x.k===t?' td':''}"></i>`).join('')}</span><span class="hxch" aria-hidden="true">›</span><span class="hxl2">${line}</span></button>`}
 /* Home's rank card (clean look): the shield and step, Score, the five bars of this rank filling with counted days, the line
-   to the next step, this week's counted days as dots, then Missions and the world rankings. The top part is the same
-   button as the old week row and still opens the overview. Without rewards it falls back to the plain week row. */
-function hhWeek(h){if(!RWON())return hhWeekRow(h);
+   to the next step. It opens Rank and goals. The week of days that sat under it was taken off Home (owner, Dec 2026) so
+   the screen fits without scrolling; without rewards there is no card here. */
+function hhWeek(h){if(!RWON())return'';
  const t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),keys=['imt','routine','main','evening'],st=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return{k,on:c>=4||cDay(k),part:c>0}}),n=st.filter(x=>x.on).length;
  const r=rankOf(cTotal()),nx=rkNext(),hold=rwHold(),sc=rwScore(),bars=r.full?Math.min(5,r.bars):r.bars;
  const line=hold?'Rank on hold':nx.left+' day'+(nx.left===1?'':'s')+' to '+nx.nm;
  const seg=[...Array(5)].map((_,j)=>`<i style="--f:${j<bars?100:j===bars?Math.round(r.into/r.per*100):0}%"></i>`).join('');
  const days=st.map((x,j)=>{const dn=pd(x.k).getDate(),cls=x.on?'ok':x.k===t?'td':x.k<t?'past':'';return`<span class="hwd"><em${x.k===t?' class="td"':''}>${DAYN[j].slice(0,3)}</em><i class="${cls}">${x.on?checkSvg:dn}</i></span>`}).join('');
- return`<div class="hrk" style="--rk:${LIGHT()?RKMETAL[r.i][1]:RKMETAL[r.i][0]}"><button class="hrkr" data-act="go" data-v="rank" aria-label="${esc(rkStepName())}${hold?', on hold':''}. Score ${sc.total}. ${line}. Rank and goals"><span class="hrkem">${emblem(48,{bare:1})}</span><span class="hrkb"><span class="hrkt"><span>${esc(rkStepName())}</span><span class="hrksc">Score <b>${sc.total.toLocaleString('en')}</b></span></span><span class="hrkbar" aria-hidden="true">${seg}</span><span class="hrkl">${hold?'Rank on hold · five counted days in a week bring it back':`<b>${nx.left} day${nx.left===1?'':'s'}</b> to ${esc(nx.nm)}`}</span></span></button>
- <button class="hxrow hrkw" data-act="tab" data-v="overview" aria-label="This week: ${n} of 5 days counted."><span class="hrkwh"><span class="hxlab">This week</span><span class="hxv">${n} of 5 days</span><span class="hxch" aria-hidden="true">›</span></span><span class="hwds" aria-hidden="true">${days}</span></button></div>`}
+ return`<div class="hrk" style="--rk:${LIGHT()?RKMETAL[r.i][1]:RKMETAL[r.i][0]}"><button class="hrkr" data-act="go" data-v="rank" aria-label="${esc(rkStepName())}${hold?', on hold':''}. Score ${sc.total}. ${line}. Rank and goals"><span class="hrkem">${emblem(48,{bare:1})}</span><span class="hrkb"><span class="hrkt"><span>${esc(rkStepName())}</span><span class="hrksc">Score <b>${sc.total.toLocaleString('en')}</b></span></span><span class="hrkbar" aria-hidden="true">${seg}</span><span class="hrkl">${hold?'Rank on hold · five counted days in a week bring it back':`<b>${nx.left} day${nx.left===1?'':'s'}</b> to ${esc(nx.nm)}`}</span></span></button></div>`}
 function hubHome(){const h=hubInfo(),extra=gpTri()||y1().earned;
  return`<div class="hhome"><div class="between" style="align-items:center;gap:10px"><div style="min-width:0"><div class="hname haslogo${extra?' wrapok':''}"><img class="hlogo" src="${BSLOGO}" alt="">Breathe Strong${gpTri()}</div><div class="mut" style="margin-top:4px">${fmt(h.t)}${h.di<0?' · starts '+fmt(S.profile.start):' · Week '+h.w+(h.w>TOTAL()?'':' of '+TOTAL())}</div></div><span class="row" style="gap:10px;align-items:center;flex:none">${y1().earned?y1Shield(52,0,1):''}${hmeBtn()}</span></div>
  ${hubMust()}
