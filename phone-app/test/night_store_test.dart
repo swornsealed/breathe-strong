@@ -83,7 +83,33 @@ void main() {
     expect(NightStore.rescore(NightStore.load(dir)!)!.score, full);
   });
 
+  test('a night that stopped without being ended is finished and scored', () {
+    File('${dir.path}/night.csv').writeAsStringSync(sampleCsv());
+    NightStore.writeSummary(dir, {
+      'started': '2026-12-09T23:00:00.000',
+      'ended': null,
+      'in_progress': true,
+      'stats': {},
+    });
+    var night = NightStore.load(dir)!;
+    // Its data was written a moment ago: it may still be recording.
+    expect(NightStore.closeAbandoned(night), isFalse);
+    expect(NightStore.load(dir)!.inProgress, isTrue);
+
+    final later = DateTime.now().add(const Duration(minutes: 11));
+    expect(NightStore.closeAbandoned(night, now: later), isTrue);
+    night = NightStore.load(dir)!;
+    expect(night.inProgress, isFalse);
+    expect(night.summary['cut_short'], isTrue);
+    expect(night.ended, isNotNull);
+    expect(night.stats['score'], isA<int>());
+    expect(night.summary['logged'], isNull);
+    // Asking again changes nothing.
+    expect(NightStore.closeAbandoned(night, now: later), isFalse);
+  });
+
   group('recordings are kept for 90 days', () {
+
     late Directory dir;
     Night make(DateTime started, {bool inProgress = false}) {
       dir = Directory.systemTemp.createTempSync('bs_prune_');

@@ -334,7 +334,8 @@ class _NightsScreenState extends State<NightsScreen> {
                       subtitle: Text(night.inProgress
                           ? 'Ended unexpectedly - partial data'
                           : '${night.stats['label'] ?? ''} - '
-                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
+                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'
+                              '${night.summary['cut_short'] == true ? ' - stopped early' : ''}'),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (((night.stats['possible_pauses'] ?? 0) as num) > 0)
                           const Padding(

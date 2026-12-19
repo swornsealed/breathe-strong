@@ -249,7 +249,32 @@ class NightStore {
     return true;
   }
 
+  /// A night whose recording stopped without being ended (the phone ran
+  /// flat, or the app was closed overnight) is finished here from the data
+  /// it did save, so it gets a score and reaches the log like any night.
+  /// Left alone while its data is still being written.
+  static bool closeAbandoned(Night night, {DateTime? now}) {
+    if (!night.inProgress) return false;
+    final csv = night.csvFile;
+    if (!csv.existsSync()) return false;
+    final last = csv.lastModifiedSync();
+    if ((now ?? DateTime.now()).difference(last).inMinutes < 10) return false;
+    final report = readReport(night);
+    if (report == null || report.recordedMinutes == 0) return false;
+    _apply(night, report);
+    night.summary['in_progress'] = false;
+    night.summary['ended'] = last.toIso8601String();
+    night.summary['cut_short'] = true;
+    try {
+      writeSummary(night.dir, night.summary);
+    } catch (_) {
+      return false;
+    }
+    return true;
+  }
+
   static bool upgrade(Night night) {
+    if (closeAbandoned(night)) return true;
     if (night.summary['score_version'] == NightReport.scoreVersion) {
       return _upgradePauses(night);
     }
