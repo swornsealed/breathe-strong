@@ -1,3 +1,4 @@
+import ActivityKit
 import SwiftUI
 import UIKit
 import WidgetKit
@@ -528,7 +529,6 @@ extension View {
   }
 }
 
-@main
 struct BreatheWidgets: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "BreatheStrong", provider: BSProvider()) { entry in
@@ -538,5 +538,242 @@ struct BreatheWidgets: Widget {
     .configurationDisplayName("Breathe Strong")
     .description("Your latest night and today's sessions.")
     .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+  }
+}
+
+// MARK: - The night in progress, on the lock screen
+
+/// What the lock screen card shows while a night is being recorded. The app
+/// has the same few lines (ios/Runner/AppDelegate.swift); the two must stay
+/// identical.
+@available(iOS 16.1, *)
+struct NightActivityAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    /// "settling", "waiting", "recording", "paused" or "done".
+    var phase: String
+    var started: Date
+    /// When a countdown ends (settling and waiting).
+    var until: Date?
+    var ended: Date?
+  }
+}
+
+extension Color {
+  static let nightCard = Color(red: 0x1D / 255, green: 0x22 / 255, blue: 0x30 / 255)
+  static let nightMuted = Color(red: 0xAE / 255, green: 0xB8 / 255, blue: 0xC9 / 255)
+  static let nightSky = Color(red: 0x8F / 255, green: 0xBB / 255, blue: 0xFF / 255)
+  static let nightWarm = Color(red: 0xF0 / 255, green: 0xA4 / 255, blue: 0x69 / 255)
+  static let nightRed = Color(red: 0xFF / 255, green: 0x5B / 255, blue: 0x4F / 255)
+}
+
+/// A countdown to `until` that the phone keeps running by itself.
+struct NightCountdown: View {
+  let until: Date?
+
+  var body: some View {
+    if let until = until, until > Date() {
+      Text(timerInterval: Date()...until, countsDown: true)
+        .monospacedDigit()
+    } else {
+      Text("0:00").monospacedDigit()
+    }
+  }
+}
+
+/// The few characters beside the logo at the top of the screen.
+struct NightShort: View {
+  let state: NightActivityAttributes.ContentState
+  let stale: Bool
+
+  var body: some View {
+    Group {
+      switch state.phase {
+      case "settling", "waiting":
+        NightCountdown(until: state.until)
+          .frame(maxWidth: 44)
+          .foregroundColor(.nightSky)
+      case "paused":
+        Text("Paused").foregroundColor(.nightWarm)
+      case "done":
+        Text("Done")
+      default:
+        if stale {
+          Text("On")
+        } else {
+          Text(state.started, style: .timer)
+            .monospacedDigit()
+            .multilineTextAlignment(.trailing)
+            .frame(maxWidth: 64)
+        }
+      }
+    }
+    .font(.system(size: 14, weight: .semibold))
+    .lineLimit(1)
+  }
+}
+
+/// The card itself. It says that a night is being recorded and for how
+/// long, and nothing about what has been heard.
+struct NightCard: View {
+  let state: NightActivityAttributes.ContentState
+  let stale: Bool
+  var header = true
+
+  static let clock: DateFormatter = {
+    let f = DateFormatter()
+    f.dateStyle = .none
+    f.timeStyle = .short
+    return f
+  }()
+
+  var lasted: String {
+    let minutes = max(0, Int((state.ended ?? Date()).timeIntervalSince(state.started) / 60))
+    return minutes >= 60 ? "\(minutes / 60)h \(minutes % 60)m" : "\(minutes)m"
+  }
+
+  var detail: String {
+    switch state.phase {
+    case "settling": return "Measuring the room. The phone buzzes when it’s done."
+    case "waiting": return "Nothing is kept yet. Recording starts by itself."
+    case "paused": return "Recording picks up again by itself."
+    case "done":
+      return "\(lasted) · \(NightCard.clock.string(from: state.started)) to "
+        + NightCard.clock.string(from: state.ended ?? Date())
+    default:
+      return stale
+        ? "Open Breathe Strong to see how long."
+        : "Started \(NightCard.clock.string(from: state.started))"
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      if header {
+        HStack(spacing: 8) {
+          Mark().frame(width: 20, height: 20)
+          Text("Breathe Strong")
+            .font(.system(size: 13, weight: .bold))
+            .foregroundColor(.nightMuted)
+          Spacer(minLength: 4)
+          if state.phase == "recording" && !stale {
+            Circle().fill(Color.nightRed).frame(width: 9, height: 9)
+            Text("Recording")
+              .font(.system(size: 13, weight: .bold))
+              .foregroundColor(.nightMuted)
+          } else if state.phase == "paused" {
+            Text("Paused")
+              .font(.system(size: 13, weight: .bold))
+              .foregroundColor(.nightWarm)
+          }
+        }
+      }
+
+      Group {
+        switch state.phase {
+        case "settling":
+          HStack(spacing: 6) {
+            Text("Stay quiet ·")
+            NightCountdown(until: state.until)
+          }
+        case "waiting":
+          HStack(spacing: 6) {
+            Text("Say goodnight ·")
+            NightCountdown(until: state.until)
+          }
+        case "paused":
+          Text("Microphone in use")
+        case "done":
+          Text("Night recorded")
+        default:
+          if stale {
+            Text("Recording the night")
+          } else {
+            Text(state.started, style: .relative)
+          }
+        }
+      }
+      .font(.system(size: 28, weight: .heavy))
+      .lineLimit(1)
+      .minimumScaleFactor(0.6)
+
+      Text(detail)
+        .font(.system(size: 14, weight: .medium))
+        .foregroundColor(.nightMuted)
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
+
+      if state.phase == "settling", let until = state.until, until > state.started {
+        ProgressView(timerInterval: state.started...until, countsDown: false) {
+          EmptyView()
+        } currentValueLabel: {
+          EmptyView()
+        }
+        .tint(.nightSky)
+      } else if state.phase == "done" {
+        Link(destination: URL(string: "breathestrong://widget/night")!) {
+          NightButton(text: "See my night", fill: Color.bsLogo)
+        }
+      } else if state.phase != "settling" && state.phase != "waiting" {
+        Link(destination: URL(string: "breathestrong://widget/stop")!) {
+          NightButton(text: "Stop and see my night", fill: Color.white.opacity(0.14))
+        }
+      }
+    }
+    .foregroundColor(.white)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+struct NightButton: View {
+  let text: String
+  let fill: Color
+
+  var body: some View {
+    Text(text)
+      .font(.system(size: 16, weight: .bold))
+      .foregroundColor(.white)
+      .frame(maxWidth: .infinity)
+      .frame(height: 38)
+      .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
+  }
+}
+
+struct NightActivityWidget: Widget {
+  var body: some WidgetConfiguration {
+    ActivityConfiguration(for: NightActivityAttributes.self) { context in
+      NightCard(state: context.state, stale: context.isStale)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 13)
+        .activityBackgroundTint(Color.nightCard)
+        .activitySystemActionForegroundColor(Color.white)
+        .widgetURL(URL(string: "breathestrong://widget/record"))
+    } dynamicIsland: { context in
+      DynamicIsland {
+        DynamicIslandExpandedRegion(.leading) {
+          Mark().frame(width: 26, height: 26)
+        }
+        DynamicIslandExpandedRegion(.trailing) {
+          NightShort(state: context.state, stale: context.isStale)
+        }
+        DynamicIslandExpandedRegion(.bottom) {
+          NightCard(state: context.state, stale: context.isStale, header: false)
+        }
+      } compactLeading: {
+        Mark().frame(width: 20, height: 20)
+      } compactTrailing: {
+        NightShort(state: context.state, stale: context.isStale)
+      } minimal: {
+        Mark().frame(width: 20, height: 20)
+      }
+      .widgetURL(URL(string: "breathestrong://widget/record"))
+    }
+  }
+}
+
+@main
+struct BreatheBundle: WidgetBundle {
+  var body: some Widget {
+    BreatheWidgets()
+    NightActivityWidget()
   }
 }

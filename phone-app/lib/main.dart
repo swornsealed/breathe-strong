@@ -8,6 +8,7 @@ import 'analysis/night_analyzer.dart';
 import 'analysis/trends.dart';
 import 'breathing_logo.dart';
 import 'bs_theme.dart';
+import 'night_activity.dart';
 import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
@@ -28,6 +29,8 @@ Future<void> main() async {
   );
   NightRecorder.initForegroundService();
   subscription.start();
+  // The lock screen card follows the recorder from here on.
+  NightActivity(recorder).start();
   runApp(const BreatheStrongApp());
 }
 
@@ -418,6 +421,10 @@ class _RecordingScreenState extends State<RecordingScreen> {
   void initState() {
     super.initState();
     recorder.addListener(_onChange);
+    // "Stop and see my night" on the lock screen card asks the same
+    // question as the button here.
+    stopAsked.addListener(_stopAsked);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _stopAsked());
     // Keeps the countdown and live level moving while the screen is on.
     _refresh = Timer.periodic(const Duration(seconds: 1), (_) => _onChange());
   }
@@ -425,6 +432,7 @@ class _RecordingScreenState extends State<RecordingScreen> {
   @override
   void dispose() {
     _refresh?.cancel();
+    stopAsked.removeListener(_stopAsked);
     recorder.removeListener(_onChange);
     super.dispose();
   }
@@ -433,26 +441,48 @@ class _RecordingScreenState extends State<RecordingScreen> {
     if (mounted) setState(() {});
   }
 
+  void _stopAsked() {
+    if (!stopAsked.value || !mounted) return;
+    stopAsked.value = false;
+    if (_stopping || _asking || !recorder.isRunning) return;
+    _stop();
+  }
+
+  bool _asking = false;
+
   Future<void> _stop() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('End the night?'),
-        content: const Text('Recording stops and your results are shown.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Keep recording'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const BsCaps('End night'),
-          ),
-        ],
-      ),
-    );
+    if (_asking) return;
+    _asking = true;
+    final bool? confirmed;
+    try {
+      confirmed = await _confirmStop();
+    } finally {
+      _asking = false;
+    }
     if (confirmed != true || !mounted) return;
     setState(() => _stopping = true);
+    return _finish();
+  }
+
+  Future<bool?> _confirmStop() => showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('End the night?'),
+      content: const Text('Recording stops and your results are shown.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Keep recording'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const BsCaps('End night'),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _finish() async {
     final night = await recorder.stop();
     // A real night goes into the log by itself; a short test does not.
     await syncNights();

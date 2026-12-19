@@ -1,4 +1,5 @@
 import AVFoundation
+import ActivityKit
 import AudioToolbox
 import Flutter
 import SoundAnalysis
@@ -25,6 +26,120 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSWidgetBridge") {
       WidgetBridge.shared.register(registrar: registrar)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSNightActivity") {
+      NightActivityChannel.register(messenger: registrar.messenger())
+    }
+  }
+}
+
+/// What the lock screen card shows while a night is being recorded. The same
+/// few lines are in the widgets (ios/BreatheWidgets), which draw the card;
+/// the two must stay identical.
+@available(iOS 16.1, *)
+struct NightActivityAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    /// "settling", "waiting", "recording", "paused" or "done".
+    var phase: String
+    var started: Date
+    /// When a countdown ends (settling and waiting).
+    var until: Date?
+    var ended: Date?
+  }
+}
+
+/// The lock screen card for a night in progress (a Live Activity). Flutter
+/// says "show" each time the night moves to a new stage, "end" when the
+/// night is stopped, and "clear" when the app opens with no night running.
+/// Nothing about what was heard is ever put on the card.
+enum NightActivityChannel {
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/night_activity", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard #available(iOS 16.2, *) else {
+        result("unsupported")
+        return
+      }
+      let args = call.arguments as? [String: Any] ?? [:]
+      func date(_ key: String) -> Date? {
+        guard let ms = args[key] as? NSNumber else { return nil }
+        return Date(timeIntervalSince1970: ms.doubleValue / 1000)
+      }
+      switch call.method {
+      case "show":
+        guard let phase = args["phase"] as? String, let started = date("started") else {
+          result("bad")
+          return
+        }
+        NightActivityCard.show(phase: phase, started: started, until: date("until"), result: result)
+      case "end":
+        guard let started = date("started"), let ended = date("ended") else {
+          result("bad")
+          return
+        }
+        NightActivityCard.end(started: started, ended: ended, result: result)
+      case "clear":
+        NightActivityCard.clear(result: result)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+}
+
+@available(iOS 16.2, *)
+enum NightActivityCard {
+  private static var live: Activity<NightActivityAttributes>? {
+    Activity<NightActivityAttributes>.activities.first {
+      $0.activityState == .active || $0.activityState == .stale
+    }
+  }
+
+  static func show(phase: String, started: Date, until: Date?, result: @escaping FlutterResult) {
+    let state = NightActivityAttributes.ContentState(phase: phase, started: started, until: until, ended: nil)
+    // iPhone stops keeping a card up to date after about eight hours. A
+    // little before that the card stops showing a running time.
+    let content = ActivityContent(state: state, staleDate: started.addingTimeInterval(7.75 * 3600))
+    if let activity = live {
+      Task { @MainActor in
+        await activity.update(content)
+        result("updated")
+      }
+      return
+    }
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+      result("off")
+      return
+    }
+    do {
+      _ = try Activity<NightActivityAttributes>.request(
+        attributes: NightActivityAttributes(), content: content, pushType: nil)
+      result("started")
+    } catch {
+      result("failed: \(error.localizedDescription)")
+    }
+  }
+
+  static func end(started: Date, ended: Date, result: @escaping FlutterResult) {
+    let state = NightActivityAttributes.ContentState(phase: "done", started: started, until: nil, ended: ended)
+    let content = ActivityContent(state: state, staleDate: nil)
+    Task { @MainActor in
+      for activity in Activity<NightActivityAttributes>.activities {
+        await activity.end(content, dismissalPolicy: .default)
+      }
+      result("ended")
+    }
+  }
+
+  /// Takes a card off the lock screen that no night stands behind any more
+  /// (the app was closed while one was showing).
+  static func clear(result: @escaping FlutterResult) {
+    Task { @MainActor in
+      for activity in Activity<NightActivityAttributes>.activities
+      where activity.activityState == .active || activity.activityState == .stale {
+        await activity.end(nil, dismissalPolicy: .immediate)
+      }
+      result("cleared")
     }
   }
 }

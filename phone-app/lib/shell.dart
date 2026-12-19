@@ -15,6 +15,7 @@ import 'breathing_logo.dart';
 import 'bs_theme.dart';
 import 'health/health_sync.dart';
 import 'main.dart';
+import 'night_activity.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
 import 'storage/night_store.dart';
@@ -412,9 +413,22 @@ class _ProgramShellState extends State<ProgramShell>
   String? _widgetWants;
 
   /// A tap on a widget: 'record' opens the recorder, 'session' opens today's
-  /// sessions, anything else just opens the app.
+  /// sessions, anything else just opens the app. The lock screen card of a
+  /// night sends 'stop' (end the night, after asking) and 'night' (show the
+  /// night just recorded).
   Future<void> _widgetTapped(String action) async {
     if (!mounted) return;
+    if (action == 'stop' && recorder.isRunning) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      stopAsked.value = true;
+      return _openRecorder();
+    }
+    if (action == 'stop' || action == 'night') {
+      // The night is over (or was ended in the app): show the latest one.
+      NightActivity(recorder).clear();
+      if (Navigator.of(context).canPop()) return;
+      return _openLatestNight();
+    }
     if (action == 'record') {
       // Already on the recorder or a night: leave it where it is.
       if (Navigator.of(context).canPop()) return;
@@ -638,6 +652,22 @@ class _ProgramShellState extends State<ProgramShell>
       return _openNights();
     }
     final night = match;
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
+  }
+
+  /// The night recorded most recently, or the list when there is none.
+  Future<void> _openLatestNight() async {
+    final nights = await NightStore.list();
+    if (!mounted) return;
+    Night? latest;
+    for (final n in nights) {
+      final s = n.started;
+      if (s == null || n.inProgress) continue;
+      if (latest == null || s.isAfter(latest.started!)) latest = n;
+    }
+    if (latest == null) return _openNights();
+    final night = latest;
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
   }
