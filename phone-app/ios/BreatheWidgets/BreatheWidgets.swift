@@ -190,13 +190,15 @@ extension Color {
     return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
   }
 
-  static let bsPage = bs(0xFFFFFF, 0x1C1F26)
-  static let bsInk = bs(0x1C1E21, 0xF2F3F5)
-  static let bsMuted = bs(0x5E6673, 0xB0B6C1)
-  static let bsLine = bs(0xE4E6EB, 0x2C313B)
-  /// Filled buttons, and text in the accent colour.
-  static let bsAccent = bs(0x1A56B0, 0x3D7FE6)
-  static let bsAccentText = bs(0x1A56B0, 0x8FBBFF)
+  // The home screen widget is the program's blue with white writing, the
+  // same by day and by night (owner, Dec 2026).
+  static let bsPage = bs(0x1A56B0, 0x1A56B0)
+  static let bsInk = Color.white
+  static let bsMuted = bs(0xCFE0F7, 0xCFE0F7)
+  static let bsLine = Color.white.opacity(0.28)
+  /// Filled buttons are white with blue writing; accent text is white.
+  static let bsAccent = Color.white
+  static let bsAccentText = Color.white
   /// The logo's blue disc, the same on both pages.
   static let bsLogo = bs(0x1A56B0, 0x1A56B0)
 
@@ -267,10 +269,13 @@ struct LungsPart: Shape {
 
 /// The blue disc with white lungs: the program's logo.
 struct Mark: View {
+  /// White disc with blue lungs, for sitting on the blue widget.
+  var onBlue = false
+
   var body: some View {
     ZStack {
-      Circle().fill(Color.bsLogo)
-      Lungs().foregroundColor(.white).padding(3.5)
+      Circle().fill(onBlue ? Color.white : Color.bsLogo)
+      Lungs().foregroundColor(onBlue ? .bsLogo : .white).padding(3.5)
     }
   }
 }
@@ -383,18 +388,12 @@ struct ScoreBar: View {
   var body: some View {
     GeometryReader { g in
       ZStack(alignment: .leading) {
-        HStack(spacing: 0) {
-          ForEach(0..<4, id: \.self) { i in Color.bsBands[i] }
-        }
-        .clipShape(Capsule())
-        .frame(height: 7)
-        Capsule().fill(Color.bsInk)
-          .frame(width: 4, height: 15)
-          .offset(x: min(max(position * g.size.width - 2, 0), g.size.width - 4))
+        Capsule().fill(Color.bsLine).frame(height: 7)
+        Capsule().fill(Color.white)
+          .frame(width: max(7, position * g.size.width), height: 7)
       }
-      .frame(height: 15)
     }
-    .frame(height: 15)
+    .frame(height: 7)
   }
 }
 
@@ -407,7 +406,7 @@ struct PillLabel: View {
       .font(.system(size: 14, weight: .bold))
       .lineLimit(1)
       .minimumScaleFactor(0.8)
-      .foregroundColor(filled ? .white : .bsAccentText)
+      .foregroundColor(filled ? .bsLogo : .white)
       .frame(maxWidth: .infinity)
       .frame(height: 36)
       .background(
@@ -437,7 +436,7 @@ struct MediumView: View {
     HStack(spacing: 14) {
       VStack(alignment: .leading, spacing: 5) {
         HStack(spacing: 6) {
-          Mark().frame(width: 18, height: 18)
+          Mark(onBlue: true).frame(width: 18, height: 18)
           Text(state.nightTitle(on: date))
             .font(.system(size: 12, weight: .bold))
             .foregroundColor(.bsAccentText)
