@@ -18,6 +18,7 @@ import 'main.dart';
 import 'night_activity.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
+import 'remind.dart';
 import 'storage/night_store.dart';
 import 'widget_data.dart';
 
@@ -68,6 +69,8 @@ Future<void> loadRememberedLight() async {
 }
 
 void rememberLight(bool light) {
+  // The native screens follow the program's page.
+  bsLight.value = light;
   if (rememberedLight == light) return;
   rememberedLight = light;
   try {
@@ -387,6 +390,20 @@ class _ProgramShellState extends State<ProgramShell>
     // presence tells the program this is available (iPhone only for now:
     // Android needs its own Google set-up).
     if (Platform.isIOS) {
+      // "Remind me" in the program: one notification for the next session.
+      // The channel's presence tells the program the phone can do it.
+      _web.addJavaScriptChannel(
+        'BSNativeRemind',
+        onMessageReceived: (message) async {
+          final answer = await handleRemind(message.message);
+          if (answer == null || !mounted) return;
+          try {
+            await _web.runJavaScript(
+              "window.bsRemind&&window.bsRemind.result('$answer')",
+            );
+          } catch (_) {}
+        },
+      );
       _web.addJavaScriptChannel(
         'BSNativeAuth',
         onMessageReceived: (message) {

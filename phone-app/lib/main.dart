@@ -27,6 +27,7 @@ Future<void> main() async {
     const Duration(seconds: 1),
     onTimeout: () {},
   );
+  bsLight.value = startsLight();
   NightRecorder.initForegroundService();
   subscription.start();
   // The lock screen card follows the recorder from here on.
@@ -47,6 +48,14 @@ class BreatheStrongApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The native screens are light or dark as the program is.
+    return ValueListenableBuilder<bool>(
+      valueListenable: bsLight,
+      builder: (context, _, _) => _app(),
+    );
+  }
+
+  Widget _app() {
     return MaterialApp(
       title: 'Breathe Strong',
       debugShowCheckedModeBanner: false,
@@ -140,58 +149,150 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Widget _step(IconData icon, String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 9),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        BsTile(icon, size: 38),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 18, height: 1.3),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final muted = TextStyle(fontSize: 17, color: BS.mut, height: 1.3);
     return Scaffold(
-      appBar: AppBar(title: const BsCaps('Record a night')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      appBar: const BsHeader('Record tonight'),
+      body: Column(
         children: [
-          SizedBox(
-            height: 72,
-            child: FilledButton.icon(
-              onPressed: _starting ? null : _start,
-              // The one blue for actions, the same as Record tonight in the program.
-              style: FilledButton.styleFrom(
-                backgroundColor: BS.acc,
-                foregroundColor: Colors.white,
-              ),
-              icon: const Icon(Icons.bedtime),
-              label: BsCaps(
-                _starting ? 'Starting...' : 'Start night',
-                style: const TextStyle(fontSize: 24),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            '• Plug the phone in and tap Start night.\n'
-            '• Lay it face down by the bed, an arm’s length away, bottom '
-            'edge towards you. Same spot each night.\n'
-            '• Stay quiet until the phone buzzes (25 seconds).\n'
-            '• Then ${quietStart.inMinutes} minutes with nothing recorded: talk freely.\n'
-            '• Clips with talking are deleted.',
-            style: theme.textTheme.bodyMedium,
-          ),
-          if (!_batteryExempt) ...[
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.battery_alert),
-                title: const Text('Allow unrestricted battery use'),
-                subtitle: const Text(
-                  'Stops Android from pausing the recording overnight.',
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              children: [
+                BsCard(
+                  color: BS.logo,
+                  padding: const EdgeInsets.all(22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: const [
+                          Icon(
+                            Icons.bedtime_outlined,
+                            color: Colors.white,
+                            size: 36,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Ready for bed?',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Use the same spot by your bed each night.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          height: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await FlutterForegroundTask.requestIgnoreBatteryOptimization();
-                  _refresh();
-                },
+                const SizedBox(height: 12),
+                const BsLabel('Before you start'),
+                BsCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: Column(
+                    children: [
+                      _step(
+                        Icons.power_outlined,
+                        'Plug your phone in and tap Start night.',
+                      ),
+                      Divider(height: 1, color: BS.line),
+                      _step(
+                        Icons.phone_iphone,
+                        'Lay it face down an arm’s length away, with the '
+                        'bottom edge towards you.',
+                      ),
+                      Divider(height: 1, color: BS.line),
+                      _step(
+                        Icons.schedule,
+                        'Stay quiet for 25 seconds until the phone buzzes.',
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(
+                    'You’ll then have ${quietStart.inMinutes} minutes before '
+                    'recording begins. Talk freely: nothing is kept.',
+                    style: muted,
+                  ),
+                ),
+                if (!_batteryExempt) ...[
+                  const SizedBox(height: 12),
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.battery_alert),
+                      title: const Text('Allow unrestricted battery use'),
+                      subtitle: const Text(
+                        'Stops Android from pausing the recording overnight.',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await FlutterForegroundTask.requestIgnoreBatteryOptimization();
+                        _refresh();
+                      },
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 60,
+                    child: FilledButton.icon(
+                      onPressed: _starting ? null : _start,
+                      icon: const Icon(Icons.bedtime_outlined),
+                      label: Text(_starting ? 'Starting...' : 'Start night'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Clips with talking are deleted.', style: muted),
+                ],
               ),
             ),
-          ],
-          const SizedBox(height: 28),
+          ),
         ],
       ),
     );
@@ -298,35 +399,12 @@ class _NightsScreenState extends State<NightsScreen> {
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: const BsCaps('Sleep')),
+      appBar: const BsHeader('My nights'),
       body: nights == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                SizedBox(
-                  height: 64,
-                  child: FilledButton.icon(
-                    onPressed: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => recorder.isRunning
-                              ? const RecordingScreen()
-                              : const HomeScreen(),
-                        ),
-                      );
-                      _refresh();
-                    },
-                    icon: const Icon(Icons.bedtime),
-                    label: BsCaps(
-                      recorder.isRunning
-                          ? 'Recording now: open'
-                          : 'Record tonight',
-                      style: const TextStyle(fontSize: 24),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
                 if (nights.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -358,48 +436,142 @@ class _NightsScreenState extends State<NightsScreen> {
                   UsualNight(trend: _trend),
                   const SizedBox(height: 22),
                 ],
-                for (final night in inMonth)
-                  Card(
-                    child: ListTile(
-                      title: Text(
-                        night.started == null
-                            ? night.id
-                            : '${formatDate(nightDay(night.started!))}, '
-                                  'from ${formatClock(night.started!)}',
-                      ),
-                      subtitle: Text(
-                        night.inProgress
-                            ? 'Ended unexpectedly - partial data'
-                            : '${night.stats['label'] ?? ''} - '
-                                  '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'
-                                  '${night.summary['cut_short'] == true ? ' - stopped early' : ''}',
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (((night.stats['possible_pauses'] ?? 0) as num) >
-                              0)
-                            const Padding(
-                              padding: EdgeInsets.only(right: 8),
-                              child: Icon(
-                                Icons.warning_amber_rounded,
-                                color: BS.amb,
-                                size: 26,
-                                semanticLabel:
-                                    'Snoring stopped and restarted loudly',
-                              ),
-                            ),
-                          Text(
-                            '${night.stats['score'] ?? '-'}',
-                            style: theme.textTheme.headlineSmall,
+                if (inMonth.isNotEmpty) ...[
+                  BsLabel(
+                    '${_monthNames[month.month - 1]} ${month.year}',
+                    trailing: 'Score',
+                  ),
+                  BsCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Column(
+                      children: [
+                        for (final (i, night) in inMonth.indexed) ...[
+                          if (i > 0) Divider(height: 1, color: BS.line),
+                          _NightRow(
+                            night: night,
+                            onTap: () => openNight(night),
                           ),
                         ],
-                      ),
-                      onTap: () => openNight(night),
+                      ],
                     ),
                   ),
+                  const SizedBox(height: 12),
+                ],
+                SizedBox(
+                  height: 60,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => recorder.isRunning
+                              ? const RecordingScreen()
+                              : const HomeScreen(),
+                        ),
+                      );
+                      _refresh();
+                    },
+                    icon: const Icon(Icons.bedtime_outlined),
+                    label: Text(
+                      recorder.isRunning
+                          ? 'Recording now: open'
+                          : 'Record tonight',
+                    ),
+                  ),
+                ),
               ],
             ),
+    );
+  }
+}
+
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+/// "Wed 16 Dec": the evening a night began.
+String formatNightDay(DateTime d) =>
+    '${_weekdays[d.weekday - 1]} ${d.day} ${_monthNames[d.month - 1].substring(0, 3)}';
+
+/// One night in the list: the evening it began, how long and how it went,
+/// and its score.
+class _NightRow extends StatelessWidget {
+  const _NightRow({required this.night, required this.onTap});
+  final Night night;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final started = night.started;
+    final minutes = (night.stats['recorded_minutes'] ?? 0) as int;
+    final label = '${night.stats['label'] ?? ''}';
+    final detail = night.inProgress
+        ? 'Ended unexpectedly · partial data'
+        : [
+            formatDuration(minutes),
+            if (label.isNotEmpty) label,
+            if (night.summary['cut_short'] == true) 'stopped early',
+          ].join(' · ');
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(
+          children: [
+            const BsTile(Icons.bedtime_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    started == null
+                        ? night.id
+                        : '${formatNightDay(nightDay(started))}, '
+                              'from ${formatClock(started)}',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(detail, style: TextStyle(fontSize: 16, color: BS.mut)),
+                ],
+              ),
+            ),
+            if (((night.stats['possible_pauses'] ?? 0) as num) > 0)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Icon(
+                  Icons.warning_amber_rounded,
+                  color: BS.amb,
+                  size: 26,
+                  semanticLabel: 'Snoring stopped and restarted loudly',
+                ),
+              ),
+            Text(
+              '${night.stats['score'] ?? '-'}',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: BS.acct,
+              ),
+            ),
+            Icon(Icons.chevron_right, color: BS.acct),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -504,9 +676,10 @@ class _RecordingScreenState extends State<RecordingScreen> {
   Widget build(BuildContext context) {
     final analyzer = recorder.analyzer;
     final started = recorder.startedAt;
-    final theme = Theme.of(context);
-    final dim = theme.textTheme.bodyLarge?.copyWith(color: Colors.white60);
+    const dim = TextStyle(color: Color(0xFFAEB8C9), fontSize: 19, height: 1.4);
 
+    // The countdown of the quiet start, drawn large; null at other stages.
+    String? countdown;
     String headline;
     String detail;
     if (analyzer == null) {
@@ -525,9 +698,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     } else if (analyzer.phase == AnalyzerPhase.waiting) {
       final left = analyzer.quietSecondsLeft;
       headline = 'Say goodnight';
-      detail =
-          'Nothing is being recorded. Recording starts in '
-          '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}.';
+      countdown = '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}';
+      detail = 'Nothing is being recorded yet.';
     } else if (analyzer.phase == AnalyzerPhase.calibrating) {
       headline = 'Starting';
       detail = 'Recording starts in ${analyzer.secondsUntilRecording} s.';
@@ -544,47 +716,97 @@ class _RecordingScreenState extends State<RecordingScreen> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: BS.night,
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(28),
+            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Spacer(flex: 2),
+                Center(
+                  child: Container(
+                    width: 104,
+                    height: 104,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF1C2340),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      recorder.micInterrupted
+                          ? Icons.mic_off_outlined
+                          : Icons.bedtime_outlined,
+                      color: const Color(0xFF8FBBFF),
+                      size: 48,
+                    ),
+                  ),
+                ),
                 const Spacer(),
                 Text(
                   headline,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: Colors.white70,
+                  style: const TextStyle(
+                    color: Color(0xFFDDE5F5),
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
+                if (countdown != null) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Recording starts in',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFFAEB8C9), fontSize: 22),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    countdown,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 80,
+                      height: 1.05,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Text(detail, textAlign: TextAlign.center, style: dim),
-                const SizedBox(height: 12),
-                if (started != null)
+                if (started != null && countdown == null) ...[
+                  const SizedBox(height: 8),
                   Text(
                     'Started ${formatClock(started)}',
                     textAlign: TextAlign.center,
                     style: dim,
                   ),
-                const Spacer(),
-                Text(
-                  'You can lock the screen. Keep the phone plugged in and '
-                  'do not swipe the app away.',
+                ],
+                const Spacer(flex: 2),
+                const Text(
+                  'You can lock your screen. Leave the app open and keep '
+                  'your phone plugged in.',
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.white38,
-                  ),
+                  style: dim,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 22),
                 SizedBox(
                   height: 60,
                   child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFF141A2E),
+                      side: const BorderSide(color: Color(0xFF39425E)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                    ),
                     onPressed: _stopping || analyzer == null ? null : _stop,
                     child: Text(
                       _stopping ? 'Saving...' : 'End night',
-                      style: const TextStyle(fontSize: 20),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

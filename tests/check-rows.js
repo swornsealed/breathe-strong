@@ -47,22 +47,23 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('.hxsleep .hxmain'); t = await text(); assert.ok(/^SLEEP/i.test(t) && /LAST NIGHT Not logged/i.test(t) && t.includes('Log last night') && /LAST 7 NIGHTS/i.test(t) && t.includes('Snore trend') && !t.includes('Record tonight') && !t.includes('‹ Home'), t);
   assert.ok(await app.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
-  // Home no longer carries the week of days (owner, Dec 2026): it fits one screen, and the week is under Progress
-  assert.strictEqual(await app.page.$('.hwds, .hrkw'), null); assert.ok(!/THIS WEEK/i.test(await text()), 'no This week strip on Home');
+  // Home carries the week of days again as its own card (blend, Dec 2026), and the rank is the shield in the header
+  assert.strictEqual(await app.page.locator('.hwkc .hwds .hwd').count(), 7); assert.ok(/THIS WEEK/i.test(await text()), 'the week card is on Home');
+  assert.strictEqual(await app.page.locator('.hhome .hrb').count(), 1); assert.strictEqual(await app.page.locator('.hrk').count(), 0);
   await app.page.click('#bnav button:text-is("Progress")'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  t = await text(); assert.ok(/^PROGRESS/i.test(t) && !t.includes('‹ Home') && /Snore score/i.test(t) && /Iron 1/i.test(t) && /days? to Iron 2/.test(t) && t.includes('At Bronze') && t.includes('At Silver'), t);
+  t = await text(); assert.ok(/^PROGRESS/i.test(t) && !t.includes('‹ Home') && /Snore score/i.test(t) && /Rank and goals Iron 1/i.test(t) && t.includes('At Bronze') && t.includes('At Silver'), t);
   assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Progress');
   await app.page.click('.pgmain'); assert.strictEqual(await app.ev('V.s'), 'progress'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('.pgweek'); t = await text();
   assert.ok(/‹ Progress THIS WEEK Week 10 of 52/i.test(t) && t.includes('of 5 days counted') && t.includes('Sessions this week') && t.includes('Nights logged') && t.includes('Next review at week 13'));
   assert.ok(!/snore score|Iron 1|Log last night/i.test(t), 'This week repeats nothing from Home');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  await app.page.click('.pgrank'); assert.strictEqual(await app.ev('V.s'), 'missions');
+  await app.page.click('.hprog .hsi:has-text("Rank and goals")'); assert.strictEqual(await app.ev('V.s'), 'missions');
   t = await text(); assert.ok(/‹ Progress RANK AND GOALS/i.test(t) && t.includes('Step 1 of 5 · Bronze next') && t.toUpperCase().includes('This week’s goals'.toUpperCase()) && !/of 5 bars/.test(t));
   await tap('Rank ladder'); t = await text(); assert.ok(t.includes('Iron 1 to Iron 5, then Bronze 1') && t.includes('Step 1 of 5') && !/of 5 bars/.test(t));
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^ME/i.test(t) && !t.includes('‹ Home') && /Started .* Week 10 of 52/.test(t) && t.includes('Training level') && t.includes('Health') && t.includes('Settings') && t.includes('Safety'), t);
+  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^‹ Home PROFILE/i.test(t) && /Started .* Week 10 of 52/.test(t) && t.includes('Training level') && t.includes('Health') && t.includes('Settings') && t.includes('Safety'), t);
   assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Me');
   await app.page.click('.hmev .hsi:has-text("Health")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
@@ -86,7 +87,7 @@ const ok = m => console.log('  ok  ' + m);
 
   // the status line on each row follows what he has done
   await app.ev("V={s:'today'};render()"); t = await text();
-  assert.ok(/Next up · \d+ min 0\/4 Breathing trainer/.test(t) && t.includes('Start') && /ALSO TODAY/i.test(t) && /LAST NIGHT Not logged Log last night/i.test(t) && !/THIS WEEK/i.test(t) && /\d+ days? to Iron 2/.test(t), t);
+  assert.ok(/Next up \d+ min Breathing trainer/.test(t) && t.includes('Start session') && !t.includes('Remind me') && /ALSO TODAY 0 of 4 done/i.test(t) && /LAST NIGHT Not logged Log last night/i.test(t) && /THIS WEEK 0 of 5 days/i.test(t), t);
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['routine', 'main', 'evening']);
   assert.ok(await app.page.$$eval('#view .hsi .hsm', a => a.every(e => /^\d+ min$/.test(e.textContent.trim()))), 'each session shows its minutes');
   assert.ok(!/Not medical advice/.test(t), 'no disclaimer on Home');
@@ -94,10 +95,10 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('.hxgo'); assert.strictEqual(await app.ev('V.s'), 'imt'); await app.ev("V={s:'today'};render()");     // Start begins the session itself
   await app.page.click('.hxrec'); assert.strictEqual(await app.ev('V.s'), 'log'); await app.ev("V={s:'today'};render()");
   await app.ev("S.done[TODAY()]={routine:1};render()"); t = await text();
-  assert.ok(t.includes('1/4 Breathing trainer'));
+  assert.ok(/Breathing trainer/.test(t) && /ALSO TODAY 1 of 4 done/i.test(t), t);
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act + (e.classList.contains('dn') ? '*' : ''))), ['main', 'evening', 'routine*']);
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:31,tags:[]};S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};render()"); t = await text();
-  assert.ok(/LAST NIGHT 31/i.test(t) && t.includes('All done') && t.includes('Tomorrow ·') && !t.includes('Start') && !/THIS WEEK/i.test(t), t);
+  assert.ok(/LAST NIGHT 31/i.test(t) && t.includes('All done') && t.includes('Tomorrow ·') && !t.includes('Start session'), t);
   assert.strictEqual(await app.page.isVisible('.hxrec'), false);                                                       // logged, in a browser: nothing to do
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });

@@ -10,9 +10,9 @@ import 'package:material_ui/material_ui.dart';
 Widget _host({bool still = false}) => MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: still),
-        child: const Scaffold(
+        child: Scaffold(
           backgroundColor: BS.bg,
-          body: Center(
+          body: const Center(
             child: RepaintBoundary(
                 key: Key('shot'), child: BreathingLogo(label: 'Loading...')),
           ),

@@ -59,8 +59,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2, right: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2, right: 10),
                           child: Icon(Icons.check_circle, color: BS.acc, size: 24),
                         ),
                         Expanded(

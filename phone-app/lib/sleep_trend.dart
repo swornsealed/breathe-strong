@@ -294,8 +294,8 @@ class AttentionCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Padding(
-                padding: EdgeInsets.only(top: 2, right: 10),
+              Padding(
+                padding: const EdgeInsets.only(top: 2, right: 10),
                 child: Icon(Icons.warning_amber_rounded,
                     color: BS.amb, size: 34, semanticLabel: 'Attention'),
               ),

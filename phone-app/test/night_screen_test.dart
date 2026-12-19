@@ -74,10 +74,10 @@ void main() {
     expect(find.text('Snored for 1 h of 3 h.'), findsOneWidget);
     expect(find.textContaining('Worst between 00:0'), findsOneWidget);
     expect(find.textContaining('Longest quiet spell: 1 h'), findsOneWidget);
-    expect(find.text('HOW LOUD'), findsOneWidget);
+    expect(find.text('How loud'), findsOneWidget);
     expect(find.text('Quiet'), findsOneWidget);
     expect(find.text('Very loud'), findsOneWidget);
-    expect(find.text('THROUGH THE NIGHT'), findsOneWidget);
+    expect(find.text('Through the night'), findsOneWidget);
     expect(find.text('Once, snoring stopped and restarted loudly'),
         findsOneWidget);
     expect(find.textContaining('A phone cannot tell whether breathing'),
@@ -88,7 +88,7 @@ void main() {
     expect(find.text('In your Breathe Strong log'), findsOneWidget);
 
     // Only the worst clips at first; the rest on request.
-    expect(find.text('LISTEN: THE WORST OF THE NIGHT'), findsOneWidget);
+    expect(find.text('Saved clips: the worst of the night'), findsOneWidget);
     expect(find.text('Not snoring?'), findsNWidgets(3));
     await t.tap(find.text('Show all 5 clips'));
     await t.pump();
@@ -108,7 +108,7 @@ void main() {
                 find.byType(DropdownButton<SoundLabel>))
             .value,
         SoundLabel.mixed);
-    await t.tap(find.text('SAVE AND UPDATE SCORE'));
+    await t.tap(find.text('Save and update score'));
     await t.pump();
     expect(find.text('Labels changed, not saved yet.'), findsNothing);
     expect(find.text('1 of 5 clips marked as not snoring.'), findsOneWidget);
@@ -118,11 +118,11 @@ void main() {
     expect(find.text('Labels changed, not saved yet.'), findsOneWidget);
 
     // The table and export are folded away until asked for.
-    expect(find.text('Hour by hour'.toUpperCase()), findsNothing);
+    expect(find.text('Hour by hour'), findsNothing);
     expect(find.text('Share the data'), findsNothing);
     await t.tap(find.text('More detail'));
     await t.pumpAndSettle();
-    expect(find.text('HOUR BY HOUR'), findsOneWidget);
+    expect(find.text('Hour by hour'), findsOneWidget);
     expect(find.text('Share the data'), findsOneWidget);
   });
 
@@ -133,7 +133,7 @@ void main() {
     expect(find.text('Quiet night'), findsOneWidget);
     expect(find.text('No snoring flagged in 3 h.'), findsOneWidget);
     expect(find.textContaining('possible pause'), findsNothing);
-    expect(find.textContaining('LISTEN'), findsNothing);
+    expect(find.textContaining('Saved clips'), findsNothing);
   });
 
   testWidgets('the Sleep screen shows a trend once there are nights', (t) async {
@@ -156,7 +156,7 @@ void main() {
         t,
         NightsScreen(
             nights: [for (var d = 8; d >= 1; d--) n(d, 20 + d * 2)]));
-    expect(find.text('YOUR TREND'), findsOneWidget);
+    expect(find.text('Your trend'), findsOneWidget);
     // Days 1 to 3 had the stop-and-restart pattern, but only day 2 and 3 are
     // among the last seven nights: no warning yet.
     expect(find.text('Worth telling your GP'), findsNothing);
@@ -164,15 +164,15 @@ void main() {
     expect(find.text('Your last 8 nights'), findsOneWidget);
     expect(find.text('Building your baseline: 8 of 10 nights.'),
         findsOneWidget);
-    expect(find.text('YOUR USUAL NIGHT'), findsOneWidget);
+    expect(find.text('Your usual night'), findsOneWidget);
     expect(find.text('Usually worst around 3 am.'), findsOneWidget);
 
   });
 
   testWidgets('with no nights the Sleep screen stays simple', (t) async {
     await open(t, const NightsScreen(nights: []));
-    expect(find.text('YOUR TREND'), findsNothing);
-    expect(find.text('YOUR USUAL NIGHT'), findsNothing);
+    expect(find.text('Your trend'), findsNothing);
+    expect(find.text('Your usual night'), findsNothing);
     expect(find.text('No nights recorded yet.'), findsOneWidget);
   });
 

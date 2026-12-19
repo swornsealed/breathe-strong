@@ -4,6 +4,7 @@ import AudioToolbox
 import Flutter
 import SoundAnalysis
 import UIKit
+import UserNotifications
 import WidgetKit
 
 @main
@@ -29,6 +30,73 @@ import WidgetKit
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSNightActivity") {
       NightActivityChannel.register(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSRemind") {
+      RemindChannel.shared.register(messenger: registrar.messenger())
+    }
+  }
+}
+
+/// "Remind me" in the program: one notification on this phone for the next
+/// session. Flutter says "schedule" with how many seconds from now, a title
+/// and a line of text, or "cancel". There is only ever one: asking again
+/// replaces it. The first use asks for permission to show notifications.
+final class RemindChannel: NSObject, UNUserNotificationCenterDelegate {
+  static let shared = RemindChannel()
+  static let identifier = "bs-remind"
+
+  func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/remind", binaryMessenger: messenger)
+    // No plugin in this app uses notifications, so this is the only delegate.
+    UNUserNotificationCenter.current().delegate = self
+    channel.setMethodCallHandler { call, result in
+      let center = UNUserNotificationCenter.current()
+      switch call.method {
+      case "cancel":
+        center.removePendingNotificationRequests(withIdentifiers: [RemindChannel.identifier])
+        result("ok")
+      case "schedule":
+        guard let args = call.arguments as? [String: Any],
+          let seconds = (args["seconds"] as? NSNumber)?.doubleValue, seconds >= 1,
+          let title = args["title"] as? String, !title.isEmpty
+        else {
+          result("failed")
+          return
+        }
+        let body = args["body"] as? String ?? ""
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+          guard granted else {
+            DispatchQueue.main.async { result("denied") }
+            return
+          }
+          let content = UNMutableNotificationContent()
+          content.title = title
+          content.body = body
+          content.sound = UNNotificationSound.default
+          let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+          let request = UNNotificationRequest(
+            identifier: RemindChannel.identifier, content: content, trigger: trigger)
+          center.removePendingNotificationRequests(withIdentifiers: [RemindChannel.identifier])
+          center.add(request) { error in
+            DispatchQueue.main.async { result(error == nil ? "ok" : "failed") }
+          }
+        }
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// Shows the reminder even when the app is open on screen.
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter,
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    if #available(iOS 14.0, *) {
+      completionHandler([.banner, .sound])
+    } else {
+      completionHandler([.alert, .sound])
     }
   }
 }

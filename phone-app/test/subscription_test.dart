@@ -71,7 +71,7 @@ void main() {
       await show(t);
       expect(find.text('7 days free, then \$59.99 a year'), findsOneWidget);
       expect(find.text('7 days free, then \$9.99 a month'), findsOneWidget);
-      expect(find.text('START 7 DAYS FREE'), findsOneWidget);
+      expect(find.text('Start 7 days free'), findsOneWidget);
       expect(
           find.textContaining('Free for 7 days, then \$59.99 a year'),
           findsOneWidget); // the year is chosen first
@@ -96,7 +96,7 @@ void main() {
         (t) async {
       await show(t, trial: false);
       expect(find.textContaining('days free'), findsNothing);
-      expect(find.text('SUBSCRIBE'), findsOneWidget);
+      expect(find.text('Subscribe'), findsOneWidget);
       expect(find.text('\$59.99 a year'), findsOneWidget);
     });
 
