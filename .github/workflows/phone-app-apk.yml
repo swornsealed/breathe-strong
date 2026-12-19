@@ -9,6 +9,7 @@ name: Build Breathe Strong for Android
 # Secrets (Settings > Secrets and variables > Actions):
 #   ANDROID_KEYSTORE_BASE64    - the signing keystore file, base64-encoded
 #   ANDROID_KEYSTORE_PASSWORD  - its password
+#   PLAY_SERVICE_ACCOUNT_JSON  - optional: a Google service account key, to upload builds on main to Play
 on:
   workflow_dispatch:
   push:
@@ -28,6 +29,7 @@ jobs:
         working-directory: phone-app
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
       BUILD_NUMBER: ${{ github.run_number }}
 
     steps:
@@ -97,6 +99,15 @@ jobs:
             --prerelease --target "$GITHUB_SHA" \
             --title "Breathe Strong for Android (latest test build)" \
             --notes "Test build $BUILD_NUMBER. Open this page on an Android phone, download breathe-strong.apk and tap it to install. Android will ask you to allow installs from your browser."
+
+      # Every signed build on main goes to Google Play's internal testing, as iPhone builds go to TestFlight.
+      # Needs the PLAY_SERVICE_ACCOUNT_JSON secret: the key file of a Google service account that has been
+      # invited in Play Console with permission to release to testing tracks.
+      - name: Upload to Google Play internal testing
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && github.ref == 'refs/heads/main'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 ../.github/scripts/play_upload.py com.breathestrong.app "$RUNNER_TEMP/breathe-strong.aab"
 
       - name: Remove signing key
         if: always()
