@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WidgetKit
 
 // The Breathe Strong widgets: a round one and a wide one for the lock screen,
@@ -177,9 +178,26 @@ struct BSProvider: TimelineProvider {
 // MARK: - Colours and the lungs mark
 
 extension Color {
-  static let bsNavy = Color(red: 0x0E / 255, green: 0x14 / 255, blue: 0x20 / 255)
-  static let bsGold = Color(red: 0xE9 / 255, green: 0xB9 / 255, blue: 0x49 / 255)
-  static let bsMuted = Color(red: 0xAE / 255, green: 0xB6 / 255, blue: 0xC4 / 255)
+  /// A colour with a light and a dark value (0xRRGGBB), following the
+  /// iPhone's appearance. The values are the program's own: its light page
+  /// and its dark page.
+  static func bs(_ light: Int, _ dark: Int) -> Color {
+    func ui(_ hex: Int) -> UIColor {
+      UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+              blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
+    return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+  }
+
+  static let bsPage = bs(0xFFFFFF, 0x1C1F26)
+  static let bsInk = bs(0x1C1E21, 0xF2F3F5)
+  static let bsMuted = bs(0x5E6673, 0xB0B6C1)
+  static let bsLine = bs(0xE4E6EB, 0x2C313B)
+  /// Filled buttons, and text in the accent colour.
+  static let bsAccent = bs(0x1A56B0, 0x3D7FE6)
+  static let bsAccentText = bs(0x1A56B0, 0x8FBBFF)
+  /// The logo's blue disc, the same on both pages.
+  static let bsLogo = bs(0x1A56B0, 0x1A56B0)
 
   /// Quiet, light, moderate, heavy: the same colours as the app's score bar.
   static let bsBands: [Color] = [
@@ -246,12 +264,12 @@ struct LungsPart: Shape {
   }
 }
 
-/// The gold disc with navy lungs.
+/// The blue disc with white lungs: the program's logo.
 struct Mark: View {
   var body: some View {
     ZStack {
-      Circle().fill(Color.bsGold)
-      Lungs().foregroundColor(.bsNavy).padding(3.5)
+      Circle().fill(Color.bsLogo)
+      Lungs().foregroundColor(.white).padding(3.5)
     }
   }
 }
@@ -369,7 +387,7 @@ struct ScoreBar: View {
         }
         .clipShape(Capsule())
         .frame(height: 7)
-        Capsule().fill(Color.white)
+        Capsule().fill(Color.bsInk)
           .frame(width: 4, height: 15)
           .offset(x: min(max(position * g.size.width - 2, 0), g.size.width - 4))
       }
@@ -388,15 +406,15 @@ struct PillLabel: View {
       .font(.system(size: 14, weight: .bold))
       .lineLimit(1)
       .minimumScaleFactor(0.8)
-      .foregroundColor(filled ? .bsNavy : .bsGold)
+      .foregroundColor(filled ? .white : .bsAccentText)
       .frame(maxWidth: .infinity)
       .frame(height: 36)
       .background(
         ZStack {
           if filled {
-            RoundedRectangle(cornerRadius: 11).fill(Color.bsGold)
+            RoundedRectangle(cornerRadius: 11).fill(Color.bsAccent)
           } else {
-            RoundedRectangle(cornerRadius: 11).stroke(Color.bsGold, lineWidth: 1.5)
+            RoundedRectangle(cornerRadius: 11).stroke(Color.bsAccentText, lineWidth: 1.5)
           }
         }
       )
@@ -421,7 +439,7 @@ struct MediumView: View {
           Mark().frame(width: 18, height: 18)
           Text(state.nightTitle(on: date))
             .font(.system(size: 12, weight: .bold))
-            .foregroundColor(.bsGold)
+            .foregroundColor(.bsAccentText)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
         }
@@ -429,8 +447,8 @@ struct MediumView: View {
           HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text("\(score)")
               .font(.system(size: 46, weight: .heavy, design: .rounded))
-              .foregroundColor(Color.bsBands[min(max(state.band ?? 0, 0), 3)])
-            Text("snore")
+              .foregroundColor(.bsInk)
+            Text("score")
               .font(.system(size: 13, weight: .semibold))
               .foregroundColor(.bsMuted)
           }
@@ -451,7 +469,7 @@ struct MediumView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 
-      Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
+      Rectangle().fill(Color.bsLine).frame(width: 1)
 
       VStack(alignment: .leading, spacing: 6) {
         VStack(alignment: .leading, spacing: 1) {
@@ -460,7 +478,7 @@ struct MediumView: View {
             .foregroundColor(.bsMuted)
           Text(sessionLine)
             .font(.system(size: 15, weight: .bold))
-            .foregroundColor(.white)
+            .foregroundColor(.bsInk)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
         }
@@ -493,7 +511,7 @@ struct BSWidgetView: View {
     case .accessoryInline:
       InlineView(state: entry.state).bsBackground(Color.clear)
     default:
-      MediumView(state: entry.state, date: entry.date).bsBackground(Color.bsNavy)
+      MediumView(state: entry.state, date: entry.date).bsBackground(Color.bsPage)
     }
   }
 }
