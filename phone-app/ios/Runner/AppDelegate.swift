@@ -1,6 +1,7 @@
 import AVFoundation
 import ActivityKit
 import AudioToolbox
+import CoreHaptics
 import Flutter
 import SoundAnalysis
 import UIKit
@@ -340,16 +341,23 @@ enum SoundLabels {
         // while the microphone is in use unless the app asks for it.
         // It is allowed when recording is set up; this is a second ask, and
         // what the phone answers is kept with the night.
+        //
+        // The plain vibration did not reach the owner's phone on three
+        // nights, so the buzz now goes two ways at once: the plain vibration,
+        // and a pattern through the phone's haptic engine tied to the
+        // recording's own audio session. Each answer is kept with the night.
         var how = "ok"
         let session = AVAudioSession.sharedInstance()
-        if #available(iOS 13.0, *), !session.allowHapticsAndSystemSoundsDuringRecording {
+        if !session.allowHapticsAndSystemSoundsDuringRecording {
           do {
             try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+            how += "; allowed late"
           } catch {
             how = "vibration not allowed: \(error.localizedDescription)"
           }
         }
         if UIApplication.shared.applicationState != .active { how += " (app not on screen)" }
+        how += "; " + SoundLabels.hapticBuzz(session: session)
         for i in 0..<3 {
           DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
             AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
@@ -371,6 +379,37 @@ enum SoundLabels {
         }
         DispatchQueue.main.async { result(out) }
       }
+    }
+  }
+
+  /// Kept while a buzz plays: the engine stops if nothing holds on to it.
+  private static var hapticEngine: CHHapticEngine?
+
+  /// Three strong half-second buzzes through the haptic engine. Returns what
+  /// happened, in a few words.
+  static func hapticBuzz(session: AVAudioSession) -> String {
+    guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return "no haptic engine" }
+    do {
+      let engine = try CHHapticEngine(audioSession: session)
+      engine.playsHapticsOnly = true
+      engine.isAutoShutdownEnabled = false
+      try engine.start()
+      let strong = CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0)
+      let dull = CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.4)
+      let events = (0..<3).map { i in
+        CHHapticEvent(eventType: .hapticContinuous, parameters: [strong, dull],
+                      relativeTime: Double(i) * 0.6, duration: 0.45)
+      }
+      let player = try engine.makePlayer(with: try CHHapticPattern(events: events, parameters: []))
+      try player.start(atTime: CHHapticTimeImmediate)
+      hapticEngine = engine
+      DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+        hapticEngine?.stop(completionHandler: nil)
+        hapticEngine = nil
+      }
+      return "pattern played"
+    } catch {
+      return "pattern failed: \(error.localizedDescription)"
     }
   }
 

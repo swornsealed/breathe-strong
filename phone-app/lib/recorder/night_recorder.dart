@@ -321,7 +321,7 @@ class NightRecorder extends ChangeNotifier {
     try {
       if (Platform.isIOS) {
         final how = await SoundClassifier.channel.invokeMethod<String>('buzz');
-        if (how != null && how != 'ok') {
+        if (how != null) {
           _buzzResult = 'sent, $how';
           _writeSummary(inProgress: true);
           return;
