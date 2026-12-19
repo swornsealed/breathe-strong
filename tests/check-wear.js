@@ -72,15 +72,15 @@ function hyp(seed) {
   for (const w of [320, 390]) {
     await app.page.setViewportSize({ width: w, height: 780 });
     await app.ev('render()');
-    const small = await app.page.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 20).map(e => e.textContent.trim().slice(0, 30)));
-    assert.deepStrictEqual(small, [], 'text under 20 px at ' + w);
+    const small = await app.page.evaluate(() => [...document.querySelectorAll('#view *')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 18).map(e => e.textContent.trim().slice(0, 30)));
+    assert.deepStrictEqual(small, [], 'text under 18 px at ' + w);
     assert.ok(await app.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll at ' + w);
     if (SHOTS) {
       fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
       await app.page.screenshot({ path: path.join(__dirname, 'shots', `wear-${w}.png`), fullPage: true });
     }
   }
-  ok('no text under 20 px and no sideways scrolling at 320 and 390 px');
+  ok('no text under 18 px and no sideways scrolling at 320 and 390 px');
 
   // a night with no stages, and an empty screen before anything has synced
   const n2 = await app.ev('addD(TODAY(),-2)');

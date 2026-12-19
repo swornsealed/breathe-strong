@@ -47,8 +47,11 @@ class BreatheStrongApp extends StatelessWidget {
         listenable: subscription,
         builder: (context, _) => switch (subscription.access) {
           Access.open => const ProgramShell(),
-          Access.checking =>
-            const Scaffold(body: Center(child: BreathingLogo())),
+          // Light or dark to match the phone, like the launch screen before it.
+          Access.checking => Scaffold(
+              backgroundColor: shellBackground(
+                  MediaQuery.platformBrightnessOf(context) == Brightness.light),
+              body: const Center(child: BreathingLogo())),
           Access.closed => PaywallScreen(subscription: subscription),
         },
       ),

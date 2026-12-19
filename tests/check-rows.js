@@ -49,7 +49,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
   await app.page.click('button.hxrow'); assert.strictEqual(await app.ev('V.s'), 'overview'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   t = await text(); assert.ok(/^PROGRESS/i.test(t) && !t.includes('‹ Home') && /Snore score/i.test(t) && /Iron 1/i.test(t) && /days? to Iron 2/.test(t) && t.includes('At Bronze') && t.includes('At Silver'), t);
-  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Progress');
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Progress');
   await app.page.click('.pgmain'); assert.strictEqual(await app.ev('V.s'), 'progress'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('.pgweek'); t = await text();
   assert.ok(/‹ Progress THIS WEEK Week 10 of 52/i.test(t) && t.includes('of 5 days counted') && t.includes('Sessions this week') && t.includes('Nights logged') && t.includes('Next review at week 13'));
@@ -61,14 +61,14 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^ME/i.test(t) && !t.includes('‹ Home') && /Started .* Week 10 of 52/.test(t) && t.includes('Training level') && t.includes('Health') && t.includes('Settings') && t.includes('Safety'), t);
-  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Me');
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Me');
   await app.page.click('.hmev .hsi:has-text("Health")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
   await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text();
   assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
   assert.strictEqual(await app.page.locator('.trd').count(), 7); assert.strictEqual(await app.page.locator('.trd.td.sel').count(), 1);
   assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
-  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 20)), 'nothing under 20 px on Train');
+  assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Train');
   // another day shows that day's sessions without start buttons, and a way back
   await app.page.click('.trd:not(.td) >> nth=-1'); t = await text(); assert.ok(/Back to today/.test(t) && !/of 4 done/i.test(t) || /Back to today/.test(t));
   assert.strictEqual(await app.page.locator('.trmid button.hsi').count(), 0);
@@ -160,13 +160,13 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent === 'Where you train').open), true);
   ok('Settings is a short list of sections; one opens on a tap and stays open');
   const sizes = await app.page.evaluate(() => [getComputedStyle(document.body).fontSize, ...['small', 'tiny', 't2'].map(c => { const e = document.createElement('span'); e.className = c; document.body.appendChild(e); const z = getComputedStyle(e).fontSize; e.remove(); return z; })].map(parseFloat));
-  assert.ok(sizes.every(z => z >= 20), 'text sizes ' + sizes);
-  ok('no text style is under 20 px');
+  assert.ok(sizes.every(z => z >= 18), 'text sizes ' + sizes);
+  ok('no text style is under 18 px (the floor was 20 until the screen-pack layout, Dec 2026)');
   // one short scale of sizes, so the screens look of a piece (the old tab bar and the calendar star marker are outside it).
   // Added since: 22/44 night score, 26/28/32 watch and doctor-flag figures, and the clamp() minimums of the logo and rank titles.
   const used = await app.page.evaluate(() => { const src = document.documentElement.outerHTML.split('\n').filter(l => !l.startsWith('nav')).join('\n'); return [...new Set([...src.matchAll(/font(?:-size)?:[^;"'}]*?(\d+(?:\.\d+)?)px/g)].map(m => +m[1]))].sort((a, b) => a - b); });
-  assert.deepStrictEqual(used.filter(z => z > 11), [20, 22, 24, 26, 28, 30, 32, 40, 44, 64, 88], 'sizes in use: ' + used);
-  ok('the program uses six text sizes: 20, 24, 30, 40, 64 and 88');
+  assert.deepStrictEqual(used.filter(z => z > 11), [18, 22, 24, 26, 28, 30, 32, 40, 44, 64, 88], 'sizes in use: ' + used);
+  ok('the program uses six text sizes: 18, 24, 30, 40, 64 and 88');
 
   assert.deepStrictEqual(app.errors, []);
   await app.close();

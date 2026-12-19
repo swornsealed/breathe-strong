@@ -223,7 +223,10 @@ class _ProgramShellState extends State<ProgramShell>
 
   /// True while the program is showing its white version, so the strip
   /// around it (behind the clock and battery) is white too.
-  bool _light = false;
+  /// Starts from the phone's own setting, so the first loading screen matches the
+  /// launch screen and the program's own colours (the program then says which
+  /// it is showing).
+  bool _light = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light;
 
   void _setLight(bool light) {
     if (light == _light) return;
@@ -237,7 +240,7 @@ class _ProgramShellState extends State<ProgramShell>
     WidgetsBinding.instance.addObserver(this);
     _web = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF0F1115))
+      ..setBackgroundColor(shellBackground(_light))
       // Its presence tells the program it is running inside the app, which
       // switches on the built-in recorder option. 'recorder' opens it.
       ..addJavaScriptChannel(
@@ -565,10 +568,12 @@ class _ProgramShellState extends State<ProgramShell>
                       // nothing behind it to show, so the mark covers the
                       // screen. Later loads keep the page and a thin bar.
                       if (_loading && !_opened)
-                        const ColoredBox(
-                          color: BS.bg,
+                        ColoredBox(
+                          color: shellBackground(_light),
                           child: Center(
-                            child: BreathingLogo(label: 'Loading...'),
+                            child: BreathingLogo(
+                                label: 'Loading...',
+                                labelColor: _light ? const Color(0xFF5E6673) : null),
                           ),
                         )
                       else if (_loading)
