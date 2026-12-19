@@ -17,6 +17,7 @@ import 'shell.dart';
 import 'sleep_trend.dart';
 import 'storage/night_store.dart';
 import 'subscription.dart';
+import 'widget_data.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -337,7 +338,8 @@ class _NightsScreenState extends State<NightsScreen> {
                       subtitle: Text(night.inProgress
                           ? 'Ended unexpectedly - partial data'
                           : '${night.stats['label'] ?? ''} - '
-                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'),
+                              '${formatDuration((night.stats['recorded_minutes'] ?? 0) as int)}'
+                              '${night.summary['cut_short'] == true ? ' - stopped early' : ''}'),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         if (((night.stats['possible_pauses'] ?? 0) as num) > 0)
                           const Padding(
@@ -413,6 +415,8 @@ class _RecordingScreenState extends State<RecordingScreen> {
     final night = await recorder.stop();
     // A real night goes into the log by itself; a short test does not.
     await syncNights();
+    // The widgets show the new night's score.
+    widgetLink.update();
     if (!mounted) return;
     if (night == null) {
       Navigator.of(context).pop();

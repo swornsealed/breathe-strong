@@ -697,6 +697,13 @@ class _NightScreenState extends State<NightScreen> {
           const SizedBox(height: 20),
         ],
 
+        // What the phone answered when asked to buzz at the start, so a
+        // missing buzz can be traced.
+        if (night.summary['buzz'] != null) ...[
+          Text('Start buzz: ${night.summary['buzz']}', style: muted),
+          const SizedBox(height: 10),
+        ],
+
         // 6. In the log.
         if (!night.inProgress)
           if (night.summary['logged'] == 'sent')

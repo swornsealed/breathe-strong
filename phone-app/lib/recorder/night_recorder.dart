@@ -91,8 +91,12 @@ class NightRecorder extends ChangeNotifier {
           manageBluetooth: false,
         ),
         // The loudspeaker, not the earpiece, for clips played afterwards.
+        // iPhone switches vibration off while the microphone is in use
+        // unless it is allowed when recording is set up. Asking later, at
+        // the moment of the buzz, did not make the phone buzz.
         iosConfig: const IosRecordConfig(
-            categoryOptions: [IosAudioCategoryOption.defaultToSpeaker]),
+            categoryOptions: [IosAudioCategoryOption.defaultToSpeaker],
+            allowHapticsAndSystemSoundsDuringRecording: true),
         // Android mutes the mic during a call and un-mutes it afterwards, so
         // the stream is left alone there (taking audio focus would let any
         // notification sound pause the night). iOS stops the session, so the
@@ -316,7 +320,12 @@ class NightRecorder extends ChangeNotifier {
     _buzzResult = 'started';
     try {
       if (Platform.isIOS) {
-        await SoundClassifier.channel.invokeMethod<void>('buzz');
+        final how = await SoundClassifier.channel.invokeMethod<String>('buzz');
+        if (how != null && how != 'ok') {
+          _buzzResult = 'sent, $how';
+          _writeSummary(inProgress: true);
+          return;
+        }
       } else {
         for (var i = 0; i < 3; i++) {
           await HapticFeedback.vibrate();

@@ -59,7 +59,25 @@
 				<string>com.googleusercontent.apps.830158514136-2as5osaue4imuq498809luihhn64rkcr</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>Garmin Connect</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>breathestrong-ciq</string>
+			</array>
+		</dict>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>gcm-ciq</string>
+	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Breathe Strong uses Bluetooth to ask your Garmin watch to open a session you started on the phone.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Breathe Strong uses Bluetooth to ask your Garmin watch to open a session you started on the phone.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>

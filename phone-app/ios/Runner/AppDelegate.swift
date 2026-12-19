@@ -3,6 +3,7 @@ import AudioToolbox
 import Flutter
 import SoundAnalysis
 import UIKit
+import WidgetKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -18,6 +19,129 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSSoundLabels") {
       SoundLabels.register(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSGarmin") {
+      GarminChannel.register(messenger: registrar.messenger())
+      registrar.addSceneDelegate(GarminChannel.links)
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "BSWidgetBridge") {
+      WidgetBridge.shared.register(registrar: registrar)
+    }
+  }
+}
+
+/// The Garmin watch, as the Flutter side sees it: "known" (has a watch been
+/// chosen on this phone), "choose" (open Garmin Connect to choose one) and
+/// "open" (ask the watch to open the Breathe Strong watch app). When Garmin
+/// Connect hands a chosen watch back, Flutter is told with "chosen".
+enum GarminChannel {
+  private static var channel: FlutterMethodChannel?
+  static let links = GarminLinks()
+
+  static func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "breathestrong/garmin", binaryMessenger: messenger)
+    GarminChannel.channel = channel
+    channel.setMethodCallHandler { call, result in
+      switch call.method {
+      case "known":
+        result(GarminWatch.shared().hasWatch())
+      case "choose":
+        GarminWatch.shared().chooseWatch()
+        result(nil)
+      case "open":
+        GarminWatch.shared().openApp(done: { answer in result(answer) })
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  static func chosen(_ count: Int) {
+    channel?.invokeMethod("chosen", arguments: count)
+  }
+}
+
+/// Garmin Connect hands the chosen watch back through a link to this app.
+/// Any other link (Google sign-in) is left for Flutter's plugins.
+final class GarminLinks: NSObject, FlutterSceneLifeCycleDelegate {
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+    for context in URLContexts where context.url.scheme == GarminWatch.urlScheme {
+      GarminChannel.chosen(GarminWatch.shared().handle(url: context.url))
+      return true
+    }
+    return false
+  }
+}
+
+/// The link between the app and its lock screen and home screen widgets
+/// (ios/BreatheWidgets). The app saves what the widgets show into the shared
+/// app group and asks them to redraw; a tap on a widget arrives here as a
+/// breathestrong://widget/... link and is passed on to the app.
+final class WidgetBridge: NSObject, FlutterSceneLifeCycleDelegate {
+  static let shared = WidgetBridge()
+  static let group = "group.com.breathestrong.app"
+
+  private var channel: FlutterMethodChannel?
+
+  /// A tap that arrived before the app was ready to hear about it.
+  private var pending: String?
+
+  func register(registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "breathestrong/widget", binaryMessenger: registrar.messenger())
+    self.channel = channel
+    registrar.addSceneDelegate(self)
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "save":
+        guard let values = call.arguments as? [String: String],
+              let store = UserDefaults(suiteName: WidgetBridge.group) else {
+          result(false)
+          return
+        }
+        for (key, value) in values { store.set(value, forKey: key) }
+        WidgetCenter.shared.reloadAllTimelines()
+        result(true)
+      case "pending":
+        result(self?.pending)
+        self?.pending = nil
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  /// "record", "session" or "open" from a widget link, or nil for any other link.
+  private func action(_ url: URL?) -> String? {
+    guard let url = url, url.scheme == "breathestrong", url.host == "widget" else { return nil }
+    return url.lastPathComponent
+  }
+
+  /// The app was opened by a tap on a widget.
+  @objc(scene:willConnectToSession:options:)
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions?
+  ) -> Bool {
+    if let options = connectionOptions {
+      for context in options.urlContexts {
+        if let a = action(context.url) { pending = a }
+      }
+    }
+    return false
+  }
+
+  /// A widget was tapped while the app was already running.
+  @objc(scene:openURLContexts:)
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) -> Bool {
+    var handled = false
+    for context in URLContexts {
+      if let a = action(context.url) {
+        pending = a
+        handled = true
+      }
+    }
+    if handled { channel?.invokeMethod("tapped", arguments: nil) }
+    return handled
   }
 }
 
@@ -31,15 +155,24 @@ enum SoundLabels {
       if call.method == "buzz" {
         // Three buzzes when the room has been measured. Vibration is off
         // while the microphone is in use unless the app asks for it.
-        if #available(iOS 13.0, *) {
-          try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+        // It is allowed when recording is set up; this is a second ask, and
+        // what the phone answers is kept with the night.
+        var how = "ok"
+        let session = AVAudioSession.sharedInstance()
+        if #available(iOS 13.0, *), !session.allowHapticsAndSystemSoundsDuringRecording {
+          do {
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+          } catch {
+            how = "vibration not allowed: \(error.localizedDescription)"
+          }
         }
+        if UIApplication.shared.applicationState != .active { how += " (app not on screen)" }
         for i in 0..<3 {
           DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
             AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
           }
         }
-        result(nil)
+        result(how)
         return
       }
       guard call.method == "classify",

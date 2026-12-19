@@ -18,6 +18,7 @@ import 'main.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
 import 'storage/night_store.dart';
+import 'widget_data.dart';
 
 /// The Breathe Strong program itself: the same web app that runs in a
 /// browser, shown inside the installed app.
@@ -151,6 +152,41 @@ class ProgramBridge {
     }
   }
 
+  /// Today's sessions, week and streak for the widgets, as the program's
+  /// JSON text, or null when the program is not loaded or not set up.
+  Future<String?> widgetState() async {
+    final c = controller;
+    if (c == null || !pageReady) return null;
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsWidget&&window.bsWidget.state)?window.bsWidget.state():''",
+      );
+      if (result is! String || result.isEmpty) return null;
+      // Some platforms hand a string result back still wrapped in quotes.
+      if (result.startsWith('"')) {
+        final inner = jsonDecode(result);
+        return inner is String && inner.isNotEmpty ? inner : null;
+      }
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Opens today's sessions in the program, for the widget's button.
+  Future<bool> openSessions() async {
+    final c = controller;
+    if (c == null || !pageReady) return false;
+    try {
+      await c.runJavaScript(
+        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open('session')",
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether the user has switched on health data in the program.
   Future<bool> healthWanted() async {
     final c = controller;
@@ -228,6 +264,49 @@ class _ProgramShellState extends State<ProgramShell>
   /// it is showing).
   bool _light = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.light;
 
+  /// The Garmin watch (iPhone only). The program sends 'known' to ask
+  /// whether a watch has been chosen on this phone, 'choose' to open Garmin
+  /// Connect and choose one, and 'open' to ask the watch to open the watch
+  /// app. Answers go back to the page as bsGarmin(what, value).
+  static const _garminChannel = MethodChannel('breathestrong/garmin');
+  bool _garminListening = false;
+
+  void _garminTell(String what, Object? value) {
+    if (!mounted) return;
+    _web.runJavaScript(
+      'window.bsGarmin&&window.bsGarmin(${jsonEncode(what)},${jsonEncode(value)})',
+    );
+  }
+
+  Future<void> _garmin(String what) async {
+    if (!Platform.isIOS) {
+      return _garminTell(what, what == 'open' ? 'nowatch' : false);
+    }
+    if (!_garminListening) {
+      _garminListening = true;
+      _garminChannel.setMethodCallHandler((call) async {
+        if (call.method == 'chosen') _garminTell('chosen', call.arguments);
+      });
+    }
+    try {
+      if (what == 'known') {
+        _garminTell(
+          'known',
+          await _garminChannel.invokeMethod<bool>('known') ?? false,
+        );
+      } else if (what == 'choose') {
+        await _garminChannel.invokeMethod<void>('choose');
+      } else if (what == 'open') {
+        _garminTell(
+          'open',
+          await _garminChannel.invokeMethod<String>('open') ?? 'failed',
+        );
+      }
+    } catch (_) {
+      _garminTell(what, what == 'open' ? 'failed' : false);
+    }
+  }
+
   void _setLight(bool light) {
     if (light == _light) return;
     setState(() => _light = light);
@@ -250,6 +329,10 @@ class _ProgramShellState extends State<ProgramShell>
           final m = message.message;
           if (m.startsWith('haptic:')) return buzz(m.substring(7));
           if (m.startsWith('theme:')) return _setLight(m == 'theme:light');
+          if (m.startsWith('garmin:')) {
+            _garmin(m.substring(7));
+            return;
+          }
           if (m == 'recorder') _openRecorder();
           if (m == 'nights') _openNights();
           if (m.startsWith('night:')) _openNight(m.substring(6));
@@ -285,6 +368,26 @@ class _ProgramShellState extends State<ProgramShell>
     }
     bridge.controller = _web;
     _load();
+    widgetLink.onTap = _widgetTapped;
+    widgetLink.start();
+  }
+
+  /// A widget button waiting for the program to finish loading.
+  String? _widgetWants;
+
+  /// A tap on a widget: 'record' opens the recorder, 'session' opens today's
+  /// sessions, anything else just opens the app.
+  Future<void> _widgetTapped(String action) async {
+    if (!mounted) return;
+    if (action == 'record') {
+      // Already on the recorder or a night: leave it where it is.
+      if (Navigator.of(context).canPop()) return;
+      return _openRecorder();
+    }
+    if (action == 'session') {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      if (!await bridge.openSessions()) _widgetWants = action;
+    }
   }
 
   Future<void> _health(String m) async {
@@ -376,6 +479,12 @@ class _ProgramShellState extends State<ProgramShell>
         _copied = true;
         ProgramCopy.refresh();
       }
+      if (!_failed && _widgetWants != null) {
+        _widgetWants = null;
+        // A moment for the program to load its data before it is steered.
+        Future<void>.delayed(
+            const Duration(milliseconds: 600), bridge.openSessions);
+      }
       if (mounted) {
         setState(() {
           _loading = false;
@@ -450,13 +559,16 @@ class _ProgramShellState extends State<ProgramShell>
       syncNights();
       syncHealth();
     }
+    // Leaving the app: the widgets should show the sessions just done.
+    if (state == AppLifecycleState.inactive) widgetLink.update();
   }
 
   /// A moment after the page settles, so the program has loaded its data.
   void _syncSoon() => Future<void>.delayed(const Duration(seconds: 4), () {
-    syncNights();
-    syncHealth();
-  });
+        syncNights();
+        syncHealth();
+        widgetLink.update();
+      });
 
   Future<void> _openNights() async {
     await Navigator.of(context)
