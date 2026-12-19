@@ -9,13 +9,14 @@ using Toybox.Lang;
 //   INTRO    the next move, waiting for Start (black, button tabs)
 //   WORK     yellow, one word, one big number counting down
 //   REST     blue, counting down
+//   SWAP     blue, halfway through a one-sided move: change sides
 //   COUNT    breathing trainer: yellow, breaths counted by the Start button
 //   SETREST  breathing trainer: blue, rest between sets
 //   DONE     green
 //   CODE     enter the four-digit code the program shows, to link the phone
 class SessionView extends WatchUi.View {
 
-    enum { MENU, INTRO, WORK, REST, COUNT, SETREST, DONE, CODE, LINKING, LINKMSG }
+    enum { MENU, INTRO, WORK, REST, COUNT, SETREST, DONE, CODE, LINKING, LINKMSG, SWAP }
 
     const ITEMS = 4;     // three sessions and Link phone
     const NOTES = ["imt", "routine", "sing"];
@@ -117,7 +118,7 @@ class SessionView extends WatchUi.View {
             pick = (pick + 1) % ITEMS;
         } else if (state == CODE) {
             digits[pos] = (digits[pos] + 9) % 10;
-        } else if (state == INTRO || state == WORK || state == REST) {
+        } else if (state == INTRO || state == WORK || state == REST || state == SWAP) {
             paused = false;
             nextMove();
         }
@@ -221,7 +222,7 @@ class SessionView extends WatchUi.View {
             }
             return;
         }
-        if (paused || !(state == WORK || state == REST || state == SETREST)) {
+        if (paused || !(state == WORK || state == REST || state == SETREST || state == SWAP)) {
             return;
         }
         left -= 1;
@@ -229,6 +230,11 @@ class SessionView extends WatchUi.View {
             if (state == SETREST) {
                 state = COUNT;
                 buzz(:work);
+            } else if (state == WORK && moves[mi].size() > 6 && moves[mi][6] == 1 && moves[mi][2] > 1 && rep + 1 == moves[mi][2] / 2) {
+                // halfway through a move done one side at a time
+                state = SWAP;
+                left = Sessions.SWAP_REST;
+                buzz(:done);
             } else if (state == WORK && moves[mi][4] > 0 && rep + 1 < moves[mi][2]) {
                 state = REST;
                 left = moves[mi][4];
@@ -305,6 +311,11 @@ class SessionView extends WatchUi.View {
             word(dc, cx, h * 0.17, Gfx.FONT_LARGE, "REST", Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.54, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "" + (rep + 1) + " of " + moves[mi][2], Gfx.COLOR_BLACK);
+        } else if (state == SWAP) {
+            fill(dc, BLUE);
+            word(dc, cx, h * 0.17, Gfx.FONT_LARGE, "SWAP", Gfx.COLOR_BLACK);
+            word(dc, cx, h * 0.54, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
+            word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "Other side", Gfx.COLOR_BLACK);
         } else if (state == COUNT) {
             fill(dc, YELLOW);
             beside(dc, "BREATHE IN", "+1");
