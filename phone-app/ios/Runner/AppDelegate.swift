@@ -78,15 +78,24 @@ enum SoundLabels {
       if call.method == "buzz" {
         // Three buzzes when the room has been measured. Vibration is off
         // while the microphone is in use unless the app asks for it.
-        if #available(iOS 13.0, *) {
-          try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+        // It is allowed when recording is set up; this is a second ask, and
+        // what the phone answers is kept with the night.
+        var how = "ok"
+        let session = AVAudioSession.sharedInstance()
+        if #available(iOS 13.0, *), !session.allowHapticsAndSystemSoundsDuringRecording {
+          do {
+            try session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+          } catch {
+            how = "vibration not allowed: \(error.localizedDescription)"
+          }
         }
+        if UIApplication.shared.applicationState != .active { how += " (app not on screen)" }
         for i in 0..<3 {
           DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.6) {
             AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
           }
         }
-        result(nil)
+        result(how)
         return
       }
       guard call.method == "classify",
