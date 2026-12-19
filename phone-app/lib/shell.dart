@@ -211,12 +211,13 @@ class ProgramBridge {
   }
 
   /// Opens today's sessions in the program, for the widget's button.
-  Future<bool> openSessions() async {
+  Future<bool> openSessions({bool next = false}) async {
     final c = controller;
     if (c == null || !pageReady) return false;
     try {
       await c.runJavaScript(
-        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open('session')",
+        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open("
+        "$next && window.bsWidget.v >= 2 ? 'next' : 'session')",
       );
       return true;
     } catch (_) {
@@ -430,9 +431,9 @@ class _ProgramShellState extends State<ProgramShell>
   String? _widgetWants;
 
   /// A tap on a widget: 'record' opens the recorder, 'session' opens today's
-  /// sessions, anything else just opens the app. The lock screen card of a
-  /// night sends 'stop' (end the night, after asking) and 'night' (show the
-  /// night just recorded).
+  /// sessions, 'next' opens the next exercise's instructions, anything else
+  /// just opens the app. The lock screen card of a night sends 'stop' (end the
+  /// night, after asking) and 'night' (show the night just recorded).
   Future<void> _widgetTapped(String action) async {
     if (!mounted) return;
     if (action == 'stop' && recorder.isRunning) {
@@ -451,9 +452,12 @@ class _ProgramShellState extends State<ProgramShell>
       if (Navigator.of(context).canPop()) return;
       return _openRecorder();
     }
-    if (action == 'session') {
+    if (action == 'session' || action == 'next') {
+      if (recorder.isRunning) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
-      if (!await bridge.openSessions()) _widgetWants = action;
+      if (!await bridge.openSessions(next: action == 'next')) {
+        _widgetWants = action;
+      }
     }
   }
 
@@ -547,12 +551,14 @@ class _ProgramShellState extends State<ProgramShell>
         ProgramCopy.refresh();
       }
       if (!_failed && _widgetWants != null) {
+        final next = _widgetWants == 'next';
         _widgetWants = null;
         // A moment for the program to load its data before it is steered.
-        Future<void>.delayed(
-          const Duration(milliseconds: 600),
-          bridge.openSessions,
-        );
+        Future<void>.delayed(const Duration(milliseconds: 600), () async {
+          if (mounted && !recorder.isRunning) {
+            await bridge.openSessions(next: next);
+          }
+        });
       }
       if (mounted) {
         setState(() {

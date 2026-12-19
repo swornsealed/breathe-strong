@@ -12,10 +12,11 @@ import 'storage/night_store.dart';
 
 /// What the lock screen and home screen widgets show (ios/BreatheWidgets).
 ///
-/// The widgets cannot see the app's data. The app saves two small notes for
+/// The widgets cannot see the app's data. The app saves small notes for
 /// them in a shared space on the phone and asks them to redraw:
 ///  - 'night': the latest recorded night's score;
-///  - 'program': today's sessions, the week and the streak, from the program.
+///  - 'program': today's plan and a dated preview for tomorrow;
+///  - 'recorderSince': the active recording start time, or an empty string.
 /// Nothing here leaves the phone.
 
 /// The latest night's score, its band (0 quiet to 3 heavy), the evening it
@@ -67,14 +68,32 @@ Map<String, Object?>? widgetProgram(String? text) {
       return null;
     }
     int whole(Object? v) => v is num ? v.round() : 0;
-    final next = m['next'];
+    String title(Object? v) => v is String && v.length <= 60 ? v : '';
+    bool validMinutes(Object? v) => v is int && v > 0 && v <= 240;
+    final next = title(m['next']);
+    final first = title(m['firstSession']);
+    final tomorrow = m['tomorrow'];
+    final date = DateTime.tryParse('${day}T00:00:00Z');
+    if (date == null || date.toIso8601String().split('T').first != day) {
+      return null;
+    }
+    final expected = date.add(const Duration(days: 1)).toIso8601String();
+
     return {
       'day': day,
       'week': whole(m['week']),
       'started': m['started'] == true,
       'done': whole(m['done']).clamp(0, 4),
       'of': 4,
-      'next': next is String && next.length <= 60 ? next : '',
+      'next': next,
+      if (next.isNotEmpty && validMinutes(m['minutes'])) 'minutes': m['minutes'],
+      if (tomorrow is String &&
+          tomorrow == expected.split('T').first &&
+          first.isNotEmpty) ...{
+        'tomorrow': tomorrow,
+        'firstSession': first,
+        if (validMinutes(m['firstMinutes'])) 'firstMinutes': m['firstMinutes'],
+      },
       'streak': whole(m['streak']).clamp(0, 366),
     };
   } catch (_) {
@@ -86,7 +105,7 @@ Map<String, Object?>? widgetProgram(String? text) {
 class WidgetLink {
   static const _channel = MethodChannel('breathestrong/widget');
 
-  /// Called with 'record', 'session' or 'open' when a widget is tapped.
+  /// Called with 'record', 'session', 'next' or 'open' when a widget is tapped.
   void Function(String action)? onTap;
 
   bool _listening = false;
@@ -107,6 +126,19 @@ class WidgetLink {
     try {
       final action = await _channel.invokeMethod<String>('pending');
       if (action != null) onTap?.call(action);
+    } catch (_) {}
+  }
+
+  // Separate from the asynchronous night snapshot so an older refresh
+  // cannot overwrite a start or stop. Never send audio to the widget.
+  Future<void> recorderChanged(DateTime? started) async {
+    if (!Platform.isIOS) return;
+    try {
+      await _channel.invokeMethod<bool>('save', {
+        'recorderSince': started == null
+            ? ''
+            : (started.millisecondsSinceEpoch ~/ 1000).toString(),
+      });
     } catch (_) {}
   }
 

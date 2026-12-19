@@ -2848,7 +2848,7 @@ function sesList(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row),
  const SES=[
   {k:'imt',t:S.profile.imt!=='no'?'Breathing trainer':'Breathing session',s:held('b')?'On hold: '+(flagged()?'medical assessment needed first':'left out on your clinician’s advice'):(S.profile.imt!=='no'?'30 breaths in · level '+S.imtLevel:'30 straw breaths in')+(emstOn()?' + '+emstSets()*5+' hard breaths out':''),m:emstOn()?8:5},
   {k:'routine',t:done.sing?'Singing session':'Airway routine',s:done.sing?'Swapped in for today':myMoves(d.p).length+' moves'+(P.palate||P.base?' · focused on your '+[P.palate?'palate':null,P.base?'tongue':null].filter(Boolean).join(' and '):' · tongue, throat, neck'),m:12},
-  {k:'main',t:i.t,s:i.s,m:i.min},
+  {k:'main',t:i.t,s:i.s,m:i.min,held:i.held},
   {k:'evening',t:'Evening wind-down',s:'Walk, calf raises, last drink early · less fluid round your throat overnight',m:15}];
  const IC={imt:'air',routine:'mouth',main:pk,evening:'evening'};SES.forEach(x=>{x.ic=IC[x.k]});return SES}
 function hhSes(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row);
@@ -3022,11 +3022,32 @@ function wearFill(d,old){const n=S.nights[d],w=(S.wear||{})[d];if(!n||!w)return;
  for(const[f,k]of wearKeys())if(w[k]!=null&&(n[f]==null||n[f]===''||n[f]===old[k]))n[f]=w[k]}
 /* The phone app's lock screen and home screen widgets ask for this (phone-app/lib/widget_data.dart): today's sessions
    done out of four, the next one, the week and the streak. Nothing about health or the snore score leaves through here. */
-window.bsWidget={v:1,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
+// Use the same plan as Train. Don't promote a held session on the phone.
+function widgetNext(t){
+ const done=S.done[t]||{},n=sesList(t).find(x=>!done[x.k]);
+ if(!n||(n.k==='imt'&&held('b'))||n.held)return null;
+ return n;
+}
+window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
   let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
-  return JSON.stringify({day:h.t,week:h.w,started:h.di>=0,done:h.tdn,of:4,next:h.nxt||'',streak})},
- /* a widget button was tapped: 'session' opens today's sessions */
- open(w){if(!S.profile)return'no';go(w==='session'?'day':'today');return'ok'}};
+  const next=h.di>=0?widgetNext(h.t):null,tomorrow=addD(h.t,1);
+  const first=h.di>=0?widgetNext(tomorrow):null;
+  return JSON.stringify({day:h.t,week:h.w,started:h.di>=0,done:h.tdn,of:4,next:next?next.t:'',streak,
+   minutes:next?next.m:0,tomorrow,firstSession:first?first.t:'',firstMinutes:first?first.m:0})},
+ open(w){
+  if(!S.profile)return'no';
+  if(w!=='session'&&w!=='next'){go('today');return'ok'}
+  // Never reset a running timer or skip a pending check-in.
+  if(T||V.test||V.s==='checkin')return'ok';
+  go('day');
+  // Resolve the current row again. The cached widget may be a day old.
+  // Using Train's own control preserves checks, holds and session setup.
+  if(w==='next'&&ROWS&&dayIdx(TODAY())>=0&&!hubMust()){
+   const row=document.querySelector('#view .htrain button.hsi.nx[data-act]');
+   if(row&&row.dataset.act===widgetNext(TODAY())?.k)row.click();
+  }
+  return'ok';
+ }};
 function hclean(o){const r={};if(!o||typeof o!=='object')return r;for(const[k,v]of Object.entries(o)){if(k.length>12)continue;
  /* the night's stage timeline, one letter per 5 minutes (health_summary.dart) */
  if(k==='hyp'){if(typeof v==='string'&&/^[DRLAS-]{1,200}$/.test(v))r[k]=v}else if(typeof v==='number'&&isFinite(v))r[k]=v;else if(typeof v==='string'&&v.length<40)r[k]=v;else if(k==='workouts'&&Array.isArray(v))r[k]=v.slice(0,10).map(hclean)}return r}

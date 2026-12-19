@@ -29,6 +29,18 @@ Future<void> main() async {
   );
   bsLight.value = startsLight();
   NightRecorder.initForegroundService();
+  if (Platform.isIOS) {
+    // Reset the marker after process termination, then only refresh when
+    // a recording starts or stops, never for every audio tick.
+    DateTime? previous;
+    widgetLink.recorderChanged(null);
+    recorder.addListener(() {
+      final start = recorder.startedAt;
+      if (start == previous) return;
+      previous = start;
+      widgetLink.recorderChanged(start);
+    });
+  }
   subscription.start();
   // The lock screen card follows the recorder from here on.
   NightActivity(recorder).start();

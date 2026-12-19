@@ -3,12 +3,10 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-// The Breathe Strong widgets: a round one and a wide one for the lock screen,
-// and a medium one for the home screen.
-//
+// Medium Home Screen plus circular, rectangular and inline Lock Screen widgets.
 // They only show what the app last saved for them in the shared app group
-// (lib/widget_data.dart). Nothing is worked out here beyond "is it still the
-// same day", and nothing leaves the phone.
+// (lib/widget_data.dart). Timeline entries handle local day changes,
+// evening emphasis and the recorder status expiry on the device.
 //
 // The lock screen widgets never use the word "snore": anyone can see a lock
 // screen.
@@ -18,23 +16,23 @@ let bsGroup = "group.com.breathestrong.app"
 // MARK: - What the app saved
 
 struct BSState {
-  /// Latest recorded night: the score, its band (0 quiet to 3 heavy), the
-  /// evening it started (yyyy-MM-dd) and how far the score has dropped from
-  /// the baseline, in percent (only ever a drop).
+  /// Latest score, band (0 quiet to 3 heavy) and evening (yyyy-MM-dd).
   var score: Int?
   var band: Int?
   var night: String?
-  var drop: Int?
+  var recorderStarted: Date?
 
   /// The program, as it was on `day` (yyyy-MM-dd).
   var hasProgram = false
   var day = ""
-  var week = 0
   var started = false
   var done = 0
   var of = 4
   var next = ""
-  var streak = 0
+  var minutes: Int?
+  var tomorrow: String?
+  var firstSession: String?
+  var firstMinutes: Int?
 
   static func load() -> BSState {
     var s = BSState()
@@ -43,17 +41,21 @@ struct BSState {
       s.score = n["score"] as? Int
       s.band = n["band"] as? Int
       s.night = n["night"] as? String
-      s.drop = n["drop"] as? Int
+    }
+    if let raw = d?.string(forKey: "recorderSince"), let seconds = Double(raw) {
+      s.recorderStarted = Date(timeIntervalSince1970: seconds)
     }
     if let p = json(d?.string(forKey: "program")) {
       s.hasProgram = true
       s.day = p["day"] as? String ?? ""
-      s.week = p["week"] as? Int ?? 0
       s.started = p["started"] as? Bool ?? false
       s.done = p["done"] as? Int ?? 0
       s.of = p["of"] as? Int ?? 4
       s.next = p["next"] as? String ?? ""
-      s.streak = p["streak"] as? Int ?? 0
+      s.tomorrow = p["tomorrow"] as? String
+      s.firstSession = p["firstSession"] as? String
+      s.firstMinutes = p["firstMinutes"] as? Int
+      if let m = p["minutes"] as? Int, (1...240).contains(m) { s.minutes = m }
     }
     return s
   }
@@ -71,68 +73,68 @@ struct BSState {
     return f
   }()
 
-  /// The state as it reads on `date`. The app may not have been opened since
-  /// `day`: on a later day nothing is done yet, and the streak only stands if
-  /// a session was done on the last day the app saw.
+  /// Never carry yesterday's exercise, duration or completed count into today.
+  /// If the app was killed mid-night, bound the lifetime of its recorder status.
   func on(_ date: Date) -> BSState {
-    let today = BSState.dayFormat.string(from: date)
-    guard hasProgram, day != today, !day.isEmpty else { return self }
     var s = self
-    let yesterday = BSState.dayFormat.string(
-      from: Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date)
-    if !(day == yesterday && done > 0) { s.streak = 0 }
-    s.done = 0
-    s.next = ""
-    s.day = today
+    if let start = recorderStarted, date < start || date >= start.addingTimeInterval(16 * 3600) {
+      s.recorderStarted = nil
+    }
+    if day != BSState.dayFormat.string(from: date) {
+      s.done = 0
+      let havePreview = tomorrow == BSState.dayFormat.string(from: date)
+      s.next = havePreview ? (firstSession ?? "") : ""
+      s.minutes = havePreview ? firstMinutes : nil
+    }
     return s
   }
 
-  /// "Today: 2 of 4 done", without saying what the sessions are.
-  var todayLine: String {
-    if !hasProgram { return "Open the app to begin" }
-    if !started { return "Program not started yet" }
-    if done >= of { return "Today: all done" }
-    if done == 0 { return "Today: not done yet" }
-    return "Today: \(done) of \(of) done"
-  }
-
-  var streakLine: String { "Streak: \(streak) day\(streak == 1 ? "" : "s")" }
-
-  /// True once the program is loaded and has begun.
   var ready: Bool { hasProgram && started }
-
-  /// The next session's name, when there is one that suits a lock screen.
-  /// The lock screen never says "snore", whatever a session is called.
+  var complete: Bool { ready && done >= of }
+  var count: String { "\(done) of \(of) done" }
   var nextName: String? {
-    if next.isEmpty || next.lowercased().contains("snor") { return nil }
+    guard ready, !complete, !next.isEmpty, !next.lowercased().contains("snor") else { return nil }
     return next
   }
 
-  /// The bottom line of the wide lock screen widget.
-  var lockLine: String {
-    if !ready { return todayLine }
-    if done >= of { return streak > 1 ? "All done · \(streak) day streak" : "All done today" }
-    if let name = nextName { return "Next: \(name)" }
-    return todayLine
+  var sessionTitle: String {
+    if !hasProgram { return "Open the app to begin" }
+    if !started { return "Program starts soon" }
+    if complete { return "All done today" }
+    return nextName ?? "Today’s sessions"
   }
 
-  /// The line above the clock.
-  var inlineLine: String {
+  var lockLine: String {
     if !ready { return "Breathe Strong" }
-    if done >= of { return "All done today" }
-    let count = "\(done) of \(of) done"
-    if let name = nextName { return "\(count) · Next: \(name)" }
-    return count
+    if complete { return "All done today" }
+    return nextName ?? "Today’s sessions"
+  }
+
+  var inlineLine: String {
+    guard ready && !complete else { return lockLine }
+    guard let name = nextName else { return count }
+    return "\(done) of \(of) · \(name)"
+  }
+
+  var bandName: String? {
+    switch band {
+    // Never the word "snoring": the owner wants the widget to say score only.
+    case 0: return "Quiet"
+    case 1: return "Light"
+    case 2: return "Moderate"
+    case 3: return "Heavy"
+    default: return nil
+    }
   }
 
   /// "Last night" when the latest recorded night is the one just gone.
   func nightTitle(on date: Date) -> String {
-    guard let night = night else { return "NO NIGHT YET" }
+    guard let night = night else { return "No night yet" }
     let cal = Calendar.current
     let yesterday = BSState.dayFormat.string(
       from: cal.date(byAdding: .day, value: -1, to: date) ?? date)
     let today = BSState.dayFormat.string(from: date)
-    return night == yesterday || night == today ? "LAST NIGHT" : "LATEST NIGHT"
+    return night == yesterday || night == today ? "Last night" : "Latest night"
   }
 }
 
@@ -146,8 +148,8 @@ struct BSEntry: TimelineEntry {
 struct BSProvider: TimelineProvider {
   func placeholder(in context: Context) -> BSEntry {
     var s = BSState()
-    s.score = 12; s.band = 1; s.hasProgram = true; s.started = true
-    s.week = 1; s.done = 2; s.streak = 3; s.next = "Airway routine"
+    s.score = 8; s.band = 1; s.hasProgram = true; s.started = true
+    s.done = 1; s.minutes = 12; s.next = "Airway routine"
     s.night = BSState.dayFormat.string(from: Date())
     s.day = s.night ?? ""
     return BSEntry(date: Date(), state: s)
@@ -161,18 +163,26 @@ struct BSProvider: TimelineProvider {
     }
   }
 
-  /// Now, and again just after midnight, when "today" starts over.
+  // Prebuild local evening and midnight transitions without a background fetch.
   func getTimeline(in context: Context, completion: @escaping (Timeline<BSEntry>) -> Void) {
     let now = Date()
     let state = BSState.load()
     let cal = Calendar.current
-    let midnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now) ?? now)
-    let entries = [
-      BSEntry(date: now, state: state.on(now)),
-      BSEntry(date: midnight, state: state.on(midnight)),
-    ]
-    let again = cal.date(byAdding: .hour, value: 6, to: midnight) ?? midnight
-    completion(Timeline(entries: entries, policy: .after(again)))
+    let today = cal.startOfDay(for: now)
+    var dates = [now]
+    for offset in 0...2 {
+      guard let day = cal.date(byAdding: .day, value: offset, to: today) else { continue }
+      if day > now { dates.append(day) }
+      if let evening = cal.date(bySettingHour: 18, minute: 0, second: 0, of: day),
+         evening > now { dates.append(evening) }
+    }
+    if let end = state.recorderStarted?.addingTimeInterval(16 * 3600), end > now {
+      dates.append(end)
+    }
+    let entries = Set(dates).sorted().map { BSEntry(date: $0, state: state.on($0)) }
+    let refresh = cal.nextDate(after: now, matching: DateComponents(hour: 6),
+                               matchingPolicy: .nextTime) ?? now.addingTimeInterval(86400)
+    completion(Timeline(entries: entries, policy: .after(refresh)))
   }
 }
 
@@ -202,13 +212,10 @@ extension Color {
   /// The logo's blue disc, the same on both pages.
   static let bsLogo = bs(0x1A56B0, 0x1A56B0)
 
-  /// Quiet, light, moderate, heavy: the same colours as the app's score bar.
-  static let bsBands: [Color] = [
-    Color(red: 0x4C / 255, green: 0xB7 / 255, blue: 0x82 / 255),
-    Color(red: 0xF2 / 255, green: 0xCC / 255, blue: 0x4D / 255),
-    Color(red: 0xF0 / 255, green: 0x8C / 255, blue: 0x3A / 255),
-    Color(red: 0xE5 / 255, green: 0x48 / 255, blue: 0x4D / 255),
-  ]
+  /// A done mark and the "all done" tick, pale green on the blue.
+  static let bsGreen = bs(0x9FF0C4, 0x9FF0C4)
+  /// The quieter of the two buttons: a pale wash on the blue, white writing.
+  static let bsTint = Color.white.opacity(0.18)
 }
 
 /// The two lobes, windpipe and branches of the app's mark, in whatever colour
@@ -283,7 +290,7 @@ struct Mark: View {
 // MARK: - Lock screen, round
 
 /// Today's four sessions as four arcs of a ring, filled as each is done,
-/// around the streak in days.
+/// around the same count shown in the other widgets.
 struct RoundView: View {
   let state: BSState
 
@@ -299,20 +306,18 @@ struct RoundView: View {
           .padding(3)
       }
       if state.ready {
-        VStack(spacing: -1) {
-          Text("\(state.streak)")
-            .font(.system(size: 22, weight: .bold, design: .rounded))
-            .minimumScaleFactor(0.6)
-          Text(state.streak == 1 ? "DAY" : "DAYS")
-            .font(.system(size: 8, weight: .bold))
-        }
+        Text("\(state.done)/\(state.of)")
+          .font(.system(size: 18, weight: .bold, design: .rounded))
+          .lineLimit(1)
+          .minimumScaleFactor(0.8)
+          .padding(.horizontal, 7)
       } else {
         Lungs().frame(width: 22, height: 19)
       }
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(state.ready
-      ? "Breathe Strong. \(state.todayLine). \(state.streakLine)"
+      ? "Breathe Strong. Today, \(state.count)"
       : "Breathe Strong")
   }
 }
@@ -326,98 +331,65 @@ struct WideView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      HStack(alignment: .firstTextBaseline) {
-        Text(state.ready && state.week > 0 ? "TODAY · WEEK \(state.week)" : "BREATHE STRONG")
-          .font(.system(size: 11, weight: .bold))
-          .opacity(0.8)
-        Spacer(minLength: 4)
-        if state.ready {
-          Text("\(min(state.done, state.of)) of \(state.of)")
-            .font(.system(size: 13, weight: .bold))
+      if state.ready {
+        HStack {
+          Text("Today")
+          Spacer(minLength: 2)
+          Text(state.count)
         }
-      }
-      HStack(spacing: 4) {
-        ForEach(0..<4, id: \.self) { i in
-          if state.ready && i < state.done {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-              .frame(height: 11)
-          } else {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-              .strokeBorder(lineWidth: 1.5)
-              .opacity(0.8)
-              .frame(height: 11)
+        .font(.system(size: 14, weight: .semibold))
+        HStack(spacing: 4) {
+          ForEach(0..<4, id: \.self) { i in
+            let shape = RoundedRectangle(cornerRadius: 4)
+            if i < state.done { shape.fill() }
+            else { shape.strokeBorder(lineWidth: 1.5).opacity(0.8) }
           }
         }
+        .frame(height: 9)
       }
       Text(state.lockLine)
-        .font(.system(size: 14, weight: .bold))
+        .font(.system(size: 15, weight: .bold))
+        .privacySensitive()
     }
     .lineLimit(1)
-    .minimumScaleFactor(0.75)
+    .minimumScaleFactor(0.82)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("Breathe Strong. \(state.todayLine). \(state.lockLine)")
+    .accessibilityElement(children: .combine)
   }
 }
-
-// MARK: - Lock screen, the line above the clock
 
 struct InlineView: View {
   let state: BSState
 
   var body: some View {
-    Label(state.inlineLine, systemImage: "lungs.fill")
+    Label(state.inlineLine, systemImage: "lungs.fill").privacySensitive()
   }
 }
 
 // MARK: - Home screen, medium
 
-struct ScoreBar: View {
-  let score: Int
-
-  /// Where the score sits along four equal bands (0, 5, 15, 30, 60 and over).
-  var position: CGFloat {
-    let edges: [CGFloat] = [0, 5, 15, 30, 60]
-    let v = CGFloat(min(max(score, 0), 60))
-    for i in 0..<4 where v <= edges[i + 1] {
-      return (CGFloat(i) + (v - edges[i]) / (edges[i + 1] - edges[i])) / 4
-    }
-    return 1
-  }
-
-  var body: some View {
-    GeometryReader { g in
-      ZStack(alignment: .leading) {
-        Capsule().fill(Color.bsLine).frame(height: 7)
-        Capsule().fill(Color.white)
-          .frame(width: max(7, position * g.size.width), height: 7)
-      }
-    }
-    .frame(height: 7)
-  }
+private enum Destination {
+  static let app = URL(string: "breathestrong://widget/open")!
+  static let next = URL(string: "breathestrong://widget/next")!
+  static let sessions = URL(string: "breathestrong://widget/session")!
+  static let record = URL(string: "breathestrong://widget/record")!
 }
 
-struct PillLabel: View {
-  let text: String
-  let filled: Bool
+private struct ActionLabel: View {
+  let title: String
+  let primary: Bool
+  var night = false
 
   var body: some View {
-    Text(text)
-      .font(.system(size: 14, weight: .bold))
-      .lineLimit(1)
-      .minimumScaleFactor(0.8)
-      .foregroundColor(filled ? .bsLogo : .white)
-      .frame(maxWidth: .infinity)
-      .frame(height: 36)
-      .background(
-        ZStack {
-          if filled {
-            RoundedRectangle(cornerRadius: 11).fill(Color.bsAccent)
-          } else {
-            RoundedRectangle(cornerRadius: 11).stroke(Color.bsAccentText, lineWidth: 1.5)
-          }
-        }
-      )
+    HStack(spacing: 5) {
+      if night { Image(systemName: "moon").accessibilityHidden(true) }
+      Text(title).lineLimit(1).minimumScaleFactor(0.82)
+    }
+    .font(.system(size: 16, weight: .bold))
+    .foregroundColor(primary ? .bsLogo : .white)
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .background(primary ? Color.bsAccent : Color.bsTint,
+                in: RoundedRectangle(cornerRadius: 13, style: .continuous))
   }
 }
 
@@ -425,74 +397,103 @@ struct MediumView: View {
   let state: BSState
   let date: Date
 
-  var sessionLine: String {
-    if !state.hasProgram { return "Open the app to begin" }
-    if !state.started { return "Not started yet" }
-    if state.done >= state.of { return "All done today" }
-    return "\(state.done) of \(state.of) done"
+  private var recording: Bool { state.recorderStarted != nil }
+  private var evening: Bool { Calendar.current.component(.hour, from: date) >= 18 }
+  private var preferNight: Bool { recording || state.complete || (state.ready && evening) }
+
+  private var heading: String {
+    if recording { return "Tonight" }
+    if !state.ready { return "Breathe Strong" }
+    if state.complete { return "Today" }
+    if evening && state.done == 0 { return "Still time today" }
+    return state.nextName == nil ? "Today" : "Up next"
+  }
+
+  private var summary: some View {
+    HStack(spacing: 6) {
+      Mark(onBlue: true).frame(width: 21, height: 21).accessibilityHidden(true)
+      Text(heading).foregroundColor(state.complete ? .bsGreen : .bsAccentText)
+        .layoutPriority(1)
+      Spacer(minLength: 2)
+      if state.ready {
+        HStack(spacing: 4) {
+          ForEach(0..<4, id: \.self) { i in
+            Capsule().fill(i < state.done ? Color.bsGreen : Color.bsLine)
+              .frame(maxWidth: 15).frame(height: 7)
+          }
+        }
+        .frame(maxWidth: 72)
+        .accessibilityHidden(true)
+        Text(state.count).foregroundColor(.bsMuted).layoutPriority(1)
+      }
+    }
+    .font(.system(size: 15, weight: .bold))
+    .accessibilityElement(children: .combine)
+  }
+
+  private var title: some View {
+    HStack(spacing: 6) {
+      Text(state.sessionTitle)
+        .font(.system(size: 24, weight: .bold))
+        .foregroundColor(.bsInk)
+        .minimumScaleFactor(0.72)
+      Spacer(minLength: 0)
+      if state.complete {
+        Image(systemName: "checkmark.circle.fill").foregroundColor(.bsGreen)
+      } else if state.nextName != nil, let minutes = state.minutes {
+        Label("\(minutes) min", systemImage: "clock")
+          .font(.system(size: 16, weight: .semibold))
+          .foregroundColor(.bsMuted)
+          .fixedSize()
+      }
+    }
+    .accessibilityElement(children: .combine)
+  }
+
+  private var nightLine: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "moon").foregroundColor(.bsMuted).accessibilityHidden(true)
+      if recording {
+        Text("Recording in progress").foregroundColor(.bsMuted)
+      } else if let score = state.score {
+        Text(state.nightTitle(on: date)).foregroundColor(.bsMuted)
+        Text(state.bandName.map { "Score \(score) · \($0)" } ?? "Score \(score)")
+          .fontWeight(.semibold)
+          .foregroundColor(.bsInk)
+      } else {
+        Text("Record a night to see your score").foregroundColor(.bsMuted)
+      }
+    }
+    .font(.system(size: 16))
+    .privacySensitive()
+    .accessibilityElement(children: .combine)
   }
 
   var body: some View {
-    HStack(spacing: 14) {
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) {
-          Mark(onBlue: true).frame(width: 18, height: 18)
-          Text(state.nightTitle(on: date))
-            .font(.system(size: 12, weight: .bold))
-            .foregroundColor(.bsAccentText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-        }
-        if let score = state.score {
-          HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Text("\(score)")
-              .font(.system(size: 46, weight: .heavy, design: .rounded))
-              .foregroundColor(.bsInk)
-            Text("score")
-              .font(.system(size: 13, weight: .semibold))
-              .foregroundColor(.bsMuted)
-          }
-          ScoreBar(score: score)
-          if let drop = state.drop, drop >= 1 {
-            Text("Down \(drop)% since start")
-              .font(.system(size: 12, weight: .medium))
-              .foregroundColor(.bsMuted)
-              .lineLimit(1)
-              .minimumScaleFactor(0.8)
-          }
-        } else {
-          Text("Record a night to see your score here.")
-            .font(.system(size: 13, weight: .medium))
-            .foregroundColor(.bsMuted)
-        }
-        Spacer(minLength: 0)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      Rectangle().fill(Color.bsLine).frame(width: 1)
-
-      VStack(alignment: .leading, spacing: 6) {
-        VStack(alignment: .leading, spacing: 1) {
-          Text(state.week > 0 && state.started ? "Today · Week \(state.week)" : "Today")
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundColor(.bsMuted)
-          Text(sessionLine)
-            .font(.system(size: 15, weight: .bold))
-            .foregroundColor(.bsInk)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-        }
-        Spacer(minLength: 0)
-        Link(destination: URL(string: "breathestrong://widget/session")!) {
-          PillLabel(text: state.done >= state.of && state.started ? "Open sessions" : "Start session",
-                    filled: true)
-        }
-        Link(destination: URL(string: "breathestrong://widget/record")!) {
-          PillLabel(text: "Record tonight", filled: false)
+    VStack(alignment: .leading, spacing: 0) {
+      // Tapping the session title follows the same guarded path as tapping
+      // the next session in Train. The separate list button stays available.
+      Link(destination: state.nextName == nil ? Destination.app : Destination.next) {
+        VStack(alignment: .leading, spacing: 3) {
+          summary
+          title
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
+      Spacer(minLength: 2)
+      nightLine
+      Spacer(minLength: 4)
+      HStack(spacing: 8) {
+        Link(destination: state.ready ? Destination.sessions : Destination.app) {
+          ActionLabel(title: state.ready ? "View sessions" : "Open app", primary: !preferNight)
+        }
+        Link(destination: Destination.record) {
+          ActionLabel(title: recording ? "Open recorder" : "Record tonight",
+                      primary: preferNight, night: true)
+        }
+      }
     }
+    .lineLimit(1)
+    .minimumScaleFactor(0.82)
   }
 }
 
@@ -503,6 +504,11 @@ struct BSWidgetView: View {
   let entry: BSEntry
 
   var body: some View {
+    content.widgetURL(family == .systemMedium || !entry.state.ready
+      ? Destination.app : Destination.sessions)
+  }
+
+  @ViewBuilder private var content: some View {
     switch family {
     case .accessoryCircular:
       RoundView(state: entry.state).bsBackground(Color.clear)
@@ -532,10 +538,9 @@ struct BreatheWidgets: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: "BreatheStrong", provider: BSProvider()) { entry in
       BSWidgetView(entry: entry)
-        .widgetURL(URL(string: "breathestrong://widget/open"))
     }
     .configurationDisplayName("Breathe Strong")
-    .description("Your latest night and today's sessions.")
+    .description("See your next session and today’s progress.")
     .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
   }
 }

@@ -59,6 +59,10 @@ void main() {
         'done': 2,
         'of': 4,
         'next': 'Airway routine',
+        'minutes': 12,
+        'tomorrow': '2026-12-13',
+        'firstSession': 'Breathing trainer',
+        'firstMinutes': 5,
         'streak': 9,
         'extra': 'ignored',
       }))!;
@@ -69,8 +73,39 @@ void main() {
         'done': 2,
         'of': 4,
         'next': 'Airway routine',
+        'minutes': 12,
+        'tomorrow': '2026-12-13',
+        'firstSession': 'Breathing trainer',
+        'firstMinutes': 5,
         'streak': 9,
       });
+    });
+
+    test('older pages still work with no duration or preview', () {
+      final p = widgetProgram(jsonEncode({
+        'day': '2026-12-12',
+        'next': 'Breathing session',
+      }))!;
+      expect(p['next'], 'Breathing session');
+      expect(p.containsKey('minutes'), isFalse);
+      expect(p.containsKey('tomorrow'), isFalse);
+    });
+
+    test('bad durations and stale previews are ignored', () {
+      for (final minutes in [-1, 0, 241, 2.5, '12']) {
+        final p = widgetProgram(jsonEncode({
+          'day': '2026-12-12',
+          'next': 'Breathing session',
+          'minutes': minutes,
+          'tomorrow': '2026-12-14',
+          'firstSession': 'Breathing trainer',
+          'firstMinutes': 8,
+        }))!;
+        expect(p.containsKey('minutes'), isFalse);
+        expect(p.containsKey('tomorrow'), isFalse);
+        expect(p.containsKey('firstSession'), isFalse);
+        expect(p.containsKey('firstMinutes'), isFalse);
+      }
     });
 
     test('nothing, rubbish or a bad date is refused', () {
@@ -79,6 +114,7 @@ void main() {
       expect(widgetProgram('not json'), isNull);
       expect(widgetProgram('[1,2]'), isNull);
       expect(widgetProgram(jsonEncode({'day': '12 Dec'})), isNull);
+      expect(widgetProgram(jsonEncode({'day': '2026-02-30'})), isNull);
     });
 
     test('odd numbers are brought into range', () {
