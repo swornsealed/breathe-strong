@@ -1718,7 +1718,7 @@ function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.p
  ${S.imtEasy>=2?`<div class="warn">Easy two sessions running: move up a level.</div>`:''}`
  :`<div class="grid2"><button class="btn2" data-act="buy">Where to buy one</button><button class="btn2" data-act="gotimt">I’ve got my trainer</button></div>`}</div>`;
  if(I.ph==='ask')return body;const n=(I.set-1)*6+I.b;
- return dock(body,`<div class="drow">${dring(n/30,pico('air',36))}<div style="flex:1">${I.ph==='rest'?`<div class="small mut">Rest before set ${I.set+1}</div><div class="dword" data-tmr style="color:var(--ink)">${T?mmss(T.left):'1:00'}</div>`:`<div class="small mut">Set ${I.set} of 5</div><div class="dword">${n} <span style="font-size:24px;color:var(--dim)">/ 30 breaths</span></div>`}</div></div>
+ return dock(body,`<div class="drow">${dring(n/30,pico('air',36))}<div style="flex:1">${I.ph==='rest'?`<div class="small mut">Rest before set ${I.set+1}</div><div class="dword" data-tmr style="color:var(--ink)">${T?mmss(T.left):'0:30'}</div>`:`<div class="small mut">Set ${I.set} of 5</div><div class="dword">${n} <span style="font-size:24px;color:var(--dim)">/ 30 breaths</span></div>`}</div></div>
  ${I.ph==='rest'?`<button class="btn2" data-act="imtskip">Skip rest</button>`:`<button class="btn" data-act="breath" style="min-height:72px;font-size:24px">Tap for each breath</button>`}`)}
 
 /* Picture steps: rounded rows like the home page, each with its picture (exercise-art style) on the left and a tick on the
@@ -3361,7 +3361,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='rpause'){if(!T)return;if(T.paused){T.end=Date.now()+T.rem;T.paused=false}else{T.rem=T.end-Date.now();T.paused=true}render();return}
  if(a==='rnext'){rNext(false);return}
  if(a==='rdone'){dn(t).routine=true;R=null;save();toast('Routine saved');go('day');return}
- if(a==='breath'){I.b++;beep(740,.06);if(I.b>=6){if(I.set>=5){if(emstOn()){T=null;I.ph='out';I.os=1;I.ob=0;beep(990,.3)}else I.ph='ask'}else{I.ph='rest';startT(60,()=>{I.set++;I.b=0;I.ph='go';beep(990,.3);render()})}}render();return}
+ if(a==='breath'){I.b++;beep(740,.06);if(I.b>=6){if(I.set>=5){if(emstOn()){T=null;I.ph='out';I.os=1;I.ob=0;beep(990,.3)}else I.ph='ask'}else{I.ph='rest';/* 30 s, as between the sets of breaths out; a minute felt long (owner, Dec 2026). Skip rest stays. */startT(30,()=>{I.set++;I.b=0;I.ph='go';beep(990,.3);render()})}}render();return}
  if(a==='oblow'){I.ob++;beep(620,.06);if(I.ob>=5){if(I.os>=emstSets()){I.ph='ask'}else{I.ph='orest';startT(30,()=>{I.os++;I.ob=0;I.ph='out';beep(990,.3);render()})}}render();return}
  if(a==='oskip'){T=null;I.os++;I.ob=0;I.ph='out';render();return}
  if(a==='imtskip'){T=null;I.set++;I.b=0;I.ph='go';render();return}
