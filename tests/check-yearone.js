@@ -40,7 +40,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok((await text()).includes('2 strength and 2 cardio sessions'));
   await app.page.click('[data-act=weekplan][data-v=full]'); assert.strictEqual(await mains(), 6);
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
-  assert.ok((await text()).includes('Maintenance week'));
+  assert.ok((await text()).includes('Maintenance'));
   ok('Maintenance week lists the seven days and switches between the full and the minimum week');
 
   // short of the bar: the year is still complete, the shield is still to earn

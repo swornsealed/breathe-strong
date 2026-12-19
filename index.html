@@ -597,6 +597,19 @@ html[data-theme]:root .rsteps li>span:first-child{background:var(--tint)!importa
 .rnose{text-align:center;font-size:22px;margin:18px 0 6px;color:var(--ink)}
 .rlink{display:block;margin:6px auto 10px;min-height:48px;background:none;border:0;color:var(--acct,var(--acc));font:700 22px inherit;font-family:inherit}
 html[data-theme]:root .btn svg{vertical-align:-3px;margin-right:8px}
+/* Sleep and Train on one screen */
+.hsleep .hxcard>div:first-child>.between:first-child{gap:14px;justify-content:flex-start}.hsleep .hxcard>div:first-child>.between:first-child>.hxwhy:last-child{margin-left:auto}
+html[data-theme]:root .hsleep .hxn7{height:84px;margin-top:2px}
+html[data-theme]:root .hsleep .hxbig{height:60px}
+.hsleep .hsi,.htrain .hsi{min-height:54px;padding-top:4px!important;padding-bottom:4px!important}
+.hsleep,.htrain{gap:8px!important}.hsleep .hsec,.htrain .hsec{margin:2px 4px 6px}
+html[data-theme]:root .htrain .trwk{padding-top:10px;padding-bottom:10px}.htrain .trds{margin-top:6px}
+.htrain .trd b{display:none}
+.wrap:has(.hsleep),.wrap:has(.htrain){padding-top:12px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.hsleep,.htrain{min-height:0!important}
+.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{display:flex;align-items:center;gap:6px;min-width:0;height:54px;padding:0 10px 0 8px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;text-align:left}
+.ptile .ichip{width:32px;height:32px;border-radius:10px;flex:none}.ptile b{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ptile i{font-style:normal;color:var(--mut);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1192,9 +1205,11 @@ const TRK={w:['dumbbell','Lift'],z2:['bike','Easy'],z2long:['walk','Walk'],int:[
 function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='retest',must=`${flagged()?scrCard():''}${rt?CPAPNOTE:''}${gpFlag()?gpCard():''}`;
  const head=hubHead('Train','train');
  const more=trainMore(),mu=S.mu&&S.mu[t],nmiss=mu||(S.done[t]||{}).main?0:missed().length;
- const foot=`<div class="hses">${[mu?hslim('cal','Making up '+esc(fmt(mu)),'Change','go','missed'):nmiss?hslim('cal','Make up a session',nmiss+' missed','go','missed'):'',
-  more.length?`<button class="hsi" data-act="trmore" aria-expanded="${V.more?'true':'false'}"><span class="ichip hti">${pico('star',26)}</span><span class="hsn">Extras</span><span class="hsm">${more.length} for you<span aria-hidden="true">${V.more?'–':'+'}</span></span></button>`:'',
-  y1().over?hslim('week','Maintenance week','Your seven days','go','maint'):'',hslim('list','Year plan',di<0?'52 weeks':TRPH(t),'tab','plan'),Y52?hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level'):''].join('')}</div>${V.more&&more.length?`<div class="trmore">${more.join('')}</div>`:''}`;
+ /* tiles, two to a row, so Train fits one screen (owner, Dec 2026) */
+ const ptile=(ic,name,sub,act,v,x)=>`<button class="ptile" data-act="${act}"${v?` data-v="${v}"`:''}${x||''}><span class="ichip hti">${pico(ic,22)}</span><b>${name}</b><i>${sub}</i></button>`;
+ const foot=`<div class="ptiles">${[mu?ptile('cal','Making up','›','go','missed',` aria-label="Making up ${esc(fmt(mu))}, change"`):nmiss?ptile('cal','Make up',nmiss+' ›','go','missed',` aria-label="Make up a session, ${nmiss} missed"`):'',
+  more.length?ptile('star','Extras',more.length+(V.more?' –':' +'),'trmore','',` aria-expanded="${V.more?'true':'false'}" aria-label="Extras, ${more.length} for you"`):'',
+  y1().over?ptile('week','Maintenance','›','go','maint',' aria-label="Maintenance week"'):'',ptile('list','Year plan','›','tab','plan'),Y52?ptile('levels','Level','›','go','level',` aria-label="Training level, ${esc(LV[lvOf('s')].n)}"`):''].join('')}</div>${V.more&&more.length?`<div class="trmore">${more.join('')}</div>`:''}`;
  if(di<0)return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}<div class="hxcard" style="flex:0 0 auto;background:linear-gradient(160deg,#2A2616,#18202E 70%);border-color:rgba(233,185,73,.3)"><div><span class="hxlab" style="color:${HTX('train')}">Baseline time</span><div class="hxt">Starts ${fmt(S.profile.start)}</div><div class="hxex mut">Log your snore score each morning until then.</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button></div></div>${foot}</div>`;
  const mon=addD(t,-((pd(t).getDay()+6)%7)),sel=V.d&&V.d>=mon&&V.d<=addD(mon,6)?V.d:t,keys=['imt','routine','main','evening'];
  const week=[...Array(7)].map((_,j)=>{const k=addD(mon,j),d=dayPlan(k),x=S.done[k]||{},c=keys.filter(z=>x[z]).length,on=c>=4||(rw&&cDay(k)),inf=info(d.m,d.p,d.row),K=inf.held?[TRK[d.m.k][0],'Hold']:TRK[d.m.k]||TRK.rest,before=k<S.profile.start;
@@ -2927,17 +2942,18 @@ function hdLine(){const h=hubInfo();return`${fmt(h.t)}${h.di<0?' · starts '+fmt
 function rkBadge(){if(!RWON())return'';return`<button class="hrb" data-act="go" data-v="rank" aria-label="Your rank: ${esc(rkStepName())}. Rank and goals">${emblem(40,{bare:1})}<span class="hrbn" style="color:${LIGHT()?RKMETAL[rankOf(cTotal()).i][1]:RKMETAL[rankOf(cTotal()).i][0]}">${esc(RANKS[rankOf(cTotal()).i][0])}</span></button>`}
 function hubHead(title,k){return`<div class="hhd"><div class="hhdt"><h1 class="hxh" style="color:${HTX(k)}">${title}</h1><p class="hhsub">${hdLine()}</p></div><span class="row" style="gap:10px;align-items:center;flex:none">${rkBadge()}${hmeBtn()}</span></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk],last=h.last!=null&&isFinite(h.last)?h.last:null,rec=recNight(yn),b=last!=null&&rec?sband(last):null;
- const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HTX('sleep')}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}</div>
+ const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HTX('sleep')}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}${h.logged?`<button class="hxwhy hxdet" data-act="tab" data-v="log">Details ›</button>`:''}</div>
   <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
   :`<span class="hxlab" style="color:${HTX('sleep')}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
- const rows=[h.logged?hslim('nights','Last night','Details','tab','log'):'',app?hslim('cal','My nights','Calendar, clips','nativenights'):'',hslim('chart','Snore trend','Week by week','tab','progress'),
+ /* one screen, no scrolling (owner, Dec 2026): last night's details and the trend open from the card itself */
+ const rows=[app?hslim('cal','My nights','Calendar, clips','nativenights'):'',
   INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',esc(HSTORE()),HUP?'Updating…':esc(hAgo()),'hsync'):'',
   wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):''].join('');
  return`<div class="hhome hsleep" style="--th:${HCOL.sleep}">${hubHead('Sleep','sleep')}
- <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><span class="hxlab">Last 7 nights</span>${hhNights(h.t)}</div></div>
+ <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><div class="between"><span class="hxlab">Last 7 nights</span><button class="hxwhy" data-act="tab" data-v="progress">Trend ›</button></div>${hhNights(h.t)}</div></div>
  ${wearCard(yk)}
  ${app?`<button class="hxbig" data-act="nativerec"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${HICO.sleep}</svg>Record tonight</button>`:''}
- <div><div class="hsec"><b>Sleep history</b></div><div class="hses">${rows}</div></div>
+ ${rows?`<div><div class="hsec"><b>Sleep history</b></div><div class="hses">${rows}</div></div>`:''}
  ${app?'':`<p class="small mut" style="margin:4px 4px 0">Recording your night is in the Breathe Strong phone app.</p>`}</div>`}
 /* ---------- Progress, rows layout: the snore trend itself, rank with its bar, this week, then the smaller doors ---------- */
 const PLOCK='<svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true" style="flex:none"><rect x="2" y="9" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M5 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';

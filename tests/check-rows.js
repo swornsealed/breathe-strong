@@ -44,7 +44,7 @@ const ok = m => console.log('  ok  ' + m);
   ok('a new man is Iron 1; each bar is a step, and five steps reach the next rank at step 1');
 
   // each row opens its list, and Home brings him back
-  await app.page.click('.hxsleep .hxmain'); t = await text(); assert.ok(/^SLEEP/i.test(t) && /LAST NIGHT Not logged/i.test(t) && t.includes('Log last night') && /LAST 7 NIGHTS/i.test(t) && t.includes('Snore trend') && !t.includes('Record tonight') && !t.includes('‹ Home'), t);
+  await app.page.click('.hxsleep .hxmain'); t = await text(); assert.ok(/^SLEEP/i.test(t) && /LAST NIGHT Not logged/i.test(t) && t.includes('Log last night') && /LAST 7 NIGHTS/i.test(t) && t.includes('Trend ›') && !t.includes('Record tonight') && !t.includes('‹ Home'), t);
   assert.ok(await app.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await app.page.click('#bnav button:text-is("Home")'); assert.strictEqual(await app.ev('V.s'), 'today');
   // Home carries the week of days again as its own card (blend, Dec 2026), and the rank is the shield in the header
@@ -81,7 +81,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(await app.page.locator('.trd.td i').count(), 0);
   await app.ev("S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};save();render()"); assert.strictEqual(await app.page.locator('.trd.td i').count(), 1); assert.ok(/all done/i.test(await text()));
   await app.ev("delete S.done[TODAY()];save();render()");
-  await app.page.click('.htrain .hsi:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
+  await app.page.click('.htrain .ptile:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
   ok('every row opens its list, every list leads on, and Back returns one step');
 
@@ -122,10 +122,10 @@ const ok = m => console.log('  ok  ' + m);
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);
   // a recorder night shows its score, band and the week's bars; the explanation opens on a tap
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:17,src:'app'};S.nights[addD(TODAY(),-3)]={snore:6,src:'app'};V={s:'hsleep'};render()"); t = await text();
-  assert.ok(/LAST NIGHT What’s this\? 17 Moderate snoring/i.test(t) && !t.includes('100 would mean') && !t.includes('Log last night'), t);
+  assert.ok(/LAST NIGHT What’s this\? Details › 17 Moderate snoring/i.test(t) && !t.includes('100 would mean') && !t.includes('Log last night'), t);
   assert.strictEqual(await app.page.getAttribute('.hxn7', 'aria-label'), 'Last 7 nights: ' + await app.ev("DAYN[(pd(addD(TODAY(),-3)).getDay()+6)%7]+' 6, '+DAYN[(pd(addD(TODAY(),-1)).getDay()+6)%7]+' 17'"));
   await app.page.click('.hxwhy'); t = await text(); assert.ok(t.includes('100 would mean very loud snoring') && t.includes('Quiet under 5'));
-  await app.page.click('.hsi:has(.hsn:text-is("Last night"))'); assert.strictEqual(await app.ev('V.s'), 'log');
+  await app.page.click('.hsleep .hxdet'); assert.strictEqual(await app.ev('V.s'), 'log');
   await app.page.evaluate(() => { delete window.BSNative; });
   ok('in the phone app, Sleep opens the recorder and the recorded nights, and shows last night with the week beside it');
 
