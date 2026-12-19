@@ -21,7 +21,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.deepStrictEqual(await app.ev('(y=>[y.over,y.earned,y.n])(y1())'), [true, true, 212]);
   let t = await text(); assert.ok(t.includes('Year one complete'));
   assert.strictEqual(await app.page.locator('#view [aria-label="Year One shield"]').count(), 1);
-  assert.strictEqual(await app.page.locator('#view [aria-label^="Your rank"]').count(), 1);
+  assert.strictEqual(await app.page.locator('#view .hrb[aria-label^="Your rank"]').count(), 1);
   ok('Home shows both shields and a Year one complete card');
 
   await app.page.click('[data-act=y1open]'); t = await text();

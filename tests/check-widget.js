@@ -16,10 +16,36 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(s.done, 0);
   assert.strictEqual(s.of, 4);
   assert.ok(s.next.length > 0);
-  assert.deepStrictEqual(Object.keys(s).sort(), ['day', 'done', 'next', 'of', 'started', 'streak', 'week']);
-  ok('it gives the day, week, sessions done out of four, the next session and the streak, and nothing else');
+  assert.deepStrictEqual(Object.keys(s).sort(), [
+    'day', 'done', 'firstMinutes', 'firstSession', 'minutes', 'next', 'of', 'started', 'streak', 'tomorrow', 'week',
+  ]);
+  assert.strictEqual(s.minutes, await app.ev('sesList(TODAY())[0].m'));
+  assert.strictEqual(s.tomorrow, await app.ev('addD(TODAY(),1)'));
+  assert.strictEqual(s.firstSession, await app.ev('sesList(addD(TODAY(),1))[0].t'));
+  assert.strictEqual(s.firstMinutes, await app.ev('sesList(addD(TODAY(),1))[0].m'));
+  ok('the widget only receives the plan summary, duration and a dated preview for tomorrow');
 
   const first = s.next;
+  await app.ev("S.done[TODAY()]={imt:true}");
+  s = await state();
+  assert.strictEqual(s.next, 'Airway routine');
+  assert.strictEqual(s.minutes, 12);
+  assert.strictEqual(await app.ev("window.bsWidget.open('next')"), 'ok');
+  assert.strictEqual(await app.ev('V.s'), 'routine');
+  await app.ev("startT(30,()=>{});window.bsWidget.open('session')");
+  assert.strictEqual(await app.ev("V.s==='routine' && !!T"), true);
+  await app.ev("T=null;go('today')");
+  ok('the title opens the current exercise and another tap preserves a running timer');
+
+  await app.ev("S.done[TODAY()]={};S.screen={state:'assess',date:TODAY(),scope:['b']}");
+  s = await state();
+  assert.strictEqual(s.next, '');
+  assert.strictEqual(s.minutes, 0);
+  assert.strictEqual(s.firstSession, '');
+  assert.strictEqual(await app.ev("window.bsWidget.open('next');V.s"), 'day');
+  await app.ev("S.screen=null");
+  ok('a held exercise is hidden and a stale tap stays on the session list');
+
   await app.ev("S.done[TODAY()]={imt:true,routine:true};S.done[addD(TODAY(),-1)]={main:true};S.done[addD(TODAY(),-2)]={evening:true}");
   s = await state();
   assert.strictEqual(s.done, 2);
@@ -31,12 +57,22 @@ const ok = m => console.log('  ok  ' + m);
   s = await state();
   assert.strictEqual(s.done, 4);
   assert.strictEqual(s.next, '');
+  assert.strictEqual(s.minutes, 0);
+  assert.strictEqual(await app.ev("window.bsWidget.open('next');V.s"), 'day');
   ok('with all four done there is no next session');
 
   assert.strictEqual(await app.ev("window.bsWidget.open('session')"), 'ok');
   assert.strictEqual(await app.ev('V.s'), 'day');
   assert.strictEqual(await app.ev("window.bsWidget.open('home')"), 'ok');
   assert.strictEqual(await app.ev('V.s'), 'today');
-  ok('the widget’s Start session button opens today’s sessions');
+  ok('View sessions opens today’s sessions and Home returns to the dashboard');
+  await app.setDay(-1);
+  s = await state();
+  assert.strictEqual(s.started, false);
+  assert.strictEqual(s.next, '');
+  assert.strictEqual(s.minutes, 0);
+  assert.strictEqual(await app.ev("S.profile=null;window.bsWidget.state()"), '');
+  assert.strictEqual(await app.ev("window.bsWidget.open('next')"), 'no');
+  ok('before setup or program start there is no exercise to promote');
   await app.close();
 })().catch(e => { console.error(e); process.exit(1); });

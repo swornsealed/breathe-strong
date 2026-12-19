@@ -20,7 +20,7 @@ import 'storage/night_store.dart';
 String _span(int minutes) => minutes < 60
     ? '$minutes min'
     : '${minutes ~/ 60} h ${minutes % 60 == 0 ? '' : '${minutes % 60} min'}'
-        .trim();
+          .trim();
 
 /// One finished night, read top to bottom: what happened in a sentence, how
 /// loud it was, when it happened, what it sounded like, and the detail
@@ -76,8 +76,9 @@ class _NightScreenState extends State<NightScreen> {
     try {
       final report = widget.report ?? NightStore.readReport(night);
       if (report == null) throw 'There is no data for this night';
-      final feedback =
-          widget.report == null ? NightStore.readFeedback(night) : <String, String>{};
+      final feedback = widget.report == null
+          ? NightStore.readFeedback(night)
+          : <String, String>{};
       if (!mounted) return;
       setState(() {
         _report = report;
@@ -97,8 +98,9 @@ class _NightScreenState extends State<NightScreen> {
 
   /// Asks the phone what each clip sounds like. Runs once per night.
   Future<void> _classify() async {
-    final found =
-        await SoundClassifier.suggest(night.clips.map((f) => f.path).toList());
+    final found = await SoundClassifier.suggest(
+      night.clips.map((f) => f.path).toList(),
+    );
     if (found == null || !mounted) return;
     NightStore.writeSuggestions(night, found);
     setState(() => _suggest = found);
@@ -138,11 +140,18 @@ class _NightScreenState extends State<NightScreen> {
   Future<void> _switchRoute() async {
     setState(() => speakerOn = !speakerOn);
     await _applyRoute();
-    _say(speakerOn ? 'Playing through the speaker' : 'Playing through the earpiece');
+    _say(
+      speakerOn
+          ? 'Playing through the speaker'
+          : 'Playing through the earpiece',
+    );
   }
 
   Widget _bar() => ClipPlayBar(
-      player: _player, speakerOn: speakerOn, onSwitch: _switchRoute);
+    player: _player,
+    speakerOn: speakerOn,
+    onSwitch: _switchRoute,
+  );
 
   Future<void> _toggle(ClipMark clip) async {
     try {
@@ -203,10 +212,12 @@ class _NightScreenState extends State<NightScreen> {
     if (wasLogged) {
       final how = await logNight(night, auto: true);
       if (mounted) setState(() {});
-      _say(how == 'sent'
-          ? 'Labels saved. Score is now ${report.score}, in your log too.'
-          : 'Labels saved. Score is now ${report.score}. Your log will be '
-              'updated next time the program is open.');
+      _say(
+        how == 'sent'
+            ? 'Labels saved. Score is now ${report.score}, in your log too.'
+            : 'Labels saved. Score is now ${report.score}. Your log will be '
+                  'updated next time the program is open.',
+      );
     } else {
       _say('Labels saved. Score is now ${report.score}.');
     }
@@ -216,19 +227,22 @@ class _NightScreenState extends State<NightScreen> {
     setState(() => _busy = true);
     // iPads anchor the share sheet to a rectangle on screen.
     final box = context.findRenderObject() as RenderBox?;
-    final origin =
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
     try {
       final bytes = NightStore.zip(night);
       final name = '${night.id}.zip';
       if (share) {
         final tmp = File('${(await getTemporaryDirectory()).path}/$name');
         await tmp.writeAsBytes(bytes, flush: true);
-        await SharePlus.instance.share(ShareParams(
-          files: [XFile(tmp.path, mimeType: 'application/zip')],
-          subject: name,
-          sharePositionOrigin: origin,
-        ));
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile(tmp.path, mimeType: 'application/zip')],
+            subject: name,
+            sharePositionOrigin: origin,
+          ),
+        );
       } else {
         final saved = await FilePicker.saveFile(
           fileName: name,
@@ -251,11 +265,13 @@ class _NightScreenState extends State<NightScreen> {
     setState(() => _busy = true);
     final how = await logNight(night);
     if (mounted) setState(() => _busy = false);
-    _say(how != null
-        ? 'Added to your Breathe Strong log for the night of '
-            '${formatDate(nightDay(started))}'
-        : 'Couldn’t reach your log just now. It will be added by itself '
-            'next time the program is open, or enter $score in Log.');
+    _say(
+      how != null
+          ? 'Added to your Breathe Strong log for the night of '
+                '${formatDate(nightDay(started))}'
+          : 'Couldn’t reach your log just now. It will be added by itself '
+                'next time the program is open, or enter $score in Log.',
+    );
   }
 
   Future<void> _delete() async {
@@ -266,11 +282,13 @@ class _NightScreenState extends State<NightScreen> {
         content: const Text('Its data and clips are removed from the phone.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const BsCaps('Delete')),
+            onPressed: () => Navigator.pop(context, true),
+            child: const BsCaps('Delete'),
+          ),
         ],
       ),
     );
@@ -286,34 +304,44 @@ class _NightScreenState extends State<NightScreen> {
     final report = _report;
     final started = night.started;
     return Scaffold(
-      appBar: AppBar(
-        title: BsCaps(started == null
-            ? 'Night'
-            : 'Night of ${formatDate(nightDay(started))}'),
+      appBar: BsHeader(
+        // "Last night" for the night just gone, the plain word otherwise.
+        started != null &&
+                DateTime.now().difference(started) < const Duration(hours: 36)
+            ? 'Last night'
+            : 'Night',
         actions: [
           IconButton(
-              onPressed: _delete,
-              tooltip: 'Delete night',
-              icon: const Icon(Icons.delete_outline)),
+            onPressed: _delete,
+            tooltip: 'Delete night',
+            icon: const Icon(Icons.delete_outline),
+          ),
         ],
       ),
       body: _error != null
           ? Center(
               child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('Couldn’t read this night’s data.\n$_error',
-                      textAlign: TextAlign.center)))
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Couldn’t read this night’s data.\n$_error',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
           : report == null
-              ? const Center(child: CircularProgressIndicator())
-              : report.recordedMinutes == 0
-                  ? const Center(
-                      child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Text(
-                              'This recording ended before anything was '
-                              'measured.',
-                              textAlign: TextAlign.center)))
-                  : _body(Theme.of(context), report),
+          ? const Center(child: CircularProgressIndicator())
+          : report.recordedMinutes == 0
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'This recording ended before anything was '
+                  'measured.',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            )
+          : _body(Theme.of(context), report),
     );
   }
 
@@ -323,39 +351,51 @@ class _NightScreenState extends State<NightScreen> {
       return ['No snoring flagged in ${_span(r.recordedMinutes)}.'];
     }
     final out = [
-      'Snored for ${_span(r.snoringMinutes)} of ${_span(r.recordedMinutes)}.'
+      'Snored for ${_span(r.snoringMinutes)} of ${_span(r.recordedMinutes)}.',
     ];
     final worst = r.worstHour;
     if (worst != null) {
-      out.add('Worst between ${_clock(worst.start * 60)} and '
-          '${_clock((worst.start + 60) * 60)}.');
+      out.add(
+        'Worst between ${_clock(worst.start * 60)} and '
+        '${_clock((worst.start + 60) * 60)}.',
+      );
     }
     final quiet = r.longestQuiet;
     if (quiet.minutes >= 20) {
-      out.add('Longest quiet spell: ${_span(quiet.minutes)}, '
-          'from ${_clock(quiet.start * 60)}.');
+      out.add(
+        'Longest quiet spell: ${_span(quiet.minutes)}, '
+        'from ${_clock(quiet.start * 60)}.',
+      );
     }
     return out;
   }
 
   Widget _body(ThemeData theme, NightReport report) {
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final sel = _selected == null ? null : report.bins[_selected!];
     final selClip = sel == null
         ? null
-        : report.nearestClip(sel.startElapsed + report.binSeconds ~/ 2,
-            within: report.binSeconds ~/ 2);
+        : report.nearestClip(
+            sel.startElapsed + report.binSeconds ~/ 2,
+            within: report.binSeconds ~/ 2,
+          );
     final playingElapsed = report.clips
         .where((c) => c.path == _playing)
         .map((c) => c.elapsed)
         .firstOrNull;
     final anyWorst = report.clips.any((c) => c.worst);
     final worstClips = report.clips.where((c) => c.worst).toList();
-    final shownClips = _allClips || worstClips.isEmpty ? report.clips : worstClips;
+    final shownClips = _allClips || worstClips.isEmpty
+        ? report.clips
+        : worstClips;
     final checkedWrong = report.clips
-        .where((c) => SoundLabel.of(_feedback[c.name]) != null &&
-            SoundLabel.of(_feedback[c.name]) != SoundLabel.snoring)
+        .where(
+          (c) =>
+              SoundLabel.of(_feedback[c.name]) != null &&
+              SoundLabel.of(_feedback[c.name]) != SoundLabel.snoring,
+        )
         .length;
     // Clips the phone thinks aren't snoring that nobody has labelled yet.
     final toCheck = [
@@ -363,10 +403,11 @@ class _NightScreenState extends State<NightScreen> {
         if (!_feedback.containsKey(c.name) &&
             (_suggest[c.name]?.label ?? SoundLabel.snoring) !=
                 SoundLabel.snoring)
-          c
+          c,
     ];
     final minutes = report.recordedMinutes;
-    final lost = ((night.stats['silenced_seconds'] ?? 0) as int) +
+    final lost =
+        ((night.stats['silenced_seconds'] ?? 0) as int) +
         ((night.stats['gap_seconds'] ?? 0) as int);
 
     void pick(int index) => setState(() => _selected = index);
@@ -383,43 +424,73 @@ class _NightScreenState extends State<NightScreen> {
     }
 
     Widget fact(String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(children: [
-            Expanded(child: Text(label, style: muted)),
-            const SizedBox(width: 12),
-            Flexible(child: Text(value, textAlign: TextAlign.end)),
-          ]),
-        );
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: muted)),
+          const SizedBox(width: 12),
+          Flexible(child: Text(value, textAlign: TextAlign.end)),
+        ],
+      ),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
         // 1. What happened.
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Semantics(
-              label: 'Snore score ${report.score}',
-              excludeSemantics: true,
-              child: Text('${report.score}', style: theme.textTheme.displayLarge),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        if (night.started != null)
+          BsLabel(
+            formatNightDay(nightDay(night.started!)),
+            trailing: formatDuration(report.recordedMinutes),
+          ),
+        BsCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Snore score',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(scoreLabel(report.score),
-                      style: theme.textTheme.titleLarge),
-                  Text('Snore score, 0 to 100', style: muted),
+                  Semantics(
+                    label: 'Snore score ${report.score}',
+                    excludeSemantics: true,
+                    child: Text(
+                      '${report.score}',
+                      style: TextStyle(
+                        fontSize: 60,
+                        height: 1,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -1,
+                        color: BS.acct,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      scoreLabel(report.score),
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
+              ScoreScale(score: report.score),
+              Text(
+                '${_clock(0)} to ${_clock(report.totalSeconds)} · '
+                'score from 0 to 100',
+                style: muted,
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
         for (final line in _story(report))
           Padding(
-            padding: const EdgeInsets.only(bottom: 3),
+            padding: const EdgeInsets.only(bottom: 3, left: 2),
             child: Text(line, style: theme.textTheme.bodyLarge),
           ),
         if (toCheck.isNotEmpty) ...[
@@ -431,10 +502,11 @@ class _NightScreenState extends State<NightScreen> {
             ),
             padding: const EdgeInsets.all(14),
             child: Text(
-                'Check last night’s sounds: the phone thinks '
-                '${toCheck.length == 1 ? 'one clip isn’t' : '${toCheck.length} clips aren’t'} '
-                'snoring. Listen under Listen, then save.',
-                style: theme.textTheme.bodyLarge),
+              'Check last night’s sounds: the phone thinks '
+              '${toCheck.length == 1 ? 'one clip isn’t' : '${toCheck.length} clips aren’t'} '
+              'snoring. Listen under Saved clips, then save.',
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
         ],
         const SizedBox(height: 22),
@@ -472,27 +544,34 @@ class _NightScreenState extends State<NightScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      '${_clock(sel.startElapsed)} to '
-                      '${_clock(math.min(sel.startElapsed + report.binSeconds, report.totalSeconds))}',
-                      style: theme.textTheme.titleMedium),
+                    '${_clock(sel.startElapsed)} to '
+                    '${_clock(math.min(sel.startElapsed + report.binSeconds, report.totalSeconds))}',
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 4),
-                  Text(sel.okSeconds == 0
-                      ? 'Nothing measured in this time.'
-                      : sel.snores == 0
-                          ? 'No snoring.'
-                          : '${sel.snores} snores · loudest '
-                              '${sel.peakDb?.toStringAsFixed(0) ?? '-'} dB above the room'),
+                  Text(
+                    sel.okSeconds == 0
+                        ? 'Nothing measured in this time.'
+                        : sel.snores == 0
+                        ? 'No snoring.'
+                        : '${sel.snores} snores · loudest '
+                              '${sel.peakDb?.toStringAsFixed(0) ?? '-'} dB above the room',
+                  ),
                   if (selClip != null) ...[
                     const SizedBox(height: 8),
                     FilledButton.tonalIcon(
                       style: BS.quiet,
                       onPressed: () => _toggle(selClip),
-                      icon: Icon(_playing == selClip.path
-                          ? Icons.stop
-                          : Icons.play_arrow),
-                      label: Text(_playing == selClip.path
-                          ? 'Stop'
-                          : 'Play the clip from ${_clock(selClip.elapsed)}'),
+                      icon: Icon(
+                        _playing == selClip.path
+                            ? Icons.stop
+                            : Icons.play_arrow,
+                      ),
+                      label: Text(
+                        _playing == selClip.path
+                            ? 'Stop'
+                            : 'Play the clip from ${_clock(selClip.elapsed)}',
+                      ),
                     ),
                     if (_playing == selClip.path) _bar(),
                   ],
@@ -506,33 +585,53 @@ class _NightScreenState extends State<NightScreen> {
         // 4. What it sounded like.
         if (report.clips.isEmpty && NightStore.clipsExpired(night)) ...[
           Text(
-              'Recordings are removed after ${NightStore.clipDays} days. '
-              'The scores for this night are kept.',
-              style: muted),
+            'Recordings are removed after ${NightStore.clipDays} days. '
+            'The scores for this night are kept.',
+            style: muted,
+          ),
           const SizedBox(height: 24),
         ],
         if (report.clips.isNotEmpty) ...[
-          BsLabel(_allClips || worstClips.isEmpty
-              ? 'Listen'
-              : 'Listen: the worst of the night'),
+          BsLabel(
+            _allClips || worstClips.isEmpty
+                ? 'Saved clips'
+                : 'Saved clips: the worst of the night',
+            trailing:
+                '${report.clips.length} ${report.clips.length == 1 ? 'clip' : 'clips'}',
+          ),
           Text(
-              'Ten seconds each. If one isn’t just snoring, tap Not '
-              'snoring? and say what it was. When you save, those runs of '
-              'sound are taken out of the score.',
-              style: muted),
-          for (final c in shownClips)
-            _ClipRow(
-              time: _clock(c.elapsed),
-              detail: describe(c),
-              worst: c.worst ? 'Among the ${c.worstFor.join(' and ')}' : null,
-              playing: _playing == c.path,
-              label: SoundLabel.of(_draft[c.name]),
-              suggestion: _suggest[c.name],
-              onPlay: () => _toggle(c),
-              onLabel: (l) => _label(c.name, l),
-              bar: _playing == c.path ? _bar() : null,
+            'Ten seconds each. If one isn’t just snoring, tap Not '
+            'snoring? and say what it was. When you save, those runs of '
+            'sound are taken out of the score.',
+            style: muted,
+          ),
+          const SizedBox(height: 6),
+          BsCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Column(
+              children: [
+                for (final (i, c) in shownClips.indexed) ...[
+                  if (i > 0) Divider(height: 1, color: BS.line),
+                  _ClipRow(
+                    time: _clock(c.elapsed),
+                    detail: describe(c),
+                    worst: c.worst
+                        ? 'Among the ${c.worstFor.join(' and ')}'
+                        : null,
+                    playing: _playing == c.path,
+                    label: SoundLabel.of(_draft[c.name]),
+                    suggestion: _suggest[c.name],
+                    onPlay: () => _toggle(c),
+                    onLabel: (l) => _label(c.name, l),
+                    bar: _playing == c.path ? _bar() : null,
+                  ),
+                ],
+              ],
             ),
-          if (!_allClips && worstClips.isNotEmpty && report.clips.length > worstClips.length)
+          ),
+          if (!_allClips &&
+              worstClips.isNotEmpty &&
+              report.clips.length > worstClips.length)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
@@ -544,21 +643,23 @@ class _NightScreenState extends State<NightScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                  '${night.summary['clips_withheld_voice']} '
-                  '${night.summary['clips_withheld_voice'] == 1 ? 'recording was' : 'recordings were'} '
-                  'deleted because the phone heard a voice.',
-                  style: muted),
+                '${night.summary['clips_withheld_voice']} '
+                '${night.summary['clips_withheld_voice'] == 1 ? 'recording was' : 'recordings were'} '
+                'deleted because the phone heard a voice.',
+                style: muted,
+              ),
             ),
           if (checkedWrong > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                  '$checkedWrong of ${report.clips.length} clips marked as not '
-                  'snoring.${report.notSnoringSnores == 0 ? '' : ' '
-                      '${report.notSnoringSnores} '
-                      '${report.notSnoringSnores == 1 ? 'sound' : 'sounds'} '
-                      'from those runs left out of the score.'}',
-                  style: muted),
+                '$checkedWrong of ${report.clips.length} clips marked as not '
+                'snoring.${report.notSnoringSnores == 0 ? '' : ' '
+                          '${report.notSnoringSnores} '
+                          '${report.notSnoringSnores == 1 ? 'sound' : 'sounds'} '
+                          'from those runs left out of the score.'}',
+                style: muted,
+              ),
             ),
           if (_unsaved)
             Padding(
@@ -566,15 +667,19 @@ class _NightScreenState extends State<NightScreen> {
               // The program's buttons are full width, so the button sits
               // under the note, not beside it.
               child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Labels changed, not saved yet.',
-                        style: theme.textTheme.bodyLarge),
-                    const SizedBox(height: 8),
-                    FilledButton(
-                        onPressed: _save,
-                        child: const BsCaps('Save and update score')),
-                  ]),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Labels changed, not saved yet.',
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: _save,
+                    child: const BsCaps('Save and update score'),
+                  ),
+                ],
+              ),
             ),
           const SizedBox(height: 24),
         ],
@@ -588,11 +693,12 @@ class _NightScreenState extends State<NightScreen> {
             ),
             padding: const EdgeInsets.all(14),
             child: Text(
-                '${report.chokingClips == 1 ? 'One sound' : '${report.chokingClips} sounds'} '
-                'labelled as choking or gasping. A phone can’t tell what '
-                'caused them. If it happens often, or someone has seen you '
-                'choke or stop breathing in your sleep, tell your GP.',
-                style: theme.textTheme.bodyLarge),
+              '${report.chokingClips == 1 ? 'One sound' : '${report.chokingClips} sounds'} '
+              'labelled as choking or gasping. A phone can’t tell what '
+              'caused them. If it happens often, or someone has seen you '
+              'choke or stop breathing in your sleep, tell your GP.',
+              style: theme.textTheme.bodyLarge,
+            ),
           ),
           const SizedBox(height: 20),
         ],
@@ -609,18 +715,23 @@ class _NightScreenState extends State<NightScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 2, right: 10),
-                      child: Icon(Icons.warning_amber_rounded,
-                          color: BS.amb, size: 30, semanticLabel: 'Attention'),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2, right: 10),
+                      child: Icon(
+                        Icons.warning_amber_rounded,
+                        color: BS.amb,
+                        size: 30,
+                        semanticLabel: 'Attention',
+                      ),
                     ),
                     Expanded(
                       child: Text(
-                          report.pauses.length == 1
-                              ? 'Once, snoring stopped and restarted loudly'
-                              : '${report.pauses.length} times, snoring '
+                        report.pauses.length == 1
+                            ? 'Once, snoring stopped and restarted loudly'
+                            : '${report.pauses.length} times, snoring '
                                   'stopped and restarted loudly',
-                          style: theme.textTheme.titleMedium),
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                   ],
                 ),
@@ -630,7 +741,7 @@ class _NightScreenState extends State<NightScreen> {
                   report.pauses.any((p) => p.clip != null)
                       ? 'Listen. If you hear a gasp or choke, tell your GP.'
                       : 'Been heard gasping or choking in your sleep? Tell '
-                          'your GP.',
+                            'your GP.',
                 ])
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
@@ -656,12 +767,13 @@ class _NightScreenState extends State<NightScreen> {
                             tooltip: _playing == p.clip!.path
                                 ? 'Stop'
                                 : 'Play the sound from '
-                                    '${_clock(p.restartElapsed)}',
+                                      '${_clock(p.restartElapsed)}',
                             icon: Icon(
-                                _playing == p.clip!.path
-                                    ? Icons.stop_circle
-                                    : Icons.play_circle,
-                                color: theme.colorScheme.primary),
+                              _playing == p.clip!.path
+                                  ? Icons.stop_circle
+                                  : Icons.play_circle,
+                              color: theme.colorScheme.primary,
+                            ),
                           )
                         else
                           const SizedBox(width: 40),
@@ -670,13 +782,16 @@ class _NightScreenState extends State<NightScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(_clock(p.restartElapsed),
-                                  style: theme.textTheme.titleMedium),
                               Text(
-                                  'Silent ${p.seconds - 1} s, then '
-                                  '${(p.restartDb - p.usualDb).round()} dB '
-                                  'louder',
-                                  style: muted),
+                                _clock(p.restartElapsed),
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              Text(
+                                'Silent ${p.seconds - 1} s, then '
+                                '${(p.restartDb - p.usualDb).round()} dB '
+                                'louder',
+                                style: muted,
+                              ),
                               if (p.clip != null && _playing == p.clip!.path)
                                 _bar(),
                               if (p.clip != null)
@@ -707,31 +822,38 @@ class _NightScreenState extends State<NightScreen> {
         // 6. In the log.
         if (!night.inProgress)
           if (night.summary['logged'] == 'sent')
-            Row(children: [
-              const Icon(Icons.check_circle_outline, size: 20, color: BS.air),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: Text('In your Breathe Strong log', style: muted)),
-            ])
+            Row(
+              children: [
+                Icon(Icons.check_circle_outline, size: 20, color: BS.air),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('In your Breathe Strong log', style: muted),
+                ),
+              ],
+            )
           else ...[
             if (night.summary['logged'] == 'kept')
               Text(
-                  'Your log already had a score from another source for '
-                  'this night, so it was left as it was.',
-                  style: muted)
+                'Your log already had a score from another source for '
+                'this night, so it was left as it was.',
+                style: muted,
+              )
             else if (minutes < autoLogMinMinutes)
               Text(
-                  'Short recordings are treated as tests and are not added '
-                  'to your log by themselves.',
-                  style: muted),
+                'Short recordings are treated as tests and are not added '
+                'to your log by themselves.',
+                style: muted,
+              ),
             const SizedBox(height: 6),
             FilledButton.tonalIcon(
               style: BS.quiet,
               onPressed: _busy ? null : _addToLog,
               icon: const Icon(Icons.playlist_add_check),
-              label: Text(night.summary['logged'] == 'kept'
-                  ? 'Replace it with this score'
-                  : 'Add score to my Breathe Strong log'),
+              label: Text(
+                night.summary['logged'] == 'kept'
+                    ? 'Replace it with this score'
+                    : 'Add score to my Breathe Strong log',
+              ),
             ),
           ],
         const SizedBox(height: 12),
@@ -744,7 +866,10 @@ class _NightScreenState extends State<NightScreen> {
             childrenPadding: const EdgeInsets.only(bottom: 8),
             title: const Text('More detail'),
             children: [
-              fact('Recorded', '${_clock(0)} to ${_clock(report.totalSeconds)}'),
+              fact(
+                'Recorded',
+                '${_clock(0)} to ${_clock(report.totalSeconds)}',
+              ),
               if (report.firstSnoreMinute != null)
                 fact('First snoring after', _span(report.firstSnoreMinute!)),
               fact('Snores flagged', '${report.snores}'),
@@ -754,9 +879,14 @@ class _NightScreenState extends State<NightScreen> {
                 fact('Choking or gasping labelled', '${report.chokingClips}'),
               if (report.noiseClips > 0)
                 fact('Other noise labelled', '${report.noiseClips}'),
-              fact('Loud sounds heard', '${night.stats['candidate_events'] ?? '-'}'),
-              fact('Loudest sound',
-                  '${report.maxPeakDb.toStringAsFixed(0)} dB above the room'),
+              fact(
+                'Loud sounds heard',
+                '${night.stats['candidate_events'] ?? '-'}',
+              ),
+              fact(
+                'Loudest sound',
+                '${report.maxPeakDb.toStringAsFixed(0)} dB above the room',
+              ),
               // The quiet room is the zero every loudness here is counted
               // from. The microphone's own raw figure for it means nothing
               // to a reader, so it stays in the exported file only.
@@ -765,23 +895,30 @@ class _NightScreenState extends State<NightScreen> {
                 fact('Microphone unavailable', _span((lost / 60).ceil())),
               const SizedBox(height: 14),
               const Align(
-                  alignment: Alignment.centerLeft,
-                  child: BsLabel('Hour by hour')),
+                alignment: Alignment.centerLeft,
+                child: BsLabel('Hour by hour'),
+              ),
               Table(
                 columnWidths: const {0: FlexColumnWidth(1.4)},
                 children: [
-                  TableRow(children: [
-                    for (final h in ['Hour', 'Snores', 'Minutes snoring'])
-                      Padding(
+                  TableRow(
+                    children: [
+                      for (final h in ['Hour', 'Snores', 'Minutes snoring'])
+                        Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Text(h, style: muted)),
-                  ]),
+                          child: Text(h, style: muted),
+                        ),
+                    ],
+                  ),
                   for (final h in report.hours)
                     TableRow(
                       decoration: BoxDecoration(
-                          border: Border(
-                              top: BorderSide(
-                                  color: theme.colorScheme.outlineVariant))),
+                        border: Border(
+                          top: BorderSide(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ),
                       children: [
                         for (final cell in [
                           '${formatClock(h.hourStart)} to '
@@ -790,8 +927,9 @@ class _NightScreenState extends State<NightScreen> {
                           '${h.snoringMinutes} of ${(h.okSeconds / 60).ceil()}',
                         ])
                           Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(cell)),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(cell),
+                          ),
                       ],
                     ),
                 ],
@@ -810,14 +948,86 @@ class _NightScreenState extends State<NightScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                  'A ZIP with one line of measurements a second and the '
-                  'clips. Snoring is flagged by sound pattern only; this is '
-                  'not a medical device.',
-                  style: muted),
+                'A ZIP with one line of measurements a second and the '
+                'clips. Snoring is flagged by sound pattern only; this is '
+                'not a medical device.',
+                style: muted,
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Where a score sits on the scale everyone already reads: green, yellow,
+/// orange, red, the same bands and colours as the program's Sleep screen
+/// (quiet under 5, light to 14, moderate to 29, heavy from 30; 50 and over
+/// at the right-hand end).
+class ScoreScale extends StatelessWidget {
+  const ScoreScale({super.key, required this.score});
+  final int score;
+
+  static const _edges = [0, 5, 15, 30, 50];
+  static const _colours = [
+    Color(0xFF4CB782),
+    Color(0xFFF2CC4D),
+    Color(0xFFE27A2C),
+    Color(0xFFE5484D),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final at = score.clamp(0, 50) / 50;
+    final band = scoreBand(score).clamp(0, 3);
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12, bottom: 8),
+        child: LayoutBuilder(
+          builder: (context, box) => SizedBox(
+            height: 22,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 6,
+                  height: 10,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(5),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < 4; i++)
+                          Expanded(
+                            flex: _edges[i + 1] - _edges[i],
+                            child: Container(
+                              color: _colours[i].withValues(
+                                alpha: i == band ? 1 : 0.4,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: (at * box.maxWidth - 2).clamp(0, box.maxWidth - 4),
+                  top: 0,
+                  child: Container(
+                    width: 4,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: BS.ink,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -838,8 +1048,9 @@ class _LoudnessBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final minutes = [
       report.quietMinutes,
       report.lightMinutes,
@@ -847,9 +1058,8 @@ class _LoudnessBar extends StatelessWidget {
       report.veryLoudMinutes,
     ];
     return Semantics(
-      label: [
-        for (var i = 0; i < 4; i++) '${names[i]} ${_span(minutes[i])}'
-      ].join(', '),
+      label: [for (var i = 0; i < 4; i++) '${names[i]} ${_span(minutes[i])}']
+          .join(', '),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -879,34 +1089,44 @@ class _LoudnessBar extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(top: r == 0 ? 0 : 8),
               child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = r; i < r + 2; i++)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          decoration: BoxDecoration(
-                              color: colour(i),
-                              borderRadius: BorderRadius.circular(3)),
-                        ),
-                        const SizedBox(width: 5),
-                        Flexible(
-                            child: Text(names[i],
-                                style: muted, overflow: TextOverflow.ellipsis)),
-                      ]),
-                      const SizedBox(height: 2),
-                      Text(_span(minutes[i]),
-                          style: theme.textTheme.titleMedium),
-                    ],
-                  ),
-                ),
-            ],
-          )),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = r; i < r + 2; i++)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  color: colour(i),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  names[i],
+                                  style: muted,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _span(minutes[i]),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -942,22 +1162,35 @@ class _ClipRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconButton(
-            onPressed: onPlay,
-            iconSize: 40,
-            padding: EdgeInsets.zero,
-            tooltip: playing ? 'Stop' : 'Play the clip from $time',
-            icon: Icon(playing ? Icons.stop_circle : Icons.play_circle,
-                color: theme.colorScheme.primary),
+          Tooltip(
+            message: playing ? 'Stop' : 'Play the clip from $time',
+            child: Material(
+              color: BS.tint,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onPlay,
+                child: SizedBox(
+                  width: 46,
+                  height: 46,
+                  child: Icon(
+                    playing ? Icons.stop : Icons.play_arrow,
+                    color: BS.acct,
+                    size: 28,
+                  ),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
             child: Opacity(
               opacity: label != null ? 0.75 : 1,
@@ -972,17 +1205,23 @@ class _ClipRow extends StatelessWidget {
                     children: [
                       Text(time, style: theme.textTheme.titleMedium),
                       if (worst != null)
-                        Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.flag, size: 16, color: BS.worst),
-                          const SizedBox(width: 3),
-                          Flexible(child: Text(worst!, style: muted)),
-                        ]),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.flag, size: 16, color: BS.worst),
+                            const SizedBox(width: 3),
+                            Flexible(child: Text(worst!, style: muted)),
+                          ],
+                        ),
                     ],
                   ),
                   if (detail.isNotEmpty) Text(detail, style: muted),
                   ?bar,
                   _LabelControl(
-                      label: label, suggestion: suggestion, onLabel: onLabel),
+                    label: label,
+                    suggestion: suggestion,
+                    onLabel: onLabel,
+                  ),
                 ],
               ),
             ),
@@ -996,8 +1235,11 @@ class _ClipRow extends StatelessWidget {
 /// "Not snoring?", and once tapped, a list to say what it was instead. The
 /// phone's guess, when it has one, is shown first and picked to start with.
 class _LabelControl extends StatelessWidget {
-  const _LabelControl(
-      {required this.label, required this.suggestion, required this.onLabel});
+  const _LabelControl({
+    required this.label,
+    required this.suggestion,
+    required this.onLabel,
+  });
 
   final SoundLabel? label;
   final Suggestion? suggestion;
@@ -1006,8 +1248,9 @@ class _LabelControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final guess = suggestion?.label;
     final hint = guess == null
         ? null
@@ -1018,18 +1261,23 @@ class _LabelControl extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (hint != null)
-            Text(hint,
-                style: guess == SoundLabel.snoring
-                    ? muted
-                    : muted?.copyWith(color: BS.amb)),
+            Text(
+              hint,
+              style: guess == SoundLabel.snoring
+                  ? muted
+                  : muted?.copyWith(color: BS.amb),
+            ),
           TextButton(
-            onPressed: () => onLabel(guess != null && guess != SoundLabel.snoring
-                ? guess
-                : SoundLabel.noise),
+            onPressed: () => onLabel(
+              guess != null && guess != SoundLabel.snoring
+                  ? guess
+                  : SoundLabel.noise,
+            ),
             style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
-                foregroundColor: theme.colorScheme.onSurfaceVariant),
+              padding: EdgeInsets.zero,
+              alignment: Alignment.centerLeft,
+              foregroundColor: theme.colorScheme.onSurfaceVariant,
+            ),
             child: const Text('Not snoring?'),
           ),
         ],
@@ -1054,9 +1302,10 @@ class _LabelControl extends StatelessWidget {
         TextButton(
           onPressed: () => onLabel(null),
           style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              alignment: Alignment.centerLeft,
-              foregroundColor: theme.colorScheme.onSurfaceVariant),
+            padding: EdgeInsets.zero,
+            alignment: Alignment.centerLeft,
+            foregroundColor: theme.colorScheme.onSurfaceVariant,
+          ),
           child: const Text('Snoring after all'),
         ),
       ],
@@ -1485,7 +1734,9 @@ class ClipPlayBarState extends State<ClipPlayBar> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final total = _length.inMilliseconds;
-    final frac = total <= 0 ? 0.0 : (_at.inMilliseconds / total).clamp(0.0, 1.0);
+    final frac = total <= 0
+        ? 0.0
+        : (_at.inMilliseconds / total).clamp(0.0, 1.0);
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 2),
       child: Semantics(
@@ -1505,9 +1756,12 @@ class ClipPlayBarState extends State<ClipPlayBar> {
               ),
             ),
             const SizedBox(width: 12),
-            Text('${_clock(_at)} / ${_clock(_length)}',
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              '${_clock(_at)} / ${_clock(_length)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             if (widget.onSwitch != null) ...[
               const SizedBox(width: 4),
               IconButton(
@@ -1517,10 +1771,11 @@ class ClipPlayBarState extends State<ClipPlayBar> {
                     ? 'Playing through the speaker. Tap for the earpiece'
                     : 'Playing through the earpiece. Tap for the speaker',
                 icon: Icon(
-                    widget.speakerOn ? Icons.volume_up : Icons.phone_in_talk,
-                    color: widget.speakerOn
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.onSurfaceVariant),
+                  widget.speakerOn ? Icons.volume_up : Icons.phone_in_talk,
+                  color: widget.speakerOn
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ],

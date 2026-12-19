@@ -15,8 +15,10 @@ import 'breathing_logo.dart';
 import 'bs_theme.dart';
 import 'health/health_sync.dart';
 import 'main.dart';
+import 'night_activity.dart';
 import 'night_analysis.dart';
 import 'night_sync.dart';
+import 'remind.dart';
 import 'storage/night_store.dart';
 import 'widget_data.dart';
 
@@ -67,6 +69,8 @@ Future<void> loadRememberedLight() async {
 }
 
 void rememberLight(bool light) {
+  // The native screens follow the program's page.
+  bsLight.value = light;
   if (rememberedLight == light) return;
   rememberedLight = light;
   try {
@@ -207,12 +211,13 @@ class ProgramBridge {
   }
 
   /// Opens today's sessions in the program, for the widget's button.
-  Future<bool> openSessions() async {
+  Future<bool> openSessions({bool next = false}) async {
     final c = controller;
     if (c == null || !pageReady) return false;
     try {
       await c.runJavaScript(
-        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open('session')",
+        "window.bsWidget&&window.bsWidget.open&&window.bsWidget.open("
+        "$next && window.bsWidget.v >= 2 ? 'next' : 'session')",
       );
       return true;
     } catch (_) {
@@ -386,6 +391,20 @@ class _ProgramShellState extends State<ProgramShell>
     // presence tells the program this is available (iPhone only for now:
     // Android needs its own Google set-up).
     if (Platform.isIOS) {
+      // "Remind me" in the program: one notification for the next session.
+      // The channel's presence tells the program the phone can do it.
+      _web.addJavaScriptChannel(
+        'BSNativeRemind',
+        onMessageReceived: (message) async {
+          final answer = await handleRemind(message.message);
+          if (answer == null || !mounted) return;
+          try {
+            await _web.runJavaScript(
+              "window.bsRemind&&window.bsRemind.result('$answer')",
+            );
+          } catch (_) {}
+        },
+      );
       _web.addJavaScriptChannel(
         'BSNativeAuth',
         onMessageReceived: (message) {
@@ -412,17 +431,33 @@ class _ProgramShellState extends State<ProgramShell>
   String? _widgetWants;
 
   /// A tap on a widget: 'record' opens the recorder, 'session' opens today's
-  /// sessions, anything else just opens the app.
+  /// sessions, 'next' opens the next exercise's instructions, anything else
+  /// just opens the app. The lock screen card of a night sends 'stop' (end the
+  /// night, after asking) and 'night' (show the night just recorded).
   Future<void> _widgetTapped(String action) async {
     if (!mounted) return;
+    if (action == 'stop' && recorder.isRunning) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      stopAsked.value = true;
+      return _openRecorder();
+    }
+    if (action == 'stop' || action == 'night') {
+      // The night is over (or was ended in the app): show the latest one.
+      NightActivity(recorder).clear();
+      if (Navigator.of(context).canPop()) return;
+      return _openLatestNight();
+    }
     if (action == 'record') {
       // Already on the recorder or a night: leave it where it is.
       if (Navigator.of(context).canPop()) return;
       return _openRecorder();
     }
-    if (action == 'session') {
+    if (action == 'session' || action == 'next') {
+      if (recorder.isRunning) return;
       Navigator.of(context).popUntil((route) => route.isFirst);
-      if (!await bridge.openSessions()) _widgetWants = action;
+      if (!await bridge.openSessions(next: action == 'next')) {
+        _widgetWants = action;
+      }
     }
   }
 
@@ -516,12 +551,14 @@ class _ProgramShellState extends State<ProgramShell>
         ProgramCopy.refresh();
       }
       if (!_failed && _widgetWants != null) {
+        final next = _widgetWants == 'next';
         _widgetWants = null;
         // A moment for the program to load its data before it is steered.
-        Future<void>.delayed(
-          const Duration(milliseconds: 600),
-          bridge.openSessions,
-        );
+        Future<void>.delayed(const Duration(milliseconds: 600), () async {
+          if (mounted && !recorder.isRunning) {
+            await bridge.openSessions(next: next);
+          }
+        });
       }
       if (mounted) {
         setState(() {
@@ -638,6 +675,22 @@ class _ProgramShellState extends State<ProgramShell>
       return _openNights();
     }
     final night = match;
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
+  }
+
+  /// The night recorded most recently, or the list when there is none.
+  Future<void> _openLatestNight() async {
+    final nights = await NightStore.list();
+    if (!mounted) return;
+    Night? latest;
+    for (final n in nights) {
+      final s = n.started;
+      if (s == null || n.inProgress) continue;
+      if (latest == null || s.isAfter(latest.started!)) latest = n;
+    }
+    if (latest == null) return _openNights();
+    final night = latest;
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => NightScreen(night: night)));
   }

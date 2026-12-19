@@ -74,6 +74,8 @@
 	<array>
 		<string>gcm-ciq</string>
 	</array>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Breathe Strong uses Bluetooth to ask your Garmin watch to open a session you started on the phone.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
