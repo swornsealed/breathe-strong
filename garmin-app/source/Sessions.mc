@@ -2,6 +2,8 @@
 //
 // The airway routine and humming are lists of moves:
 //   [name, word shown while working, reps, hold, rest, one-line reminder]
+// A seventh entry of 1 marks a move done one side at a time: the watch
+// stops halfway through its reps and says to swap sides.
 // The numbers are the program's Foundation routine. The phone app tailors
 // reps to the man; the watch cannot see that yet, so it uses these.
 module Sessions {
@@ -9,10 +11,14 @@ module Sessions {
     const NAMES = ["BREATHING", "AIRWAY", "HUMMING"];
     const TIMES = ["8 min", "15 min", "13 min"];
 
-    // Breathing trainer: 5 sets of 6 breaths in, a minute's rest between.
+    // Breathing trainer: 5 sets of 6 breaths in, 30 seconds' rest between
+    // (a minute felt long; the program uses 30 too).
     const BREATHS_PER_SET = 6;
     const SETS = 5;
-    const SET_REST = 60;
+    const SET_REST = 30;
+
+    // The pause halfway through a one-sided move, to change sides.
+    const SWAP_REST = 6;
 
     function airway() {
         return [
@@ -22,7 +28,7 @@ module Sessions {
             ["Spoon\npush", "PUSH", 10, 5, 2, "Tongue into spoon"],
             ["Tongue\nreach", "REACH", 10, 5, 2, "Straight out"],
             ["Soft-palate\nAhh", "AHH", 10, 5, 3, "Loud, long Ahh"],
-            ["Cheek\npress", "PRESS", 20, 2, 0, "Swap sides halfway"],
+            ["Cheek\npress", "PRESS", 20, 2, 0, "Swap sides halfway", 1],
             ["Head\nlift", "LIFT", 3, 30, 30, "Lie flat, look at toes"],
             ["Chin tuck\npress", "PRESS", 10, 5, 2, "Chin into fist"],
             ["Slow\nbreath out", "BREATHE", 1, 120, 0, "In 4, out 6 to 8"]
@@ -53,7 +59,7 @@ module Sessions {
             if (reps == null || hold == null || rest == null || reps < 1 || reps > 200 || hold < 1 || hold > 600 || rest < 0 || rest > 300) {
                 return list;
             }
-            mine.add([list[i][0], list[i][1], reps, hold, rest, list[i][5]]);
+            mine.add([list[i][0], list[i][1], reps, hold, rest, list[i][5], list[i].size() > 6 ? list[i][6] : 0]);
         }
         return mine;
     }
