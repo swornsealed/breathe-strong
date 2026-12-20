@@ -100,7 +100,7 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   assert.deepStrictEqual([rs.base, rs.v, rs.nights, rs.clean, rs.flagged, rs.fv, rs.cv], [40, 50, 14, 7, 7, 70, 30]);
   assert.deepStrictEqual(rs.tally, [['Drinks', 7]]);
   assert.strictEqual(await app.ev('stats().base'), 40); assert.strictEqual(await app.ev('triggers().some(x=>x.g==="Drinks")'), true);
-  t = await text(app); has(t, 'Avg. snore score'); has(t, 'Not down yet'); has(t, 'Now 50 · baseline 40'); assert.ok(!/above|Worse|\+25%/.test(t), 'a rise is never given as a percentage');
+  t = await text(app); has(t, 'Median snore score'); has(t, 'Not down yet'); has(t, 'Now 50 · baseline 40'); assert.ok(!/above|Worse|\+25%/.test(t), 'a rise is never given as a percentage');
   await app.ev(`for(let n=17;n<=30;n++)_night(n,30,n<28?['Slept on back']:[]);go('today');1`);
   rs = JSON.parse(await app.ev('JSON.stringify(rstats())')); assert.strictEqual(rs.v, 30); assert.strictEqual(rs.clean, 3); assert.strictEqual(rs.flagged, 11);
   t = await text(app); has(t, '25% below where you started');
@@ -111,7 +111,7 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   // ----- screens
   await app.ev(fresh + `_tick(0,43,{main:true,evening:true});for(let n=-12;n<=43;n++)_night(n,n<0?42:Math.round(42-n*0.25),n>0&&n%7===5?['Drinks']:[]);S.nights[_d(30)].partner=4;S.checks={tongue:[{date:_d(1),a:{secs:31}}]};1`);
   await app.setDay(44); await app.ev("go('today')"); t = await text(app);
-  for (const s of ['Your rank', 'Rank ', 'days counted', 'Avg. snore score', 'This week’s missions', 'of 5 days counted']) has(t, s);
+  for (const s of ['Your rank', 'Rank ', 'days counted', 'Median snore score', 'This week’s missions', 'of 5 days counted']) has(t, s);
   hasnt(t, 'day streak'); await shot(app, 'rewards-home');
   assert.deepStrictEqual(await tabs(app), ['Home', 'Plan', 'Log', 'Progress', 'Missions', 'Health']);
   await app.page.click('#nav button[data-v=missions]'); t = await text(app);
@@ -152,7 +152,7 @@ const fresh = `S.done={};S.nights={};S.rw=null;S.checks={};S.imtLevel=4;S.screen
   // the first load above ran with rewards on and noted where he stood; start the switched-off run from a clean record
   await app.ev('delete S.rw;save();1');
   await app.ev(`_tick(0,20);for(let n=0;n<=20;n++)_night(n,40,['Drinks']);1`); await app.setDay(21); await app.ev("go('today')"); t = await text(app);
-  has(t, 'day streak'); has(t, 'Snore score'); hasnt(t, 'Your rank'); hasnt(t, 'Avg. snore score'); hasnt(t, 'missions');
+  has(t, 'day streak'); has(t, 'Snore score'); hasnt(t, 'Your rank'); hasnt(t, 'Median snore score'); hasnt(t, 'missions');
   assert.deepStrictEqual(await tabs(app), ['Home', 'Plan', 'Log', 'Progress', 'Health']);
   await app.ev("go('missions')"); t = await text(app); hasnt(t, 'Your bests'); assert.strictEqual(await app.ev('V.s'), 'today');
   assert.strictEqual(await app.ev('S.rw===undefined'), true); assert.strictEqual(await app.ev('stats().last'), 40);

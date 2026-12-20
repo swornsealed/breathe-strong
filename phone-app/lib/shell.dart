@@ -174,13 +174,14 @@ class ProgramBridge {
     DateTime started,
     int score, {
     bool auto = false,
+    Map<String, int>? counts,
   }) async {
     final c = controller;
     if (c == null || !pageReady) return 'none';
     try {
       final result = await c.runJavaScriptReturningResult(
         "(window.bsRecorder&&window.bsRecorder.score)"
-        "?window.bsRecorder.score('${nightDateOf(started)}',$score,{auto:$auto}):'none'",
+        "?window.bsRecorder.score('${nightDateOf(started)}',$score,{auto:$auto,rec:${jsonEncode(counts)}}):'none'",
       );
       final text = '$result'.replaceAll('"', '');
       return const ['ok', 'kept', 'no'].contains(text) ? text : 'none';

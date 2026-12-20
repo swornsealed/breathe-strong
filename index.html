@@ -75,6 +75,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .aplogo{font:500 22px -apple-system,'Helvetica Neue',sans-serif;margin:-2px 7px 0 0}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:28px;background:var(--card2);background:color-mix(in srgb,var(--th,var(--acct)) 10%,#273450);color:var(--ink);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-weight:600;width:100%;margin:8px 0;padding:0 16px}
 .chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:18px}
+.airq{margin:14px 0}.airq:first-of-type{margin-top:6px}.airqt{margin-bottom:8px}.airqo{display:flex;flex-wrap:wrap;gap:8px}.airqo .chip{min-height:48px;padding:0 14px}
+.airtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.airtop .chip{min-height:46px;padding:0 14px}.airt{font-weight:700;color:var(--ink)}
+html[data-theme]:root details.airmore,details.airmore{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:6px 0 0!important;border-radius:0!important}.airmore>summary::after{margin-left:6px}
+.airmore>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acct,var(--acc));font-weight:600}.airmore>summary::-webkit-details-marker{display:none}
+.vow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.vow>div{text-align:center;border-radius:18px;background:var(--card);border:2px solid transparent;padding:12px 0 10px;opacity:.55}.vow>div.on{border-color:var(--acc);color:var(--acct,var(--acc));opacity:1}
 .chip[aria-pressed=true]{border-color:var(--air);background:#1F2E45}
 .item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:18px;padding:14px 16px;margin:8px 0;min-height:64px}
 .dot{width:28px;height:28px;border-radius:14px;border:2px solid var(--edge);flex:none;display:flex;align-items:center;justify-content:center}
@@ -781,18 +786,17 @@ const CK=[
  {k:'nose',t:'Nose check',why:'A blocked nose makes snoring worse.',time:'30 s',q:[
   ['c','nose','Press one nostril shut and breathe in through the other. Then swap. How was it?',[['clear','Both clear'],['left','Left blocked'],['right','Right blocked'],['both','Both blocked']]]],
   res:a=>a.nose==='clear'||!a.nose?{sum:'Both sides clear',ch:'No nose changes needed.'}:{sum:(a.nose==='both'?'Both sides':'Your '+a.nose+' side')+' felt blocked',ch:'Added a nose-care tip to your Today screen.'}},
- {k:'mouth',t:'Snore source check',why:'Shows where your snoring likely starts.',time:'1 min',q:[
-  ['c','palate','Keep your mouth closed and try to make your snoring sound through your nose. Can you?',[['yes','Yes'],['no','No'],['unsure','Not sure']]],
-  ['c','jaw','Push your lower jaw forward and try to snore. Does the sound stop?',[['yes','Yes'],['no','No'],['unsure','Not sure']]],
+ {k:'mouth',t:'Airway technique check',why:'Practise controlled movement without strain.',time:'1 min',every:28,q:[
+  ['c','lift','In a mirror, can you repeatedly lift and relax the soft palate with a gentle “Ahh” while breathing comfortably?',[['yes','Yes'],['no','Not yet'],['unsure','Not sure']]],
+  ['c','control','Can you keep your jaw and neck relaxed during the tongue moves?',YN],
   ['c','dry','Do you usually wake with a dry mouth?',YN]],
-  res:a=>{const f=[];if(a.palate==='yes')f.push('soft palate');if(a.jaw==='yes')f.push('tongue base');
-   return{sum:f.length?'Likely source: '+f.join(' and '):'No clear source yet',ch:(f.length?'Your airway routine now has extra reps on the '+f.join(' and ')+' moves. ':'Your routine stays balanced. ')+(a.dry==='yes'?'Added a nose-breathing tip.':'')}}},
+  res:a=>({sum:a.lift==='yes'?'Comfortable voiced lift':'Practise a gentle voiced lift',ch:(a.control==='no'?'Take the easier pace. Stop if you feel strain. ':'')+(a.lift==='yes'?'From week 5, silent lifts are optional under Technique & pace. Keep breathing freely. ':'Keep using a gentle “Ahh”. ')+(a.dry==='yes'?'Review your nasal breathing with your GP if dryness persists.':'')})},
  {k:'tongue',art:'press',t:'Tongue strength hold',why:'Sets your tongue hold times.',time:'1 min',every:28,q:[
   ['n','secs','Press your whole tongue hard against the roof of your mouth. How many seconds until it fades?','s',1]],
-  res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Tongue press holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s. Retest in 4 weeks.'}}},
+  res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Tongue press holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s or less, depending on your pace. Retest in 4 weeks.'}}},
  {k:'forward',art:'spoon',t:'Tongue forward strength',why:'Sets your spoon-push hold times.',time:'1 min',every:28,q:[
   ['n','secs','Stick your tongue straight out and push it hard against a spoon. How many seconds until it fades?','s',1]],
-  res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Spoon push holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s. Retest in 4 weeks.'}}},
+  res:a=>{const s=num(a.secs);return s==null?{sum:'Not measured',ch:'Default hold times kept.'}:{sum:'Held '+s+' s',ch:'Spoon push holds set to '+Math.min(10,Math.max(3,Math.round(s/3)))+' s or less, depending on your pace. Retest in 4 weeks.'}}},
  {k:'fitness',t:'Starting fitness',why:'Picks your starting level.',time:'3 min',every:28,q:[
   ['c','days','Over the last 3 months, how many days a week have you been active?',[['0','None'],['1','1–2 days'],['3','3 or more']]],
    ['c','lift','Strength training in the last 6 months?',[['none','None'],['some','Some'],['reg','Twice a week or more']]],
@@ -815,22 +819,132 @@ const lastCk=k=>{const a=S.checks&&S.checks[k];return a&&a.length?a[a.length-1]:
 const myChecks=()=>CK.filter(c=>!(c.k==='risk'&&S.profile.path==='retest')&&!(c.k==='screen'&&!Y52));
 function pers(){const fw=lastCk('forward'),m=lastCk('mouth'),tg=lastCk('tongue'),f=lastCk('fitness'),n=lastCk('nose'),b=lastCk('body'),r=lastCk('risk');
  const h=b&&num(b.a.h),w=b&&num(b.a.w);
- return{palate:!!m&&m.a.palate==='yes',base:m?m.a.jaw==='yes':S.profile.jaw==='yes',dry:!!m&&m.a.dry==='yes',nose:n&&n.a.nose&&n.a.nose!=='clear'?n.a.nose:null,
+ return{dry:!!m&&m.a.dry==='yes',nose:n&&n.a.nose&&n.a.nose!=='clear'?n.a.nose:null,
   hold:tg?num(tg.a.secs):null,fwd:fw?num(fw.a.secs):null,push:f?num(f.a.push):null,plank:f?num(f.a.plank):null,walk:f?f.a.walk:null,bmi:bmiOf(h,w),
   risk:r?ckOf('risk').res(r.a).lv:null,quick:S.profile.quickFlag||null}}
-function posInsight(){const ks=scored();const bk=ks.filter(k=>(S.nights[k].tags||[]).includes('Slept on back')).map(k=>S.nights[k].snore),ot=ks.filter(k=>!(S.nights[k].tags||[]).includes('Slept on back')).map(k=>S.nights[k].snore);
- if(bk.length<2||ot.length<2)return null;const a=med(bk),b=med(ot);return a>b*1.3?'Back-sleeping nights score '+Math.round((a/b-1)*100)+'% higher. Try side-sleeping: a pillow behind your back helps.':null}
+// An evening identifies a night. Never combine recorder scales.
+const airDay=d=>!!d&&!!(d.airway||(d.routine&&!d.sing));
+const airDates=(s,n)=>Array.from({length:n},(_,i)=>addD(s,i)).filter(k=>k<TODAY());
+const selectedScale=()=>S.profile.scoreSrc||'snorelab';
+const outValue=v=>v==null?'—':r1(v);
+function recCounts(v){
+ if(!v||![v.minutes,v.loud,v.very].every(Number.isSafeInteger)||v.minutes<1||v.loud<0||v.very<0||v.loud+v.very>v.minutes)return null;
+ return {minutes:v.minutes,loud:v.loud,very:v.very,version:Number.isSafeInteger(v.version)?v.version:null};
+}
+function nightOutcome(keys,src=selectedScale()){
+ const nights=keys.map(k=>S.nights[k]).filter(Boolean),same=nights.filter(n=>(n.src||'snorelab')===src&&num(n.snore)!=null);
+ const partner=nights.filter(n=>['yes','no'].includes(n.woke)),tired=nights.map(n=>num(n.tired)).filter(x=>x!=null);
+ const counts=src==='app'?same.map(n=>recCounts(n.rec)).filter(Boolean):[];
+ const total=counts.reduce((s,c)=>s+c.minutes,0),loud=counts.reduce((s,c)=>s+c.very+c.loud,0);
+ return {score:med(same.map(n=>num(n.snore))),n:same.length,observed:partner.length,woke:partner.filter(n=>n.woke==='yes').length,
+  loud:total?r1(100*loud/total):null,total,loudN:counts.length,tired:med(tired),congested:nights.filter(n=>['part','blocked'].includes(n.noseState)).length,
+  changed:nights.filter(n=>n.changed).length,air:keys.filter(k=>airDay(S.done[k])).length};
+}
+function outcomeText(o){
+ return 'Median score '+outValue(o.score)+' ('+o.n+' nights) · partner woken '+(o.observed?o.woke+' of '+o.observed+' observed nights':'—')+
+ (o.loud==null?'':' · loud or very loud snoring in '+o.loud+'% of '+o.total+' recorded minutes ('+o.loudN+' nights)')+
+ ' · tiredness '+(o.tired==null?'—':outValue(o.tired)+'/10')+(o.changed?' · conditions changed on '+o.changed+' nights':'');
+}
+function posInsight(){
+ const ks=scored().filter(k=>k<TODAY()&&k>=addD(TODAY(),-56)),group=p=>ks.filter(k=>S.nights[k].position===p).map(k=>num(S.nights[k].snore));
+ const back=group('back'),side=group('side');
+ if(back.length<3||side.length<3)return null;
+ const a=med(back),b=med(side);
+ return 'Median score on your back '+r1(a)+' ('+back.length+' nights), on your side '+r1(b)+' ('+side.length+' nights). '+(a>b?'Side sleeping may be worth trying if comfortable.':'Position alone may not explain your scores.');
+}
+/* One question, answered with big buttons (owner: large targets, no small drop-downs). The answer sits in a hidden
+   input so everything that reads $('#id').value keeps working. */
+const airSelect=(id,title,val,opts)=>`<div class="airq"><div class="small airqt">${title}</div><input type="hidden" id="${id}" value="${val||''}"><div class="airqo" role="group" aria-label="${esc(title)}">${opts.map(([k,l])=>`<button type="button" class="chip" data-act="airpick" data-id="${id}" data-v="${k}" aria-pressed="${(val||'')===k}">${l}</button>`).join('')}</div></div>`;
+const airNose=[['clear','Clear'],['part','Partly blocked'],['blocked','Very blocked'],['','Don’t know']];
+function nightQuestions(n,k){
+ const ev=S.done[k]?.ev||{};
+ return `<div class="card"><div class="lab">What did you notice?</div>
+ ${airSelect('woke','Did your snoring wake your partner?',n.woke,[['no','No'],['yes','Yes'],['','Don’t know']])}
+ ${airSelect('position','How did you mostly sleep?',n.position,[['side','Side'],['back','Back'],['mixed','Mixed'],['','Don’t know']])}
+ ${airSelect('noseState','Nose at bedtime',n.noseState??ev.noseState,airNose)}
+ <label class="check"><input type="checkbox" id="sideSetup" ${(n.sideSetup??ev.side)?'checked':''}>Tried the side-sleep setup</label>
+ <label class="check"><input type="checkbox" id="conditions" ${n.changed?'checked':''}>Phone placement, device, room or treatment changed</label></div>`;
+}
+function updateFlagNote(){
+ const el=$('#flagnote');
+ if(el)el.style.display=$('#position')?.value==='back'||['part','blocked'].includes($('#noseState')?.value)||[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>FLAGS.includes(x.dataset.v))?'':'none';
+}
+function saveObservations(prev,n){
+ n.woke=$('#woke').value;n.position=$('#position').value;n.noseState=$('#noseState').value;
+ n.sideSetup=$('#sideSetup').checked;n.changed=$('#conditions').checked;
+ if(n.src==='app'&&prev.src==='app'&&prev.snore===n.snore&&prev.rec)n.rec=prev.rec;
+ for(const [g,known,yes] of [['Slept on back',n.position,n.position==='back'],['Blocked nose',n.noseState,['part','blocked'].includes(n.noseState)]]){
+  const oldAnswer=g==='Slept on back'?prev.position:prev.noseState;
+  const legacy=!known&&!oldAnswer&&(prev.tags||[]).includes(g);
+  n.tags=n.tags.filter(x=>x!==g);
+  if(yes||legacy)n.tags.push(g);
+ }
+}
+function airTrial(){
+ const list=S.airTrials||[],q=list[list.length-1];if(!q)return null;
+ const day=Math.round((pd(TODAY())-pd(q.start))/864e5),side=q.kind==='side';
+ return {...q,day,side,active:!q.stopped&&day>=0&&day<(side?14:84)};
+}
+function airTrialCard(evening=false){
+ if(V.test)return '';
+ const q=airTrial(),on=q?.active;
+ const start=`<p class="small mut">Keep treatment, phone placement and habits steady. Never force a position. These comparisons cannot diagnose sleep apnoea.</p>
+ <button class="btn2" data-act="airtrial" data-v="side">Compare side sleeping · 14 nights</button>
+ <p class="small">7 nights as usual, then 7 trying a pillow behind your back if comfortable. Record setup and position separately.</p>
+ ${evening?'':`<button class="btn2" data-act="airtrial" data-v="routine" ${nightOutcome(airDates(addD(TODAY(),-14),14)).n<5?'disabled style="opacity:.5"':''}>Track my ${airMode()==='core'?'Focused':'Full'} routine · 12 weeks</button>
+ <p class="small">Compare the previous 14 nights with the final 14. Choose your routine in Train before starting. Your original baseline stays in place. Log at least five scores in the previous fortnight before starting.</p>`}`;
+ if(!q||q.stopped)return `<details class="card"><summary class="t1">Compare your nights</summary>${start}</details>`;
+ const side=q.side,title=side?'Side sleeping':q.mode==='core'?'Focused routine':'Full routine';
+ const prompt=side?(q.day<7?'Sleep as usual. Don’t force a position.':'Try your side with a pillow behind your back if comfortable.'):('Week '+(Math.floor(q.day/7)+1)+' · keep your routine consistent. '+(q.mode!==airMode()?'Your selected routine has changed.':''));
+ const a=airDates(addD(q.start,side?0:-14),side?7:14),b=airDates(addD(q.start,side?7:70),side?7:14);
+ const used=b.filter(k=>S.nights[k]?.sideSetup??S.done[k]?.ev?.side);
+ const A=nightOutcome(a,q.src),B=nightOutcome(b,q.src),enough=A.n>=(side?3:5)&&B.n>=(side?3:5);
+ const observed=nightOutcome(used,q.src),days=side?[]:airDates(q.start,84),count=mode=>days.filter(k=>(S.done[k]?.airLog||[]).some(x=>x.mode===mode&&['complete','adapted','manual'].includes(x.status))).length;
+ const delta=enough?r1(B.score-A.score):null;
+ return `<div class="card"><div class="lab">${title} · ${on?'day '+(q.day+1)+' of '+(side?14:84):'review'}</div>
+ <p class="small">${on?prompt:'Comparison complete'} · ${esc(SRC[q.src]||'')} · since ${fmt(q.start)}</p>
+ ${evening&&on?'':`<p class="small"><b>${side?'Usual week':'Previous 14 nights'}</b><br>${outcomeText(A)}</p>
+ <p class="small"><b>${side?'Pillow week':'Final 14 nights'}</b><br>${outcomeText(B)}</p>
+ <p class="small mut">${side?'Setup tried on '+used.length+' nights. Median on those nights '+outValue(observed.score)+' ('+observed.n+' scored).':'Days done · Full '+count('full')+' · Focused '+count('core')+'.'}</p>
+ ${on?'':`<p class="small">${enough?'Score difference '+(delta>0?'+':'')+delta+' points.':'Too few comparable scores to draw a conclusion.'} ${side&&enough&&delta<0&&observed.n>=3&&observed.score<A.score?'If comfortable, consider continuing the setup. ':''}Other changes can affect the result. Keep using prescribed treatment.</p>`}`}
+ ${on?`<button class="chip" data-act="airtrial" data-v="stop">End comparison early</button>`:`<details><summary>New comparison</summary>${start}</details>`}</div>`;
+}
+function changeTrial(v){
+ const q=airTrial(),list=S.airTrials||(S.airTrials=[]);
+ if(v==='routine'&&nightOutcome(airDates(addD(TODAY(),-14),14)).n<5)return;
+ if(v==='stop'&&q?.active)list[list.length-1].stopped=TODAY();
+ else if(!q?.active&&['side','routine'].includes(v))list.push({start:TODAY(),src:selectedScale(),kind:v,mode:airMode()});
+ else return;
+ save();render();
+}
+function airOutcomes(){
+ const keys=airDates(addD(TODAY(),-14),14),o=nightOutcome(keys);
+ const n=fn=>keys.filter(k=>fn(S.done[k]||{},k)).length;
+ const entry=(lab,v)=>`<div class="between small" style="padding:5px 0"><span>${lab}</span><b>${v}</b></div>`;
+ const last=keys.flatMap(k=>S.done[k]?.airLog||[]).pop();
+ return `<div class="card"><div class="lab">Last 14 nights · ${esc(SRC[selectedScale()])}</div>
+ ${entry('Median score · '+o.n+' nights',outValue(o.score))}
+ ${entry('Partner woken',o.observed?o.woke+' of '+o.observed+' observed':'—')}
+ ${selectedScale()==='app'?entry('Loud or very loud minutes',o.total?o.loud+'%':'—')+`<div class="tiny mut">${o.total?o.total+' recorded minutes across '+o.loudN+' nights. Each minute uses its loudest detected snore.':'Needs minute counts from the updated phone recorder.'}</div>`:''}
+ ${entry('Median tiredness',o.tired==null?'—':outValue(o.tired)+'/10')}
+ ${entry('Airway days',o.air)}${entry('Singing / vowel days',n(d=>d.sing)+' / '+n(d=>d.vowels))}
+ ${entry('Breathing days',n(d=>d.imt))}${entry('Lifting / cardio days',n((d,k)=>d.main&&dayPlan(k).m.k==='w')+' / '+n((d,k)=>d.main&&['z2','z2long','int'].includes(dayPlan(k).m.k)))}
+ ${last?`<p class="small mut">Last practice · ${({full:'Full',core:'Focused',vowels:'Vowels',sing:'Singing'})[last.mode]||''} · ${({complete:'done',adapted:'done, neck moves left out',manual:'done, part off the timer',partial:'part done',skipped:'skipped'})[last.status]||''} · ${mmss(last.seconds)} on the timer</p>`:''}
+ ${o.congested>=3?'<p class="small">If your nose stays blocked, ask your GP about it. Never force nasal breathing.</p>':''}
+ ${o.changed?`<p class="small">Conditions changed on ${o.changed} nights. Interpret the trend cautiously.</p>`:''}
+ <p class="tiny mut">— means missing data. A lower score cannot confirm improved sleep apnoea. Keep using prescribed treatment.</p></div>${airTrialCard()}`;
+}
 const MOVES=p=>{const S=p!=='F'&&p!=='B';return[
- {k:'press',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth, then suck the whole tongue flat up onto the roof of your mouth.", "Squeeze and hold. Keep breathing through your nose."],feel:'Under your chin and along the roof of your mouth. Put a finger under your chin: it should firm up. Your lips and face stay relaxed.',n:'Tongue press',how:'Suck the whole tongue flat against the roof of your mouth, front to back. Hold.',reps:S?40:20,hold:5,rest:2},
+ {k:'press',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth, then suck the whole tongue flat up onto the roof of your mouth.", "Squeeze and hold. Keep breathing comfortably. Never force nasal breathing."],feel:'Under your chin and along the roof of your mouth. Put a finger under your chin: it should firm up. Your lips and face stay relaxed.',n:'Tongue press',how:'Suck the whole tongue flat against the roof of your mouth, front to back. Hold.',reps:S?40:20,hold:5,rest:2},
  {k:'slide',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth.", "Slide the tongue back along the roof of your mouth as far as it goes, then return."],feel:'Along the top of your tongue, and under your chin as the tongue draws back. No jaw clenching.',n:'Tongue slide',how:'Tip just behind your top teeth, slide it back along the roof of your mouth. One slide each beep.',reps:S?40:20,hold:2,rest:0},
  {k:'down',steps:["Open your mouth slightly. Rest the tip behind your lower front teeth.", "Press the back of your tongue down hard.", "Hold, breathing through your nose. Keep your jaw loose."],feel:'At the back of your tongue and high in your throat, just above the Adam’s apple. Keep your jaw loose.',n:'Tongue push-down',how:'Tip on your lower teeth, press the back of your tongue down hard. Hold.',reps:S?40:20,hold:3,rest:2},
  {k:'spoon',steps:["Hold a spoon flat, just in front of your lips.", "Stick your tongue straight out onto the back of the spoon.", "Push forward while the spoon pushes back. Hold."],feel:'Deep under your chin, behind the jawbone. A finger there should feel it harden. Lips and neck stay relaxed.',n:'Spoon push',how:'Stick your tongue straight out. Hold a spoon flat against the tip and push the tongue forward into it while the spoon pushes back. Hold.',reps:S?15:10,hold:5,rest:2},
  {k:'reach',steps:["Breathe in through your nose.", "Stick your tongue straight out as far as it goes, not resting on your lips.", "Hold, then relax it back in."],feel:'Under your chin and at the root of your tongue, with a stretch at the back of your throat.',n:'Tongue reach',how:'Stick your tongue out as far as it goes, straight forward, without resting it on your lips. Hold, then relax.',reps:S?15:10,hold:5,rest:2},
- {k:'ahh',steps:["Open wide in front of a mirror.", "Say a loud, long “Ahh”.", "Watch the uvula lift, and hold the lift."],feel:'At the back of the roof of your mouth as the soft palate lifts. Check in a mirror: the uvula (the dangly bit) should rise.',n:'Soft-palate “Ahh”',how:'Say a loud, long “Ahh” and feel the back of your throat lift.',reps:S?15:10,hold:5,rest:3},
+ {k:'ahh',steps:["Open wide in front of a mirror.", "Say a gentle, comfortable “Ahh”.", "Watch the lift, then relax. Breathe normally between sounds."],feel:'At the back of the roof of your mouth as the soft palate lifts. Check in a mirror: the uvula (the dangly bit) should rise.',n:'Soft-palate “Ahh”',how:'Say a gentle, comfortable “Ahh” and feel the back of your throat lift.',reps:S?15:10,hold:5,rest:3},
  {k:'cheek',steps:["Put a clean finger inside one cheek.", "Push the cheek out with your finger.", "Pull the cheek in against it and hold. Swap sides halfway."],feel:'In your cheek, pulling inward against your finger. Not in your jaw or neck.',n:'Cheek press',how:'Clean finger inside your cheek: push out while the cheek pulls in. Swap sides halfway.',reps:S?30:20,hold:2,rest:0,swap:1},
- {k:'shaker',steps:["Lie flat with your shoulders on the floor.", "Lift only your head to look at your toes.", "Hold, breathing normally, then lower slowly. After the holds, do 20–30 quick lifts."],feel:'In the front of your neck, around the Adam’s apple. Not in your stomach or shoulders. Rest if your neck strains hard.',n:'Shaker head lift',how:'Lie flat. Lift only your head to look at your toes, shoulders down. After the holds, do 20–30 quick lifts.',reps:3,hold:p==='F'?30:60,rest:30},
+ {k:'shaker',steps:["Lie flat with your shoulders on the floor.", "Lift only your head to look at your toes.", "Hold, breathing normally, then lower slowly."],feel:'In the front of your neck, around the Adam’s apple. Not in your stomach or shoulders. Stop if your neck feels strained.',n:'Shaker head lift',how:'Lie flat. Lift only your head to look at your toes, shoulders down.',reps:3,hold:p==='F'?30:60,rest:30},
  {k:'chin',steps:["Put a small ball or your fist under your chin.", "Press your chin down into it.", "Hold, shoulders down."],feel:'Under your chin and the front of your neck. Shoulders down, no shrugging.',n:'Chin tuck press',how:'Small ball or fist under your chin, press down into it. Hold.',reps:S?15:10,hold:5,rest:2},
- {k:'exhale',steps:["Breathe in through your nose for a count of 4.", "Purse your lips, or put a straw between them.", "Breathe out slowly for a count of 6 to 8. Relax."],feel:'In your lips and cheeks holding a firm seal, and your stomach gently pushing the air out.',n:'Pursed-lip exhale',how:'Slow breaths out through pursed lips or a straw. Relax.',reps:1,hold:S?180:120,rest:0}]};
+ {k:'exhale',steps:["Breathe in through your nose for a count of 4.", "Purse your lips, or put a straw between them.", "Breathe out slowly for a comfortable count of 6. Relax."],feel:'In your lips and cheeks holding a firm seal, and your stomach gently pushing the air out.',n:'Pursed-lip exhale',how:'Slow breaths out through pursed lips or a straw. Relax.',reps:1,hold:S?180:120,rest:0}]};
 const TAGS=['Training day','Drinks','Late meal','Blocked nose','Slept on back','Long day sitting','Poor sleep'];
 const DGAP=[['','–'],['3','3 h or more'],['13','1–3 h'],['1','Under 1 h']];
 const DAYN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -1211,9 +1325,9 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  <div class="small mut" style="margin:-6px 0 12px">${di<0?'Program starts '+fmt(S.profile.start)+'. Log your snore score each morning until then.':(Y52&&stageOf(w)?stageOf(w).n+' stage · ':'')+PH[p].n+' phase'+(weekRow(w).lite?' · lighter review week':'')}</div>${Y52&&di>=0?lvLine():''}
  ${must}
  ${rw?rkCard('missions'):''}
- <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null||ch<=-.1?'#18202E':'#1A2A40'},#18202E 70%)" aria-label="${rw?'Avg. snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
+ <button data-act="tab" data-v="progress" class="card" style="display:block;width:100%;text-align:left;border:0;padding:18px;background:linear-gradient(150deg,${ch==null||ch<=-.1?'#18202E':'#1A2A40'},#18202E 70%)" aria-label="${rw?'Median snore score':'Snore score'} ${lastV!=null?Math.round(lastV):'none yet'}, ${word}. Open Progress">
   <div class="between" style="align-items:flex-end">
-   <div>${tag(rw?'Avg. snore score':'Snore score',ch==null?null:stc)}<div class="cond" style="font-size:64px;line-height:1;margin-top:4px">${lastV!=null?Math.round(lastV):'–'}</div>
+   <div>${tag(rw?'Median snore score':'Snore score',ch==null?null:stc)}<div class="cond" style="font-size:64px;line-height:1;margin-top:4px">${lastV!=null?Math.round(lastV):'–'}</div>
     <div style="font-weight:700;color:${ch==null?'var(--ink)':stc}">${word}</div><div class="small mut">${sub}</div></div>
    <div style="text-align:right">${spark}${spark?'<div class="tiny mut">weekly trend</div>':''}</div>
   </div>
@@ -1315,8 +1429,8 @@ function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profi
   :nx?{act:nx.k,tag:'Next up · '+nx.m+' min',t:nx.t,s:nx.s,btn:'Start'}:null;
  return`${ROWS?hband('train','Train',fmt(t)+' · '+(nd===SES.length?'all done':nd+' of '+SES.length+' done')):head+'<h1 style="margin-top:2px">Today</h1>'}
  ${must}
- <button data-act="tab" data-v="progress" class="row" style="${ROWS?'display:none;':''}width:100%;background:none;border:0;padding:0;margin:6px 0 16px;gap:16px;text-align:left" aria-label="${RWON()?'Avg. snore score':'Snore score'} ${st.last!=null?Math.round(st.last):'none yet'}, ${word}. Open Progress">
-  ${sring}<span class="grow">${tag(RWON()?'Avg. snore score':'Snore score')}<span style="display:block;font-size:24px;font-weight:700;line-height:1.2;color:${ch==null?'var(--ink)':stc}">${word}</span><span class="small mut">${sub}</span></span>
+ <button data-act="tab" data-v="progress" class="row" style="${ROWS?'display:none;':''}width:100%;background:none;border:0;padding:0;margin:6px 0 16px;gap:16px;text-align:left" aria-label="${RWON()?'Median snore score':'Snore score'} ${st.last!=null?Math.round(st.last):'none yet'}, ${word}. Open Progress">
+  ${sring}<span class="grow">${tag(RWON()?'Median snore score':'Snore score')}<span style="display:block;font-size:24px;font-weight:700;line-height:1.2;color:${ch==null?'var(--ink)':stc}">${word}</span><span class="small mut">${sub}</span></span>
  </button>
  ${hero?`<div class="card" style="padding:18px;background:linear-gradient(160deg,#332C1A,#18202E 62%);border:1px solid #4a3328">
   ${tag(hero.tag,'var(--acct)')}
@@ -1395,7 +1509,7 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
  ${V.yp==='day'?daySum(sel):''}
  <div class="ptiles">${ptile('star','Coming up',up.length?up.length+' ':'','ypan','up')}${ptile('dumbbell','Your week','','ypan','week')}</div>
  ${V.yp==='up'?(up.length?up.map(m=>{const k=addD(S.profile.start,m.d);return`<button class="item" data-act="calday" data-v="${k}"><span style="width:52px;height:52px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--acct);flex:none">${pico('star',30)}</span><span class="grow"><span class="t1">${esc(m.t)}</span><span class="t2">${fmt(k)} · in ${dayIdx(k)-di} day${dayIdx(k)-di===1?'':'s'}</span></span></button>`}).join(''):'<div class="card small mut">No milestones left this year.</div>'):''}
- ${V.yp==='week'?`<div class="card" style="padding:8px 16px">${irow('clock','<b>Every day:</b> breathing and airway routine (about 20 min), then the evening wind-down.')}${irow('dumbbell',`<b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}`)}${Y52?irow('cal',`<b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`):''}</div>${Y52?RECOVERY:''}`:''}
+ ${V.yp==='week'?`<div class="card" style="padding:8px 16px">${irow('clock','<b>Every day:</b> breathing and airway routine (see Train for your times), then the evening wind-down.')}${irow('dumbbell',`<b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}`)}${Y52?irow('cal',`<b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`):''}</div>${Y52?RECOVERY:''}`:''}
  ${S.profile.path==='retest'?CPAPNOTE:''}</div>`}
 function stage(){const g=STAGES.find(x=>x.k===V.k)||STAGES[0],now=Math.max(1,weekOf(TODAY()));
  return`<div class="top"><button class="icon" data-act="tab" data-v="plan" aria-label="Back to plan">${back}</button><span class="small mut">Stage ${STAGES.indexOf(g)+1} of 4 · weeks ${g.a}–${g.b}</span><span style="width:44px"></span></div>
@@ -1416,7 +1530,7 @@ function wlKey(){const a=new Uint8Array(24);crypto.getRandomValues(a);return Arr
 function wlApply(notes){const t=TODAY(),got=[];if(!S.wl)return got;
  notes.forEach(n=>{if(!n||typeof n.s!=='string')return;if(n.s==='hello'){S.wl.on=true;return}
   if(!WLNAME[n.s]||typeof n.d!=='string'||!/^\d{4}-\d\d-\d\d$/.test(n.d)||n.d>t||n.d<addD(t,-7))return;
-  S.wl.on=true;const x=dn(n.d);if(n.s==='sing'){if(!x.sing)got.push(WLNAME.sing);x.sing=true;x.routine=true}else{if(!x[n.s])got.push(WLNAME[n.s]);x[n.s]=true}});
+  S.wl.on=true;const x=dn(n.d);if(n.s==='sing'){if(!x.sing)got.push(WLNAME.sing);x.sing=true;x.routine=true}else{if(!x[n.s])got.push(WLNAME[n.s]);x[n.s]=true;if(n.s==='routine'){x.airway=true;x.watchRoutine=true}}});
  return got}
 async function wlPull(){if(!FB||!USER||!S.wl||!S.wl.k)return;const F=FB.F,was=!!S.wl.on;
  try{const snap=await F.getDocs(F.collection(FB.db,'watch',S.wl.k,'done'));if(snap.empty)return;const notes=[];snap.forEach(d=>notes.push(d.data()));
@@ -1444,9 +1558,13 @@ window.bsGarmin=(what,val)=>{if(what==='known'){GWAKE=!!val;if(V.s==='watch')ren
 if(INAPP())try{BSNative.postMessage('garmin:known')}catch(e){}
 const wlWake=()=>GWAKE===null?'':GWAKE?`<p class="tiny mut" style="margin:10px 0 0">This phone wakes your watch when you tap Do it on my watch. <button class="link" data-act="wlwake" style="font:inherit;color:var(--acct);background:none;border:0;padding:0;text-decoration:underline">Choose a different watch</button></p>`
  :`<button class="btn2" data-act="wlwake">Let this phone wake my watch</button><p class="tiny mut" style="margin:0">Opens Garmin Connect once so you can choose your watch. Your iPhone will ask to use Bluetooth. Without it, you open the watch app yourself.</p>`;
-function wlPlan(k){return{s:k,t:Math.floor(Date.now()/1000),m:myMoves(dayPlan(TODAY()).p).map(m=>[m.reps,m.hold,m.rest].join(',')).join(';')}}
-const wlBtn=k=>S.wl&&S.wl.on&&FB&&USER?`<button class="btn2" data-act="wlsend" data-v="${k}" style="gap:10px">${pico('watch',26)}Do it on my watch</button>`:'';
-async function wlSend(k){if(!FB||!USER||!S.wl||!S.wl.on||!WLNAME[k])return;
+function watchMoves(){
+ const M=myMoves(dayPlan(TODAY()).p);
+ return M.length===10&&!M.some(m=>m.silent)?M:[];
+}
+function wlPlan(k){return{s:k,t:Math.floor(Date.now()/1000),m:watchMoves().map(m=>[m.reps,m.hold,m.rest].join(',')).join(';')}}
+const wlBtn=k=>S.wl&&S.wl.on&&FB&&USER?k==='routine'&&!watchMoves().length?'<p class="small mut">Use the phone for this version. Garmin supports the full voiced routine.</p>':`<button class="btn2" data-act="wlsend" data-v="${k}" style="gap:10px">${pico('watch',26)}Do it on my watch</button>`:'';
+async function wlSend(k){if(k==='routine'&&!watchMoves().length)return;if(!FB||!USER||!S.wl||!S.wl.on||!WLNAME[k])return;
  try{await FB.F.setDoc(FB.F.doc(FB.db,'watch',S.wl.k,'plan','next'),wlPlan(k))}catch(e){toast('Can’t reach the server. Check your connection.');return}
  if(GWAKE)try{BSNative.postMessage('garmin:open')}catch(e){}
  R=I=G=null;WLW={k,until:Date.now()+45*60000};clearInterval(WLT);WLT=setInterval(()=>{if(!WLW||Date.now()>WLW.until){clearInterval(WLT);WLW=null;return}wlPull()},15000);
@@ -1700,8 +1818,8 @@ const PHASES={_:[['in','Get set'],['hold','Hold'],['out','Release'],['rest','Res
  exhale:[['in','Breathe in'],['hold','Breathe out'],['out','Relax'],['rest','Rest']]};
 /* 'swap': the pause halfway through a move done one side at a time (Cheek press) */
 const SWAP_T=6;
-const phDur=(m,k)=>k==='swap'?SWAP_T:k==='hold'?m.hold:k==='rest'?m.rest:(PH_T[k]||0);
-const phList=m=>(PHASES[m.k]||PHASES._).filter(([k])=>phDur(m,k)>0);
+const phDur=(m,k)=>k==='in'&&m.breath?m.breath:k==='swap'?SWAP_T:k==='hold'?m.hold:k==='rest'?m.rest:(PH_T[k]||0);
+const phList=m=>(m.silent?[['hold','Lift'],['rest','Relax']]:m.k==='vowel'?[['hold','Sound'],['rest','Breathe']]:PHASES[m.k]||PHASES._).filter(([k])=>phDur(m,k)>0);
 const phSec=s=>s<60?s+' sec':s%60?mmss(s):(s/60)+' min';
 const RC=2*Math.PI*44;
 function rpTick(){if(!T)return;const f=Math.max(0,T.left)/(T.tot||1);
@@ -1713,7 +1831,7 @@ const dring=(f,inner)=>`<div style="position:relative;width:84px;height:84px;fle
 function rpView(m,part){const L=phList(m),cur=R.ph,act=L.find(([k])=>k===cur),f0=act?act:L[0];
  const tot=T&&act?T.tot:phDur(m,f0?f0[0]:'hold'),left=T&&act?Math.max(0,T.left):tot,p=panIdx();
  const ring=`<div class="rp-ring" role="timer" aria-label="${Math.ceil(left)} seconds left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" data-rp cx="50" cy="50" r="44" stroke-dasharray="${RC.toFixed(1)}" style="stroke-dashoffset:${(RC*(1-left/(tot||1))).toFixed(1)}"/></svg><div class="num"><b data-rn>${Math.ceil(left)}</b><small>SEC</small></div></div>`;
- const pan=STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
+ const pan=m.k==='vowel'?vowelView():STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
  /* Each label sits under its own picture (owner, Dec 2026): pictures 1 and 2 are getting set, which is also where
     you rest; picture 3 is the hold. So "Rest" (or "Get set" when a move has no rest) spans the first two and the
     hold sits under the third. */
@@ -1723,21 +1841,117 @@ function rpView(m,part){const L=phList(m),cur=R.ph,act=L.find(([k])=>k===cur),f0
  return part==='ring'?ring:`<div class="rp-head"><h1 class="rp-title">${m.n}</h1>${part==='top'?'':ring}</div>${pan}${tabs}`}
 function stripView(m){if(!STRIP[m.k])return art(m.k);const p=panIdx();
  return`<div data-swipe="pan"><img src="${STRIP[m.k][p]}" alt="${esc(m.n)}: step ${p+1} of 3" style="width:100%;height:auto;max-height:290px;object-fit:contain;display:block;border-radius:20px;background:#0B0B0C"><div class="row" style="justify-content:center;gap:8px;margin-top:8px">${[0,1,2].map(j=>`<button class="chip" data-act="pan" data-v="${j}" aria-pressed="${j===p}" aria-label="Show step ${j+1}" style="min-width:48px">${j+1}</button>`).join('')}</div></div>`}
-function myMoves(p){const P=pers(),M=MOVES(p);M.forEach(m=>{if(P.palate&&m.k==='ahh'){m.reps=Math.round(m.reps*1.5);m.focus=1}if(P.base&&['press','slide','down','chin','spoon','reach'].includes(m.k)){m.reps=Math.round(m.reps*1.25);m.focus=1}if(P.hold!=null){if(m.k==='press')m.hold=Math.min(10,Math.max(3,Math.round(P.hold/3)));if(m.k==='down')m.hold=Math.min(8,Math.max(3,Math.round(P.hold/4)))}if(P.fwd!=null&&m.k==='spoon')m.hold=Math.min(10,Math.max(3,Math.round(P.fwd/3)))});return M}
-function routine(){const p=dayPlan(TODAY()).p,M=myMoves(p);if(!R)R={i:0,rep:1,ph:'ready'};const m=M[R.i];
+// Airway training. The timed plan is frozen after Start, including across midnight.
+const CORE_KEYS=['press','slide','down','ahh','cheek'];
+const airMode=()=>S.profile.airMode==='core'?'core':'full';
+const airNeck=()=>ciOn()&&(S.checkins||[]).some(c=>c.date===TODAY()&&!c.test&&(c.sore?.neck||0)>=2);
+const airHold=()=>!!S.profile.airEase;
+const silentReady=()=>weekOf(TODAY())>=5&&lastCk('mouth')?.a?.lift==='yes'&&!airHold();
+const airSilent=()=>silentReady()&&!!S.profile.silentLift;
+const airDuration=M=>M.reduce((t,m)=>t+m.reps*(m.hold+(m.breath||0))+(m.reps-1)*m.rest+(m.swap?SWAP_T:0),0);
+const vowelNames=['EEE','AWW','OOO'];
+function myMoves(p,mode=airMode(),date=TODAY()){
+ if(mode==='vowels')return [{k:'vowel',n:'Vowel practice',reps:30,hold:3,rest:3,
+  steps:['Sit tall with your jaw relaxed.','Follow the three sounds in order. Use a quiet, comfortable voice.','Take a natural breath between sounds. Stop if you feel strain.'],
+  feel:'Notice the tongue changing shape. Keep your neck relaxed. This optional drill is separate from your daily routine.'}];
+ const P=pers(),easy=airHold(),M=MOVES(easy?'F':p),omit=date===TODAY()&&airNeck();
+ return M.filter(m=>(mode!=='core'||CORE_KEYS.includes(m.k))&&(!omit||!['chin','shaker'].includes(m.k))).map(m=>{
+  // Shorten holds when appropriate. Never add load based on imitated snoring.
+  const test=m.k==='spoon'?P.fwd:P.hold;
+  if(test!=null&&['press','down','spoon'].includes(m.k)){
+   const limit=easy||!['F','B'].includes(p)?m.hold:(m.k==='down'?8:10);
+   m.hold=Math.min(limit,Math.max(3,Math.round(test/(m.k==='down'?4:3))));
+  }
+  if(m.k==='ahh'&&airSilent()){
+   m.silent=true;m.n='Silent palate lift';
+   m.steps=['Use a mirror. Start with the familiar gentle “Ahh”.','Repeat that lift without making a sound. Keep breathing freely.','Relax between lifts. Return to the voiced version if you strain or hold your breath.'];
+   m.feel='Look for a small lift at the back of the mouth. Stop if breathing feels restricted.';
+  }
+  return m;
+ });
+}
+// Keep the total length of the original exhale block in MOVES and on the watch.
+function timedMoves(M){
+ return M.map(m=>m.k==='exhale'?{...m,breath:4,reps:m.hold/10,hold:6}:m);
+}
+function airStart(mode=airMode()){
+ R={i:0,rep:1,ph:'ready',mode,completed:[],seconds:0};
+}
+function airCue(m){
+ if(R.ph==='swap')return 'Halfway. Move your finger to the other cheek.';
+ if(R.ph==='rest')return 'Relax and breathe comfortably.';
+ if(m.k==='vowel')return 'Say '+vowelNames[(R.rep-1)%3]+' gently.';
+ if(m.k==='ahh')return m.silent?'Lift silently. Keep breathing freely.':'Say a gentle “Ahh” as you breathe out.';
+ if(m.k==='exhale')return R.ph==='in'?'Breathe in gently.':'Breathe out through pursed lips. Never force it.';
+ return 'Keep breathing comfortably. Stop if you feel pain or strain.';
+}
+function vowelView(){
+ /* lips and the opening for each sound: wide and flat, tall and open, small and round */
+ const lips=[[30,13,24,4],[22,19,15,12],[15,15,7,7]];
+ return `<div class="vow" aria-label="Follow the highlighted sound">${vowelNames.map((v,i)=>{const [rx,ry,ix,iy]=lips[i];return `<div class="${i===(R.rep-1)%3&&R.ph!=='rest'?'on':''}"><svg viewBox="0 0 72 48" aria-hidden="true" style="display:block;width:74%;margin:0 auto 6px"><ellipse cx="36" cy="24" rx="${rx}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="3.5"/><ellipse cx="36" cy="24" rx="${ix}" ry="${iy}" fill="currentColor" opacity=".8"/></svg><b style="font-size:24px">${v}</b><div class="small">as in ${['see','saw','too'][i]}</div></div>`}).join('')}</div>`;
+}
+function airOptions(M){
+ if(V.test||R.i||R.ph!=='ready')return '';
+ const vowel=R.mode==='vowels',core=R.mode==='core',wk=weekOf(TODAY());
+ const choice=(mode,name)=>`<button class="chip" data-act="airmode" data-v="${mode}" aria-pressed="${R.mode===mode}">${name}</button>`;
+ const stage=wk<=2?'Learn the lift with a comfortable “Ahh”.':wk<5?'Practise a smooth lift and release in the mirror.':wk<=13?'Once the lift feels easy, check your technique.':wk<=26?'Build control. Keep each repetition comfortable.':wk<=39?'Practise smooth changes between sounds.':'Keep the routine you can do comfortably. Review your trend.';
+ /* completion history: a full routine that keeps getting missed is worth less than a short one that gets done */
+ const days=airDates(addD(TODAY(),-14),14).filter(k=>k>=S.profile.start),did=days.filter(k=>airDay(S.done[k])).length,nudge=!core&&!vowel&&days.length>=10&&did<days.length/2;
+ return `<div class="card" style="padding:12px 14px"><div class="airtop">${choice('full','Full')}${choice('core','Focused')}${choice('vowels','Vowels')}</div>
+ <div class="small mut" style="margin-top:8px"><span class="airt">${mmss(airDuration(M))}</span> · ${vowel?'Extra practice. It doesn’t replace today’s routine.':core?'Five tongue, palate and cheek moves. Shorter, but not yet tested against the full routine.':nudge?`You did ${did} of the last ${days.length} days. A short routine you finish beats a long one you skip: try Focused.`:'All ten moves.'}</div>
+ ${vowel?'':`<details class="airmore" ${V.airOpen?'open':''}><summary>Technique &amp; pace</summary>
+ <p class="small" style="margin-top:4px">${stage} Stop any move that hurts, and see your clinician if it keeps hurting.</p>
+ <button class="btn2" data-act="airease">${airHold()?'Go back to normal pace':'Use the easier pace'}</button>
+ ${V.easeConfirm?'<p class="small">Only when it feels comfortable and controlled.</p><button class="btn2" data-act="airresume">I’m comfortable. Normal pace</button>':''}
+ ${wk>=5?`<p class="small">Silent palate lift: only once the “Ahh” lift is easy. Keep breathing; never hold your breath.</p>
+ ${silentReady()?`<button class="btn2" data-act="airsilent">${airSilent()?'Go back to the “Ahh”':'Try silent palate lifts'}</button>`:'<div class="small mut">Opens after the technique check, at normal pace.</div>'}`:''}
+ <button class="btn2" data-act="ck" data-v="mouth">Check my technique</button></details>`}</div>`;
+}
+function airResult(x,n,sing=false){
+ const completed=(x.completed||[]).length,whole=completed===n,vowel=x.mode==='vowels';
+ const title=whole?(sing?'Singing done':vowel?'Vowel practice done':'Routine done'):completed||x.seconds?'Part done':'Nothing timed yet';
+ return `<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button></div><h1>${title}</h1>
+ <p class="mut">${completed} of ${n} ${sing?'drills':'moves'} finished · ${mmss(x.seconds||0)} timed</p>
+ ${vowel?'<p>Extra practice. Your airway routine is separate.</p>':''}
+ ${!whole&&!V.test?'<label class="check card"><input id="airmanual" type="checkbox"><span>I did the rest without the timer</span></label><p class="small mut">Leave unticked and it saves as part-done, which doesn’t count as today’s session.</p>':''}
+ ${!sing&&!V.test?`<div class="card">${airSelect('airfeel','<b>How did it feel?</b> Optional','',[['ok','Comfortable'],['hard','Hard to control'],['pain','Pain or strain']])}
+ <p class="small mut" style="margin-bottom:0">Pain or strain: stop, and get advice before doing that move again. “Hard” or “Pain” moves you to the easier pace next time.</p></div>`:''}
+ <button class="btn" data-act="${sing?'sdone':'rdone'}">Save and close</button>`;
+}
+function airSave(x,n,sing=false){
+ if(!x||x.ph!=='done')return;
+ const key=x.date||TODAY(),d=dn(key),mode=sing?'sing':x.mode||airMode(),vowel=mode==='vowels';
+ const finished=x.completed||[],all=finished.length===n,manual=!all&&!!$('#airmanual')?.checked;
+ const status=all?(x.adapted?'adapted':'complete'):manual?'manual':x.seconds?'partial':'skipped';
+ const feel=$('#airfeel')?.value||'';
+ const entry={mode,status,seconds:x.seconds||0,finished,planned:n,feel,silent:!!x.plan?.some(m=>m.silent),easy:airHold()};
+ (d.airLog||(d.airLog=[])).push(entry);
+ if(all||manual){
+  if(vowel)d.vowels=true;
+  else{d.routine=true;if(sing)d.sing=true;else d.airway=true}
+ }
+ if(feel==='pain'||feel==='hard'){S.profile.airEase=true;S.profile.silentLift=false}
+ R=G=T=null;save();toast(status==='skipped'?'Skipped · no credit':status==='partial'?'Partial practice saved':'Practice saved');go('day');
+}
+function airElapsed(x){
+ if(!T)return;
+ const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
+ x.seconds=(x.seconds||0)+Math.round(Math.min(T.tot,Math.max(0,T.tot-left)));
+}
+function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(TODAY()).p,R.mode)),m=M[R.i];
  /* blend (Dec 2026): read the move first; once the timer runs, the words step aside for the picture and the count */
  const run=ROWS&&R.ph!=='ready'&&R.ph!=='done'&&!V.rinfo;
- if(R.ph==='done')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div><h1>Routine done</h1><p class="mut">${M.length} moves, about 12 minutes. Same again tomorrow.</p><button class="btn" data-act="rdone">Save and close</button>`;
- return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="tab" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span></div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>`}
+ if(R.ph==='done')return airResult(R,M.length);
+ return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="${R.plan&&!V.test?'airend':'tab'}" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span></div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>`}
  <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
- ${R.i===0&&R.ph==='ready'?wlBtn('routine'):''}${ciNeckNote()}${rpView(m,'top')}
- ${m.focus?'<div class="tiny" style="color:var(--air);margin-top:-6px">Your focus move: extra reps</div>':''}
- ${run?`<p class="rnose">${R.ph==='swap'?'Halfway. Move your finger to the other cheek.':'Keep breathing through your nose.'}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
+ ${airOptions(M)}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
+
+ ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel&&!run?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--amb)"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
- ${R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
+ ${R.mode!=='vowels'&&R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13½-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
  
  
- ${ROWS&&V.rinfo&&R.ph!=='ready'?`<button class="rlink" data-act="rinfo">Back to the timer</button>`:''}<p class="tiny mut" style="text-align:center">A beep marks each hold and rep. Turn your volume up.</p>`,`<div class="drow">${rpView(m,'ring')}<div style="flex:1"><div class="small mut">Now</div><div class="dword" style="color:${R.ph==='rest'||R.ph==='ready'?'var(--ink)':'var(--acc)'}${R.ph==='swap'?';font-size:24px;white-space:nowrap':''}">${R.ph==='ready'?'Ready':R.ph==='swap'?'Swap sides':((phList(m).find(([k])=>k===R.ph)||[0,'Hold'])[1])}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:24px;color:var(--dim)">/ ${m.reps}</span></div></div></div><div class="grid2">${R.ph==='ready'?`<button class="btn" data-act="rgo">${ROWS?PLAY()+'Start timer':'Start'}</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="rnext">${R.i===M.length-1?'Finish':'Next move'}</button></div>`)}
+ ${ROWS&&V.rinfo&&R.ph!=='ready'?`<button class="rlink" data-act="rinfo">Back to the timer</button>`:''}<p class="tiny mut" style="text-align:center">A beep marks each hold and rep. Turn your volume up.</p>`,`<div class="drow">${rpView(m,'ring')}<div style="flex:1"><div class="small mut">Now</div><div class="dword" style="color:${R.ph==='rest'||R.ph==='ready'?'var(--ink)':'var(--acc)'}${R.ph==='swap'?';font-size:24px;white-space:nowrap':''}">${R.ph==='ready'?'Ready':R.ph==='swap'?'Swap sides':((phList(m).find(([k])=>k===R.ph)||[0,'Hold'])[1])}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:24px;color:var(--dim)">/ ${m.reps}</span></div></div></div><div class="grid2">${R.ph==='ready'?`<button class="btn" data-act="rgo">${ROWS?PLAY()+'Start timer':'Start'}</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="rnext">${R.i===M.length-1?'Skip & finish':'Skip move'}</button></div>`)}
 
 function emstScr(){const dev=S.profile.emst==='yes',n=emstSets();
  const body=`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Breathing out · set ${I.os} of ${n}</span><span style="width:44px"></span></div>
@@ -1828,11 +2042,12 @@ const EVS=[['walk','Walk','10–20 min after dinner','walk','Walk 10–20 minute
  ['drink','Last drink','3 h+ before bed','glass','Last drink 3 or more hours before bed, or none'],
  ['side','Side-sleep set-up','Firm pillow behind your back','bed','Set up for side-sleeping']];
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
- const list=EVS.filter(e=>e[0]!=='side'||pi);
+ const list=EVS;
  return`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Evening wind-down</span><span style="width:44px"></span></div>
  <h1>Evening wind-down</h1>
- <p class="small mut" style="margin:-4px 0 14px">Less fluid round your throat tonight.</p>
+ ${airTrialCard(true)}${pi?`<p class="small">${esc(pi)}</p>`:''}
  ${list.map(e=>pstep('evtick',e,ev[e[0]],EVIMG[e[0]])).join('')}
+ ${V.test?'':airSelect('bednose','Nose at bedtime',ev.noseState,airNose)}
  <label class="prow"><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
  <p class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your doctor first.</p>
  <button class="btn" data-act="evdone" style="background:var(--th)">Done</button></div>`}
@@ -1845,8 +2060,8 @@ const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to hi
  ['Sing out loud','Any song you know, loud, with big mouth shapes. The car or the shower counts.',300]];
 const singWeek=()=>{const t=TODAY();let c=0;for(let k=1;k<=6;k++){const d=S.done[addD(t,-k)];if(d&&d.sing)c++}return c};
 let G=null;
-function sing(){if(!G)G={i:0,ph:'ready'};const st=SING[G.i];
- if(G.ph==='done')return`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span></span><span style="width:44px"></span></div><h1>Singing done</h1><p class="mut">That counts as today’s airway routine. Back to the tongue moves tomorrow.</p><button class="btn" data-act="sdone">Save and close</button>`;
+function sing(){if(!G)G={i:0,ph:'ready',seconds:0,completed:[]};const st=SING[G.i];
+ if(G.ph==='done')return airResult(G,SING.length,true);
  return dock(`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Singing · ${G.i+1} of ${SING.length}</span><span style="width:44px"></span></div>
  <div style="--th:${HCOL.train}"><div style="display:grid;grid-template-columns:repeat(${SING.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${SING.map((_,k)=>`<div style="height:6px;border-radius:3px;background:${k<=G.i?'var(--th)':'var(--card)'};opacity:${k<G.i?.45:1}"></div>`).join('')}</div>
  <div class="art" style="height:160px;display:flex;align-items:center;justify-content:center;color:var(--th);margin-bottom:12px;overflow:hidden">${TRIMG.sing?`<img src="${TRIMG.sing}" alt="" style="height:160px;width:160px">`:pico('note',96)}</div>
@@ -1854,7 +2069,9 @@ function sing(){if(!G)G={i:0,ph:'ready'};const st=SING[G.i];
  <h1>${st[0]}</h1><p class="mut" style="margin-top:0">${st[1]}</p>${G.i===0&&G.ph==='ready'?wlBtn('sing'):''}
  </div>`,`<div class="drow"><div style="flex:1"><div class="small mut">${st[0]} · ${G.i+1} of ${SING.length}</div><div class="cond" data-tmr style="font-size:64px;line-height:1;color:var(--acct)">${T?mmss(T.left):mmss(st[2])}</div></div></div>
  <div class="grid2">${G.ph==='ready'?`<button class="btn" data-act="sgo">Start</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="snext">${G.i===SING.length-1?'Finish':'Next'}</button></div>`)}
-function sNext(){T=null;if(G.i>=SING.length-1){G.ph='done';beep(990,.4);render();return}G.i++;G.ph='ready';beep(990,.3);render()}
+function sNext(auto=false){
+ if(auto){G.seconds+=SING[G.i][2];G.completed.push(G.i)}else airElapsed(G);
+ T=null;if(G.i>=SING.length-1){G.ph='done';beep(990,.4);render();return}G.i++;G.ph='ready';beep(990,.3);render()}
 function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
  return`<div class="top"><button class="icon" data-act="tab" data-v="${V.from&&V.from!=='buy'?V.from:'plan'}" aria-label="Back">${back}</button><span class="small mut">Breathing trainers</span><span style="width:44px"></span></div>
  <h1>Where to buy a trainer</h1>
@@ -1870,14 +2087,16 @@ function buy(){const regions=[...new Set(BUY.map(b=>b[0]))];
 function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S.wear||{})[dsel]||{},w=Math.max(0,weekOf(t)),wk=S.weekly['w'+w]||{},rt=S.profile.path==='retest',tags=n.tags||[];
  const sl=(id,lab,v)=>`<div style="margin:6px 0"><div class="between"><label for="${id}" class="t1" style="font-size:18px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
  const TAGI={'Training day':'dumbbell','Drinks':'wine','Late meal':'fork','Blocked nose':'nose','Slept on back':'back','Long day sitting':'chair','Poor sleep':'zz'};
- const tagCard=`<div class="lab" style="margin:16px 2px 8px">That night</div><div class="ptg">${TAGS.map(g=>`<button class="ptl" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}"><span class="pim">${pico(TAGI[g]||'moon',34)}</span>${g}</button>`).join('')}</div>`;
+ const tagCard=`<div class="lab" style="margin:16px 2px 8px">That night</div><div class="ptg">${TAGS.filter(g=>!['Blocked nose','Slept on back'].includes(g)).map(g=>`<button class="ptl" data-act="tag" data-v="${g}" aria-pressed="${tags.includes(g)}"><span class="pim">${pico(TAGI[g]||'moon',34)}</span>${g}</button>`).join('')}</div>`;
  const aside=`<div class="card small" id="flagnote" style="border:1px solid var(--amb);background:transparent;${tags.some(g=>FLAGS.includes(g))?'':'display:none'}"><b>Flagged.</b> <span class="mut">This can raise your snore score. The night still counts.</span></div>`;
  return`<div style="--th:${HCOL.sleep};--acct:${HTX('sleep')}"><h1>Log last night</h1>
  <label class="card"><div class="lab">Night of</div><input type="date" id="ld" value="${dsel}" max="${t}"></label>
+ <div class="card">${sl('partner','Partner: how bad?',n.partner)}${sl('tired','Tiredness today',n.tired)}${Y52?sl('sleepq','Slept well? (10 = yes)',n.sleepQ):''}</div>
+ ${nightQuestions(n,dsel)}
  ${RWON()?tagCard+aside:''}
  <div class="card"><div class="lab">Score from</div><div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">${srcOpts().map(([k,l,s,dis])=>`<label class="chip row" style="gap:8px;${dis?'opacity:.55':''}"><input type="radio" name="nsrc" value="${k}" ${(n.src||S.profile.scoreSrc||'snorelab')===k&&!dis?'checked':''} ${dis?'disabled':''} style="width:18px;height:18px">${l}${dis?' · phone app only':''}</label>`).join('')}</div>${INAPP()&&n.src==='app'&&n.snore!=null?`<button class="btn2" data-act="nativenight" data-v="${dsel}">See the timeline and clips</button>`:''}
  <label for="snore" class="t1" style="font-size:18px">Snore score</label><div class="row" style="margin-top:6px"><input id="snore" type="number" inputmode="decimal" style="width:140px;flex:none;font:800 30px 'Barlow Condensed',sans-serif;height:56px;padding:0 12px" value="${esc(n.snore??'')}"><span class="tiny mut">${INAPP()?'Filled in for you after a recorded night.':'Copy it from SnoreLab’s morning report.'}</span></div>${recNight(n.src?n:{src:S.profile.scoreSrc})?`<p class="tiny mut" style="margin:8px 0 0">${n.snore!=null&&n.snore!==''&&num(n.snore)!=null?'<b>'+sband(num(n.snore))[1]+'.</b> ':''}${SKEY}.</p>`:''}</div>
- <div class="card">${sl('partner','Partner: how bad?',n.partner)}${sl('tired','Tiredness today',n.tired)}${Y52?sl('sleepq','Slept well? (10 = yes)',n.sleepQ):''}</div>
+
  ${wearCard(dsel)}
  <details class="card lfold"${[n.hr,n.br,n.drinks,n.dgap,n.neckAM,n.ox,n.bd].some(v=>v!=null&&v!=='')?' open':''}><summary><span style="width:56px;height:56px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--th);flex:none">${pico('watch',34)}</span><span class="grow"><span class="t1" style="display:block">Watch and body numbers</span><span class="small mut">Optional</span></span></summary>
  <div class="grid3">
@@ -1909,10 +2128,10 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  const firstOf=f=>{const k=Object.keys(S.nights).sort().find(k=>num(S.nights[k][f])!=null);return k?num(S.nights[k][f]):null};
  const tile=(lab,now,first,unit,better)=>{if(now==null)return'';const d=first!=null?r1(now-first):null;return`<div class="card" style="margin:0"><div class="tiny mut">${lab}</div><div class="cond" style="font-size:30px;line-height:1.1">${now==null?'–':r1(now)} <span style="font-size:18px;color:var(--mut)">${unit}</span></div><div class="tiny" style="color:${d==null?'var(--mut)':(better(d)?'var(--air)':'var(--acc)')}">${d==null?'not enough data':(d>0?'+':'')+d+' since start'}</div></div>`};
  const bf=wks.length?num(S.weekly[wks[0]].bolt):null,bl=wks.length?num(S.weekly[wks[wks.length-1]].bolt):null;
- return`<div style="--th:${HCOL.prog}"><div class="card row" style="gap:16px;align-items:center;padding:16px">${ch!=null?pring(Math.max(0,ch)/(1/3),W.down?'−'+W.pct+'%':'0%'):pring(Math.min(1,ks.length/BASEN),Math.min(ks.length,BASEN)+'/'+BASEN)}<span class="grow"><h1 style="margin:0 0 6px;font-size:28px">${ch!=null?(W.down?'Snoring down':W.word):ks.length<BASEN?'Log your nights':'Baseline set'}</h1><span class="small mut">${ch!=null?(W.down?'Since your baseline · '+(ch>=1/3?'target reached':'target 33% down'):W.sub+' · target '+Math.round(st.base*2/3)):(waitTxt(st,rs).replace(/^Baseline set · t/,'T')||'Log your nights')}</span></span></div>${Y52?yearLinks():''}${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">Calendar, snoring timeline and clips</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearOffer()?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep, oxygen, heart rate and steps, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
+ return`<div style="--th:${HCOL.prog}"><div class="card row" style="gap:16px;align-items:center;padding:16px">${ch!=null?pring(Math.max(0,ch)/(1/3),W.down?'−'+W.pct+'%':'0%'):pring(Math.min(1,ks.length/BASEN),Math.min(ks.length,BASEN)+'/'+BASEN)}<span class="grow"><h1 style="margin:0 0 6px;font-size:28px">${ch!=null?(W.down?'Snore score down':W.word):ks.length<BASEN?'Log your nights':'Baseline set'}</h1><span class="small mut">${ch!=null?(W.down?'Since your baseline · '+(ch>=1/3?'target reached':'target 33% down'):W.sub+' · target '+Math.round(st.base*2/3)):(waitTxt(st,rs).replace(/^Baseline set · t/,'T')||'Log your nights')}</span></span></div>${Y52?yearLinks():''}${INAPP()?`<button class="item" data-act="nativenights"><span class="grow"><span class="t1">Your recorded nights</span><span class="t2">Calendar, snoring timeline and clips</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}${wearOffer()?`<button class="item" data-act="go" data-v="wear"><span class="grow"><span class="t1">Your watch data</span><span class="t2">Sleep, oxygen, heart rate and steps, as charts</span></span><span class="small" style="color:var(--acct)">Open</span></button>`:''}
  <p class="tiny mut">Scores from ${esc(SRC[(S.profile.scoreSrc)||'snorelab'])} only, as apps measure differently.${(S.profile.scoreSrc||'snorelab')==='app'?'<br>'+SKEY+'.':''}</p>
- ${st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
- <div class="card"><div class="between tiny mut"><span>${rw?'Avg. snore score by week · every night counts':'Average snore score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
+ ${baseKeys().some(k=>k>=S.profile.start)?'<p class="tiny mut">Early-training reference includes nights after your start date.</p>':st.base&&st.prov?`<p class="tiny mut">Baseline is provisional until you’ve logged 10 nights (${st.n} so far).</p>`:''}
+ <div class="card"><div class="between tiny mut"><span>${rw?'Median score by week':'Median score by week'}</span><span style="color:var(--air)">${ch!=null&&ch>=1/3?'Target reached':'Target: 33% below baseline'}</span></div><div class="fig"><svg id="chart" role="img" aria-label="Weekly snore score against baseline and target"></svg></div></div>
  ${rw?rwProgress():''}
  ${insights()}
  ${(()=>{const M=`
@@ -1936,8 +2155,11 @@ function progress(){const st=stats(),rw=RWON(),rs=rw?rstats():null,ch=rs?rs.chan
  return L.length?`<h2>Checkpoints</h2><div class="card" style="padding:4px 14px">${L.join('')}</div>`:''})()}
  <button class="btn2" data-act="csv">Copy my nights as CSV</button>
  <textarea id="copytext" readonly aria-label="CSV of your nights">${esc(csv())}</textarea></div>`}
-function csv(){return'date,source,snore_score,partner,tiredness,drinks,resting_hr,breaths_per_min,blood_oxygen,breathing_disturbances,cpap_hours,cpap_events_per_hr,mask_seal,mask_off,last_drink_gap,neck_bed,neck_wake,evening_winddown,tags'+(Y52?',sleep_quality':'')+',asleep_min,spo2_lowest,steps,used_treatment\n'+Object.keys(S.nights).sort().map(k=>{const n=S.nights[k];return[k,n.src||'snorelab',n.snore??'',n.partner??'',n.tired??'',n.drinks??'',n.hr??'',n.br??'',n.ox??'',n.bd??'',n.cpapH??'',n.ahi??'',n.seal??'',n.offs??'',n.dgap??'',(S.pm||{})[k]??'',n.neckAM??'',S.done[k]&&S.done[k].evening?1:'','"'+(n.tags||[]).join('; ')+'"'].concat(Y52?[n.sleepQ??'']:[],[((S.wear||{})[k]||{}).asleep??'',((S.wear||{})[k]||{}).oxMin??'',((S.act||{})[k]||{}).steps??'',typeof n.cpap==='boolean'?(n.cpap?1:0):'']).join(',')}).join('\n')}
-function drawChart(){const s=$('#chart');if(!s)return;const pts=weekly(RWON()),st=stats(),W=s.clientWidth,H=s.clientHeight;
+function csv(){return'date,source,snore_score,partner,tiredness,drinks,resting_hr,breaths_per_min,blood_oxygen,breathing_disturbances,cpap_hours,cpap_events_per_hr,mask_seal,mask_off,last_drink_gap,neck_bed,neck_wake,evening_winddown,tags'+(Y52?',sleep_quality':'')+',asleep_min,spo2_lowest,position,setup,nose,partner_woken,conditions_changed,recorded_min,loud_min,very_loud_min,score_version,airway,singing,vowels,breathing,main_session,practice_mode,practice_status,timed_seconds,finished_moves,technique,silent_lift,foundation_pace,steps,used_treatment\n'+[...new Set([...Object.keys(S.nights),...Object.keys(S.done).filter(k=>S.done[k]?.airLog?.length||S.done[k]?.routine)])].sort().map(k=>{
+ const n=S.nights[k]||{},d=S.done[k]||{},log=d.airLog||[],series=f=>log.map(f).join('|'),flag=v=>v==null?'':v?1:0;
+ return[k,S.nights[k]?(n.src||'snorelab'):'',n.snore??'',n.partner??'',n.tired??'',n.drinks??'',n.hr??'',n.br??'',n.ox??'',n.bd??'',n.cpapH??'',n.ahi??'',n.seal??'',n.offs??'',n.dgap??'',(S.pm||{})[k]??'',n.neckAM??'',S.done[k]&&S.done[k].evening?1:'','"'+(n.tags||[]).join('; ')+'"'].concat(Y52?[n.sleepQ??'']:[],[((S.wear||{})[k]||{}).asleep??'',((S.wear||{})[k]||{}).oxMin??'',n.position||'',flag(n.sideSetup??d.ev?.side),n.noseState??d.ev?.noseState??'',n.woke||'',flag(n.changed),n.rec?.minutes??'',n.rec?.loud??'',n.rec?.very??'',n.rec?.version??'',
+ airDay(d)?1:'',flag(d.sing),flag(d.vowels),flag(d.imt),flag(d.main),series(x=>x.mode),series(x=>x.status),series(x=>x.seconds),series(x=>x.finished.join('+')),series(x=>x.feel),series(x=>flag(x.silent)),series(x=>flag(x.easy)),((S.act||{})[k]||{}).steps??'',typeof n.cpap==='boolean'?(n.cpap?1:0):'']).join(',')}).join('\n')}
+function drawChart(){const s=$('#chart');if(!s)return;const pts=weekly(),st=stats(),W=s.clientWidth,H=s.clientHeight;
  if(!pts.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#B9B6B0" text-anchor="middle" font-size="20">Your weekly scores will appear here</text>`;return}
  const mx=Math.max(...pts.map(p=>p.v),st.base||0)*1.18||10,x=i=>pts.length===1?W/2:28+i*(W-56)/(pts.length-1),y=v=>H-30-(v/mx)*(H-56);let h='';
  if(st.base){const yb=y(st.base),yt=y(st.base*2/3);h+=`<line x1="10" x2="${W-10}" y1="${yb}" y2="${yb}" stroke="#55627A" stroke-dasharray="4 5"/><text x="${W-10}" y="${yb-6}" fill="#B9B6B0" font-size="20" text-anchor="end">baseline ${Math.round(st.base)}</text><line x1="10" x2="${W-10}" y1="${yt}" y2="${yt}" stroke="#2E9A5E" stroke-dasharray="4 5"/><text x="${W-10}" y="${yt+22}" fill="#2E9A5E" font-size="20" text-anchor="end">target −33%</text>`}
@@ -1960,12 +2182,12 @@ const sd=a=>{const m=mean(a);return a.length>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)
 /* the optional nightly "used my treatment" tick: a habit record, never judged */
 function txStats(days){const ks=nightsSince(addD(TODAY(),-days)).filter(k=>typeof S.nights[k].cpap==='boolean');return{n:ks.length,yes:ks.filter(k=>S.nights[k].cpap).length}}
 const VTAGS=[['Evening wind-down done',k=>!!(S.done[k]&&S.done[k].evening)],['Drink within 3 h of bed',k=>['1','13'].includes(S.nights[k].dgap)],['Singing day',k=>!!(S.done[k]&&S.done[k].sing)]];
-function triggers(){const ks=scored(),out=[];TAGS.map(g=>[g,k=>(S.nights[k].tags||[]).includes(g)]).concat(VTAGS).forEach(([g,has])=>{const w=ks.filter(has).map(k=>S.nights[k].snore),o=ks.filter(k=>!has(k)).map(k=>S.nights[k].snore);
+function triggers(){const ks=scored(),out=[];TAGS.filter(g=>!['Slept on back','Blocked nose'].includes(g)).map(g=>[g,k=>(S.nights[k].tags||[]).includes(g)]).concat(VTAGS).forEach(([g,has])=>{const w=ks.filter(has).map(k=>S.nights[k].snore),o=ks.filter(k=>!has(k)).map(k=>S.nights[k].snore);
  if(w.length>=3&&o.length>=3){const a=med(w),b=med(o);if(b>0)out.push({g,d:(a/b-1),n:w.length})}});return out.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))}
 function fshift(days){const t=TODAY(),pm=S.pm||{},v=Object.keys(S.nights).filter(k=>(!days||k>=addD(t,-days))&&pm[k]!=null&&num(S.nights[k].neckAM)!=null).map(k=>S.nights[k].neckAM-pm[k]);return v.length?{n:v.length,d:mean(v)}:null}
 function unusual(){const t=TODAY(),ks=nightsSince(addD(t,-45)),out=[];[['hr','Resting HR','bpm'],['br','Breathing rate','/min'],['ox','Blood oxygen','%']].forEach(([f,l,u])=>{const all=ks.filter(k=>num(S.nights[k][f])!=null);if(all.length<7)return;const v=all.map(k=>num(S.nights[k][f])),m=mean(v),s=sd(v);if(!s)return;
  all.filter(k=>k>=addD(t,-7)).forEach(k=>{const x=num(S.nights[k][f]);if(Math.abs(x-m)>2*s&&(f!=='ox'||x<m))out.push({k,l,x,u,m:r1(m),tags:S.nights[k].tags||[]})})});return out}
-function effort(){const g={};Object.keys(S.done).forEach(k=>{if(S.done[k].main){const w=weekOf(k);if(w>0)g[w]=(g[w]||0)+1}});const sc={};weekly().forEach(p=>sc[p.w]=p.v);
+function effort(){const g={};Object.keys(S.done).forEach(k=>{if(airDay(S.done[k])){const w=weekOf(k);if(w>0)g[w]=(g[w]||0)+1}});const sc={};weekly().forEach(p=>sc[p.w]=p.v);
  return Object.keys(Object.assign({},g,sc)).map(Number).filter(w=>w>0).sort((a,b)=>a-b).slice(-8).map(w=>({w,s:g[w]||0,v:sc[w]}))}
 function alerts(){const t=TODAY(),A=[],st=stats();
  const al=lastCk('alert'),en=al?ckOf('alert').res(al.a).score:null;
@@ -1983,10 +2205,11 @@ const alertCard=a=>`<div class="card" style="border-left:0;box-shadow:inset 3px 
 
 function insights(){const T=triggers().filter(x=>Math.abs(x.d)>=.15),U=unusual(),E=effort(),A=alerts(),pi=posInsight();
  return`<h2>Insights</h2>
- ${A.length?A.map(alertCard).join(''):`<div class="card small">No warning signs in your recent logs.</div>`}
- <div class="card"><div class="lab">Your triggers and what helps</div>${T.length?T.slice(0,5).map(x=>`<div class="between small" style="padding:4px 0"><span>${esc(x.g)} <span class="mut">(${x.n} nights)</span></span><b style="color:${x.d>0?'var(--acc)':'var(--air)'}">${x.d>0?'+':''}${Math.round(x.d*100)}% snoring</b></div>`).join(''):`<div class="small mut">${triggers().length?'No clear triggers yet: none of your tags changes snoring by 15% or more.':'Tag your nights in the Log. After 3 nights with and without a tag, its effect shows here.'}</div>`}${pi?`<div class="small" style="margin-top:6px">${esc(pi)}</div>`:''}</div>
+ ${A.length?A.map(alertCard).join(''):`<div class="card small">No current log alerts. If someone notices breathing pauses or gasping, or you are very sleepy by day, see your GP. Don’t drive when sleepy.</div>`}
+ ${airOutcomes()}
+ <div class="card"><div class="lab">Your triggers and what helps</div>${T.length?T.slice(0,5).map(x=>`<div class="between small" style="padding:4px 0"><span>${esc(x.g)} <span class="mut">(${x.n} nights)</span></span><b style="color:${x.d>0?'var(--acc)':'var(--air)'}">${x.d>0?'+':''}${Math.round(x.d*100)}% score</b></div>`).join(''):`<div class="small mut">${triggers().length?'No clear triggers yet: no score difference of 15% or more.':'Tag your nights in the Log. After 3 nights with and without a tag, the comparison appears here.'}</div>`}${pi?`<div class="small" style="margin-top:6px">${esc(pi)}</div>`:''}</div>
  ${U.length?`<div class="card"><div class="lab">Unusual nights this week</div>${U.map(u=>`<div class="small" style="padding:4px 0">${fmt(u.k)}: ${u.l} ${u.x}${u.u} <span class="mut">(your usual ${u.m})</span>${u.tags.length?' · '+esc(u.tags.join(', ')):''}</div>`).join('')}</div>`:''}
- ${E.length?(()=>{const mx=Math.max(1,...E.map(e=>e.s)),g='display:grid;grid-template-columns:64px 1fr 28px 52px;align-items:center;gap:8px';return`<div class="card"><div class="lab">Effort vs results</div><div class="tiny mut" style="${g};margin-bottom:4px"><span></span><span>Sessions</span><span></span><span style="text-align:right">Score</span></div>${E.map(e=>`<div class="small" style="${g};padding:4px 0" aria-label="Week ${e.w}: ${e.s} session${e.s===1?'':'s'}, ${e.v!=null?'score '+Math.round(e.v):'no score'}"><span class="mut">Wk ${e.w}</span><span style="height:14px;border-radius:7px;background:#1F2939"><span style="display:block;height:14px;border-radius:7px;background:var(--th,#F2F0EC);width:${Math.round(e.s/mx*100)}%"></span></span><b>${e.s}</b><span style="text-align:right">${e.v!=null?Math.round(e.v):'–'}</span></div>`).join('')}</div>`})():''}`}
+ ${E.length?(()=>{const mx=Math.max(1,...E.map(e=>e.s)),g='display:grid;grid-template-columns:64px 1fr 28px 52px;align-items:center;gap:8px';return`<div class="card"><div class="lab">Effort vs results</div><div class="tiny mut" style="${g};margin-bottom:4px"><span></span><span>Airway days</span><span></span><span style="text-align:right">Score</span></div>${E.map(e=>`<div class="small" style="${g};padding:4px 0" aria-label="Week ${e.w}: ${e.s} airway day${e.s===1?'':'s'}, ${e.v!=null?'score '+Math.round(e.v):'no score'}"><span class="mut">Wk ${e.w}</span><span style="height:14px;border-radius:7px;background:var(--card2,#1F2939)"><span style="display:block;height:14px;border-radius:7px;background:var(--acc,#F2F0EC);width:${Math.round(e.s/mx*100)}%"></span></span><b>${e.s}</b><span style="text-align:right">${e.v!=null?Math.round(e.v):'–'}</span></div>`).join('')}</div>`})():''}`}
 
 function health(){const t=TODAY(),rt=S.profile.path==='retest',w=Math.max(0,weekOf(t)),A=alerts();
  const steps=rt&&Y52?[[0,'Start','Tell your doctor you’re starting this program'],[1,'Every night','Keep using your treatment'],[13,'Weeks 13, 26 and 39','Stage review: take your report to your doctor'],[52,'Week 52','Year review with your doctor. They decide if anything changes']]
@@ -2034,6 +2257,7 @@ ${rt?'':riskYes.length?'Warning signs I reported ('+r.date+'):\n'+riskYes.join('
 ${al?'Daytime energy score: '+ckOf('alert').res(al.a).score+'/15 (higher = more tired), '+al.date:''}
 
 SNORING (${SRC[S.profile.scoreSrc||'snorelab']} app score)
+${outcomeText(nightOutcome(airDates(addD(TODAY(),-14),14)))} · last 14 nights
 Baseline ${st.base!=null?Math.round(st.base):'n/a'} · last 7 nights ${st.last!=null?Math.round(st.last):'n/a'}${st.change!=null?' · change '+(st.change>=0?'-':'+')+Math.abs(Math.round(st.change*100))+'%':''} · ${st.n} nights logged
 ${flagTally(scored()).length?'Nights with a condition that can raise the score: '+tallyText(scored())+' (of '+scored().length+' scored nights)\n':''}${triggers().filter(x=>Math.abs(x.d)>=.15).slice(0,3).map(x=>(x.d>0?'Worse with ':'Better with ')+x.g.toLowerCase()+': '+(x.d>0?'+':'')+Math.round(x.d*100)+'%').join('\n')}
 
@@ -2285,7 +2509,7 @@ function wkM(mon){const t=TODAY(),ds=[...Array(7)].map((_,i)=>addD(mon,i)).filte
  const plan=ds.filter(k=>{const m=dayPlan0(k).m;return m.k!=='rest'&&!held(m.k==='w'?'s':'c')}),m=plan.filter(muDone).length;
  const L=[['Count 5 days',Math.min(c,5),5],['Log 6 nights',Math.min(n,6),6],['Finish your week’s main sessions',m,plan.length]];
  return{mon,c,n,L,got:L.filter(x=>x[1]>=x[2]).length,all:ds.length>0&&L.every(x=>x[1]>=x[2]),over:addD(mon,6)<t}}
-/* Avg. snore score: the last 14 nights, EVERY night counted, against the same baseline as stats(). Needs 5 nights.
+/* Median snore score: the last 14 nights, EVERY night counted, against the same baseline as stats(). Needs 5 nights.
    The owner's decision (2026-12-03): a blocked nose, drinks or a night on the back is part of the picture and useful to a
    doctor, so those nights are flagged and tallied, not left out. fv / cv are the medians of flagged and unflagged nights. */
 const nightTags=k=>(S.nights[k]||{}).tags||[];
@@ -2440,7 +2664,7 @@ function pbScr(){const head=hband('prog','Personal bests','You against you','hpr
  ${L.length?'':`<div class="card small">Your bests appear here as you log nights, count days and do your health checks.</div>`}
  <p class="small mut" style="margin:6px 2px">A new best is marked NEW for a week. A quiet night is a record, not a health measure.</p>`}
 function bests(){const R=rwS();return BESTS.map(([n,u,th,get])=>{const v=get(),tier=Math.max(R.bt[n]||0,v==null?0:th.filter(x=>v>=x).length);return{n,u,v,tier,next:tier<4?th[tier]:null}}).filter(b=>!(b.n==='Breathing trainer'&&S.profile.imt==='no'))}
-/* Score: 10 a counted day, 20 a best tier, 10 for each 1% the avg. snore score has sat below baseline (capped at the 33% target). It only goes up. */
+/* Score: 10 a counted day, 20 a best tier, 10 for each 1% the median snore score has sat below baseline (capped at the 33% target). It only goes up. */
 function rwScore(){const R=rwS(),n=cTotal(),b=bests().reduce((a,x)=>a+x.tier,0);return{days:n*10,bests:b*20,snore:R.ch*10,total:n*10+b*20+R.ch*10}}
 /* The Today's sessions screen shows the same figure as Home. */
 function rwSt(st){if(!RWON())return st;const rs=rstats();return Object.assign({},st,{last:rs.v,change:rs.change})}
@@ -2505,7 +2729,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
   ${row('Days counted',m.c>=5?'A full week is five':(5-m.c)+' short of a full week',m.c+' of 5')}
   ${row('Sessions','Daily routines and main sessions',sess+'/'+ds.length*4)}
   ${row('Nights logged',as?as+' flagged: '+tallyText(sn):'None flagged',sn.length)}
-  ${row('Avg. snore score',rs.change!=null?Math.abs(Math.round(rs.change*100))+'% '+(rs.change>=0?'below':'above')+' your baseline':'Needs a baseline and 5 nights in the last 14',rs.v!=null?Math.round(rs.v):'–',rs.change!=null&&rs.change>=.1?'var(--air)':'')}
+  ${row('Median snore score',rs.change!=null?Math.abs(Math.round(rs.change*100))+'% '+(rs.change>=0?'below':'above')+' your baseline':'Needs a baseline and 5 nights in the last 14',rs.v!=null?Math.round(rs.v):'–',rs.change!=null&&rs.change>=.1?'var(--air)':'')}
   ${row('Partner rating','Average over this week’s nights',pa!=null?pa+' / 10':'–')}
   ${row('Score',((m.c+bonus)*10)+' added by this week’s counted days',sc.total)}
   ${row('Missions',bonus?'Bonus counted day earned':'Clear all three for a bonus counted day',m.got+' of 3')}
@@ -2513,13 +2737,13 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
  ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:18px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#1F2E45;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
  <button class="btn2" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'Doctor visit summary'}</button>
  ${REVNOTE}`}
-/* What Progress adds when rewards are on: the avg. snore score of the last 14 nights (every night), the flagged nights and
+/* What Progress adds when rewards are on: the median snore score of the last 14 nights (every night), the flagged nights and
    what flagged them, and the marks. The marks card shows only once a mark is reached. */
 function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% below'],[33,'33% target']],fresh=!!R.best&&R.best.d>=addD(TODAY(),-7);
  return`<div class="grid2"><div class="card" style="margin:0"><div class="tiny mut">Last 14 nights</div><div class="cond" style="font-size:40px;line-height:1.1">${rs.v!=null?Math.round(rs.v):'–'}</div>${rs.v==null?'<div class="tiny mut">Needs 5 nights</div>':''}</div>
   <div class="card" style="margin:0"><div class="tiny mut">${rs.flagged} flagged</div><div class="cond" style="font-size:40px;line-height:1.1;color:#E8B04B">${rs.fv!=null?Math.round(rs.fv):'–'}</div>${rs.fv!=null&&rs.cv!=null?`<div class="tiny mut">${Math.round(rs.cv)} on other nights</div>`:''}</div></div>
  <p class="tiny mut" style="margin:8px 2px">Every night counts. ${rs.flagged?'Flagged: '+tallyText(scored().filter(k=>k>=addD(TODAY(),-14)))+'. See Your triggers.':'Nights that can score higher are flagged.'}</p>
- ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week avg. snore score since you started.':'Each mark was held on two weeks of nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:18px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#1F2E45;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
+ ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week median snore score since you started.':'Each mark was held on two weeks of nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:18px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#1F2E45;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use a treatment, keep using it.</p>`:''}`}
 
 /* ---------- missed sessions: do one on a later day ---------- */
@@ -2606,10 +2830,10 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav'
  const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
 /* ---------- routine / imt / interval engines ---------- */
-function rMoves(){const f=()=>myMoves(dayPlan(TODAY()).p);return V.test&&TSON()?tWrap(f):f()}
+function rMoves(){if(R?.plan)return R.plan;const f=()=>timedMoves(myMoves(dayPlan(TODAY()).p,R?.mode));return V.test&&TSON()?tWrap(f):f()}
 function rHold(){const m=rMoves()[R.i];beep(880);rStep(m,phDur(m,'in')>0?'in':'hold')}
 function rStep(m,k){R.ph=k;R.pan=null;startT(phDur(m,k),()=>rStepEnd(k));render()}
-function rStepEnd(k){const m=rMoves()[R.i];
+function rStepEnd(k){const m=rMoves()[R.i];R.seconds=(R.seconds||0)+phDur(m,k);
  if(k==='in'){rStep(m,'hold');return}
  if(k==='hold'){beep(m.rest?560:700,.1);if(phDur(m,'out')>0){rStep(m,'out');return}}
  if(k==='rest'||k==='swap'){R.rep++;rHold();return}
@@ -2618,7 +2842,9 @@ function rStepEnd(k){const m=rMoves()[R.i];
  if(m.swap&&R.rep===Math.floor(m.reps/2)){beep(990,.3);setTimeout(()=>beep(990,.3),350);buzz('heavy');rStep(m,'swap');return}
  if(m.rest){rStep(m,'rest');return}
  R.rep++;rStep(m,phDur(m,'in')>0?'in':'hold')}
-function rNext(auto){const M=rMoves();T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render()}
+function rNext(auto){const M=rMoves();
+ if(auto)(R.completed||(R.completed=[])).push(M[R.i].k);else airElapsed(R);
+ V.rinfo=false;T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render()}
 function nRound(){N.ph='hard';beep(990,.3);startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render()}else{N.r++;nRound()}});render()});render()}
 
 /* ---------- check-in before a session, and exercise alternatives ----------
@@ -2709,7 +2935,7 @@ function ciCardioCard(i,isInt){if(!ciOn()||dayPlan(TODAY()).m.k==='rest')return'
   else out.push(`<b>${AREAN[lg.a]} niggle:</b> keep it easy and on flat ground. Stop if it gets worse.`)}
  if(am&&am.v>=2&&mode!=='walk'&&mode!=='bike')out.push(`<b>Sore ${AREAN[am.a].toLowerCase()}:</b> walking or the bike will rest it better than ${CARDIO[mode][0].toLowerCase()} today.`);
  return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.${out.map(x=>'<br>'+x).join('')}<br><span class="tiny mut">Don’t push through joint pain.</span><button class="btn2" data-act="ciopen" data-v="c">Change check-in</button></div>${ciRepeatCard()}`}
-function ciNeckNote(){const c=ciAny();return ciOn()&&c&&(c.sore||{}).neck>=2?`<div class="warn small"><b>Neck sore today:</b> leave out the head lift and the chin tuck press. Tap “Next move” to pass them. The tongue and palate moves are fine.</div>`:''}
+function ciNeckNote(){return airNeck()?`<div class="warn small"><b>Neck sore today:</b> the head lift and chin tuck press are left out. Stop if anything hurts.</div>`:''}
 function ciUpNote(){const n=ciRecent(28).filter(c=>Object.values(c.sore||{}).some(v=>v>=2)).length;return n?`<div class="small" style="margin:8px 0"><b>You reported a sore or painful joint at ${n} check-in${n>1?'s':''} in the last four weeks.</b> Only tick “No pain” if that has settled.</div>`:''}
 function ciReport(){const L=ciRecent(84);if(!L.length)return'';const g={};L.forEach(c=>Object.keys(c.sore||{}).forEach(a=>{g[a]=g[a]||[0,0];g[a][0]++;if(c.sore[a]>g[a][1])g[a][1]=c.sore[a]}));const ks=Object.keys(g);
  return`\nPre-session check-ins (last 12 weeks): ${L.length} · tired or unwell at ${L.filter(c=>c.feel!=='good').length}${ks.length?'\nJoints reported: '+ks.map(a=>AREAN[a].toLowerCase()+' ×'+g[a][0]+' (worst: '+SEVS[g[a][1]-1][1].toLowerCase()+')').join(', '):'\nNo sore joints reported.'}`}
@@ -2919,10 +3145,10 @@ function safetyScr(){return`<div class="top"><button class="icon" data-act="tab"
    Sleep: last night's score and the last seven nights; Progress: the trend word and this week's dots. */
 const HHIZ={walk:.8,evening:.86};
 /* today's four sessions, in order: key, name, one line about it, minutes, icon. Train and Home both read this. */
-function sesList(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row),P=pers(),pk=d.m.k==='w'?'dumbbell':d.m.k==='rest'?'moon':'walk';
+function sesList(t){const done=S.done[t]||{},d=dayPlan(t),i=info(d.m,d.p,d.row),airMoves=timedMoves(myMoves(d.p,airMode(),t)),pk=d.m.k==='w'?'dumbbell':d.m.k==='rest'?'moon':'walk';
  const SES=[
   {k:'imt',t:S.profile.imt!=='no'?'Breathing trainer':'Breathing session',s:held('b')?'On hold: '+(flagged()?'medical assessment needed first':'left out on your clinician’s advice'):(S.profile.imt!=='no'?'30 breaths in · level '+S.imtLevel:'30 straw breaths in')+(emstOn()?' + '+emstSets()*5+' hard breaths out':''),m:emstOn()?8:5},
-  {k:'routine',t:done.sing?'Singing session':'Airway routine',s:done.sing?'Swapped in for today':myMoves(d.p).length+' moves'+(P.palate||P.base?' · focused on your '+[P.palate?'palate':null,P.base?'tongue':null].filter(Boolean).join(' and '):' · tongue, throat, neck'),m:12},
+  {k:'routine',t:done.sing?'Singing session':'Airway routine',s:done.sing?'Swapped in for today':airMoves.length+' moves · '+(airMode()==='core'?'Focused':'Full')+(airHold()?' · easier pace':''),m:done.sing?Math.ceil(SING.reduce((n,s)=>n+s[2],0)/60):Math.ceil(airDuration(airMoves)/60)},
   {k:'main',t:i.t,s:i.s,m:i.min,held:i.held},
   {k:'evening',t:'Evening wind-down',s:'Walk, calf raises, last drink early · less fluid round your throat overnight',m:15}];
  const IC={imt:'air',routine:'mouth',main:pk,evening:'evening'};SES.forEach(x=>{x.ic=IC[x.k]});return SES}
@@ -3082,14 +3308,15 @@ function rowsWrap(html){const par=HPAR[V.s],ar=RAREA[V.s];
    Called by the Breathe Strong phone app, which shows this page and records the night natively (a web page
    cannot record with the screen off). d is the night's date, n the recorder's score from 0 to 100. With
    {auto:true} (the app sending a night by itself) a score entered from another source is left alone.
-   Only the score and its source are set; anything already logged for that night is kept. */
+   Optional recorder minute counts accompany the score; anything already logged for that night is kept. */
 window.bsRecorder={v:2,score(d,n,opt){if(!S.profile||!/^\d{4}-\d\d-\d\d$/.test(d)||typeof n!=='number'||!(n>=0&&n<=100)||d>TODAY())return'no';
  /* sent automatically after a night: never replace a score the user entered from another source */
  if(opt&&opt.auto&&S.nights[d]&&S.nights[d].snore!=null&&S.nights[d].src!=='app')return'kept';
- if(opt&&opt.auto&&S.nights[d]&&S.nights[d].src==='app'&&S.nights[d].snore===Math.round(n))return'ok';
+ const rec=recCounts(opt?.rec);
+ if(opt&&opt.auto&&S.nights[d]&&S.nights[d].src==='app'&&S.nights[d].snore===Math.round(n)&&(!rec||JSON.stringify(rec)===JSON.stringify(S.nights[d].rec)))return'ok';
  /* nothing scored from another source yet: make the recorder the score source, so its nights count */
  if(!Object.values(S.nights).some(x=>x&&x.src!=='app'&&x.snore!=null))S.profile.scoreSrc='app';
- S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n)});wearFill(d);save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
+ S.nights[d]=Object.assign({tags:[]},S.nights[d],{src:'app',snore:Math.round(n),rec:rec||(S.nights[d]&&S.nights[d].src==='app'&&S.nights[d].snore===Math.round(n)?S.nights[d].rec||null:null)});wearFill(d);save();render();toast('Recorder score added for '+fmt(d));return'ok'}};
 
 /* ---------- installed app: summaries from Apple Health or Health Connect ----------
    The phone app reads the health store (read only) when the program loads or comes back to the front, and hands
@@ -3358,7 +3585,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='wiz'||a==='checkpoint'){const list=a==='wiz'?(myChecks().some(c=>!lastCk(c.k))?myChecks().filter(c=>!lastCk(c.k)):myChecks()).map(c=>c.k):myChecks().filter(c=>c.every&&lastCk(c.k)&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every).map(c=>c.k);if(!list.length){go('today');return}CKD=Object.assign({},(lastCk(list[0])||{}).a||{});go('check',{k:list[0],wiz:{list}});return}
  if(a==='ans'){CKD[b.dataset.q]=v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));return}
  if(a==='sw'){const inp=document.getElementById(v);if(SW&&SW.id===v){inp.value=Math.round((Date.now()-SW.start)/1000);CKD[inp.dataset.num]=inp.value;SW=null}else{document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW={id:v,start:Date.now()}}render();return}
- if(a==='cksave'){document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW=null;S.checks=S.checks||{};(S.checks[V.k]=S.checks[V.k]||[]).push({date:t,a:Object.assign({},CKD)});afterCk(V.k,CKD,t);if(V.k==='risk'||V.k==='quick'){const u=ckOf('risk').res(CKD).lv==='urgent';S.profile.gpOk=S.profile.gpOk&&!u;if(u)S.profile.gpQuiet=false;if(V.k==='risk')safLog().push({d:t,e:'risk',p:CKD.pause||null,dr:CKD.drive||null,sl:CKD.sleepy||null})}W=null;save();V={s:'ckres',k:V.k,wiz:V.wiz};render();window.scrollTo(0,0);return}
+ if(a==='cksave'){document.querySelectorAll('[data-num]').forEach(x=>CKD[x.dataset.num]=x.value);SW=null;S.checks=S.checks||{};(S.checks[V.k]=S.checks[V.k]||[]).push({date:t,a:Object.assign({},CKD)});if(V.k==='mouth'){if(CKD.control==='no')S.profile.airEase=true;if(CKD.lift!=='yes'||airHold())S.profile.silentLift=false}afterCk(V.k,CKD,t);if(V.k==='risk'||V.k==='quick'){const u=ckOf('risk').res(CKD).lv==='urgent';S.profile.gpOk=S.profile.gpOk&&!u;if(u)S.profile.gpQuiet=false;if(V.k==='risk')safLog().push({d:t,e:'risk',p:CKD.pause||null,dr:CKD.drive||null,sl:CKD.sleepy||null})}W=null;save();V={s:'ckres',k:V.k,wiz:V.wiz};render();window.scrollTo(0,0);return}
  if(a==='ckskip'||a==='cknext'){SW=null;const w=V.wiz;if(!w){go(V.from==='settings'?'settings':'today');return}const i=w.list.indexOf(V.k);if(i>=w.list.length-1){go('today');return}const k=w.list[i+1];CKD=Object.assign({},(lastCk(k)||{}).a||{});V={s:'check',k,wiz:w};render();window.scrollTo(0,0);return}
  if(a==='ckclose'){SW=null;go(V.from==='settings'?'settings':'today');return}
  if(a==='reset'){if(!V.confirm&&!v){V.confirm=true;render();return}if(v==='yes'){S=blank();try{localStorage.removeItem('bs-state')}catch(e){}W=R=I=N=null;save();V={s:'today'};render();window.scrollTo(0,0);toast('All data deleted');return}V.confirm=false;render();return}
@@ -3371,12 +3598,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='buy'){go('buy',{from:V.s});return}
  if(a==='gotimt'){S.profile.imt='yes';save();toast('Trainer sessions on');I=null;render();return}
  if(a==='imt'){I=null;keepAwake();go('imt');return}
- if(a==='routine'){R=null;keepAwake();go(dn(t).sing?'sing':'routine');return}
+ if(a==='routine'){R=G=null;keepAwake();go('routine');return}
+ if(V.s==='routine'&&!V.test&&R?.i===0&&R.ph==='ready'){
+  if(a==='airmode'&&['full','core','vowels'].includes(v)){
+   if(v!=='vowels'){S.profile.airMode=v;save()}airStart(v);V.airOpen=false;render();return
+  }
+  if(a==='airresume'||a==='airease'||a==='airsilent'){
+   if(a==='airsilent'&&silentReady())S.profile.silentLift=!airSilent();
+   if(a==='airease'){if(airHold())V.easeConfirm=true;else{S.profile.airEase=true;S.profile.silentLift=false}}
+   if(a==='airresume'&&V.easeConfirm){S.profile.airEase=false;V.easeConfirm=false}
+   V.airOpen=true;save();render();return
+  }
+ }
  if(a==='sing'){G=null;T=null;keepAwake();go('sing');return}
- if(a==='sgo'){G.ph='go';beep(880);startT(SING[G.i][2],sNext);render();return}
- if(a==='snext'){sNext();return}
- if(a==='sdone'){dn(t).routine=true;dn(t).sing=true;G=null;save();toast('Singing saved');go('day');return}
+ if(a==='sgo'&&G?.ph==='ready'){G.date=G.date||t;G.ph='go';beep(880);startT(SING[G.i][2],()=>sNext(true));render();return}
+ if(a==='snext'&&G&&G.ph!=='done'){sNext();return}
+ if(a==='sdone'){airSave(G,SING.length,true);return}
  if(a==='evening'){T=null;go('evening');return}
+ if(a==='airtrial'&&!V.test){changeTrial(v);return}
+ if(a==='airpick'){const el=$('#'+b.dataset.id);if(!el)return;el.value=el.value===v&&b.dataset.id==='airfeel'?'':v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===el.value&&(el.value!==''||x===b)?'true':'false'));
+  if(el.id==='position'||el.id==='noseState')updateFlagNote();
+  if(el.id==='bednose'&&!V.test){const d=dn(TODAY());(d.ev||(d.ev={})).noseState=el.value;save()}return}
  if(a==='evtick'){const d=dn(t);d.ev=d.ev||{};d.ev[v]=!d.ev[v];save();render();return}
  if(a==='evtimer'){keepAwake();startT(+v,()=>{beep(990,.5);render()});render();return}
  if(a==='evdone'){const n=num($('#neckpm').value);S.pm=S.pm||{};if(n!=null)S.pm[t]=n;else delete S.pm[t];const d=dn(t);/* pressing the button is the record that it was done; ticks and the neck size are optional detail */d.evening=true;T=null;save();toast('Wind-down done');go('day');return}
@@ -3405,11 +3647,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='istart'){nRound();return}
  if(a==='iskip'){T=null;N.ph='holds';render();return}
  if(a==='idone'){S.sessions.push({date:t,type:'int',rounds:N.R,holdSteps:N.steps.map(num)});dn(t).main=true;N=null;save();toast('Session saved');go('day');return}
- if(a==='rgo'){rHold();return}
+ if(a==='rgo'&&R?.ph==='ready'){
+  if(!R.plan){R.plan=rMoves();R.adapted=R.mode==='full'&&R.plan.length<10;R.date=t}
+  rHold();return
+ }
  if(a==='pan'){if(R){R.pan=+v;render()}return}
  if(a==='rpause'){if(!T)return;if(T.paused){T.end=Date.now()+T.rem;T.paused=false}else{T.rem=T.end-Date.now();T.paused=true}render();return}
- if(a==='rnext'){rNext(false);return}
- if(a==='rdone'){dn(t).routine=true;R=null;save();toast('Routine saved');go('day');return}
+ if(a==='airend'&&R&&R.ph!=='done'){airElapsed(R);T=null;R.ph='done';render();return}
+ if(a==='rnext'&&R&&R.ph!=='done'){rNext(false);return}
+ if(a==='rdone'){airSave(R,rMoves().length);return}
  if(a==='breath'){I.b++;beep(740,.06);if(I.b>=6){if(I.set>=5){if(emstOn()){T=null;I.ph='out';I.os=1;I.ob=0;beep(990,.3)}else I.ph='ask'}else{I.ph='rest';/* 30 s, as between the sets of breaths out; a minute felt long (owner, Dec 2026). Skip rest stays. */startT(30,()=>{I.set++;I.b=0;I.ph='go';beep(990,.3);render()})}}render();return}
  if(a==='oblow'){I.ob++;beep(620,.06);if(I.ob>=5){if(I.os>=emstSets()){I.ph='ask'}else{I.ph='orest';startT(30,()=>{I.os++;I.ob=0;I.ph='out';beep(990,.3);render()})}}render();return}
  if(a==='oskip'){T=null;I.os++;I.ob=0;I.ph='out';render();return}
@@ -3443,7 +3689,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='rkdel'){if(!rkCan()){toast('Sign in to remove your entry');return}const uid=USER.uid;b.disabled=true;
   (async()=>{try{await FB.F.deleteDoc(FB.F.doc(FB.db,'rankings',uid));delete rwS().post;V.pf=null;save();toast('Entry removed');render()}
    catch(err){b.disabled=false;toast('Couldn’t remove it. Check your connection and try again.')}})();return}
- if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');const as=$('#flagnote');if(as)as.style.display=[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].some(x=>FLAGS.includes(x.dataset.v))?'':'none';return}
+ if(a==='tag'){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');updateFlagNote();return}
  if(a==='hon'){if(!INHEALTH())return;S.profile.health='on';V.hoff=0;save();hUpdate(true);render();return}
  if(a==='hsync'){if(HUP)return;hUpdate();return}
  if(a==='hoff'||a==='hoffno'){V.hoff=a==='hoff'?1:0;render();return}
@@ -3452,7 +3698,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='nativerec'){if(INAPP())window.BSNative.postMessage('recorder');return}
  if(a==='nativenights'){if(INAPP())window.BSNative.postMessage('nights');return}
  if(a==='nativenight'){if(INAPP())window.BSNative.postMessage('night:'+v);return}
- if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:(S.nights[d]||{}).cpapH??null,ahi:(S.nights[d]||{}).ahi??null,seal:(S.nights[d]||{}).seal??null,offs:(S.nights[d]||{}).offs??null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:((S.nights[d]||{}).cpap??null),sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};save();toast('Night saved');V.date=null;go('today');return}
+ if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const prev=S.nights[d]||{};const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:(S.nights[d]||{}).cpapH??null,ahi:(S.nights[d]||{}).ahi??null,seal:(S.nights[d]||{}).seal??null,offs:(S.nights[d]||{}).offs??null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:((S.nights[d]||{}).cpap??null),sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};saveObservations(prev,S.nights[d]);save();toast('Night saved');V.date=null;go('today');return}
  if(a==='saveweek'){const w='w'+Math.max(0,weekOf(t)),ah=$('#ahi');S.weekly[w]={bolt:$('#bolt')?num($('#bolt').value):(S.weekly[w]||{}).bolt??null,neck:num($('#neck').value),waist:num($('#waist').value),ahi:ah?num(ah.value):(S.weekly[w]||{}).ahi??null,imt:S.imtLevel};save();toast('Weekly check saved');return}
  if(a==='csv'){copy(csv());return}
  if(a==='copysum'){copy($('#copytext').value);return}
@@ -3464,6 +3710,8 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.step!=null&&N){N.steps[+el.dataset.step]=el.value}
  if(el.dataset.out){el.dataset.touched='1';const o=document.getElementById(el.dataset.out);if(o)o.textContent=el.value+' / 10'}});
 document.addEventListener('change',e=>{const el=e.target;
+ if(el.id==='position'||el.id==='noseState')updateFlagNote();
+ if(el.id==='bednose'&&!V.test){const d=dn(TODAY());(d.ev||(d.ev={})).noseState=el.value;save()}
  if(el.id==='rmtime'&&el.value&&V.remind){const x=sesList(TODAY()).find(z=>z.k===V.remind),p=el.value.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<=Date.now()+3e4)d.setDate(d.getDate()+1);if(x){remSet(x,d.getTime());toast('Reminder set for '+hm12(d.getTime())+'.')}delete V.remind;render();return}
  if(el.id==='restorefile'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||typeof d!=='object'||!d.nights||!('profile' in d))throw 0;V.restore={data:d,date:d.backupAt?fmt(d.backupAt):'this file'};render()}catch(x){toast('That file isn’t a Breathe Strong backup')}};fr.readAsText(el.files[0]);return}
  if(el.name==='path'&&!S.profile){const r=el.value==='retest',a=$('#cpapnote'),q=$('#quickq');if(a)a.hidden=!r;if(q)q.hidden=r}

@@ -76,7 +76,7 @@ const PROFILE = `JSON.stringify([S.profile.equip,S.profile.level,S.profile.start
   const wk1 = await app.ev('JSON.stringify(rMoves().map(m=>m.reps))');
   await app.ev("TS.wk=6;render()"); const wk6 = await app.ev('JSON.stringify(rMoves().map(m=>m.reps))'); t = await text(app); has(t, 'week 6');
   assert.notStrictEqual(wk1, wk6, 'the airway routine steps up at week 6');
-  assert.strictEqual(wk6, await app.ev("JSON.stringify(myMoves('S').map(m=>m.reps))")); assert.strictEqual(wk1, await app.ev("JSON.stringify(myMoves('F').map(m=>m.reps))"));
+  assert.strictEqual(wk6, await app.ev("JSON.stringify(timedMoves(myMoves('S')).map(m=>m.reps))")); assert.strictEqual(wk1, await app.ev("JSON.stringify(timedMoves(myMoves('F')).map(m=>m.reps))"));
   await app.ev("R.ph='done';render()"); await app.page.click('[data-act=rdone]'); t = await text(app); has(t, 'Saved test sessions'); has(t, 'Airway routine · week 6');
   assert.deepStrictEqual(await app.ev('(x=>[x.kind,x.wk,x.type,x.eq===undefined])(S.tests[S.tests.length-1])'), ['Airway routine', 6, 'D', true]);
   assert.strictEqual(await app.ev(OWN), own);
@@ -101,7 +101,7 @@ const PROFILE = `JSON.stringify([S.profile.equip,S.profile.level,S.profile.start
   has(await app.ev('tText()'), 'Airway routine · week 6');
   ok('the evening wind-down and the singing session save test sessions only: no ticks, no neck measure, no counted day');
 
-  await app.ev("go('routine')"); t = await text(app); hasnt(t, 'Tester mode'); await app.ev("R.ph='done';render()"); await app.page.click('[data-act=rdone]');
+  await app.ev("go('routine')"); t = await text(app); hasnt(t, 'Tester mode'); await app.ev("R.ph='done';render()"); await app.page.check('#airmanual'); await app.page.click('[data-act=rdone]');
   assert.strictEqual(await app.ev('!!(S.done[TODAY()]||{}).routine'), true); assert.strictEqual(await app.ev('S.tests.length'), n0 + 4);
   ok('opened the normal way, the routine still saves to the user’s own day');
   assert.deepStrictEqual(app.errors, []); await app.close();

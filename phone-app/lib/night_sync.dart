@@ -48,7 +48,23 @@ Future<String?> logNight(Night night, {bool auto = false}) async {
   final started = night.started;
   final score = night.stats['score'];
   if (started == null || score is! int) return null;
-  final result = await bridge.sendScore(started, score, auto: auto);
+  final loud = night.stats['loud_minutes'];
+  final very = night.stats['very_loud_minutes'];
+  final version = night.summary['score_version'];
+  final counts = loud is int && very is int
+      ? <String, int>{
+          'minutes': _minutes(night),
+          'loud': loud,
+          'very': very,
+          if (version is int) 'version': version,
+        }
+      : null;
+  final result = await bridge.sendScore(
+    started,
+    score,
+    auto: auto,
+    counts: counts,
+  );
   if (result != 'ok' && result != 'kept') return null;
   final how = result == 'ok' ? 'sent' : 'kept';
   markLogged(night, how);
