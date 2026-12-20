@@ -3802,7 +3802,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='restoreok'){if(v==='yes'&&V.restore){S=migrate(Object.assign(blank(),V.restore.data));W=R=I=N=null;save();toast('Backup restored')}V.restore=null;render();return}
  if(a==='signout'){if(FB){try{localStorage.removeItem(LKEY)}catch(e){}FB.Au.signOut(FB.auth)}return}
  if(a==='delacct'){if(!v){V.confirmDel=true;render();return}if(v==='no'){V.confirmDel=false;render();return}delAccount();return}
- if(a==='calday'){V.cd=v;V.cm=v.slice(0,7);render();return}
+ if(a==='calday'){V.cd=v;V.cm=v.slice(0,7);V.yp='day';render();return}   /* a tapped date opens its day card (sessions and that night's score) */
   if(a==='stage'){go('stage',{k:v});return}
   if(a==='lvset'){const[k,to]=v.split(':'),cur=lvRaw(k);if(LORD.indexOf(to)<=LORD.indexOf(cur)){setLevel(k,to,'chosen');V.up=null;save();if(to!==cur)toast('Level changed');render();return}if(flagged()||held(k)){toast(flagged()?'Medical assessment first':'Left out on your clinician’s advice');return}if(capped(k)){toast('Take the fitness check first');return}if(trOf(k)){toast('Finish this step-up first');return}V.up={k,to:LORD[LORD.indexOf(cur)+1],far:LORD.indexOf(to)-LORD.indexOf(cur)>1};render();return}
   if(a==='lvup'){if(!V.up)return;if(![0,1,2,3].every(i=>$('#rd'+i)&&$('#rd'+i).checked)){toast('Tick all four, or stay where you are for now');return}setLevel(V.up.k,V.up.to,'readiness check');V.up=null;S.profile.levelPrompt=false;save();toast('Stepping up over four weeks');render();return}
