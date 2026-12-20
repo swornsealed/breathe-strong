@@ -12,7 +12,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.setDay(9 * 7 + 1); await app.ev("V={s:'today'};render()");
 
   let t = await text();
-  assert.ok(/^BREATHE STRONG/i.test(t));
+  assert.ok(/^HOME/i.test(t), t); assert.ok(await app.page.isVisible('.hhm .hxh img[alt="Breathe Strong"]'));
   assert.deepStrictEqual(await app.page.$$eval('#view .hhome .hrow .hn', a => a.map(e => e.textContent)), []);
   assert.strictEqual(await app.page.isVisible('#nav'), false);
   assert.strictEqual(await app.page.isVisible('#view .hmeb'), true);
