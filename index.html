@@ -638,6 +638,14 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hhd .hxh .hlogo{width:.82em;height:.82em;vertical-align:-.08em}
 .hprog .pgch{margin-top:-2px}
 @media(min-height:800px){html[data-theme]:root .hhd .hxh{font-size:40px}}
+/* Profile uses the height the phone has (owner, Dec 2026): same title area as the four tabs; the card, headings and
+   rows grow with the screen so the content reaches the menu and no block of empty space is left. */
+.wrap:has(.hmev){padding-top:clamp(16px,calc((100dvh - 700px)*.3),36px)!important;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+.hmev{min-height:0!important;gap:8px!important}
+.hmev>.hxlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:clamp(4px,calc((100dvh - 740px)*.14),14px) 4px 0}
+.hmev .hsi{min-height:clamp(50px,calc((100dvh - 560px)*.21),60px)}
+html[data-theme]:root .hmev .mecard{padding-top:clamp(14px,calc((100dvh - 700px)*.16),24px);padding-bottom:clamp(14px,calc((100dvh - 700px)*.16),24px)}
+@media(min-height:800px){html[data-theme]:root .hmev .top.bkh h1{font-size:40px!important}}
 </style>
 </head>
 <body>
