@@ -79,6 +79,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .okglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(46,170,110,.5),rgba(46,170,110,.16) 46%,transparent 74%);box-shadow:inset 0 0 70px 24px rgba(46,170,110,.6)}
 .okgold .okglow{background:radial-gradient(circle at 50% 50%,rgba(233,185,73,.42),rgba(233,185,73,.16) 46%,transparent 74%);box-shadow:inset 0 0 80px 28px rgba(233,185,73,.7)}
 .rseg{display:grid;gap:4px;margin:2px 0 10px;align-items:center;height:20px}.rseg>div{height:5px;border-radius:3px;background:var(--card)}.rseg>.cur{background:var(--acc)}.rseg>.skp{background:var(--edge,var(--line))}.rseg>.ok{height:20px;border-radius:10px;background:#1E9E62;color:#fff;display:flex;align-items:center;justify-content:center}.rseg>.ok svg{width:14px;height:14px}
+.lvfx{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center;perspective:700px}.lvglow{position:absolute;inset:0}
+.lvnum{position:relative;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:88px;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .oktick{position:relative;width:176px;height:176px;border-radius:50%;background:#1E9E62;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(46,170,110,.22),0 12px 44px rgba(30,158,98,.55)}.oktick svg{width:58%;height:58%}
 .hxq{display:block;width:100%;min-height:44px;margin-top:8px;background:none;border:0;color:#fff;font:400 18px inherit;font-family:inherit;text-align:center;text-decoration:underline;text-underline-offset:4px}
 html[data-theme]:root .hhm:has(.hxq){gap:8px!important}html[data-theme]:root .hhm:has(.hxq) .hxhero{padding-top:12px!important;padding-bottom:6px!important;gap:6px!important}html[data-theme]:root .hhm:has(.hxq) .hsi{min-height:44px!important}html[data-theme]:root .hhm:has(.hxq) .hxq{margin-top:0;min-height:40px}html[data-theme]:root .hhm:has(.hxq) .hxgo,html[data-theme]:root .hhm:has(.hxq) .hxrm{height:48px!important}
@@ -2814,7 +2816,7 @@ function rwMoments(){const R=rwS(),t=TODAY(),r=rankOf(cTotal()),now={i:r.i,b:r.f
  if(!R.seen){R.seen=now;ch=true}
  else{const o=R.seen,up=now.s>o.s||now.i>o.i;
   if(up){R.promo={from:o.i,to:now.i,s:now.s,d:t};ch=true}
-  else if(now.b>o.b&&!now.f)RWQ.push({t:rkStepName(),s:'Step '+(now.b+1)+' of 5 · '+(now.i<5?RANKS[now.i+1][0]:'Prestige')+' next',em:1});
+  else if(now.b>o.b&&!now.f)RWQ.push({t:rkStepName(),s:'Step '+(now.b+1)+' of 5 · '+(now.i<5?RANKS[now.i+1][0]:'Prestige')+' next',em:1,lv:now.b+1});
   if(up||now.b!==o.b||now.f!==o.f||now.s!==o.s||now.i!==o.i){R.seen=now;ch=true}}
  const L=pbList();
  if(!R.pb){R.pb={};L.forEach(x=>{R.pb[x.k]={v:x.v,d:null}});ch=true}
@@ -2827,7 +2829,7 @@ function rwShow(){if(!RWON()||BUSY())return;const R=rwS();if(!MOM){RWQ=[];if(R.p
  if(R.promo&&!$('#promo')){promoShow(R.promo);RWQ=[];return}
  /* one banner at a time: anything that arrives while one is up is dropped, not queued behind it */
  if($('#bnr')){RWQ=[];return}
- if(RWQ.length&&!$('#promo')){const q=RWQ.shift();RWQ=[];bannerShow(q)}}
+ if(RWQ.length&&!$('#promo')){const q=RWQ.shift();RWQ=[];if(q.lv){levelFx(q.lv);setTimeout(()=>bannerShow(q),1700)}else bannerShow(q)}}
 function promoName(p){return p.s?(p.s===1?'1 star':p.s+' stars'):RANKS[p.to][0]}
 function promoShow(p){const star=!!p.s,c=star?'#F1C96A':RANKS[p.to][1],nm=promoName(p),K=(i,st)=>({i,step:1,stars:st||0,hold:false,name:RANKS[i][0]});
  const svg=k=>(emblem(170,{bare:1,k}).match(/<svg[\s\S]*<\/svg>/)||[''])[0];
@@ -2856,6 +2858,16 @@ function promoShow(p){const star=!!p.s,c=star?'#F1C96A':RANKS[p.to][1],nm=promoN
  setTimeout(()=>buzz('heavy'),still?150:1080);setTimeout(()=>buzz('light'),still?400:1480);setTimeout(()=>buzz('light'),still?520:1600);
  setTimeout(()=>{const b=el.querySelector('button');if(b)b.focus()},still?0:2500)}
 function promoDone(){const el=$('#promo');if(el)el.remove();const v=$('#view');if(v)v.classList.remove('pvshake');const R=rwS();if(R.promo){delete R.promo;save()}render()}
+/* A level up inside a shield (owner, Dec 2026): the new number lands big in the middle, spins, then shrinks into the shield
+   in the header. A new shield or star keeps the full promotion screen. */
+function levelFx(n){try{document.querySelectorAll('.lvfx').forEach(x=>x.remove());const i=rankOf(cTotal()).i,c=RKMETAL[i][LIGHT()?1:0];
+ const o=document.createElement('div');o.className='lvfx';o.setAttribute('aria-hidden','true');
+ o.innerHTML='<span class="lvglow" style="background:radial-gradient(circle at 50% 50%,'+c+'66,'+c+'22 46%,transparent 74%)"></span><span class="lvnum" style="background:linear-gradient(145deg,'+RKMETAL[i][0]+','+RKMETAL[i][1]+');box-shadow:0 0 0 12px '+c+'33,0 12px 44px '+c+'88">'+n+'</span>';
+ document.body.appendChild(o);const nm=o.querySelector('.lvnum'),tg=document.querySelector('.hrb svg')||document.querySelector('.hrb'),r=tg&&tg.getBoundingClientRect();
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches||!r||!r.width,dx=still?0:r.left+r.width/2-innerWidth/2,dy=still?0:r.top+r.height/2-innerHeight/2,ms=2000;
+ const a=nm.animate(still?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.14},{transform:'scale(1.1)',opacity:1,offset:.22},{transform:'scale(1.1) rotateY(0deg)',opacity:1,offset:.4},{transform:'scale(1.1) rotateY(720deg)',opacity:1,offset:.72},{transform:`translate(${dx}px,${dy}px) scale(.2) rotateY(720deg)`,opacity:.9}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
+ o.querySelector('.lvglow').animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.7},{opacity:0}],{duration:ms,fill:'forwards'});buzz('heavy');
+ a.onfinish=()=>{o.remove();if(!still&&tg.animate){buzz('medium');tg.animate([{transform:'scale(1.5)',filter:'brightness(1.5)'},{transform:'none',filter:'none'}],{duration:500})}};setTimeout(()=>o.isConnected&&o.remove(),ms+800)}catch(e){}}
 function bannerShow(q){const el=document.createElement('div');el.id='bnr';el.className='bnr';el.setAttribute('role','status');
  el.innerHTML=`${q.em?emblem(40,{bare:1}):`<span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:20px;background:var(--acc);color:#0E1420;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px">↑</span>`}<span><span class="t1" style="display:block">${esc(q.t)}</span><span class="small mut">${esc(q.s)}</span></span>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('show'));buzz('medium');
