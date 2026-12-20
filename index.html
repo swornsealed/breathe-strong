@@ -77,6 +77,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:18px}
 .okfx{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center}
 .okglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(46,170,110,.5),rgba(46,170,110,.16) 46%,transparent 74%);box-shadow:inset 0 0 70px 24px rgba(46,170,110,.6)}
+.okgold .okglow{background:radial-gradient(circle at 50% 50%,rgba(233,185,73,.42),rgba(233,185,73,.16) 46%,transparent 74%);box-shadow:inset 0 0 80px 28px rgba(233,185,73,.7)}
+.rseg{display:grid;gap:4px;margin:2px 0 10px;align-items:center;height:20px}.rseg>div{height:5px;border-radius:3px;background:var(--card)}.rseg>.cur{background:var(--acc)}.rseg>.skp{background:var(--edge,var(--line))}.rseg>.ok{height:20px;border-radius:10px;background:#1E9E62;color:#fff;display:flex;align-items:center;justify-content:center}.rseg>.ok svg{width:14px;height:14px}
 .oktick{position:relative;width:176px;height:176px;border-radius:50%;background:#1E9E62;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(46,170,110,.22),0 12px 44px rgba(30,158,98,.55)}.oktick svg{width:58%;height:58%}
 .hxq{display:block;width:100%;min-height:44px;margin-top:8px;background:none;border:0;color:#fff;font:400 18px inherit;font-family:inherit;text-align:center;text-decoration:underline;text-underline-offset:4px}
 html[data-theme]:root .hhm:has(.hxq){gap:8px!important}html[data-theme]:root .hhm:has(.hxq) .hxhero{padding-top:12px!important;padding-bottom:6px!important;gap:6px!important}html[data-theme]:root .hhm:has(.hxq) .hsi{min-height:44px!important}html[data-theme]:root .hhm:has(.hxq) .hxq{margin-top:0;min-height:40px}html[data-theme]:root .hhm:has(.hxq) .hxgo,html[data-theme]:root .hhm:has(.hxq) .hxrm{height:48px!important}
@@ -1865,12 +1867,13 @@ function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days
  return base!=null&&a>=3&&ns.length>=4&&q>ns.length/2?eff+' '+q+' of your last '+ns.length+' nights were quieter than where you started.':eff}
 /* A part is done: a glow, and a big tick in the middle that shrinks into its place (owner, Dec 2026). */
 /* the breathing session: a light buzz for each breath; a set done gets the glow and tick, the whole part a bigger one */
-function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector(all?'#view h1':'.dock .drow>*'),all)}
+function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(all?document.querySelector('#view h1'):null,all,!all)}
 /* a session saved: back on Train, the tick lands on that session's row */
 function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'))},80)}
-function okFx(target,big){try{document.querySelectorAll('.okfx').forEach(x=>x.remove());const o=document.createElement('div');o.className='okfx';o.setAttribute('aria-hidden','true');
+const RTK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg>';
+function okFx(target,big,glow){try{document.querySelectorAll('.okfx').forEach(x=>x.remove());const o=document.createElement('div');o.className='okfx'+(glow?' okgold':'');o.setAttribute('aria-hidden','true');
  o.innerHTML='<span class="okglow"></span><span class="oktick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span>';
- document.body.appendChild(o);const tk=o.querySelector('.oktick'),r=target&&target.getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion: reduce)').matches||!r||!r.width,ms=big?1500:1100;
+ document.body.appendChild(o);if(glow)o.querySelector('.oktick').style.display='none';const tk=o.querySelector('.oktick'),r=target&&target.getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion: reduce)').matches||!r||!r.width,ms=big?1500:1100;
  const dx=still?0:r.left+r.width/2-innerWidth/2,dy=still?0:r.top+r.height/2-innerHeight/2;
  const a=tk.animate(still?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.2},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1)',opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.07)`,opacity:.9}],{duration:ms,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
  o.querySelector('.okglow').animate([{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.5},{opacity:0}],{duration:ms,fill:'forwards'});
@@ -1980,7 +1983,7 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  const run=ROWS&&R.ph!=='ready'&&R.ph!=='done'&&!V.rinfo;
  if(R.ph==='done')return airResult(R,M.length);
  return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="${R.plan&&!V.test?'airend':'tab'}" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span></div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>`}
- <div style="display:grid;grid-template-columns:repeat(${M.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${M.map((_,k)=>`<div style="height:5px;border-radius:3px;background:${k<R.i?'var(--air)':k===R.i?'var(--acc)':'var(--card)'}"></div>`).join('')}</div>
+ <div class="rseg" style="grid-template-columns:repeat(${M.length},minmax(0,1fr))">${M.map((x,k)=>k<R.i?((R.completed||[]).includes(x.k)?`<div class="ok">${RTK}</div>`:'<div class="skp"></div>'):`<div${k===R.i?' class="cur"':''}></div>`).join('')}</div>
  ${airOptions(M)}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
 
  ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
@@ -2882,7 +2885,7 @@ function rStepEnd(k){const m=rMoves()[R.i];R.seconds=(R.seconds||0)+phDur(m,k);
 function rNext(auto){const M=rMoves();
  if(auto)(R.completed||(R.completed=[])).push(M[R.i].k);else airElapsed(R);
  V.rinfo=false;T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();if((R.completed||[]).length===M.length&&!V.test){buzz('heavy');setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector('#view h1'),true)}return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render();if(auto){buzz('heavy');okFx(document.querySelector('.rtop+div>div:nth-child('+R.i+')'))}}
-function nRound(){N.ph='hard';beep(990,.3);startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render()}else{N.r++;nRound()}});render()});render()}
+function nRound(){N.ph='hard';beep(990,.3);buzz('medium');startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render();if(!V.test){buzz('heavy');setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector('#view h1'),true)}}else{N.r++;nRound()}});render();/* the hard 30 seconds of this round are done */if(!V.test){buzz('heavy');okFx(document.querySelector('[data-tmr]')||document.querySelector('#view h1'))}});render()}
 
 /* ---------- check-in before a session, and exercise alternatives ----------
    Design ranges only. Not reviewed by an exercise professional or a clinician: see docs/check-in/alternatives-and-check-in.md. */
@@ -3757,7 +3760,9 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='rmtime'&&el.value&&V.remind){const x=sesList(TODAY()).find(z=>z.k===V.remind),p=el.value.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<=Date.now()+3e4)d.setDate(d.getDate()+1);if(x){remSet(x,d.getTime());toast('Reminder set for '+hm12(d.getTime())+'.')}delete V.remind;render();return}
  if(el.id==='restorefile'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||typeof d!=='object'||!d.nights||!('profile' in d))throw 0;V.restore={data:d,date:d.backupAt?fmt(d.backupAt):'this file'};render()}catch(x){toast('That file isn’t a Breathe Strong backup')}};fr.readAsText(el.files[0]);return}
  if(el.name==='path'&&!S.profile){const r=el.value==='retest',a=$('#cpapnote'),q=$('#quickq');if(a)a.hidden=!r;if(q)q.hidden=r}
- if(el.dataset.exdone!=null&&W){W.ex[+el.dataset.exdone].done=el.checked}
+ if(el.dataset.exdone!=null&&W){W.ex[+el.dataset.exdone].done=el.checked;if(el.checked&&!V.test){buzz('heavy');okFx(el)}}
+ /* a set logged: its reps typed in (owner, Dec 2026: every part done gets the buzz and the tick) */
+ if(el.dataset.set&&/:reps$/.test(el.dataset.set)&&el.value!==''&&W&&!V.test){buzz('medium');okFx(el)}
  if(el.id==='lvover'){S.profile.over=Object.assign({},S.profile.over,{full:el.checked});W=null;save()}
  if(el.id==='lvint'){S.profile.intOK=el.checked;save()}
  if(el.id==='ld'){V.date=el.value;render()}});
