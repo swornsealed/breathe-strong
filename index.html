@@ -990,7 +990,7 @@ function airOutcomes(){
 }
 const MOVES=p=>{const S=p!=='F'&&p!=='B';return[
  {k:'press',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth, then suck the whole tongue flat up onto the roof of your mouth.", "Squeeze and hold. Keep breathing comfortably. Never force nasal breathing."],feel:'Under your chin and along the roof of your mouth. Put a finger under your chin: it should firm up. Your lips and face stay relaxed.',n:'Tongue press',how:'Suck the whole tongue flat against the roof of your mouth, front to back. Hold.',reps:S?40:20,hold:5,rest:2},
- {k:'slide',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth.", "Slide the tongue back along the roof of your mouth as far as it goes, then return."],feel:'Along the top of your tongue, and under your chin as the tongue draws back. No jaw clenching.',n:'Tongue slide',how:'Tip just behind your top teeth, slide it back along the roof of your mouth. One slide each beep.',reps:S?40:20,hold:2,rest:0},
+ {k:'slide',steps:["Close your lips and breathe through your nose.", "Put the tip just behind your top front teeth.", "Slide the tongue back along the roof of your mouth as far as it goes, then return."],feel:'Along the top of your tongue, and under your chin as the tongue draws back. No jaw clenching.',n:'Tongue slide',how:'Tip just behind your top teeth, slide it back along the roof of your mouth. One slide each beep.',reps:S?40:20,hold:2,rest:1},
  {k:'down',steps:["Open your mouth slightly. Rest the tip behind your lower front teeth.", "Press the back of your tongue down hard.", "Hold, breathing through your nose. Keep your jaw loose."],feel:'At the back of your tongue and high in your throat, just above the Adam’s apple. Keep your jaw loose.',n:'Tongue push-down',how:'Tip on your lower teeth, press the back of your tongue down hard. Hold.',reps:S?40:20,hold:3,rest:2},
  {k:'spoon',steps:["Hold a spoon flat, just in front of your lips.", "Stick your tongue straight out onto the back of the spoon.", "Push forward while the spoon pushes back. Hold."],feel:'Deep under your chin, behind the jawbone. A finger there should feel it harden. Lips and neck stay relaxed.',n:'Spoon push',how:'Stick your tongue straight out. Hold a spoon flat against the tip and push the tongue forward into it while the spoon pushes back. Hold.',reps:S?15:10,hold:5,rest:2},
  {k:'reach',steps:["Breathe in through your nose.", "Stick your tongue straight out as far as it goes, not resting on your lips.", "Hold, then relax it back in."],feel:'Under your chin and at the root of your tongue, with a stretch at the back of your throat.',n:'Tongue reach',how:'Stick your tongue out as far as it goes, straight forward, without resting it on your lips. Hold, then relax.',reps:S?15:10,hold:5,rest:2},
@@ -1882,7 +1882,7 @@ function rpTick(){if(!T)return;const f=Math.max(0,T.left)/(T.tot||1);
 /* Control bar: the screen's body scrolls; the bar with the countdown, count and buttons stays pinned to the bottom */
 const dock=(body,ctl)=>`<div class="dscr"><div class="dbody">${body}</div><div class="dock">${ctl}</div></div>`;
 const dring=(f,inner)=>`<div style="position:relative;width:84px;height:84px;flex:none"><svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#2E3A4E" stroke-width="8"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(276.5*Math.min(1,Math.max(0,f||0))).toFixed(1)} 276.5"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--acc)">${inner}</div></div>`;
-// The original demo plays freely before Start. The second clip has a 5s hold and 2s recovery.
+// The free demonstration and timed loop are separate. Press uses 5s + 2s. Slide uses one complete 2s round trip.
 // The workout clock owns the repetition, including when the user pauses or changes pace.
 const coachFiles={
   "poster": "media/coach/press-v2.jpg",
@@ -1895,35 +1895,54 @@ const coachFiles={
     "webm": "media/coach/press-timed-v2.webm"
   }
 };
-const coachState={demo:null,run:null,shown:null,slot:null,failed:false,readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
-function coachPanel(){
- return '<div class="bsCoach" id="pressCoach"><button type="button" class="bcTap" aria-label="Play demonstration"></button></div>'
+const slideFiles={
+ poster:'media/coach/slide-v1.jpg',
+ demo:{mp4:'media/coach/slide-demo-v1.mp4',webm:'media/coach/slide-demo-v1.webm'},
+ run:{mp4:'media/coach/slide-timed-v1.mp4',webm:'media/coach/slide-timed-v1.webm'}
+};
+// Keep media, pause preferences and any playback failure local to that move.
+function createCoach(files,period){
+ return {files,period,demo:null,run:null,shown:null,slot:null,failed:false,
+   readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+}
+const coaches={press:createCoach(coachFiles,7),slide:createCoach(slideFiles,2)};
+let coachState=coaches.press;
+const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
+function coachPanel(key){
+ return '<div class="bsCoach" id="'+key+'Coach" data-coach="'+key+'"><button type="button" class="bcTap" aria-label="Play demonstration"></button></div>'
 }
 function coachClock(){
  if(!T||!R)return null;
  const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
- const rest=R.ph==='rest', sec=rest?2:5;
  const fraction=Math.min(1,Math.max(0,1-left/T.tot));
+ if(coachState===coaches.slide){
+  const sec=coachState.period;
+  if(R.ph==='rest')return {pos:0,rate:1,paused:T.paused,still:true};   // the 1 s rest: tongue back at the start, film waits
+  return {pos:fraction*sec,rate:sec/T.tot,paused:T.paused};
+ }
+ const rest=R.ph==='rest', sec=rest?2:5;
  return {pos:(rest?5:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
 }
 function coachSync(force=false){
  const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
  const clock=coachClock();if(!clock)return;
- if(clock.paused&&!v.paused)v.pause();
+ if((clock.paused||clock.still)&&!v.paused)v.pause();
+ if(clock.still){if(v.readyState>0&&!v.seeking&&v.currentTime>.05)v.currentTime=0;if(v.playbackRate!==1)v.playbackRate=1;return}
  // Small drift is closed by nudging the speed, which never stalls the film. A jump is only used when far out
  // (first frame, resume, a new rep): on iPhone each jump pauses the picture while it decodes, which was putting it behind the clock.
- let d=clock.pos-v.currentTime;if(d>3.5)d-=7;else if(d<-3.5)d+=7;
+ const period=st.period;
+ let d=clock.pos-v.currentTime;if(d>period/2)d-=period;else if(d<-period/2)d+=period;
  let rate=clock.rate;
  if(v.readyState>0&&!v.seeking){
-  if(clock.paused){if(Math.abs(d)>.05)v.currentTime=Math.min(clock.pos,6.99)}
-  else if(Math.abs(d)>.6||(force&&Math.abs(d)>.25))v.currentTime=Math.min((clock.pos+.1)%7,6.99);
+  if(clock.paused){if(Math.abs(d)>.05)v.currentTime=Math.min(clock.pos,period-.01)}
+  else if(Math.abs(d)>.6||(force&&Math.abs(d)>.25))v.currentTime=Math.min((clock.pos+.1)%period,period-.01);
   else if(Math.abs(d)>.03)rate=clock.rate*(1+Math.max(-.35,Math.min(.35,d*1.5)));
  }
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate;
 }
 function coachIcon(){
  const st=coachState,v=st.shown;if(!v||!st.slot)return;
- const live=v===st.run,paused=v.paused;
+ const live=v===st.run,paused=v.paused&&!(live&&T&&!T.paused&&coachClock()?.still);
  let btn=st.slot.querySelector('.bcTap');
  btn.setAttribute('aria-label',live&&paused&&T&&!T.paused?'Play video':(paused?'Play ':'Pause ')+(live?'timer and video':'demonstration'));
  btn.innerHTML=live&&!paused?'':'<span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="23" height="23">'+(paused?'<path d="M6 3l15 9L6 21Z"/>':'<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>')+'</svg></span>';
@@ -1932,9 +1951,11 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label','Tongue press. Lift the tip, press the tongue to the roof of the mouth, hold and release. The amber light marks the area under the chin.');
- v.poster=coachFiles.poster;
- v.src=coachFiles[key][v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'mp4':'webm'];
+ v.setAttribute('aria-label',st===coaches.slide?
+   'Tongue slide. Start just behind your upper front teeth, slide the tip back along the roof of your mouth, then return.':
+   'Tongue press. Lift the tip, press the tongue to the roof of the mouth, hold and release. The amber light marks the area under the chin.');
+ v.poster=st.files.poster;
+ v.src=st.files[key][v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'mp4':'webm'];
  v.onloadedmetadata=()=>{if(st.shown===v)coachSync(true)};
  v.onplaying=v.onpause=()=>{if(st.shown===v)coachIcon()};
  v.onerror=()=>{
@@ -1951,12 +1972,17 @@ function coachUnmount(){
  st.slot=st.shown=null;
 }
 window.addEventListener('online',()=>{
- const st=coachState;
- if(st.failed){st.demo=st.run=null;st.failed=false;if(V.s==='routine'&&R?.ph==='ready')render()}
+ let retry=false;
+ for(const st of Object.values(coaches)){
+  if(st.failed){st.demo=st.run=null;st.failed=false;retry=true}
+ }
+ if(retry&&V.s==='routine'&&R?.ph==='ready')render();
 });
 function coachMount(){
- const slot=$('#pressCoach'),st=coachState;
+ const slot=$('.bsCoach[data-coach]');
  if(!slot){coachUnmount();return}
+ const st=coaches[slot.dataset.coach];
+ if(st!==coachState){coachUnmount();coachState=st}
  const ready=R.ph==='ready',v=coachGet(ready?'demo':'run');
  if(st.shown&&st.shown!==v)st.shown.pause();
  const changed=st.shown!==v;
@@ -1966,7 +1992,7 @@ function coachMount(){
  slot.insertBefore(v,slot.firstChild);
  const btn=slot.querySelector('button');
  btn.onclick=()=>{
-   if(!ready){if(v.paused&&T&&!T.paused)coachPlay(v);else document.querySelector('[data-act="rpause"]').click();return}
+   if(!ready){if(v.paused&&T&&!T.paused&&!coachClock()?.still)coachPlay(v);else document.querySelector('[data-act="rpause"]').click();return}
    st.readyPause=!v.paused;
    if(st.readyPause)v.pause();else coachPlay(v);coachIcon()
  };
@@ -1975,7 +2001,7 @@ function coachMount(){
    if(changed&&v.readyState>0)v.currentTime=0;
    if(!st.readyPause)coachPlay(v);else v.pause();
  }else{
-   coachSync(true);if(!T.paused)coachPlay(v);else v.pause();
+   coachSync(true);if(!T.paused&&!coachClock()?.still)coachPlay(v);else v.pause();
  }
  coachIcon();fitCoach();
 }
@@ -1996,7 +2022,7 @@ function fitCoach(){
 function rpView(m,part){const L=phList(m),cur=R.ph,act=L.find(([k])=>k===cur),f0=act?act:L[0];
  const tot=T&&act?T.tot:phDur(m,f0?f0[0]:'hold'),left=T&&act?Math.max(0,T.left):tot,p=panIdx();
  const ring=`<div class="rp-ring" role="timer" aria-label="${Math.ceil(left)} seconds left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" data-rp cx="50" cy="50" r="44" stroke-dasharray="${RC.toFixed(1)}" style="stroke-dashoffset:${(RC*(1-left/(tot||1))).toFixed(1)}"/></svg><div class="num"><b data-rn>${Math.ceil(left)}</b><small>SEC</small></div></div>`;
- const pan=m.k==='press'&&!coachState.failed?coachPanel():m.k==='vowel'?vowelView():STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
+ const pan=hasCoach(m.k)?coachPanel(m.k):m.k==='vowel'?vowelView():STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
  /* Each label sits under its own picture (owner, Dec 2026): pictures 1 and 2 are getting set, which is also where
     you rest; picture 3 is the hold. So "Rest" (or "Get set" when a move has no rest) spans the first two and the
     hold sits under the third. */
@@ -2142,7 +2168,7 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  <div class="rseg" style="grid-template-columns:repeat(${M.length},minmax(0,1fr))">${M.map((x,k)=>k<R.i?((R.completed||[]).includes(x.k)?`<div class="ok">${RTK}</div>`:'<div class="skp"></div>'):`<div${k===R.i?' class="cur"':''}></div>`).join('')}</div>
  ${m.k!=='press'?airOptions(M):''}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
 
- ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${(m.k!=='press'||coachState.failed)&&STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
+ ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${!hasCoach(m.k)&&STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel&&!run?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--amb)"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
  ${m.k==='press'?airOptions(M):''}
  ${R.mode!=='vowels'&&R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13½-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
