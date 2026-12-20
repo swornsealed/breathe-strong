@@ -16,9 +16,10 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(s.done, 0);
   assert.strictEqual(s.of, 4);
   assert.ok(s.next.length > 0);
-  assert.deepStrictEqual(Object.keys(s).sort(), [
+  assert.deepStrictEqual(Object.keys(s).filter(k => k !== 'rank' && k !== 'tier').sort(), [
     'day', 'done', 'firstMinutes', 'firstSession', 'minutes', 'next', 'of', 'started', 'streak', 'tomorrow', 'week',
   ]);
+  if (await app.ev('RWON()')) { assert.ok(/^(Iron|Bronze|Silver|Gold|Platinum|Diamond) [1-5]$/.test(s.rank), s.rank); assert.ok(s.tier >= 0 && s.tier <= 5); } else assert.ok(!('rank' in s));
   assert.strictEqual(s.minutes, await app.ev('sesList(TODAY())[0].m'));
   assert.strictEqual(s.tomorrow, await app.ev('addD(TODAY(),1)'));
   assert.strictEqual(s.firstSession, await app.ev('sesList(addD(TODAY(),1))[0].t'));

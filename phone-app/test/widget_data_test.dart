@@ -64,6 +64,8 @@ void main() {
         'firstSession': 'Breathing trainer',
         'firstMinutes': 5,
         'streak': 9,
+        'rank': 'Bronze 2',
+        'tier': 1,
         'extra': 'ignored',
       }))!;
       expect(p, {
@@ -78,6 +80,8 @@ void main() {
         'firstSession': 'Breathing trainer',
         'firstMinutes': 5,
         'streak': 9,
+        'rank': 'Bronze 2',
+        'tier': 1,
       });
     });
 

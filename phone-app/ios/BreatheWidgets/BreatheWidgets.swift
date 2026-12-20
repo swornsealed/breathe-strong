@@ -33,6 +33,12 @@ struct BSState {
   var tomorrow: String?
   var firstSession: String?
   var firstMinutes: Int?
+  /// Program week (1 to 52) and days in a row with a session done, as they were on `day`.
+  var week = 0
+  var streak = 0
+  /// Rank as the program names it ("Bronze 2") and its tier, 0 Iron to 5 Diamond. Nil when ranks are off.
+  var rank: String?
+  var tier = 0
 
   static func load() -> BSState {
     var s = BSState()
@@ -55,6 +61,13 @@ struct BSState {
       s.tomorrow = p["tomorrow"] as? String
       s.firstSession = p["firstSession"] as? String
       s.firstMinutes = p["firstMinutes"] as? Int
+      if let w = p["week"] as? Int, (1...520).contains(w) { s.week = w }
+      if let r = p["streak"] as? Int, (0...366).contains(r) { s.streak = r }
+      if let name = p["rank"] as? String, !name.isEmpty, name.count <= 12,
+         let t = p["tier"] as? Int, (0...5).contains(t) {
+        s.rank = name
+        s.tier = t
+      }
       if let m = p["minutes"] as? Int, (1...240).contains(m) { s.minutes = m }
     }
     return s
@@ -85,6 +98,11 @@ struct BSState {
       let havePreview = tomorrow == BSState.dayFormat.string(from: date)
       s.next = havePreview ? (firstSession ?? "") : ""
       s.minutes = havePreview ? firstMinutes : nil
+      // The week may have turned over, and a run only stands if it reached yesterday.
+      s.week = 0
+      let yesterday = BSState.dayFormat.string(
+        from: Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date)
+      if day != yesterday { s.streak = 0 }
     }
     return s
   }
@@ -111,9 +129,29 @@ struct BSState {
   }
 
   var inlineLine: String {
-    guard ready && !complete else { return lockLine }
-    guard let name = nextName else { return count }
-    return "\(done) of \(of) · \(name)"
+    guard ready else { return lockLine }
+    let today = complete ? "All done today" : "\(count) today"
+    return week > 0 ? "Week \(week) · \(today)" : today
+  }
+
+  /// Second line of the wide lock screen widget: how long the next session
+  /// takes and how many are left today.
+  var lockDetail: String {
+    if !ready { return "Open the app to begin" }
+    if complete { return "\(of) of \(of) sessions done" }
+    let left = max(of - done, 0)
+    let rest = left == 1 ? "1 session left" : "\(left) sessions left"
+    if nextName != nil, let m = minutes { return "\(m) min · \(rest)" }
+    return rest
+  }
+
+  var runLine: String { streak == 1 ? "1 day run" : "\(streak) day run" }
+
+  /// The rank's own metal, as the program colours it.
+  var rankColor: Color {
+    let hex: [UInt32] = [0x8D9299, 0xC98A5B, 0xA9ADB3, 0xE8B04B, 0xB9B6AE, 0x5FBAD6]
+    let v = hex[min(max(tier, 0), 5)]
+    return Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
   }
 
   var bandName: String? {
@@ -330,31 +368,73 @@ struct WideView: View {
   let state: BSState
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      if state.ready {
-        HStack {
-          Text("Today")
-          Spacer(minLength: 2)
-          Text(state.count)
-        }
-        .font(.system(size: 14, weight: .semibold))
-        HStack(spacing: 4) {
-          ForEach(0..<4, id: \.self) { i in
-            let shape = RoundedRectangle(cornerRadius: 4)
-            if i < state.done { shape.fill() }
-            else { shape.strokeBorder(lineWidth: 1.5).opacity(0.8) }
-          }
-        }
-        .frame(height: 9)
-      }
-      Text(state.lockLine)
+    VStack(alignment: .leading, spacing: 3) {
+      Text(state.nextName.map { "Next: \($0)" } ?? state.lockLine)
         .font(.system(size: 15, weight: .bold))
         .privacySensitive()
+      Text(state.lockDetail)
+        .font(.system(size: 14, weight: .medium))
+      if state.ready {
+        Text(state.runLine).font(.system(size: 14, weight: .medium))
+      }
     }
     .lineLimit(1)
-    .minimumScaleFactor(0.82)
+    .minimumScaleFactor(0.8)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
+  }
+}
+
+// MARK: - Lock screen, day run
+
+/// Days in a row with a session done. Sits beside the ring and the wide
+/// widget so the three fill the row under the clock.
+struct RunView: View {
+  let state: BSState
+
+  var body: some View {
+    ZStack {
+      AccessoryWidgetBackground()
+      if state.ready, let rank = state.rank {
+        VStack(spacing: 2) {
+          Shield().frame(width: 19, height: 21)
+          Text(rank).font(.system(size: 10, weight: .semibold))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 5)
+      } else if state.ready {
+        VStack(spacing: -1) {
+          Text("\(state.streak)")
+            .font(.system(size: 22, weight: .bold, design: .rounded))
+          Text("day run")
+            .font(.system(size: 10, weight: .semibold))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 5)
+      } else {
+        Lungs().frame(width: 22, height: 19)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(!state.ready ? "Breathe Strong"
+      : state.rank.map { "Breathe Strong. Rank, \($0)" } ?? "Breathe Strong. \(state.streak) day run")
+  }
+}
+
+/// The rank badge's outline: a plain shield.
+struct Shield: Shape {
+  func path(in r: CGRect) -> Path {
+    var p = Path()
+    p.move(to: CGPoint(x: r.midX, y: r.minY))
+    p.addLine(to: CGPoint(x: r.maxX, y: r.minY + r.height * 0.15))
+    p.addLine(to: CGPoint(x: r.maxX, y: r.minY + r.height * 0.6))
+    p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
+    p.addLine(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.6))
+    p.addLine(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.15))
+    p.closeSubpath()
+    return p
   }
 }
 
@@ -424,7 +504,18 @@ struct MediumView: View {
         }
         .frame(maxWidth: 72)
         .accessibilityHidden(true)
-        Text(state.count).foregroundColor(.bsMuted).layoutPriority(1)
+        if let rank = state.rank {
+          HStack(spacing: 5) {
+            Shield().fill(state.rankColor).frame(width: 13, height: 15)
+            Text(rank).foregroundColor(Color(red: 0.16, green: 0.2, blue: 0.27))
+          }
+          .padding(.leading, 6).padding(.trailing, 9).padding(.vertical, 3)
+          .background(Capsule().fill(Color.white))
+          .layoutPriority(1)
+          .accessibilityLabel("Rank, \(rank)")
+        } else {
+          Text(state.count).foregroundColor(.bsMuted).layoutPriority(1)
+        }
       }
     }
     .font(.system(size: 15, weight: .bold))
@@ -462,6 +553,10 @@ struct MediumView: View {
           .foregroundColor(.bsInk)
       } else {
         Text("Record a night to see your score").foregroundColor(.bsMuted)
+      }
+      if state.ready && state.rank != nil && state.streak > 0 {
+        Spacer(minLength: 2)
+        Text(state.runLine).foregroundColor(.bsMuted).layoutPriority(1)
       }
     }
     .font(.system(size: 16))
@@ -542,6 +637,20 @@ struct BreatheWidgets: Widget {
     .configurationDisplayName("Breathe Strong")
     .description("See your next session and today’s progress.")
     .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+  }
+}
+
+/// The day run on its own, so it can sit on the lock screen next to the ring.
+struct BreatheRunWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "BreatheStrongRun", provider: BSProvider()) { entry in
+      RunView(state: entry.state)
+        .bsBackground(Color.clear)
+        .widgetURL(URL(string: "breathestrong://widget/open")!)
+    }
+    .configurationDisplayName("Rank")
+    .description("Your rank, or your day run if ranks are off.")
+    .supportedFamilies([.accessoryCircular])
   }
 }
 
@@ -778,6 +887,7 @@ struct NightActivityWidget: Widget {
 struct BreatheBundle: WidgetBundle {
   var body: some Widget {
     BreatheWidgets()
+    BreatheRunWidget()
     NightActivityWidget()
   }
 }

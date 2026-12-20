@@ -3112,7 +3112,9 @@ window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt
   let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
   const next=h.di>=0?widgetNext(h.t):null,tomorrow=addD(h.t,1);
   const first=h.di>=0?widgetNext(tomorrow):null;
-  return JSON.stringify({day:h.t,week:h.w,started:h.di>=0,done:h.tdn,of:4,next:next?next.t:'',streak,
+  /* rank for the widgets: the tier's name with its step, and the tier (0 Iron to 5 Diamond) for its colour */
+  const rk=RWON()&&h.di>=0?rkStep():null;
+  return JSON.stringify({day:h.t,week:h.w,started:h.di>=0,done:h.tdn,of:4,next:next?next.t:'',streak,...(rk?{rank:rk.name+' '+rk.step,tier:rk.i}:{}),
    minutes:next?next.m:0,tomorrow,firstSession:first?first.t:'',firstMinutes:first?first.m:0})},
  open(w){
   if(!S.profile)return'no';
