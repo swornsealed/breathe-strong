@@ -650,6 +650,16 @@ html[data-theme]:root .hmev .mecard{padding-top:clamp(14px,calc((100dvh - 700px)
 #view:has(.setlab) [data-act=saveplan]{margin:14px 0 4px}
 html[data-theme]:root #view:has(.setlab) .top.bkh{margin:8px 0 18px!important}
 @media(min-height:800px){html[data-theme]:root #view:has(.setlab) .top.bkh h1{font-size:40px!important}}
+html[data-theme]:root #view:has(.yplan) .top.bkh{margin:8px 0 14px!important}
+.wrap:has(.yplan){padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+.yplan{display:flex;flex-direction:column;gap:clamp(8px,calc((100dvh - 700px)*.1),14px)}
+.yplan>*{margin-top:0!important;margin-bottom:0!important}
+.yplan .seg+.seg{margin-top:-8px!important}
+.yplan .seg+.seg+p{margin-top:-6px!important}
+.yplan .ycell{height:clamp(34px,calc((100dvh - 480px)*.125),46px)}
+.yplan .ycal .between{margin-bottom:2px!important}
+.yplan .ycal .row{margin-top:6px!important}
+@media(min-height:800px){html[data-theme]:root #view:has(.yplan) .top.bkh h1{font-size:40px!important}}
 @media(min-height:800px){html[data-theme]:root .hmev .top.bkh h1{font-size:40px!important}}
 </style>
 </head>
@@ -1240,6 +1250,7 @@ function trainMore(){const t=TODAY(),P=pers();
   due.length?`<button class="item" data-act="checkpoint"><span class="grow"><span class="t1">4-week checkpoint</span><span class="t2">Redo: ${due.map(c=>c.t).join(', ')}</span></span><span class="small" style="color:var(--acct)">Go</span></button>`:'',
   !S.profile.watch?`<button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">Using a smartwatch or ring?</span><span class="t2">Tell us which, so the Log shows where to find your numbers</span></span><span class="small" style="color:var(--acct)">Set up</span></button>`:'',
   tips.length?`<div class="card"><div class="lab">Your tips</div>${tips.map(x=>`<div class="small" style="margin:6px 0">${esc(x)}</div>`).join('')}</div>`:''].filter(Boolean);}
+const ptile=(ic,name,sub,act,v,x)=>`<button class="ptile" data-act="${act}"${v?` data-v="${v}"`:''}${x||''}><span class="ichip hti">${pico(ic,22)}</span><b>${name}</b><i>${sub}</i></button>`;
 const TRPH=t=>{const w=weekOf(t);return w<1?'52 weeks':w>TOTAL()?'Year one done':PH[weekRow(w).p].n+' phase'};
 /* ---------- Train, rows layout: the week as seven days, the chosen day's four sessions, then the extras ---------- */
 const TRK={w:['dumbbell','Lift'],z2:['bike','Easy'],z2long:['walk','Walk'],int:['run','Fast'],rest:['moon','Rest']};
@@ -1247,7 +1258,6 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const head=hubHead('Train','train');
  const more=trainMore(),mu=S.mu&&S.mu[t],nmiss=mu||(S.done[t]||{}).main?0:missed().length;
  /* tiles, two to a row, so Train fits one screen (owner, Dec 2026) */
- const ptile=(ic,name,sub,act,v,x)=>`<button class="ptile" data-act="${act}"${v?` data-v="${v}"`:''}${x||''}><span class="ichip hti">${pico(ic,22)}</span><b>${name}</b><i>${sub}</i></button>`;
  const foot=`<div class="ptiles">${[mu?ptile('cal','Missed','Today ›','go','missed',` aria-label="Doing the missed session from ${esc(fmt(mu))} today, change"`):nmiss?ptile('cal','Missed',nmiss+' ›','go','missed',` aria-label="Missed sessions, ${nmiss}"`):'',
   more.length?ptile('star','Extras',more.length+(V.more?' –':' +'),'trmore','',` aria-expanded="${V.more?'true':'false'}" aria-label="Extras, ${more.length} for you"`):'',
   y1().over?ptile('week','Maintenance','›','go','maint',' aria-label="Maintenance week"'):'',ptile('list','Year plan','›','tab','plan'),Y52?ptile('levels','Level','›','go','level',` aria-label="Training level, ${esc(LV[lvOf('s')].n)}"`):''].join('')}</div>${V.more&&more.length?`<div class="trmore">${more.join('')}</div>`:''}`;
@@ -1365,29 +1375,28 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
  const keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
  const cells=[...Array(lead)].map(()=>'<div></div>').concat([...Array(dim)].map((_,j)=>{const k=mo+'-'+pad(j+1),i=dayIdx(k),ms=msOn(k).length,c=cnt(k),inP=i>=0&&i<TOTAL()*7,isT=k===t,isS=k===sel;
   const dot=k<=t&&inP?(c>=4?'var(--air)':c>0?'var(--amb)':'var(--edge)'):'transparent';
-  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" style="position:relative;height:46px;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:18px;padding:0">${j+1}
+  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" class="ycell" style="position:relative;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:18px;padding:0">${j+1}
    ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--amb);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
  const up=msAll().filter(m=>m.d>di).slice(0,2);
- return`<div style="--th:${HCOL.train}"><div class="top"><span></span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>
- <h1>Your plan</h1>
+ return`<div class="yplan" style="--th:${HCOL.train}"><h1>Year plan</h1>
  ${Y52?`<div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--th)':w>g.b?'background:var(--th);opacity:.45':''}"></div>`).join('')}</div>
   <div class="seg" style="margin-top:2px">${STAGES.map(g=>`<button data-act="stage" data-v="${g.k}" style="flex:1;min-height:48px;background:none;border:0;padding:6px 0;text-align:left;font-size:18px;line-height:1.3;color:${w>=g.a&&w<=g.b?'var(--acct)':'var(--mut)'};font-weight:${w>=g.a&&w<=g.b?600:400}">${g.n}<br>wk ${g.a}–${g.b}</button>`).join('')}</div>
-  <p class="tiny mut" style="margin:0">${PH[p].n} phase${weekRow(w).lite?' · lighter review week':''}. Tap a stage to see its weeks.</p>`:`<div class="seg">${segs.map(s=>`<div style="flex:${s[3]};${s[0]===p?'background:var(--acc)':('FBSR'.indexOf(s[0])<('FBSR'.indexOf(p)<0?4:'FBSR'.indexOf(p))?'background:var(--air)':'')}"></div>`).join('')}</div>
+  <p class="tiny mut" style="margin:0">Week ${w} of 52${weekRow(w).lite?' · lighter review week':'. Tap a stage for its weeks.'}</p>`:`<div class="seg">${segs.map(s=>`<div style="flex:${s[3]};${s[0]===p?'background:var(--acc)':('FBSR'.indexOf(s[0])<('FBSR'.indexOf(p)<0?4:'FBSR'.indexOf(p))?'background:var(--air)':'')}"></div>`).join('')}</div>
  <div class="seg tiny mut" style="margin-top:6px">${segs.map(s=>`<div style="flex:${s[3]};height:auto;background:none;${s[0]===p?'color:var(--acct);font-weight:600':''}">${s[1]}<br>${s[2]}</div>`).join('')}</div>`}
- <h2>Calendar</h2>
- <div class="card" style="padding:12px">
+ <div class="card ycal" style="padding:10px 12px">
   <div class="between" style="margin-bottom:8px"><button class="icon" data-act="calm" data-v="${prevM}" aria-label="Previous month"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
    <b>${first.toLocaleDateString('en-AU',{month:'long',year:'numeric'})}</b>
    <button class="icon" data-act="calm" data-v="${nextM}" aria-label="Next month"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
   <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center">${DAYN.map(n=>`<div class="tiny mut" style="padding-bottom:4px">${n[0]}</div>`).join('')}${cells.join('')}</div>
-  <div class="row tiny mut" style="flex-wrap:wrap;gap:12px;margin-top:10px"><span><span style="color:var(--air)">●</span> all done</span><span><span style="color:var(--amb)">●</span> some done</span><span><span style="color:var(--amb)">★</span> milestone</span></div>
+  <div class="row tiny mut" style="flex-wrap:wrap;gap:4px 10px;margin-top:10px"><span><span style="color:var(--air)">●</span> all done</span><span><span style="color:var(--amb)">●</span> some</span><span><span style="color:var(--amb)">★</span> milestone</span></div>
  </div>
- ${daySum(sel)}
- ${up.length?`<h2>Coming up</h2>${up.map(m=>{const k=addD(S.profile.start,m.d);return`<button class="item" data-act="calday" data-v="${k}"><span style="width:52px;height:52px;border-radius:12px;background:#0B0B0C;display:flex;align-items:center;justify-content:center;color:var(--amb);flex:none">${pico('star',30)}</span><span class="grow"><span class="t1">${esc(m.t)}</span><span class="t2">${fmt(k)} · in ${dayIdx(k)-di} day${dayIdx(k)-di===1?'':'s'}</span></span></button>`}).join('')}`:''}
- <div class="card" style="padding:8px 16px">${irow('clock','<b>Every day:</b> breathing and airway routine (about 20 min), then the evening wind-down.')}${irow('dumbbell',`<b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}`)}${Y52?irow('cal',`<b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`):''}</div>
- ${Y52?RECOVERY:''}
- ${S.profile.path==='retest'?CPAPNOTE:''}
- <button class="btn2" data-act="go" data-v="settings">Settings and checks</button></div>`}
+ ${(()=>{const i=dayIdx(sel),inP=i>=0&&i<TOTAL()*7,nm=(sel===t?'Today':fmt(sel))+(inP?' · '+esc(info(dayPlan(sel).m,dayPlan(sel).p,dayPlan(sel).row).day):'');
+   return`<div class="hses">${hslim('cal',nm,inP&&sel<=t?cnt(sel)+' of 4 ':'','ypan','day')}</div>`})()}
+ ${V.yp==='day'?daySum(sel):''}
+ <div class="ptiles">${ptile('star','Coming up',up.length?up.length+' ':'','ypan','up')}${ptile('dumbbell','Your week','','ypan','week')}</div>
+ ${V.yp==='up'?(up.length?up.map(m=>{const k=addD(S.profile.start,m.d);return`<button class="item" data-act="calday" data-v="${k}"><span style="width:52px;height:52px;border-radius:12px;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--acct);flex:none">${pico('star',30)}</span><span class="grow"><span class="t1">${esc(m.t)}</span><span class="t2">${fmt(k)} · in ${dayIdx(k)-di} day${dayIdx(k)-di===1?'':'s'}</span></span></button>`}).join(''):'<div class="card small mut">No milestones left this year.</div>'):''}
+ ${V.yp==='week'?`<div class="card" style="padding:8px 16px">${irow('clock','<b>Every day:</b> breathing and airway routine (about 20 min), then the evening wind-down.')}${irow('dumbbell',`<b>Lifts:</b> ${Y52?esc(liftTxt(w)):PH[p].lift}, ${Y52?LV[lvOf('s')].rir:'1–2'} reps left · ${esc(EQUIP[S.profile.equip||'gym'])}`)}${Y52?irow('cal',`<b>Your week:</b> ${S.profile.weekPlan==='min'?'Minimum week (2 strength, 2 cardio)':'Full week'} · <b>Level:</b> ${lvName(lvOf('s'),lvOf('c'))}`):''}</div>${Y52?RECOVERY:''}`:''}
+ ${S.profile.path==='retest'?CPAPNOTE:''}</div>`}
 function stage(){const g=STAGES.find(x=>x.k===V.k)||STAGES[0],now=Math.max(1,weekOf(TODAY()));
  return`<div class="top"><button class="icon" data-act="tab" data-v="plan" aria-label="Back to plan">${back}</button><span class="small mut">Stage ${STAGES.indexOf(g)+1} of 4 · weeks ${g.a}–${g.b}</span><span style="width:44px"></span></div>
  <h1>${g.n}</h1><p class="mut">${STAGEWHY[g.k]}</p>
@@ -3339,6 +3348,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='reviewsave'){const q=$('#rqol');S.reviews[v]={date:t,week:Math.max(0,weekOf(t)),qol:q&&(q.dataset.touched||S.reviews[v]&&S.reviews[v].qol!=null)?num(q.value):null,goals:S.goals.map((g,n)=>{const el=$('#rg'+n);return{t:g.t,v:el&&(el.dataset.touched||el.value!=='5'||S.reviews[v])?num(el.value):null}})};const rr=REVIEWS.find(x=>x.k===v);if(rr&&rr.w){const x=span(rr.a,rr.b);S.reviews[v].snap={snore:x.snore,snoreN:x.snoreN,sleepQ:x.sleepQ,tired:x.tired,pct:x.pct,txN:x.txN,txY:x.txY}}save();toast('Review saved');go('today');return}
   if(a==='week'){const k=addD(S.profile.start,(+v-1)*7);go('plan',{cd:k,cm:k.slice(0,7)});return}
  if(a==='calm'){V.cm=v;render();return}
+ if(a==='ypan'){V.yp=V.yp===v?null:v;render();return}
  if(a==='zoom'){V.zoom=V.zoom===+v?null:+v;render();return}
  if(a==='go'){V.confirm=false;go(v,{from:V.s});return}
  if(a==='wearday'){if(v){V.d=v;render();window.scrollTo(0,0)}return}
