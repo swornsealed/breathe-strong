@@ -645,6 +645,11 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hmev>.hxlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:clamp(4px,calc((100dvh - 740px)*.14),14px) 4px 0}
 .hmev .hsi{min-height:clamp(50px,calc((100dvh - 560px)*.21),60px)}
 html[data-theme]:root .hmev .mecard{padding-top:clamp(14px,calc((100dvh - 700px)*.16),24px);padding-bottom:clamp(14px,calc((100dvh - 700px)*.16),24px)}
+.setlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:24px 4px 8px!important}
+.top.bkh+.setlab{margin-top:6px!important}
+#view:has(.setlab) [data-act=saveplan]{margin:14px 0 4px}
+html[data-theme]:root #view:has(.setlab) .top.bkh{margin:8px 0 18px!important}
+@media(min-height:800px){html[data-theme]:root #view:has(.setlab) .top.bkh h1{font-size:40px!important}}
 @media(min-height:800px){html[data-theme]:root .hmev .top.bkh h1{font-size:40px!important}}
 </style>
 </head>
@@ -3035,13 +3040,16 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
 /* an icon for each folded section row, by its name */
-const FICON={'where you are':'list','your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
+const FICON={'where you are':'list','your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','about':'star','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
 function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
  [...v.children].flatMap(el=>el.tagName==='DIV'&&el.style.getPropertyValue('--th')?[...el.children]:[el]).forEach(el=>{
   if(el.tagName==='H2'){const key=V.s+':'+el.textContent.trim(),d=document.createElement('details');d.className='hfold';d.open=HOPEN.has(key);
    const sm=document.createElement('summary'),nm=(t=>t.charAt(0).toUpperCase()+t.slice(1).split(' ').map(w=>t!==t.toUpperCase()&&/^[A-Z]{2,4}$/.test(w)?w:w.toLowerCase()).join(' '))(el.textContent.trim()),fi=FICON[nm.toLowerCase()];sm.innerHTML=(fi?`<span class="hfi">${pico(fi,28)}</span>`:'')+esc(nm);d.appendChild(sm);box=document.createElement('div');d.appendChild(box);
    sm.addEventListener('click',()=>{d.open?HOPEN.delete(key):HOPEN.add(key)});el.replaceWith(d)}
-  else if(box){if(el.matches('.btn,.top'))box=null;else box.appendChild(el)}})}
+  else if(box){if(el.matches('.btn,.top'))box=null;else box.appendChild(el)}});
+ /* Settings (owner, Dec 2026): a heading over each of the two groups, so Save settings reads as the end of the first */
+ if(V.s==='settings'){const lab=(t,at)=>{if(!at)return;const p=document.createElement('p');p.className='hxlab setlab';p.textContent=t;at.before(p)};
+  lab('Your program',v.querySelector('.hses'));lab('You and your data',[...v.querySelectorAll('details.hfold')].find(d=>d.firstChild.textContent.trim()==='Your checks'))}}
 /* Inner screens (blend, Dec 2026): the way back is a round button with the screen's title beside it. The old "‹ Parent"
    link keeps its words for screen readers. Anything that sat to the right of the link goes on a line under the title. */
 const BKCH='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
