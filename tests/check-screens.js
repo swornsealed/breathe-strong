@@ -29,7 +29,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   app = await open({ equip: 'gym', path: 'retest' }, null, { year52: true });
   await at(app, 29 * 7); t = await text(app);                                   // week 30, Monday
   has(t, 'Week 30 of 52'); has(t, 'Reclaim stage · Rebuild phase'); has(t, 'Review at week 39'); has(t, 'Keep using your treatment'); await shot(app, 'today-week30');
-  await tab(app, 'plan'); t = await text(app);
+  await tab(app, 'plan'); await app.ev("V.yp='week';render()"); t = await text(app);
   for (const s of ['Awaken', 'wk 1–13', 'Build', 'wk 14–26', 'Reclaim', 'wk 27–39', 'Thrive', 'wk 40–52', 'Recovery and when to ease off']) has(t, s);
   await shot(app, 'plan-week30'); ok('Today and Plan show the stage, week of 52 and the four-stage bar');
 
@@ -68,7 +68,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   await at(app, 44 * 7 + 2); await app.ev("go('settings')"); t = await text(app); has(t, 'Minimum week');       // week 45, Wednesday
   await app.page.check('input[name=weekq][value=min]'); await app.page.click('[data-act=saveplan]'); await app.page.waitForTimeout(150);
   assert.strictEqual(await app.ev('dayPlan(TODAY()).m.k'), 'rest');
-  await tab(app, 'plan'); t = await text(app); has(t, 'Your week: Minimum week'); await shot(app, 'plan-minimum-week45');
+  await tab(app, 'plan'); await app.ev("V.yp='week';render()"); t = await text(app); has(t, 'Your week: Minimum week'); await shot(app, 'plan-minimum-week45');
   ok('the Minimum week can be chosen in Settings and changes the schedule');
   assert.deepStrictEqual(app.errors, []); await app.close();
 
