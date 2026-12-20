@@ -633,6 +633,8 @@ class _ProgramShellState extends State<ProgramShell>
       if (_offline) _load();
       syncNights();
       syncHealth();
+      // Opening the app after a night: its lock screen card has done its job.
+      if (!recorder.isRunning) NightActivity(recorder).clear();
     }
     // Leaving the app: the widgets should show the sessions just done.
     if (state == AppLifecycleState.inactive) widgetLink.update();
