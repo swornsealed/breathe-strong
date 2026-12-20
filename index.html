@@ -1909,12 +1909,17 @@ const downFiles={
  demo:{mp4:'media/coach/down-demo-v1.mp4',webm:'media/coach/down-demo-v1.webm'},
  run:{mp4:'media/coach/down-timed-v1.mp4',webm:'media/coach/down-timed-v1.webm'}
 };
+const spoonFiles={
+ poster:'media/coach/spoon-v3.jpg',
+ demo:{mp4:'media/coach/spoon-demo-v3.mp4',webm:'media/coach/spoon-demo-v3.webm'},
+ run:{mp4:'media/coach/spoon-timed-v3.mp4',webm:'media/coach/spoon-timed-v3.webm'}
+};
 // Keep media, pause preferences and any playback failure local to that move.
 function createCoach(files,holdSeconds,restSeconds=0){
  return {files,holdSeconds,restSeconds,period:holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
    readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
-const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2)};
+const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2)};
 let coachState=coaches.press;
 const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
 function coachPanel(key){
@@ -1958,7 +1963,9 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label',st===coaches.down?
+ v.setAttribute('aria-label',st===coaches.spoon?
+   'Spoon push. Reach straight out and press the tongue tip against the back of the spoon. The arrows show resistance and the glow marks the area under the chin. Relax.':
+   st===coaches.down?
    'Tongue push-down. Leave the jaw slightly open, keep the tip behind the lower front teeth and lower the back of the tongue. Hold and relax.':
    st===coaches.slide?
    'Tongue slide. Start just behind your upper front teeth, slide the tip back along the roof of your mouth, then return.':
