@@ -2882,7 +2882,7 @@ function rStepEnd(k){const m=rMoves()[R.i];R.seconds=(R.seconds||0)+phDur(m,k);
 function rNext(auto){const M=rMoves();
  if(auto)(R.completed||(R.completed=[])).push(M[R.i].k);else airElapsed(R);
  V.rinfo=false;T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();if((R.completed||[]).length===M.length&&!V.test){buzz('heavy');setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector('#view h1'),true)}return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render();if(auto){buzz('heavy');okFx(document.querySelector('.rtop+div>div:nth-child('+R.i+')'))}}
-function nRound(){N.ph='hard';beep(990,.3);startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render()}else{N.r++;nRound()}});render()});render()}
+function nRound(){N.ph='hard';beep(990,.3);buzz('medium');startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render();if(!V.test){buzz('heavy');setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector('#view h1'),true)}}else{N.r++;nRound()}});render();/* the hard 30 seconds of this round are done */if(!V.test){buzz('heavy');okFx(document.querySelector('[data-tmr]')||document.querySelector('#view h1'))}});render()}
 
 /* ---------- check-in before a session, and exercise alternatives ----------
    Design ranges only. Not reviewed by an exercise professional or a clinician: see docs/check-in/alternatives-and-check-in.md. */
@@ -3757,7 +3757,9 @@ document.addEventListener('change',e=>{const el=e.target;
  if(el.id==='rmtime'&&el.value&&V.remind){const x=sesList(TODAY()).find(z=>z.k===V.remind),p=el.value.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<=Date.now()+3e4)d.setDate(d.getDate()+1);if(x){remSet(x,d.getTime());toast('Reminder set for '+hm12(d.getTime())+'.')}delete V.remind;render();return}
  if(el.id==='restorefile'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||typeof d!=='object'||!d.nights||!('profile' in d))throw 0;V.restore={data:d,date:d.backupAt?fmt(d.backupAt):'this file'};render()}catch(x){toast('That file isn’t a Breathe Strong backup')}};fr.readAsText(el.files[0]);return}
  if(el.name==='path'&&!S.profile){const r=el.value==='retest',a=$('#cpapnote'),q=$('#quickq');if(a)a.hidden=!r;if(q)q.hidden=r}
- if(el.dataset.exdone!=null&&W){W.ex[+el.dataset.exdone].done=el.checked}
+ if(el.dataset.exdone!=null&&W){W.ex[+el.dataset.exdone].done=el.checked;if(el.checked&&!V.test){buzz('heavy');okFx(el)}}
+ /* a set logged: its reps typed in (owner, Dec 2026: every part done gets the buzz and the tick) */
+ if(el.dataset.set&&/:reps$/.test(el.dataset.set)&&el.value!==''&&W&&!V.test){buzz('medium');okFx(el)}
  if(el.id==='lvover'){S.profile.over=Object.assign({},S.profile.over,{full:el.checked});W=null;save()}
  if(el.id==='lvint'){S.profile.intOK=el.checked;save()}
  if(el.id==='ld'){V.date=el.value;render()}});
