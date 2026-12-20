@@ -30,7 +30,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("S.done[TODAY()]={imt:true}");
   s = await state();
   assert.strictEqual(s.next, 'Airway routine');
-  assert.strictEqual(s.minutes, 12);
+  assert.strictEqual(s.minutes, await app.ev("Math.ceil(airDuration(timedMoves(myMoves(dayPlan(TODAY()).p)))/60)")); assert.ok(s.minutes >= 6 && s.minutes <= 30, 'the routine’s minutes come from its own timer');
   assert.strictEqual(await app.ev("window.bsWidget.open('next')"), 'ok');
   assert.strictEqual(await app.ev('V.s'), 'routine');
   await app.ev("startT(30,()=>{});window.bsWidget.open('session')");

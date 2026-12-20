@@ -219,11 +219,17 @@ class NightStore {
 
   static void _apply(Night night, NightReport report) {
     final before = night.stats['score'];
+    final coverageChanged = night.stats['loud_minutes'] != report.loudMinutes ||
+        night.stats['very_loud_minutes'] != report.veryLoudMinutes ||
+        night.stats['recorded_minutes'] != report.recordedMinutes;
     night.summary['stats'] = Map<String, dynamic>.from(night.stats)
       ..addAll(report.summaryStats());
     night.summary['score_version'] = NightReport.scoreVersion;
     night.summary['pause_version'] = NightReport.pauseVersion;
-    if (before != report.score) night.summary.remove('logged');
+    if (before != report.score ||
+        (coverageChanged && night.summary['logged'] == 'sent')) {
+      night.summary.remove('logged');
+    }
   }
 
   /// Brings a night's summary up to the current way of scoring, from its own

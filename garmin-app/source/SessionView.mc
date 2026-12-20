@@ -31,6 +31,7 @@ class SessionView extends WatchUi.View {
     var paused = false;
     var pick = 0;        // which session is showing on the menu
     var moves = null;    // the list being worked through (airway or humming)
+    var skipped = false;
     var mi = 0;          // which move
     var rep = 0;         // reps finished in this move
     var left = 0;        // seconds left in this hold or rest
@@ -120,6 +121,7 @@ class SessionView extends WatchUi.View {
             digits[pos] = (digits[pos] + 9) % 10;
         } else if (state == INTRO || state == WORK || state == REST || state == SWAP) {
             paused = false;
+            skipped = true;
             nextMove();
         }
         WatchUi.requestUpdate();
@@ -138,6 +140,7 @@ class SessionView extends WatchUi.View {
     // ---- the session ----------------------------------------------------
 
     function begin() {
+        skipped = false;
         mi = 0;
         rep = 0;
         breaths = 0;
@@ -186,7 +189,7 @@ class SessionView extends WatchUi.View {
 
     function finish() {
         state = DONE;
-        link.done(NOTES[pick]);
+        if (!skipped) { link.done(NOTES[pick]); }
         buzz(:done);
     }
 
@@ -301,7 +304,11 @@ class SessionView extends WatchUi.View {
             tab(dc, true, true, "START", YELLOW, Gfx.COLOR_BLACK);
         } else if (state == WORK) {
             fill(dc, YELLOW);
-            word(dc, cx, h * 0.17, Gfx.FONT_LARGE, moves[mi][1], Gfx.COLOR_BLACK);
+            var cue = moves[mi][1];
+            if (pick == 1 && mi == 9) {
+                cue = ((moves[mi][3] - left) % 10 < 4) ? "IN" : "OUT";
+            }
+            word(dc, cx, h * 0.17, Gfx.FONT_LARGE, cue, Gfx.COLOR_BLACK);
             word(dc, cx, h * 0.54, Gfx.FONT_NUMBER_THAI_HOT, clock(left), Gfx.COLOR_BLACK);
             if (moves[mi][2] > 1) {
                 word(dc, cx, h * 0.87, Gfx.FONT_SMALL, "" + (rep + 1) + " of " + moves[mi][2], Gfx.COLOR_BLACK);
@@ -345,9 +352,9 @@ class SessionView extends WatchUi.View {
             word(dc, cx, h * 0.50, Gfx.FONT_LARGE, linkMsg, Gfx.COLOR_WHITE);
         } else {
             fill(dc, GREEN);
-            word(dc, cx, h * 0.40, Gfx.FONT_LARGE, "DONE", Gfx.COLOR_WHITE);
+            word(dc, cx, h * 0.40, Gfx.FONT_LARGE, skipped ? "PARTIAL" : "DONE", Gfx.COLOR_WHITE);
             word(dc, cx, h * 0.60, Gfx.FONT_SMALL, Sessions.NAMES[pick], Gfx.COLOR_WHITE);
-            word(dc, cx, h * 0.80, Gfx.FONT_XTINY, link.linked() ? "Goes to your phone" : "Tick it off in the app", Gfx.COLOR_WHITE);
+            word(dc, cx, h * 0.80, Gfx.FONT_XTINY, skipped ? "Not counted" : (link.linked() ? "Goes to your phone" : "Tick it off in the app"), Gfx.COLOR_WHITE);
         }
     }
 

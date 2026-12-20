@@ -17,7 +17,7 @@ const ok = m => console.log('  ok  ' + m);
   await nights([25, 13, 49, 17, 13, 20]);
   let t = await show();
   assert.strictEqual(await app.ev('rstats().change'), null);
-  assert.ok(t.includes('6 of 10 baseline nights logged') && !/[−+-]0%/.test(t) && !t.includes('Snoring down'), t.slice(0, 200));
+  assert.ok(t.includes('6 of 10 baseline nights logged') && !/[−+-]0%/.test(t) && !t.includes('Snore score down'), t.slice(0, 200));
   ok('while the baseline is being built there is no percentage, only how many nights are in');
 
   // ten nights: baseline set, waiting for nights after it
@@ -30,7 +30,7 @@ const ok = m => console.log('  ok  ' + m);
   await nights([...Array(10).fill(30), 22, 22, 22, 22, 22]);
   t = await show();
   assert.deepStrictEqual(await app.ev('(r=>[r.base,r.v,Math.round(r.change*100)])(rstats())'), [30, 22, 27]);
-  assert.ok(t.includes('−27%') && t.includes('Snoring down'));
+  assert.ok(t.includes('−27%') && t.includes('Snore score down'));
   await nights([...Array(10).fill(30), 22, 22, 22, 22, 22, 15, 15, 15]);
   assert.strictEqual(await app.ev('Math.round(rstats().change*100)'), 27); // the middle of 22×5,15×3 is still 22
   await nights([...Array(10).fill(30), 22, 22, 22, 22, 22, 15, 15, 15, 15, 15, 15]);

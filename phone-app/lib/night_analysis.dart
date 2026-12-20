@@ -206,6 +206,12 @@ class _NightScreenState extends State<NightScreen> {
     if (report == null || !mounted) return;
     setState(() => _report = report);
     if (report.score == before) {
+      // Relabelling may change the minute counts without changing a rounded score.
+      if (wasLogged && night.summary['logged'] == null) {
+        await logNight(night, auto: true);
+        if (!mounted) return;
+        setState(() {});
+      }
       _say('Labels saved. The score stays at ${report.score}.');
       return;
     }
@@ -351,7 +357,7 @@ class _NightScreenState extends State<NightScreen> {
       return ['No snoring flagged in ${_span(r.recordedMinutes)}.'];
     }
     final out = [
-      'Snored for ${_span(r.snoringMinutes)} of ${_span(r.recordedMinutes)}.',
+      'Snoring detected in ${r.snoringMinutes} of ${r.recordedMinutes} recorded minutes.',
     ];
     final worst = r.worstHour;
     if (worst != null) {
@@ -903,7 +909,7 @@ class _NightScreenState extends State<NightScreen> {
                 children: [
                   TableRow(
                     children: [
-                      for (final h in ['Hour', 'Snores', 'Minutes snoring'])
+                      for (final h in ['Hour', 'Snores', 'Minutes flagged'])
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Text(h, style: muted),

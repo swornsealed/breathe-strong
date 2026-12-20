@@ -71,7 +71,7 @@ void main() {
 
     expect(find.text('${report.score}'), findsOneWidget);
     expect(find.text('Moderate snoring'), findsOneWidget);
-    expect(find.text('Snored for 1 h of 3 h.'), findsOneWidget);
+    expect(find.text('Snoring detected in 60 of 180 recorded minutes.'), findsOneWidget);
     expect(find.textContaining('Worst between 00:0'), findsOneWidget);
     expect(find.textContaining('Longest quiet spell: 1 h'), findsOneWidget);
     expect(find.text('How loud'), findsOneWidget);
