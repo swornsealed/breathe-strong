@@ -33,6 +33,9 @@ struct BSState {
   var tomorrow: String?
   var firstSession: String?
   var firstMinutes: Int?
+  /// Program week (1 to 52) and days in a row with a session done, as they were on `day`.
+  var week = 0
+  var streak = 0
 
   static func load() -> BSState {
     var s = BSState()
@@ -55,6 +58,8 @@ struct BSState {
       s.tomorrow = p["tomorrow"] as? String
       s.firstSession = p["firstSession"] as? String
       s.firstMinutes = p["firstMinutes"] as? Int
+      if let w = p["week"] as? Int, (1...520).contains(w) { s.week = w }
+      if let r = p["streak"] as? Int, (0...366).contains(r) { s.streak = r }
       if let m = p["minutes"] as? Int, (1...240).contains(m) { s.minutes = m }
     }
     return s
@@ -85,6 +90,11 @@ struct BSState {
       let havePreview = tomorrow == BSState.dayFormat.string(from: date)
       s.next = havePreview ? (firstSession ?? "") : ""
       s.minutes = havePreview ? firstMinutes : nil
+      // The week may have turned over, and a run only stands if it reached yesterday.
+      s.week = 0
+      let yesterday = BSState.dayFormat.string(
+        from: Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date)
+      if day != yesterday { s.streak = 0 }
     }
     return s
   }
@@ -111,9 +121,20 @@ struct BSState {
   }
 
   var inlineLine: String {
-    guard ready && !complete else { return lockLine }
-    guard let name = nextName else { return count }
-    return "\(done) of \(of) · \(name)"
+    guard ready else { return lockLine }
+    let today = complete ? "All done today" : "\(count) today"
+    return week > 0 ? "Week \(week) · \(today)" : today
+  }
+
+  /// Second line of the wide lock screen widget: how long the next session
+  /// takes and how many are left today.
+  var lockDetail: String {
+    if !ready { return "Open the app to begin" }
+    if complete { return "\(of) of \(of) sessions done" }
+    let left = max(of - done, 0)
+    let rest = left == 1 ? "1 session left" : "\(left) sessions left"
+    if nextName != nil, let m = minutes { return "\(m) min · \(rest)" }
+    return rest
   }
 
   var bandName: String? {
@@ -330,31 +351,57 @@ struct WideView: View {
   let state: BSState
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      if state.ready {
-        HStack {
-          Text("Today")
-          Spacer(minLength: 2)
-          Text(state.count)
-        }
-        .font(.system(size: 14, weight: .semibold))
-        HStack(spacing: 4) {
-          ForEach(0..<4, id: \.self) { i in
-            let shape = RoundedRectangle(cornerRadius: 4)
-            if i < state.done { shape.fill() }
-            else { shape.strokeBorder(lineWidth: 1.5).opacity(0.8) }
-          }
-        }
-        .frame(height: 9)
-      }
-      Text(state.lockLine)
+    VStack(alignment: .leading, spacing: 3) {
+      Text(state.nextName.map { "Next: \($0)" } ?? state.lockLine)
         .font(.system(size: 15, weight: .bold))
         .privacySensitive()
+      Text(state.lockDetail)
+        .font(.system(size: 14, weight: .medium))
+      if state.ready {
+        HStack(spacing: 4) {
+          ForEach(0..<4, id: \.self) { i in
+            RoundedRectangle(cornerRadius: 3.5).opacity(i < state.done ? 1 : 0.3)
+          }
+        }
+        .frame(height: 7)
+        .padding(.top, 1)
+      }
     }
     .lineLimit(1)
-    .minimumScaleFactor(0.82)
+    .minimumScaleFactor(0.8)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
+  }
+}
+
+// MARK: - Lock screen, day run
+
+/// Days in a row with a session done. Sits beside the ring and the wide
+/// widget so the three fill the row under the clock.
+struct RunView: View {
+  let state: BSState
+
+  var body: some View {
+    ZStack {
+      AccessoryWidgetBackground()
+      if state.ready {
+        VStack(spacing: -1) {
+          Text("\(state.streak)")
+            .font(.system(size: 22, weight: .bold, design: .rounded))
+          Text("day run")
+            .font(.system(size: 10, weight: .semibold))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 5)
+      } else {
+        Lungs().frame(width: 22, height: 19)
+      }
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(state.ready
+      ? "Breathe Strong. \(state.streak) day run"
+      : "Breathe Strong")
   }
 }
 
@@ -542,6 +589,20 @@ struct BreatheWidgets: Widget {
     .configurationDisplayName("Breathe Strong")
     .description("See your next session and today’s progress.")
     .supportedFamilies([.systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+  }
+}
+
+/// The day run on its own, so it can sit on the lock screen next to the ring.
+struct BreatheRunWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "BreatheStrongRun", provider: BSProvider()) { entry in
+      RunView(state: entry.state)
+        .bsBackground(Color.clear)
+        .widgetURL(URL(string: "breathestrong://widget/open")!)
+    }
+    .configurationDisplayName("Day run")
+    .description("Days in a row with a session done.")
+    .supportedFamilies([.accessoryCircular])
   }
 }
 
@@ -778,6 +839,7 @@ struct NightActivityWidget: Widget {
 struct BreatheBundle: WidgetBundle {
   var body: some Widget {
     BreatheWidgets()
+    BreatheRunWidget()
     NightActivityWidget()
   }
 }
