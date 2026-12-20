@@ -679,6 +679,8 @@ html[data-theme]:root #view:has(.yplan) .top.bkh{margin:8px 0 14px!important}
 <style>
 /* Keep the current phone layout and dock. Fit the square film above the workout controls. */
 .wrap.wide.withCoach{max-width:520px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:0}
+#downCoach + .rp-tabs .rp-tab{flex:1 1 0!important}
+.withCoach.isPushDown .dword{font-size:clamp(18px,6.1vw,30px);line-height:1.1}
 .withCoach .rp-ring{height:clamp(84px,22vw,104px)}
 .withCoach .rp-ring svg{position:absolute;inset:0;left:0;top:0}
 .withCoach .rp-ring .num{top:0;left:0;right:0;bottom:0}
@@ -1882,7 +1884,7 @@ function rpTick(){if(!T)return;const f=Math.max(0,T.left)/(T.tot||1);
 /* Control bar: the screen's body scrolls; the bar with the countdown, count and buttons stays pinned to the bottom */
 const dock=(body,ctl)=>`<div class="dscr"><div class="dbody">${body}</div><div class="dock">${ctl}</div></div>`;
 const dring=(f,inner)=>`<div style="position:relative;width:84px;height:84px;flex:none"><svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#2E3A4E" stroke-width="8"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(276.5*Math.min(1,Math.max(0,f||0))).toFixed(1)} 276.5"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--acc)">${inner}</div></div>`;
-// The free demonstration and timed loop are separate. Press uses 5s + 2s. Slide uses one complete 2s round trip.
+// Each move has a demonstration and a timed loop. The app clock determines the duration of each phase.
 // The workout clock owns the repetition, including when the user pauses or changes pace.
 const coachFiles={
   "poster": "media/coach/press-v2.jpg",
@@ -1900,12 +1902,17 @@ const slideFiles={
  demo:{mp4:'media/coach/slide-demo-v1.mp4',webm:'media/coach/slide-demo-v1.webm'},
  run:{mp4:'media/coach/slide-timed-v1.mp4',webm:'media/coach/slide-timed-v1.webm'}
 };
+const downFiles={
+ poster:'media/coach/down-v1.jpg',
+ demo:{mp4:'media/coach/down-demo-v1.mp4',webm:'media/coach/down-demo-v1.webm'},
+ run:{mp4:'media/coach/down-timed-v1.mp4',webm:'media/coach/down-timed-v1.webm'}
+};
 // Keep media, pause preferences and any playback failure local to that move.
-function createCoach(files,period){
- return {files,period,demo:null,run:null,shown:null,slot:null,failed:false,
+function createCoach(files,holdSeconds,restSeconds=0){
+ return {files,holdSeconds,restSeconds,period:holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
    readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
-const coaches={press:createCoach(coachFiles,7),slide:createCoach(slideFiles,2)};
+const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2)};
 let coachState=coaches.press;
 const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
 function coachPanel(key){
@@ -1915,13 +1922,10 @@ function coachClock(){
  if(!T||!R)return null;
  const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
  const fraction=Math.min(1,Math.max(0,1-left/T.tot));
- if(coachState===coaches.slide){
-  const sec=coachState.period;
-  if(R.ph==='rest')return {pos:0,rate:1,paused:T.paused,still:true};   // the 1 s rest: tongue back at the start, film waits
-  return {pos:fraction*sec,rate:sec/T.tot,paused:T.paused};
- }
- const rest=R.ph==='rest', sec=rest?2:5;
- return {pos:(rest?5:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
+ const {holdSeconds,restSeconds}=coachState;
+ if(R.ph==='rest'&&!restSeconds)return {pos:0,rate:1,paused:T.paused,still:true};   // a rest the film has no footage for (Tongue slide's 1 s): back at the start, film waits
+ const rest=R.ph==='rest',sec=rest?restSeconds:holdSeconds;
+ return {pos:(rest?holdSeconds:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
 }
 function coachSync(force=false){
  const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
@@ -1938,6 +1942,7 @@ function coachSync(force=false){
   else if(Math.abs(d)>.6||(force&&Math.abs(d)>.25))v.currentTime=Math.min((clock.pos+.1)%period,period-.01);
   else if(Math.abs(d)>.03)rate=clock.rate*(1+Math.max(-.35,Math.min(.35,d*1.5)));
  }
+ rate=Math.max(.25,rate);
  if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate;
 }
 function coachIcon(){
@@ -1951,7 +1956,9 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label',st===coaches.slide?
+ v.setAttribute('aria-label',st===coaches.down?
+   'Tongue push-down. Leave the jaw slightly open, keep the tip behind the lower front teeth and lower the back of the tongue. Hold and relax.':
+   st===coaches.slide?
    'Tongue slide. Start just behind your upper front teeth, slide the tip back along the roof of your mouth, then return.':
    'Tongue press. Lift the tip, press the tongue to the roof of the mouth, hold and release. The amber light marks the area under the chin.');
  v.poster=st.files.poster;
@@ -1989,6 +1996,7 @@ function coachMount(){
  st.shown=v;st.slot=slot;
  if(v.error){st.failed=true;st.shown=st.slot=null;render();return}
  $('#view').classList.add('withCoach');
+ $('#view').classList.toggle('isPushDown',st===coaches.down);
  slot.insertBefore(v,slot.firstChild);
  const btn=slot.querySelector('button');
  btn.onclick=()=>{
