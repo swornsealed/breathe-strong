@@ -73,6 +73,9 @@ Map<String, Object?>? widgetProgram(String? text) {
     final next = title(m['next']);
     final first = title(m['firstSession']);
     final tomorrow = m['tomorrow'];
+    final rankText = m['rank'];
+    final rank = rankText is String && RegExp(r'^[A-Za-z]{3,10} [1-5]$').hasMatch(rankText) ? rankText : '';
+    final tier = m['tier'];
     final date = DateTime.tryParse('${day}T00:00:00Z');
     if (date == null || date.toIso8601String().split('T').first != day) {
       return null;
@@ -95,6 +98,10 @@ Map<String, Object?>? widgetProgram(String? text) {
         if (validMinutes(m['firstMinutes'])) 'firstMinutes': m['firstMinutes'],
       },
       'streak': whole(m['streak']).clamp(0, 366),
+      if (rank.isNotEmpty && tier is int && tier >= 0 && tier <= 5) ...{
+        'rank': rank,
+        'tier': tier,
+      },
     };
   } catch (_) {
     return null;
