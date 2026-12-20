@@ -1910,11 +1910,16 @@ function coachSync(force=false){
  const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
  const clock=coachClock();if(!clock)return;
  if(clock.paused&&!v.paused)v.pause();
+ // Small drift is closed by nudging the speed, which never stalls the film. A jump is only used when far out
+ // (first frame, resume, a new rep): on iPhone each jump pauses the picture while it decodes, which was putting it behind the clock.
+ let d=clock.pos-v.currentTime;if(d>3.5)d-=7;else if(d<-3.5)d+=7;
+ let rate=clock.rate;
  if(v.readyState>0&&!v.seeking){
-  const delta=Math.abs(v.currentTime-clock.pos);
-  if((force&&delta>.055)||Math.min(delta,Math.abs(7-delta))>.18)v.currentTime=Math.min(clock.pos,6.99);
+  if(clock.paused){if(Math.abs(d)>.05)v.currentTime=Math.min(clock.pos,6.99)}
+  else if(Math.abs(d)>.6||(force&&Math.abs(d)>.25))v.currentTime=Math.min((clock.pos+.1)%7,6.99);
+  else if(Math.abs(d)>.03)rate=clock.rate*(1+Math.max(-.35,Math.min(.35,d*1.5)));
  }
- if(Math.abs(v.playbackRate-clock.rate)>.001)v.playbackRate=clock.rate;
+ if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate;
 }
 function coachIcon(){
  const st=coachState,v=st.shown;if(!v||!st.slot)return;
@@ -1966,6 +1971,7 @@ function coachMount(){
    if(st.readyPause)v.pause();else coachPlay(v);coachIcon()
  };
  if(ready){
+   const nx=coachGet('run');if(!nx.readyState&&!nx.bsLoad){nx.bsLoad=1;try{nx.load()}catch(e){}}   // have the timed film ready before Start
    if(changed&&v.readyState>0)v.currentTime=0;
    if(!st.readyPause)coachPlay(v);else v.pause();
  }else{
