@@ -29,7 +29,7 @@ function checks(){
  for(const wk of [1,2,3,5,6,13,14,26,27,39,40,52,53]){
   for(const mode of ['core','full']){
    reset(wk);click('airmode',mode);
-   const total=mode==='core'?(wk<6?399:739):wk<3?873:wk<6?963:1468;
+   const total=mode==="core"?(wk<6?418:778):wk<3?892:wk<6?982:1507;   // +1 s rest per Tongue slide rep (owner, Dec 2026)
    assert.ok(routine().includes('<span class="airt">'+mmss(total)+'</span>'));
    assert.equal(sesList(today).find(x=>x.k==='routine').m,Math.ceil(total/60));
    assert.equal(finish(),total);
@@ -39,7 +39,7 @@ function checks(){
  }
  console.log('PASS 26 complete plans, all stages, exact timer and tile estimates');
  reset();S.checks={mouth:[{a:{jaw:'yes',palate:'yes'}}]};
- assert.equal(airDuration(rMoves()),1468);assert.equal(silentReady(),false);
+ assert.equal(airDuration(rMoves()),1507);assert.equal(silentReady(),false);
  S.checks.mouth=[{a:{lift:'yes'}}];click('airsilent');assert.ok(rMoves().find(m=>m.k==='ahh').silent);
  assert.equal(watchMoves().length,0);
  reset(4);S.checks={mouth:[{a:{lift:'yes'}}]};click('airsilent');assert.equal(airSilent(),false);
@@ -51,7 +51,7 @@ function checks(){
  assert.equal(!!S.done[today].routine,false);assert.equal(S.done[today].airLog[0].status,'skipped');
  reset();click('rgo');tick();for(let i=0;i<10;i++)click('rnext');
  fields['#airfeel']={value:'hard'};click('rdone');
- assert.equal(S.done[today].airLog[0].status,'partial');assert.ok(airHold());assert.equal(airDuration(rMoves()),873);
+ assert.equal(S.done[today].airLog[0].status,'partial');assert.ok(airHold());assert.equal(airDuration(rMoves()),892);
  reset();for(let i=0;i<10;i++)click('rnext');fields['#airmanual']={checked:true};click('rdone');
  assert.equal(S.done[today].airLog[0].status,'manual');assert.ok(S.done[today].routine);
  reset();click('airmode','vowels');assert.match(routine(),/EEE.*AWW.*OOO/s);assert.equal(finish(),177);
