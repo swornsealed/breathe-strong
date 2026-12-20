@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import 'breathing_logo.dart';
 import 'bs_theme.dart';
@@ -356,7 +357,17 @@ class _ProgramShellState extends State<ProgramShell>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _web = WebViewController()
+    // Keep the muted exercise film in the page beside the timer on iPhone.
+    final PlatformWebViewControllerCreationParams params;
+    if (WebViewPlatform.instance is WebKitWebViewPlatform) {
+      params = WebKitWebViewControllerCreationParams(
+        allowsInlineMediaPlayback: true,
+        mediaTypesRequiringUserAction: const {PlaybackMediaTypes.audio},
+      );
+    } else {
+      params = const PlatformWebViewControllerCreationParams();
+    }
+    _web = WebViewController.fromPlatformCreationParams(params)
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(shellBackground(_light))
       // Its presence tells the program it is running inside the app, which

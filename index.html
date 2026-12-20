@@ -676,7 +676,52 @@ html[data-theme]:root #view:has(.yplan) .top.bkh{margin:8px 0 14px!important}
 @media(min-height:800px){html[data-theme]:root #view:has(.yplan) .top.bkh h1{font-size:40px!important}}
 @media(min-height:800px){html[data-theme]:root .hmev .top.bkh h1{font-size:40px!important}}
 </style>
-</head>
+<style>
+/* Keep the current phone layout and dock. Fit the square film above the workout controls. */
+.wrap.wide.withCoach{max-width:520px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:0}
+.withCoach .rp-ring{height:clamp(84px,22vw,104px)}
+.withCoach .rp-ring svg{position:absolute;inset:0;left:0;top:0}
+.withCoach .rp-ring .num{top:0;left:0;right:0;bottom:0}
+.withCoach .rtop{margin:0 0 9px}
+.withCoach .rtop .rbk{margin-right:10px}
+@supports (aspect-ratio:1){.withCoach .rtop .rbk{margin-right:0}}
+.withCoach .rp-head{margin:8px 0 12px}
+.withCoach .rp-tabs{margin:12px auto}
+.withCoach .drow>div:nth-child(2){margin-left:10px}
+@supports (aspect-ratio:1){.withCoach .drow>div:nth-child(2){margin-left:0}}
+.withCoach .dword{font-size:clamp(28px,8.7vw,40px)}
+.withCoach .btn,.withCoach .btn2{line-height:1.22}
+.withCoach .rnose{margin:12px auto 4px;font-size:22px;line-height:1.3}
+.withCoach .rlink{margin:0 auto 4px;font-size:18px}
+.withCoach .rsteps li{margin:9px 0!important}
+.withCoach .rsteps li>span+span{padding-left:6px}
+.withCoach .rsteps li span:first-child{padding:0}
+.withCoach .rp-tab:not(.on){background:var(--card2)}
+.withCoach .rp-tab:first-child{border-radius:12px 0 0 12px}
+.bsCoach{position:relative;width:100%;border-radius:20px;background:#081b31;overflow:hidden;margin:0 auto;max-width:420px;max-width:clamp(220px,calc(100vh - 450px),420px);max-width:clamp(220px,calc(100dvh - 450px),420px)}
+.bsCoach:before{content:"";display:block;padding-top:100%}
+.bsCoach video,.bsCoach .bcTap{display:block;position:absolute;top:0;left:0;width:100%;height:100%;padding:0;background:transparent;object-fit:cover;border:0;color:#fff;margin:0;cursor:pointer}
+.bsCoach .bcTap span{display:grid;place-items:center;position:absolute;bottom:12px;right:12px;border:1px solid #ffffff77;box-shadow:0 2px 8px #0002;border-radius:50%;width:46px;height:46px;background:#071423b8}
+.bsCoach .bcTap:focus-visible{outline-offset:-4px}
+.withCoach .dock{padding-top:12px}
+.withCoach .drow{margin-bottom:10px}
+.withCoach .grid2 .btn,.withCoach .grid2 .btn2{padding:0 6px;min-height:56px;font-size:18px}
+.withCoach .dock .grid2 .btn svg{margin-right:5px}
+@media(max-height:760px){.withCoach .rp-tab{padding-top:6px;padding-bottom:6px}.withCoach .rp-tabs{margin:8px auto}.withCoach .rnose{margin-top:6px;font-size:18px}.withCoach .rp-head{margin:6px 0 9px}.withCoach .dock{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}.withCoach .drow{margin-bottom:8px}.withCoach .rp-ring{width:76px;height:76px}}
+@media(max-width:370px){.withCoach .rtop,.withCoach .drow{gap:7px}.withCoach .rth{font-size:22px}.withCoach .cond{font-size:30px!important}.withCoach .cond span{font-size:18px!important}}
+
+.withCoach .rnose{margin:8px auto 0}
+.withCoach .rlink{min-height:44px;margin:0 auto}
+.withCoach .rp-tabs{margin:10px auto 8px}
+.withCoach .rp-tab{padding-top:7px;padding-bottom:7px}
+.withCoach .dock{box-shadow:0 -6px 15px -8px #0005,inset 0 1px 0 var(--line)}
+.withCoach .dbody>.tiny.mut:last-child{margin:12px auto}
+.withCoach .rnose{min-height:2.6em}
+.withCoach .rsteps .small{line-height:1.34}
+.withCoach .btn2[data-act=rpause],.withCoach .btn2[data-act=rnext]{font-weight:650}
+@media(max-height:760px){.withCoach .rp-tab{padding-top:5px;padding-bottom:5px}.withCoach .rtop{margin-bottom:4px}.withCoach .rp-tabs{margin:6px auto}.withCoach .rp-head{margin:6px 0 9px}}
+
+</style></head>
 <body>
 <div class="wrap" id="view"><div class="bsboot"><svg class="bslung" viewBox="0 0 512 512" role="img" aria-label="Breathe Strong"><circle cx="256" cy="256" r="240" fill="#1A56B0"/><g fill="#FFFFFF" transform="translate(256 256) scale(0.92) translate(-256 -247)"><g class="lobes"><path d="M210 140 C184 134 160 160 143 204 C124 252 104 308 102 350 C101 374 110 388 128 388 C160 380 196 378 222 382 C230 380 232 370 232 358 C232 320 232 282 232 246 C232 196 229 144 210 140Z"/><path d="M302 140 C328 134 352 160 369 204 C388 252 408 308 410 350 C411 374 402 388 384 388 C352 380 316 378 290 382 C282 380 280 370 280 358 C280 320 280 282 280 246 C280 196 283 144 302 140Z"/></g><path d="M239 206 V121 A17 17 0 0 1 273 121 V206Z"/><path d="M245.66 205.88 L277.66 247.88 L298.34 232.12 L266.34 190.12Z"/><circle cx="256" cy="198" r="13"/><circle cx="288" cy="240" r="13"/><path d="M266.34 205.88 L234.34 247.88 L213.66 232.12 L245.66 190.12Z"/><circle cx="224" cy="240" r="13"/></g></svg><p class="mut" role="status" style="margin:0">Loading Breathe Strong…</p></div></div>
 <nav id="nav" aria-label="Main">
@@ -1070,7 +1115,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)restResume
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof wlPull==='function')wlPull()});
 let T=null;
 function startT(sec,end){T={end:Date.now()+sec*1000,left:sec,tot:sec,cb:end,paused:false}}
-setInterval(()=>{if(SW)document.querySelectorAll('[data-swd]').forEach(el=>el.textContent=Math.floor((Date.now()-SW.start)/1000));if(!T||T.paused)return;T.left=(T.end-Date.now())/1000;document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent=mmss(T.left));rpTick();if(T.left<=0){const f=T.cb;T=null;f&&f()}},200);
+setInterval(()=>{if(SW)document.querySelectorAll('[data-swd]').forEach(el=>el.textContent=Math.floor((Date.now()-SW.start)/1000));if(!T||T.paused)return;T.left=(T.end-Date.now())/1000;document.querySelectorAll('[data-tmr]').forEach(el=>el.textContent=mmss(T.left));rpTick();coachSync();if(T.left<=0){const f=T.cb;T=null;f&&f()}},200);
 let wake=null;async function keepAwake(){try{if(navigator.wakeLock&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 async function copy(text){if(US())text=usT(text);try{await navigator.clipboard.writeText(text);toast('Copied')}catch(e){const ta=$('#copytext');if(ta){ta.focus();ta.select()}toast('Select the text below and copy it')}}
@@ -1837,10 +1882,115 @@ function rpTick(){if(!T)return;const f=Math.max(0,T.left)/(T.tot||1);
 /* Control bar: the screen's body scrolls; the bar with the countdown, count and buttons stays pinned to the bottom */
 const dock=(body,ctl)=>`<div class="dscr"><div class="dbody">${body}</div><div class="dock">${ctl}</div></div>`;
 const dring=(f,inner)=>`<div style="position:relative;width:84px;height:84px;flex:none"><svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#2E3A4E" stroke-width="8"/><circle cx="50" cy="50" r="44" fill="none" style="stroke:var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(276.5*Math.min(1,Math.max(0,f||0))).toFixed(1)} 276.5"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--acc)">${inner}</div></div>`;
+// The original demo plays freely before Start. The second clip has a 5s hold and 2s recovery.
+// The workout clock owns the repetition, including when the user pauses or changes pace.
+const coachFiles={
+  "poster": "media/coach/press-v2.jpg",
+  "demo": {
+    "mp4": "media/coach/press-demo-v2.mp4",
+    "webm": "media/coach/press-demo-v2.webm"
+  },
+  "run": {
+    "mp4": "media/coach/press-timed-v2.mp4",
+    "webm": "media/coach/press-timed-v2.webm"
+  }
+};
+const coachState={demo:null,run:null,shown:null,slot:null,failed:false,readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
+function coachPanel(){
+ return '<div class="bsCoach" id="pressCoach"><button type="button" class="bcTap" aria-label="Play demonstration"></button></div>'
+}
+function coachClock(){
+ if(!T||!R)return null;
+ const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
+ const rest=R.ph==='rest', sec=rest?2:5;
+ const fraction=Math.min(1,Math.max(0,1-left/T.tot));
+ return {pos:(rest?5:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
+}
+function coachSync(force=false){
+ const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
+ const clock=coachClock();if(!clock)return;
+ if(clock.paused&&!v.paused)v.pause();
+ if(v.readyState>0&&!v.seeking){
+  const delta=Math.abs(v.currentTime-clock.pos);
+  if((force&&delta>.055)||Math.min(delta,Math.abs(7-delta))>.18)v.currentTime=Math.min(clock.pos,6.99);
+ }
+ if(Math.abs(v.playbackRate-clock.rate)>.001)v.playbackRate=clock.rate;
+}
+function coachIcon(){
+ const st=coachState,v=st.shown;if(!v||!st.slot)return;
+ const live=v===st.run,paused=v.paused;
+ let btn=st.slot.querySelector('.bcTap');
+ btn.setAttribute('aria-label',live&&paused&&T&&!T.paused?'Play video':(paused?'Play ':'Pause ')+(live?'timer and video':'demonstration'));
+ btn.innerHTML=live&&!paused?'':'<span><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="23" height="23">'+(paused?'<path d="M6 3l15 9L6 21Z"/>':'<path d="M5 4h5v16H5zm9 0h5v16h-5z"/>')+'</svg></span>';
+}
+function coachGet(key){
+ const st=coachState;if(st[key])return st[key];
+ const v=document.createElement('video');st[key]=v;
+ v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
+ v.setAttribute('aria-label','Tongue press. Lift the tip, press the tongue to the roof of the mouth, hold and release. The amber light marks the area under the chin.');
+ v.poster=coachFiles.poster;
+ v.src=coachFiles[key][v.canPlayType('video/mp4; codecs="avc1.42E01E"')?'mp4':'webm'];
+ v.onloadedmetadata=()=>{if(st.shown===v)coachSync(true)};
+ v.onplaying=v.onpause=()=>{if(st.shown===v)coachIcon()};
+ v.onerror=()=>{
+   // A cached offline page or unavailable movie must not block training.
+   if(st.shown!==v||!st.slot)return;
+   st.failed=true;v.pause();render();
+ };
+ return v;
+}
+function coachPlay(v){const promise=v.play();if(promise)promise.catch(()=>{if(coachState.shown===v)coachIcon()})}
+function coachUnmount(){
+ const st=coachState;
+ if(st.shown)st.shown.pause();
+ st.slot=st.shown=null;
+}
+window.addEventListener('online',()=>{
+ const st=coachState;
+ if(st.failed){st.demo=st.run=null;st.failed=false;if(V.s==='routine'&&R?.ph==='ready')render()}
+});
+function coachMount(){
+ const slot=$('#pressCoach'),st=coachState;
+ if(!slot){coachUnmount();return}
+ const ready=R.ph==='ready',v=coachGet(ready?'demo':'run');
+ if(st.shown&&st.shown!==v)st.shown.pause();
+ const changed=st.shown!==v;
+ st.shown=v;st.slot=slot;
+ if(v.error){st.failed=true;st.shown=st.slot=null;render();return}
+ $('#view').classList.add('withCoach');
+ slot.insertBefore(v,slot.firstChild);
+ const btn=slot.querySelector('button');
+ btn.onclick=()=>{
+   if(!ready){if(v.paused&&T&&!T.paused)coachPlay(v);else document.querySelector('[data-act="rpause"]').click();return}
+   st.readyPause=!v.paused;
+   if(st.readyPause)v.pause();else coachPlay(v);coachIcon()
+ };
+ if(ready){
+   if(changed&&v.readyState>0)v.currentTime=0;
+   if(!st.readyPause)coachPlay(v);else v.pause();
+ }else{
+   coachSync(true);if(!T.paused)coachPlay(v);else v.pause();
+ }
+ coachIcon();fitCoach();
+}
+window.addEventListener('resize',()=>{if(coachState.slot)fitCoach()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&coachState.shown===coachState.run&&coachState.run&&T&&!T.paused){coachSync(true);coachPlay(coachState.run)}});
+function fitCoach(){
+ const v=$('#view'),s=coachState.slot;
+ if(!s||!v)return;
+ dockFit(v);
+ const dock=v.querySelector('.dock'),link=v.querySelector('.rnose + .rlink');
+ s.style.removeProperty('max-width');
+ if(!link||!dock)return;
+ const width=s.getBoundingClientRect().width;
+ const spill=link.getBoundingClientRect().bottom+window.scrollY-dock.getBoundingClientRect().top+5;
+ if(spill>0)s.style.maxWidth=Math.max(180,Math.floor(width-spill))+'px'
+}
+
 function rpView(m,part){const L=phList(m),cur=R.ph,act=L.find(([k])=>k===cur),f0=act?act:L[0];
  const tot=T&&act?T.tot:phDur(m,f0?f0[0]:'hold'),left=T&&act?Math.max(0,T.left):tot,p=panIdx();
  const ring=`<div class="rp-ring" role="timer" aria-label="${Math.ceil(left)} seconds left"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="44"/><circle class="prg" data-rp cx="50" cy="50" r="44" stroke-dasharray="${RC.toFixed(1)}" style="stroke-dashoffset:${(RC*(1-left/(tot||1))).toFixed(1)}"/></svg><div class="num"><b data-rn>${Math.ceil(left)}</b><small>SEC</small></div></div>`;
- const pan=m.k==='vowel'?vowelView():STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
+ const pan=m.k==='press'&&!coachState.failed?coachPanel():m.k==='vowel'?vowelView():STRIP[m.k]?`<div class="rp-pan">${STRIP[m.k].map((src,j)=>`<button data-act="pan" data-v="${j}" class="${j===p?'on':''}" aria-pressed="${j===p}" aria-label="Step ${j+1} of 3"><img src="${src}" alt="${esc(m.n)}: step ${j+1} of 3"></button>`).join('')}</div>`:art(m.k);
  /* Each label sits under its own picture (owner, Dec 2026): pictures 1 and 2 are getting set, which is also where
     you rest; picture 3 is the hold. So "Rest" (or "Get set" when a move has no rest) spans the first two and the
     hold sits under the third. */
@@ -1984,10 +2134,11 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  if(R.ph==='done')return airResult(R,M.length);
  return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="${R.plan&&!V.test?'airend':'tab'}" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span></div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>`}
  <div class="rseg" style="grid-template-columns:repeat(${M.length},minmax(0,1fr))">${M.map((x,k)=>k<R.i?((R.completed||[]).includes(x.k)?`<div class="ok">${RTK}</div>`:'<div class="skp"></div>'):`<div${k===R.i?' class="cur"':''}></div>`).join('')}</div>
- ${airOptions(M)}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
+ ${m.k!=='press'?airOptions(M):''}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
 
- ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
+ ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${(m.k!=='press'||coachState.failed)&&STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
  ${m.feel&&!run?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--amb)"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
+ ${m.k==='press'?airOptions(M):''}
  ${R.mode!=='vowels'&&R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13½-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
  
  
@@ -2854,7 +3005,7 @@ function post(){const R=rwS(),P=R.post||null,e=rkEntry();
 
 /* ---------- render ---------- */
 const TABS=['today','day','plan','log','progress','retest','missions'];
-function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
+function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
  if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
@@ -2867,7 +3018,7 @@ function render(){const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav'
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);packHead(v);dockFit(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');const ra=ROWS&&!hs?RAREA[V.s]:null;if(ra){v.dataset.area=ra;v.style.setProperty('--area',HCOL[ra]);v.style.setProperty('--areat',HTX(ra));const cp=v.querySelector('.top>.hback+span'),h1=v.querySelector('h1');if(cp&&h1&&h1.textContent.toLowerCase().includes(cp.textContent.trim().toLowerCase()))cp.textContent=''}else{delete v.dataset.area;v.style.removeProperty('--area')}
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
- const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
+ coachMount();const c=$('#chart');if(c){drawChart();new ResizeObserver(drawChart).observe(c)}}
 
 /* ---------- routine / imt / interval engines ---------- */
 function rMoves(){if(R?.plan)return R.plan;const f=()=>timedMoves(myMoves(dayPlan(TODAY()).p,R?.mode));return V.test&&TSON()?tWrap(f):f()}
@@ -3694,7 +3845,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='rgo'&&R?.ph==='ready'){
   if(!S.profile.airMode&&(R.mode==='full'||R.mode==='core')&&!V.test){S.profile.airMode=R.mode;save()}
   if(!R.plan){R.plan=rMoves();R.adapted=R.mode==='full'&&R.plan.length<10;R.date=t}
-  rHold();return
+  rHold();if(coachState.slot)window.scrollTo(0,0);return
  }
  if(a==='pan'){if(R){R.pan=+v;render()}return}
  if(a==='rpause'){if(!T)return;if(T.paused){T.end=Date.now()+T.rem;T.paused=false}else{T.rem=T.end-Date.now();T.paused=true}render();return}
@@ -3709,7 +3860,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
- if(a==='rinfo'){V.rinfo=!V.rinfo;render();return}
+ if(a==='rinfo'){V.rinfo=!V.rinfo;render();if(coachState.slot){if(V.rinfo)document.querySelector('.rsteps')?.scrollIntoView({block:'start'});else window.scrollTo(0,0)}return}
  if(a==='remind'){V.remind=b.dataset.v;render();return}
  if(a==='remindx'){delete V.remind;render();return}
  if(a==='remindoff'){remOff();delete V.remind;toast('Reminder removed.');render();return}
