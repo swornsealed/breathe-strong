@@ -1864,6 +1864,8 @@ function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days
  const src=selectedScale(),base=stats().base,ns=days.map(k=>S.nights[k]).filter(n=>n&&(n.src||'snorelab')===src&&num(n.snore)!=null),q=base!=null?ns.filter(n=>num(n.snore)<base).length:0,eff='You trained '+a+' of the last 7 days.';
  return base!=null&&a>=3&&ns.length>=4&&q>ns.length/2?eff+' '+q+' of your last '+ns.length+' nights were quieter than where you started.':eff}
 /* A part is done: a glow, and a big tick in the middle that shrinks into its place (owner, Dec 2026). */
+/* the breathing session: a light buzz for each breath; a set done gets the glow and tick, the whole part a bigger one */
+function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector(all?'#view h1':'.dock .drow>*'),all)}
 function okFx(target,big){try{const o=document.createElement('div');o.className='okfx';o.setAttribute('aria-hidden','true');
  o.innerHTML='<span class="okglow"></span><span class="oktick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span>';
  document.body.appendChild(o);const tk=o.querySelector('.oktick'),r=target&&target.getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion: reduce)').matches||!r||!r.width,ms=big?1500:1100;
@@ -3694,8 +3696,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='airend'&&R&&R.ph!=='done'){airElapsed(R);T=null;R.ph='done';render();return}
  if(a==='rnext'&&R&&R.ph!=='done'){rNext(false);return}
  if(a==='rdone'){airSave(R,rMoves().length);return}
- if(a==='breath'){I.b++;beep(740,.06);if(I.b>=6){if(I.set>=5){if(emstOn()){T=null;I.ph='out';I.os=1;I.ob=0;beep(990,.3)}else I.ph='ask'}else{I.ph='rest';/* 30 s, as between the sets of breaths out; a minute felt long (owner, Dec 2026). Skip rest stays. */startT(30,()=>{I.set++;I.b=0;I.ph='go';beep(990,.3);render()})}}render();return}
- if(a==='oblow'){I.ob++;beep(620,.06);if(I.ob>=5){if(I.os>=emstSets()){I.ph='ask'}else{I.ph='orest';startT(30,()=>{I.os++;I.ob=0;I.ph='out';beep(990,.3);render()})}}render();return}
+ if(a==='breath'){I.b++;beep(740,.06);if(I.b>=6){if(I.set>=5){if(emstOn()){T=null;I.ph='out';I.os=1;I.ob=0;beep(990,.3)}else I.ph='ask'}else{I.ph='rest';/* 30 s, as between the sets of breaths out; a minute felt long (owner, Dec 2026). Skip rest stays. */startT(30,()=>{I.set++;I.b=0;I.ph='go';beep(990,.3);render()})}}render();partFx(I.b>=6);return}
+ if(a==='oblow'){I.ob++;beep(620,.06);if(I.ob>=5){if(I.os>=emstSets()){I.ph='ask'}else{I.ph='orest';startT(30,()=>{I.os++;I.ob=0;I.ph='out';beep(990,.3);render()})}}render();partFx(I.ob>=5);return}
  if(a==='oskip'){T=null;I.os++;I.ob=0;I.ph='out';render();return}
  if(a==='imtskip'){T=null;I.set++;I.b=0;I.ph='go';render();return}
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');return}
