@@ -75,6 +75,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .aplogo{font:500 22px -apple-system,'Helvetica Neue',sans-serif;margin:-2px 7px 0 0}
 .btn2{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:28px;background:var(--card2);background:color-mix(in srgb,var(--th,var(--acct)) 10%,#273450);color:var(--ink);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);font-weight:600;width:100%;margin:8px 0;padding:0 16px}
 .chip{min-height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--edge);background:transparent;font-size:18px}
+.okfx{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.okglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(46,170,110,.5),rgba(46,170,110,.16) 46%,transparent 74%);box-shadow:inset 0 0 70px 24px rgba(46,170,110,.6)}
+.oktick{position:relative;width:176px;height:176px;border-radius:50%;background:#1E9E62;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(46,170,110,.22),0 12px 44px rgba(30,158,98,.55)}.oktick svg{width:58%;height:58%}
+.hxq{display:block;width:100%;min-height:44px;margin-top:8px;background:none;border:0;color:#fff;font:400 18px inherit;font-family:inherit;text-align:center;text-decoration:underline;text-underline-offset:4px}
+html[data-theme]:root .hhm:has(.hxq){gap:8px!important}html[data-theme]:root .hhm:has(.hxq) .hxhero{padding-top:12px!important;padding-bottom:6px!important;gap:6px!important}html[data-theme]:root .hhm:has(.hxq) .hsi{min-height:44px!important}html[data-theme]:root .hhm:has(.hxq) .hxq{margin-top:0;min-height:40px}html[data-theme]:root .hhm:has(.hxq) .hxgo,html[data-theme]:root .hhm:has(.hxq) .hxrm{height:48px!important}
+.hpay{margin:10px 0 0;font-size:18px;line-height:1.35;color:var(--ink)}
+.wgoal{display:flex;flex-direction:column;gap:8px}.wgoal b{font-size:24px}.wgd{display:flex;gap:8px}.wgd i{flex:1;height:12px;border-radius:6px;background:var(--card2)}.wgd i.on{background:#1E9E62}
 .airq{margin:14px 0}.airq:first-of-type{margin-top:6px}.airqt{margin-bottom:8px}.airqo{display:flex;flex-wrap:wrap;gap:8px}.airqo .chip{min-height:48px;padding:0 14px}
 .airtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.airtop .chip{min-height:46px;padding:0 14px}.airt{font-weight:700;color:var(--ink)}
 html[data-theme]:root details.airmore,details.airmore{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:6px 0 0!important;border-radius:0!important}.airmore>summary::after{margin-left:6px}
@@ -1305,7 +1312,7 @@ function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.p
  const mon=addD(t,-((pd(t).getDay()+6)%7)),wk=[...Array(7)].map((_,k)=>addD(mon,k));
  const cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
  const wkDone=wk.filter(k=>k<=t).reduce((a,k)=>a+cnt(k),0),wkAll=wk.filter(k=>k<=t).length*4;
- let streak=0;for(let k=t;;k=addD(k,-1)){if(cnt(k)>0)streak++;else if(k!==t)break;if(streak>365||k<S.profile.start)break}
+ let streak=0;for(let k=t;;k=addD(k,-1)){if(cnt(k)>0||(S.done[k]||{}).quick)streak++;else if(k!==t)break;if(streak>365||k<S.profile.start)break}
  const nights=Object.keys(S.nights).filter(k=>num(S.nights[k].snore)!=null).length;
  const c30=rw?cDays().filter(k=>k>addD(t,-30)).length:0,wc=rw?wk.filter(cDay).length:0,miss=rw?wk.filter(k=>k<t&&k>=S.profile.start&&!cDay(k)).length:0,wm=rw?wkM(mon):null;
  const tdn=cnt(t),nxt=d?(()=>{const i=info(d.m,d.p,d.row);const L=[['imt',S.profile.imt!=='no'?'Breathing trainer':'Breathing session'],['routine',done.sing?'Singing session':'Airway routine'],['main',i.t],['evening','Evening wind-down']];const f=L.find(x=>!done[x[0]]);return f?f[1]:null})():null;
@@ -1383,7 +1390,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const lab=today?'Today · '+(nd===4?'all done':nd+' of 4 done'):(sel===addD(t,1)?'Tomorrow':sel===addD(t,-1)?'Yesterday':DAYN[(pd(sel).getDay()+6)%7])+' · '+fmt(sel)+(sel<t?' · '+nd+' of 4 done':'');
  const rows=L.map(x=>{const dn=!!done[x.k],tag=today?'button':'div';return`<${tag} class="hsi${dn?' dn':''}${x===nx?' nx':''}"${today?` data-act="${x.k}" aria-label="${esc(x.t)}, ${dn?'done':x.m+' minutes'}"`:''}><span class="ichip hti">${pico(x.ic,Math.round(40*(HHIZ[x.ic]||.6)))}</span><span class="hsn"><span>${esc(x.t)}</span>${x===nx?`<span class="hss">${esc(x.s.split(' · ')[0])}${x.m?' · '+x.m+' min':''}</span>`:''}</span><span class="hsm">${dn?`Done<span class="hck on">${checkSvg}</span>`:`${x.m&&x!==nx?x.m+' min':''}${today?`<span class="hpl">${PLAY()}</span>`:''}`}</span></${tag}>`}).join('');
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
- <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">Week ${weekOf(t)}${weekOf(t)>TOTAL()?'':' of '+TOTAL()}</span></div><div class="trds">${week}</div></div>
+ <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">${(g=>g>=WEEKGOAL?'Goal reached · '+g+' days':'Goal · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><div class="trds">${week}</div></div>
  <div class="trmid"><div class="hsec"><b>${esc(today?'Today’s sessions':lab)}</b>${today?`<span>${nd===4?'All done':nd+' of 4 done'}</span>`:''}${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
  <div><div class="hsec"><b>Your plan</b></div>${foot}</div></div>`}
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
@@ -1843,7 +1850,27 @@ function stripView(m){if(!STRIP[m.k])return art(m.k);const p=panIdx();
  return`<div data-swipe="pan"><img src="${STRIP[m.k][p]}" alt="${esc(m.n)}: step ${p+1} of 3" style="width:100%;height:auto;max-height:290px;object-fit:contain;display:block;border-radius:20px;background:#0B0B0C"><div class="row" style="justify-content:center;gap:8px;margin-top:8px">${[0,1,2].map(j=>`<button class="chip" data-act="pan" data-v="${j}" aria-pressed="${j===p}" aria-label="Show step ${j+1}" style="min-width:48px">${j+1}</button>`).join('')}</div></div>`}
 // Airway training. The timed plan is frozen after Start, including across midnight.
 const CORE_KEYS=['press','slide','down','ahh','cheek'];
-const airMode=()=>S.profile.airMode==='core'?'core':'full';
+/* Which routine: the one he chose. With no choice yet, the short one, unless his watch is linked (it runs Full only)
+   or he has been doing the routine on at least half of the last 14 days (owner, Dec 2026: start small). */
+const airMode=()=>{const m=S.profile.airMode;if(m==='core'||m==='full')return m;if(S.wl&&S.wl.on)return'full';
+ const ks=airDates(addD(TODAY(),-14),14).filter(k=>k>=S.profile.start);return ks.length>=10&&ks.filter(k=>airDay(S.done[k])).length>=ks.length/2?'full':'core'};
+/* any airway practice at all that day, the two-minute start included: what the weekly goal and the day run count */
+const airAny=d=>!!d&&!!(d.routine||d.airway||d.quick);
+const WEEKGOAL=5;
+function weekGoal(t=TODAY()){const mon=addD(t,-((pd(t).getDay()+6)%7));let n=0;for(let j=0;j<7;j++)if(airAny(S.done[addD(mon,j)]))n++;return n}
+function dayRun(t=TODAY()){let n=0;for(let k=t;;k=addD(k,-1)){const d=S.done[k]||{};if(d.imt||d.routine||d.main||d.evening||d.quick)n++;else if(k!==t)break;if(n>365||k<S.profile.start)break}return n}
+/* the morning line: effort always, results only when his own nights back it up */
+function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days=[...Array(7)].map((_,i)=>addD(t,-1-i)),a=days.filter(k=>airAny(S.done[k])).length;if(!a)return'';
+ const src=selectedScale(),base=stats().base,ns=days.map(k=>S.nights[k]).filter(n=>n&&(n.src||'snorelab')===src&&num(n.snore)!=null),q=base!=null?ns.filter(n=>num(n.snore)<base).length:0,eff='You trained '+a+' of the last 7 days.';
+ return base!=null&&a>=3&&ns.length>=4&&q>ns.length/2?eff+' '+q+' of your last '+ns.length+' nights were quieter than where you started.':eff}
+/* A part is done: a glow, and a big tick in the middle that shrinks into its place (owner, Dec 2026). */
+function okFx(target,big){try{const o=document.createElement('div');o.className='okfx';o.setAttribute('aria-hidden','true');
+ o.innerHTML='<span class="okglow"></span><span class="oktick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span>';
+ document.body.appendChild(o);const tk=o.querySelector('.oktick'),r=target&&target.getBoundingClientRect(),still=matchMedia('(prefers-reduced-motion: reduce)').matches||!r||!r.width,ms=big?1500:1100;
+ const dx=still?0:r.left+r.width/2-innerWidth/2,dy=still?0:r.top+r.height/2-innerHeight/2;
+ const a=tk.animate(still?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{opacity:0}]:[{transform:'scale(.2)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.2},{transform:'scale(1)',opacity:1,offset:.3},{transform:'scale(1)',opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) scale(.07)`,opacity:.9}],{duration:ms,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+ o.querySelector('.okglow').animate([{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.5},{opacity:0}],{duration:ms,fill:'forwards'});
+ a.onfinish=()=>{o.remove();if(!still&&target.animate)target.animate([{transform:'scale(1.25)',filter:'brightness(1.4)'},{transform:'none',filter:'none'}],{duration:400})};setTimeout(()=>o.isConnected&&o.remove(),ms+800)}catch(e){}}
 const airNeck=()=>ciOn()&&(S.checkins||[]).some(c=>c.date===TODAY()&&!c.test&&(c.sore?.neck||0)>=2);
 const airHold=()=>!!S.profile.airEase;
 const silentReady=()=>weekOf(TODAY())>=5&&lastCk('mouth')?.a?.lift==='yes'&&!airHold();
@@ -1851,6 +1878,7 @@ const airSilent=()=>silentReady()&&!!S.profile.silentLift;
 const airDuration=M=>M.reduce((t,m)=>t+m.reps*(m.hold+(m.breath||0))+(m.reps-1)*m.rest+(m.swap?SWAP_T:0),0);
 const vowelNames=['EEE','AWW','OOO'];
 function myMoves(p,mode=airMode(),date=TODAY()){
+ if(mode==='quick'){const Q=MOVES('F').filter(m=>m.k==='press'||m.k==='ahh');Q[0].reps=10;Q[1].reps=6;return Q}
  if(mode==='vowels')return [{k:'vowel',n:'Vowel practice',reps:30,hold:3,rest:3,
   steps:['Sit tall with your jaw relaxed.','Follow the three sounds in order. Use a quiet, comfortable voice.','Take a natural breath between sounds. Stop if you feel strain.'],
   feel:'Notice the tongue changing shape. Keep your neck relaxed. This optional drill is separate from your daily routine.'}];
@@ -1891,7 +1919,8 @@ function vowelView(){
  return `<div class="vow" aria-label="Follow the highlighted sound">${vowelNames.map((v,i)=>{const [rx,ry,ix,iy]=lips[i];return `<div class="${i===(R.rep-1)%3&&R.ph!=='rest'?'on':''}"><svg viewBox="0 0 72 48" aria-hidden="true" style="display:block;width:74%;margin:0 auto 6px"><ellipse cx="36" cy="24" rx="${rx}" ry="${ry}" fill="none" stroke="currentColor" stroke-width="3.5"/><ellipse cx="36" cy="24" rx="${ix}" ry="${iy}" fill="currentColor" opacity=".8"/></svg><b style="font-size:24px">${v}</b><div class="small">as in ${['see','saw','too'][i]}</div></div>`}).join('')}</div>`;
 }
 function airOptions(M){
- if(V.test||R.i||R.ph!=='ready')return '';
+ if(V.test||R.i||R.ph!=='ready'||R.more)return '';
+ if(R.mode==='quick')return `<div class="card small" style="padding:12px 14px"><b>2-minute start</b> · <span class="airt">${mmss(airDuration(M))}</span><br><span class="mut">One tongue move, one palate move. It keeps your day run going.</span></div>`;
  const vowel=R.mode==='vowels',core=R.mode==='core',wk=weekOf(TODAY());
  const choice=(mode,name)=>`<button class="chip" data-act="airmode" data-v="${mode}" aria-pressed="${R.mode===mode}">${name}</button>`;
  const stage=wk<=2?'Learn the lift with a comfortable “Ahh”.':wk<5?'Practise a smooth lift and release in the mirror.':wk<=13?'Once the lift feels easy, check your technique.':wk<=26?'Build control. Keep each repetition comfortable.':wk<=39?'Practise smooth changes between sounds.':'Keep the routine you can do comfortably. Review your trend.';
@@ -1909,14 +1938,17 @@ function airOptions(M){
 }
 function airResult(x,n,sing=false){
  const completed=(x.completed||[]).length,whole=completed===n,vowel=x.mode==='vowels';
- const title=whole?(sing?'Singing done':vowel?'Vowel practice done':'Routine done'):completed||x.seconds?'Part done':'Nothing timed yet';
+ const quick=x.mode==='quick',wg=weekGoal(x.date||TODAY())+(whole&&!vowel&&!airAny(S.done[x.date||TODAY()])?1:0);
+ const title=whole&&quick?'2 minutes done':whole?(sing?'Singing done':vowel?'Vowel practice done':'Routine done'):completed||x.seconds?'Part done':'Nothing timed yet';
  return `<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button></div><h1>${title}</h1>
  <p class="mut">${completed} of ${n} ${sing?'drills':'moves'} finished · ${mmss(x.seconds||0)} timed</p>
  ${vowel?'<p>Extra practice. Your airway routine is separate.</p>':''}
+ ${whole&&!vowel&&!V.test?`<div class="card wgoal"><b>${Math.min(wg,7)} of ${WEEKGOAL} days this week</b><span class="wgd" aria-hidden="true">${[...Array(WEEKGOAL)].map((_,i)=>`<i class="${i<wg?'on':''}"></i>`).join('')}</span><span class="small mut">${wg>=WEEKGOAL?'Goal reached. Rest days are yours.':'Two rest days are built in.'}</span></div>`:''}
+ ${whole&&quick&&!V.test?`<button class="btn" data-act="airmore">${PLAY()}Keep going · ${Math.max(1,Math.ceil((airDuration(timedMoves(myMoves(dayPlan(TODAY()).p)))-airDuration(timedMoves(myMoves(0,'quick'))))/60))} min more</button>`:''}
  ${!whole&&!V.test?'<label class="check card"><input id="airmanual" type="checkbox"><span>I did the rest without the timer</span></label><p class="small mut">Leave unticked and it saves as part-done, which doesn’t count as today’s session.</p>':''}
  ${!sing&&!V.test?`<div class="card">${airSelect('airfeel','<b>How did it feel?</b> Optional','',[['ok','Comfortable'],['hard','Hard to control'],['pain','Pain or strain']])}
  <p class="small mut" style="margin-bottom:0">Pain or strain: stop, and get advice before doing that move again. “Hard” or “Pain” moves you to the easier pace next time.</p></div>`:''}
- <button class="btn" data-act="${sing?'sdone':'rdone'}">Save and close</button>`;
+ <button class="${whole&&quick&&!V.test?'btn2':'btn'}" data-act="${sing?'sdone':'rdone'}">${whole&&quick?'That’s enough for today':'Save and close'}</button>`;
 }
 function airSave(x,n,sing=false){
  if(!x||x.ph!=='done')return;
@@ -1928,6 +1960,7 @@ function airSave(x,n,sing=false){
  (d.airLog||(d.airLog=[])).push(entry);
  if(all||manual){
   if(vowel)d.vowels=true;
+  else if(mode==='quick')d.quick=true;
   else{d.routine=true;if(sing)d.sing=true;else d.airway=true}
  }
  if(feel==='pain'||feel==='hard'){S.profile.airEase=true;S.profile.silentLift=false}
@@ -2835,7 +2868,7 @@ function rHold(){const m=rMoves()[R.i];beep(880);rStep(m,phDur(m,'in')>0?'in':'h
 function rStep(m,k){R.ph=k;R.pan=null;startT(phDur(m,k),()=>rStepEnd(k));render()}
 function rStepEnd(k){const m=rMoves()[R.i];R.seconds=(R.seconds||0)+phDur(m,k);
  if(k==='in'){rStep(m,'hold');return}
- if(k==='hold'){beep(m.rest?560:700,.1);if(phDur(m,'out')>0){rStep(m,'out');return}}
+ if(k==='hold'){beep(m.rest?560:700,.1);buzz('light');if(phDur(m,'out')>0){rStep(m,'out');return}}
  if(k==='rest'||k==='swap'){R.rep++;rHold();return}
  if(R.rep>=m.reps){rNext(true);return}
  /* halfway through a one-sided move: stop, say so, give time to change cheek (owner, Dec 2026) */
@@ -2844,7 +2877,7 @@ function rStepEnd(k){const m=rMoves()[R.i];R.seconds=(R.seconds||0)+phDur(m,k);
  R.rep++;rStep(m,phDur(m,'in')>0?'in':'hold')}
 function rNext(auto){const M=rMoves();
  if(auto)(R.completed||(R.completed=[])).push(M[R.i].k);else airElapsed(R);
- V.rinfo=false;T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render()}
+ V.rinfo=false;T=null;if(auto)beep(990,.3);if(R.i>=M.length-1){R.ph='done';render();if((R.completed||[]).length===M.length&&!V.test){buzz('heavy');setTimeout(()=>buzz('heavy'),260);okFx(document.querySelector('#view h1'),true)}return}R.i++;R.rep=1;R.ph='ready';R.pan=null;render();if(auto){buzz('heavy');okFx(document.querySelector('.rtop+div>div:nth-child('+R.i+')'))}}
 function nRound(){N.ph='hard';beep(990,.3);startT(30,()=>{N.ph='easy';beep(560,.3);startT(N.E||90,()=>{if(N.r>=N.R){N.ph='holds';beep(990,.4);render()}else{N.r++;nRound()}});render()});render()}
 
 /* ---------- check-in before a session, and exercise alternatives ----------
@@ -3177,7 +3210,7 @@ function hhTrain(h){const t=h.t,on=h.di>=0,done=S.done[t]||{},ses=on?sesList(t):
  if(!on)return`<div class="hxhero"><div><div class="hxk">Your program</div><div class="hxt">Starts ${fmt(S.profile.start)}</div></div></div>`;
  const ring=`<span class="hxring" aria-hidden="true"><svg viewBox="0 0 100 100" width="48" height="48"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(23,24,27,.18)" stroke-width="12"/>${nd?`<circle cx="50" cy="50" r="42" fill="none" stroke="#17181B" stroke-width="12" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="${(263.9*nd/4).toFixed(1)} 263.9"/>`:''}</svg><b>${nd}/4</b></span>`;
  let head;
- if(nx)head=`<div class="hxhero" role="group" aria-label="Next up: ${esc(nx.t)}, ${nx.m} minutes. ${nd} of 4 done today."><div><div class="between" style="gap:10px"><div class="hxk">Next up</div>${nx.m?`<div class="hxk hxm">${CLOCK}${nx.m} min</div>`:''}</div><div class="hxt">${esc(nx.t)}</div><div class="hxs">${esc(nx.s)}</div></div><div class="hxbtns"><button class="hxgo" data-act="${nx.k}">${PLAY()}Start session</button>${REMIND()?`<button class="hxrm" data-act="remind" data-v="${nx.k}">${BELL}${remAt(nx.k)?esc(hm12(remAt(nx.k))):'Remind me'}</button>`:''}</div></div>${V.remind?remSheet(ses.find(x=>x.k===V.remind)||nx):''}`;
+ if(nx)head=`<div class="hxhero" role="group" aria-label="Next up: ${esc(nx.t)}, ${nx.m} minutes. ${nd} of 4 done today."><div><div class="between" style="gap:10px"><div class="hxk">Next up</div>${nx.m?`<div class="hxk hxm">${CLOCK}${nx.m} min</div>`:''}</div><div class="hxt">${esc(nx.t)}</div><div class="hxs">${esc(nx.s)}</div></div><div class="hxbtns"><button class="hxgo" data-act="${nx.k}">${PLAY()}Start session</button>${REMIND()?`<button class="hxrm" data-act="remind" data-v="${nx.k}">${BELL}${remAt(nx.k)?esc(hm12(remAt(nx.k))):'Remind me'}</button>`:''}</div>${!done.routine&&!done.quick?`<button class="hxq" data-act="quick">Short on time? <b>Just 2 minutes</b></button>`:''}</div>${V.remind?remSheet(ses.find(x=>x.k===V.remind)||nx):''}`;
  else{let tm='';try{const k=addD(t,1),d2=dayPlan(k),i2=info(d2.m,d2.p,d2.row);tm=`<div class="hxtom"><span><b>Tomorrow</b> · ${esc(i2.t)}</span>${i2.min?`<span>${i2.min} min</span>`:''}</div>`}catch(e){}
   head=`<div class="hxhero" role="group" aria-label="All done for today."><div class="between" style="align-items:flex-start;gap:10px"><div><div class="hxk">Today</div><div class="hxt">All done</div><div class="hxs">${RWON()&&cDay(t)?'Day counted':'Every session ticked off'}</div></div><span class="hxtick" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span></div>${tm}</div>`}
  const rest=ses.filter(x=>x!==nx),L=rest.filter(x=>!done[x.k]).concat(rest.filter(x=>done[x.k]));
@@ -3229,7 +3262,7 @@ function rkBadge(){if(!RWON())return'';return`<button class="hrb" data-act="go" 
 function hubHead(title,k){return`<div class="hhd"><div class="hhdt"><h1 class="hxh" style="color:${HTX(k)}">${title}</h1><p class="hhsub">${hdLine()}</p></div><span class="row" style="gap:10px;align-items:center;flex:none">${rkBadge()}${hmeBtn()}</span></div>`}
 function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk],last=h.last!=null&&isFinite(h.last)?h.last:null,rec=recNight(yn),b=last!=null&&rec?sband(last):null;
  const top=last!=null?`<div class="between"><span class="hxlab" style="color:${HTX('sleep')}">Last night</span>${rec?`<button class="hxwhy" data-act="swhy" aria-expanded="${V.swhy?'true':'false'}">What’s this?</button>`:''}${h.logged?`<button class="hxwhy hxdet" data-act="tab" data-v="log">Details ›</button>`:''}</div>
-  <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
+  <div class="hxsc"><b>${Math.round(last)}</b><span${b?` style="color:${b[3]}"`:''}>${b?b[1]:'Snore score'}</span></div>${rec?scoreBar(last):''}${payoff()?`<p class="hpay">${payoff()}</p>`:''}${V.swhy&&rec?`<p class="hxex">${SWHY}</p><p class="hxex mut">${SKEY}</p>`:''}`
   :`<span class="hxlab" style="color:${HTX('sleep')}">Last night</span><div class="hxt">${yn?'Logged':app?'No recording':'Not logged'}</div>${yn?'':`<div class="hxex mut">${app?'Used another app? Add the score yourself.':'Add your snore score and how you slept.'}</div><button class="hxlog" data-act="tab" data-v="log">Log last night</button>`}`;
  /* one screen, no scrolling (owner, Dec 2026): last night's details and the trend open from the card itself */
  const rows=[app?hslim('cal','My nights','Calendar, clips','nativenights'):'',
@@ -3336,7 +3369,7 @@ function widgetNext(t){
  return n;
 }
 window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
-  let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
+  let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0||(S.done[k]||{}).quick)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
   const next=h.di>=0?widgetNext(h.t):null,tomorrow=addD(h.t,1);
   const first=h.di>=0?widgetNext(tomorrow):null;
   /* rank for the widgets: the tier's name with its step, and the tier (0 Iron to 5 Diamond) for its colour */
@@ -3616,6 +3649,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='sdone'){airSave(G,SING.length,true);return}
  if(a==='evening'){T=null;go('evening');return}
  if(a==='airtrial'&&!V.test){changeTrial(v);return}
+ if(a==='quick'){R=G=null;airStart('quick');keepAwake();go('routine');return}
+ if(a==='airmore'&&R&&R.ph==='done'&&R.mode==='quick'&&!V.test){const d=dn(R.date||t);d.quick=true;(d.airLog||(d.airLog=[])).push({mode:'quick',status:'complete',seconds:R.seconds||0,finished:R.completed||[],planned:2,feel:'',silent:false,easy:airHold()});
+  const mode=airMode(),P=timedMoves(myMoves(dayPlan(t).p,mode));P.forEach(m=>{if(m.k==='press')m.reps=Math.max(1,m.reps-10);if(m.k==='ahh'&&!m.silent)m.reps=Math.max(1,m.reps-6)});
+  airStart(mode);R.plan=P;R.adapted=mode==='full'&&P.length<10;R.date=t;R.more=true;save();render();return}
  if(a==='airpick'){const el=$('#'+b.dataset.id);if(!el)return;el.value=el.value===v&&b.dataset.id==='airfeel'?'':v;b.parentElement.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===el.value&&(el.value!==''||x===b)?'true':'false'));
   if(el.id==='position'||el.id==='noseState')updateFlagNote();
   if(el.id==='bednose'&&!V.test){const d=dn(TODAY());(d.ev||(d.ev={})).noseState=el.value;save()}return}
@@ -3648,6 +3685,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='iskip'){T=null;N.ph='holds';render();return}
  if(a==='idone'){S.sessions.push({date:t,type:'int',rounds:N.R,holdSteps:N.steps.map(num)});dn(t).main=true;N=null;save();toast('Session saved');go('day');return}
  if(a==='rgo'&&R?.ph==='ready'){
+  if(!S.profile.airMode&&(R.mode==='full'||R.mode==='core')&&!V.test){S.profile.airMode=R.mode;save()}
   if(!R.plan){R.plan=rMoves();R.adapted=R.mode==='full'&&R.plan.length<10;R.date=t}
   rHold();return
  }
