@@ -13,7 +13,7 @@ function checks(){
  const click=(act,v)=>clicks.forEach(fn=>fn({target:{closest:()=>({dataset:{act,v}})}}));
  const today=TODAY(),ago=i=>addD(today,-i);
  const reset=(wk=6)=>{
-  S=blank();S.profile={start:ago(7*(wk-1)),scoreSrc:'app',path:'snorer',level:{s:'A',c:'A'},imt:'yes',equip:'gym'};
+  S=blank();S.profile={start:ago(7*(wk-1)),scoreSrc:'app',path:'snorer',level:{s:'A',c:'A'},imt:'yes',equip:'gym',airMode:'full'};
   R=G=T=null;V={s:'routine'};airStart();for(const f in fields)delete fields[f];
  };
  const tick=()=>{const cb=T.cb;T=null;cb()};

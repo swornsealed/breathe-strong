@@ -31,7 +31,7 @@ async function open(profile, checks, opts) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 390, height: 780 }, deviceScaleFactor: opts.scale || 1, colorScheme: opts.light ? 'light' : 'dark' });
   await ctx.route(u => !u.href.startsWith('http://127.0.0.1'), route => route.abort()); // no network: fonts, sign-in
   const state = { v: 1, at: 1, ack: { v: 1, date: START }, health: null, nights: {}, done: {}, sessions: [], weekly: {}, imtLevel: 4, imtEasy: 0,
-    checks: checks || {}, profile: Object.assign({ start: START, scoreSrc: 'snorelab', path: 'snorer', equip: 'gym', imt: 'yes', quickFlag: null, gpOk: false }, profile || {}) };
+    checks: checks || {}, profile: Object.assign({ start: START, scoreSrc: 'snorelab', path: 'snorer', equip: 'gym', imt: 'yes', quickFlag: null, gpOk: false, airMode: 'full' /* the plan snapshots are of the full routine; check-airway-ui covers the default */ }, profile || {}) };
   await ctx.addInitScript(([st, raw, y52, now, rows, moments]) => {
     const D = Date; window.__bsNow = now;
     class F extends D { constructor(...a) { a.length ? super(...a) : super(window.__bsNow); } static now() { return window.__bsNow; } }
