@@ -2916,7 +2916,7 @@ function stompPromo(p,r,detail,shield){
  img.onload=()=>{
   if(!el.isConnected||img.naturalWidth!==3216||img.naturalHeight!==3200)return;
   if(!stompClock)return;if(!stompClock.run){stompClock.run=true;stompClock.start=Math.max(stompClock.start,performance.now())}   // a slow download never skips the opening frames
-  const clock=stompClock,metal=[null,[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][p.to];
+  const clock=stompClock,tier=p.to,metal=[null,[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][p.to];
   let last=-1;
   function paint(f){
    ctx.clearRect(0,0,268,400);
@@ -2940,13 +2940,16 @@ function stompPromo(p,r,detail,shield){
    if(!still&&!clock.hit&&ms>=2080){
     clock.hit=true;
     if(ms<2330){
-     buzz('heavy');
-     for(const node of [card,el])node.animate?.([{transform:'translateY(0)'},{transform:'translateY(5px)',offset:.26},{transform:'translateY(0)'}],260);
+     buzz('heavy');if(tier>=4)setTimeout(()=>buzz('heavy'),150);if(tier>=5)setTimeout(()=>buzz('heavy'),300);
+     const dip=[0,5,6,7,8,10][tier];
+     for(const node of [card,el])node.animate?.([{transform:'translateY(0)'},{transform:`translateY(${dip}px)`,offset:.26},{transform:'translateY(0)'}],260+tier*12);
+     stompFx(canvas,colour,tier);
     }
    }
    if(!still&&!clock.spark&&ms>=3010){
     clock.spark=true;
     const badge=document.querySelector('.hhm .hrb svg');
+    if(ms<3300&&tier>=5)stompBurst(canvas,colour);
     if(badge&&ms<3300&&el.animate){
      const a=canvas.getBoundingClientRect(),b=badge.getBoundingClientRect(),dot=document.createElement('i');
      const x=a.left+a.width*.54,y=a.top+a.height*.50,dx=b.left+b.width/2-x,dy=b.top+b.height/2-y;
@@ -2972,6 +2975,23 @@ function stompPromo(p,r,detail,shield){
  img.src='media/rewards/stomp-v1.webp';
  return true;
 }
+/* The one film, bigger with each shield (owner, Dec 2026). Bronze: the stomp alone. Silver adds a ring from the foot,
+   Gold sparks, Platinum a glow behind him and a second buzz, Diamond a second ring, a glow round the screen and a burst
+   at the thumbs-up. All drawn by the app round the supplied film; nothing in the film changes. */
+function stompFx(canvas,c,tier){try{if(tier<2||!document.body.animate)return;const a=canvas.getBoundingClientRect(),x=a.left+a.width*.34,y=a.top+a.height*.93;
+ const add=(css,kf,o)=>{const i=document.createElement('i');i.className='stfx';i.style.cssText='position:fixed;pointer-events:none;z-index:8;'+css;document.body.appendChild(i);i.animate(kf,o).onfinish=()=>i.remove();return i};
+ const ring=(d,w)=>add(`left:${x-40}px;top:${y-11}px;width:80px;height:22px;border-radius:50%;border:3px solid ${c};box-shadow:0 0 12px ${c}`,[{transform:'scale(.2)',opacity:.95},{transform:`scale(${w})`,opacity:0}],{duration:620,delay:d,easing:'ease-out',fill:'both'});
+ ring(0,tier>=4?2.6:2);if(tier>=5)ring(160,3.4);
+ const n=[0,0,0,8,12,18][tier];for(let k=0;k<n;k++){const ang=Math.PI*(1.08+.84*k/(n-1)),d=46+(k%3)*18+tier*5,z=k%2?5:7;
+  add(`left:${x-z/2}px;top:${y-z/2}px;width:${z}px;height:${z}px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}`,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d+16}px)`,opacity:0}],{duration:640+(k%4)*50,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'})}
+ if(tier>=4)add(`left:${a.left-a.width*.2}px;top:${a.top}px;width:${a.width*1.4}px;height:${a.height}px;z-index:0;border-radius:50%;background:radial-gradient(closest-side,${c}77,${c}22 60%,transparent)`,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.2},{opacity:.55,transform:'scale(.92)',offset:.6},{opacity:0,transform:'scale(1.05)'}],{duration:tier>=5?2100:1500,fill:'both'});
+ if(tier>=5)add(`inset:0;box-shadow:inset 0 0 70px 22px ${c}`,[{opacity:0},{opacity:.85,offset:.15},{opacity:.4,offset:.6},{opacity:0}],{duration:1900,fill:'both'});
+}catch(e){}}
+function stompBurst(canvas,c){try{const a=canvas.getBoundingClientRect(),x=a.left+a.width*.54,y=a.top+a.height*.5;
+ for(let k=0;k<14;k++){const ang=Math.PI*2*k/14,d=70+(k%2)*26,i=document.createElement('i');i.className='stfx';
+  i.style.cssText=`position:fixed;pointer-events:none;z-index:8;left:${x-3}px;top:${y-3}px;width:6px;height:6px;border-radius:50%;background:${c};box-shadow:0 0 9px ${c}`;document.body.appendChild(i);
+  i.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(.4)`,opacity:0}],{duration:700,easing:'cubic-bezier(.1,.7,.3,1)',fill:'both'}).onfinish=()=>i.remove()}
+ buzz('medium')}catch(e){}}
 function promoShow(p){const star=!!p.s,c=star?'#F1C96A':RANKS[p.to][1],nm=promoName(p),K=(i,st)=>({i,step:1,stars:st||0,hold:false,name:RANKS[i][0]});
  const svg=k=>(emblem(170,{bare:1,k}).match(/<svg[\s\S]*<\/svg>/)||[''])[0];
  const un=star?null:UNLOCK.find(x=>x[0]===p.to),n=cTotal(),r=rankOf(n);
@@ -2999,7 +3019,7 @@ function promoShow(p){const star=!!p.s,c=star?'#F1C96A':RANKS[p.to][1],nm=promoN
  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
  setTimeout(()=>buzz('heavy'),still?150:1080);setTimeout(()=>buzz('light'),still?400:1480);setTimeout(()=>buzz('light'),still?520:1600);
  setTimeout(()=>{const b=el.querySelector('button');if(b)b.focus()},still?0:2500)}
-function promoDone(){stompClock=null;const el=$('#promo');if(el)el.remove();const v=$('#view');if(v)v.classList.remove('pvshake');const R=rwS();if(R.promo){delete R.promo;save()}render()}
+function promoDone(){stompClock=null;document.querySelectorAll('.stfx').forEach(x=>x.remove());const el=$('#promo');if(el)el.remove();const v=$('#view');if(v)v.classList.remove('pvshake');const R=rwS();if(R.promo){delete R.promo;save()}render()}
 /* A level up inside a shield (owner, Dec 2026): the new number lands big in the middle, spins, then shrinks into the shield
    in the header. Stars keep the full promotion screen. */
 function levelFx(n){try{document.querySelectorAll('.lvfx').forEach(x=>x.remove());const i=rankOf(cTotal()).i,c=RKMETAL[i][LIGHT()?1:0];
