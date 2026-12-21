@@ -2901,15 +2901,21 @@ function stompPromo(p,r,detail,shield){
   <span class="stCopy"><small><span style="position:absolute;clip-path:inset(50%)">Promotion </span>Rank ${p.to+1} of 6</small>
    <strong>${name} ${r.full?'':r.bars+1}</strong><b>You earned this.</b>
    <span>${esc(detail)}</span><em>Carry on ›</em></span></button>`;
+ const key=[p.d,p.from,p.to].join('/'),fresh=!stompClock||stompClock.key!==key,h0=week.getBoundingClientRect().height;
  week.replaceWith(el);
  el.style.marginBottom='-'+getComputedStyle(el.parentNode).rowGap;
+ /* first showing (owner, Dec 2026): the cards below slide down to make room, then he comes in; a redraw does not replay it */
+ const ease=fresh&&!still&&el.animate?520:0;
+ if(ease){const h1=el.getBoundingClientRect().height;el.style.overflow='hidden';
+  el.animate([{height:h0+'px',marginBottom:'0px'},{height:h1+'px',marginBottom:el.style.marginBottom}],{duration:ease,easing:'cubic-bezier(.3,.7,.3,1)'}).onfinish=()=>{el.style.overflow=''};
+  el.querySelector('button').animate([{opacity:0,transform:'translateY(18px)'},{opacity:0,transform:'translateY(18px)',offset:.35},{opacity:1,transform:'none'}],{duration:ease+180,easing:'ease-out'})}
+ if(fresh)stompClock={key,start:performance.now()+ease+120,hit:false,spark:false};
  const canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx)return true;
  const img=new Image();
  img.onload=()=>{
   if(!el.isConnected||img.naturalWidth!==3216||img.naturalHeight!==3200)return;
-  const key=[p.d,p.from,p.to].join('/');
-  if(!stompClock||stompClock.key!==key)stompClock={key,start:performance.now(),hit:false,spark:false};
+  if(!stompClock)return;if(!stompClock.run){stompClock.run=true;stompClock.start=Math.max(stompClock.start,performance.now())}   // a slow download never skips the opening frames
   const clock=stompClock,metal=[null,[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][p.to];
   let last=-1;
   function paint(f){
@@ -2929,7 +2935,7 @@ function stompPromo(p,r,detail,shield){
   }
   function tick(){
    if(!el.isConnected||el.classList.contains('leaving'))return;
-   const ms=still?4000:performance.now()-clock.start,f=Math.min(95,Math.floor(ms*.024));
+   const ms=still?4000:performance.now()-clock.start,f=Math.max(0,Math.min(95,Math.floor(ms*.024)));
    if(f!==last){paint(f);last=f;canvas.hidden=false;canvas.previousElementSibling.hidden=true}
    if(!still&&!clock.hit&&ms>=2080){
     clock.hit=true;
