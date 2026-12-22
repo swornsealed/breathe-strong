@@ -635,6 +635,15 @@ html[data-theme]:root .hhm .hwkc .hwd i{width:34px;height:34px}
 html[data-theme]:root .hhm .hwkc.hwm{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 0 12px}
 .hwm .msc{flex:none;position:relative;background:none;border:0;padding:0;margin:0 0 -3px;height:122px;line-height:0;transform-origin:50% 100%}
 .hwm .msc img{height:122px;width:auto;display:block}
+/* He breathes and blinks while he waits (owner, Dec 2026): the eyelids are a second picture over his eyes, shown for a moment every few seconds. */
+.hwm .msc .mb{display:block;position:relative;transform-origin:50% 100%;animation:mscbr 3.8s ease-in-out infinite}
+.hwm .msc .mbk{position:absolute;inset:0;opacity:0;animation:mscbk 5.4s linear infinite}
+/* The wave film sits over the still picture while it plays. */
+.hwm .msc canvas{position:absolute;left:50%;bottom:0;height:122px;width:77px;transform:translateX(-50%);opacity:0;transition:opacity .16s;pointer-events:none}
+.hwm .msc .mb{transition:opacity .16s}
+.hwm .msc.wav canvas{opacity:1}.hwm .msc.wav .mb{opacity:0}
+@keyframes mscbr{0%,100%{transform:none}50%{transform:scale(1.006,1.016)}}
+@keyframes mscbk{0%,93.9%{opacity:0}94%,96.6%{opacity:1}96.7%,100%{opacity:0}}
 .hwm .msc i{position:absolute;inset:0;background:var(--rk);-webkit-mask:var(--lm) center/100% 100% no-repeat;mask:var(--lm) center/100% 100% no-repeat}
 .hwm .msc.hop{animation:mschop .46s cubic-bezier(.3,.6,.4,1)}
 @keyframes mschop{0%{transform:none}28%{transform:translateY(-9px) scale(1.03,.98)}62%{transform:translateY(0) scale(.98,1.02)}100%{transform:none}}
@@ -648,7 +657,7 @@ html[data-theme]:root .hhm .hwm .hwd{display:block}
 html[data-theme]:root .hhm .hwm .hwd i{width:30px;height:30px;max-width:100%;font-weight:500}
 html[data-theme]:root .hhm .hwm .hwd i.ok svg{width:18px;height:18px}
 .hwm .hwkh{font-size:18px;color:var(--mut)}.hwm .hwkh b{font-weight:400}
-@media (prefers-reduced-motion:reduce){.hwm .msc.hop,.hwm .msay.in{animation:none}}
+@media (prefers-reduced-motion:reduce){.hwm .msc.hop,.hwm .msay.in,.hwm .msc .mb,.hwm .msc .mbk{animation:none}}
 /* A session saved (owner, Dec 2026): the bloke wipes his brow and gives a thumbs-up on a card above the menu. */
 .mscfx{position:fixed;left:16px;right:16px;bottom:142px;z-index:9998;max-width:420px;margin:0 auto;display:flex;align-items:flex-end;gap:12px;padding:0 16px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px rgba(16,24,40,.22);color:var(--ink);text-align:left;transform:translateY(26px);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .22s}
 .mscfx.on{transform:none;opacity:1}
@@ -2140,7 +2149,7 @@ function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.q
 function savedFx(){try{
  if(V.test||!S.profile||hubMust()||RWQ.length||(RWON()&&rwS().promo)||document.querySelector('#promo,.lvfx,.mscfx')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const t=TODAY(),x=S.done[t]||{},n=['imt','routine','main','evening'].filter(k=>x[k]).length;if(!n)return;
- const tier=RWON()?rankOf(cTotal()).i:3,metal=[[141,146,153],[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][tier];
+ const tier=RWON()?rankOf(cTotal()).i:3,metal=MSCMETAL[tier];
  const img=new Image();
  img.onload=()=>{if(img.naturalWidth!==2000||img.naturalHeight!==2700||document.querySelector('#promo,.lvfx,.mscfx'))return;
   const el=document.createElement('button');el.className='mscfx';el.setAttribute('aria-label','Your coach says: '+MSC.saved[0]+' '+n+' of 4 done today. Dismiss');
@@ -2150,7 +2159,7 @@ function savedFx(){try{
   const start=performance.now()+260;requestAnimationFrame(()=>el.classList.add('on'));
   (function tick(){if(!el.isConnected||gone)return;const ms=performance.now()-start,f=Math.max(0,Math.min(95,Math.floor(ms*.024)));
    if(f!==last){last=f;ctx.clearRect(0,0,200,270);ctx.drawImage(img,f%10*200,Math.floor(f/10)*270,200,270,0,0,200,270);
-    if(metal){const pt=ctx.getImageData(56,96,70,54),a=pt.data;for(let i=0;i<a.length;i+=4){const w=Math.min(a[i],a[i+1])-a[i+2];if(w<14)continue;const mix=Math.min(1,(w-14)/42),li=a[i]/232;for(let j=0;j<3;j++)a[i+j]+=mix*(Math.min(255,metal[j]*li)-a[i+j])}ctx.putImageData(pt,56,96)}
+    lungTint(ctx,56,96,70,54,metal);
     if(f===84)buzz('light')}
    if(ms>5200)return leave();requestAnimationFrame(tick)})();
  };
@@ -3665,14 +3674,31 @@ function mascotNow(h){if(!RWON()||hubMust())return null;
 function mascotTap(el){const h=hubInfo(),m0=mascotNow(h);if(!m0)return;const k=h.t+m0.pose;V.msc={k,i:(V.msc&&V.msc.k===k?V.msc.i:0)+1};
  const m=mascotNow(h),say=el.parentNode.querySelector('.msay');buzz('light');
  if(say){say.textContent=m.line;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')}
- el.setAttribute('aria-label','Your coach says: '+m.line);el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
+ el.setAttribute('aria-label','Your coach says: '+m.line);
+ if(m.pose==='evening'||matchMedia('(prefers-reduced-motion: reduce)').matches||!mascotWave(el,rankOf(cTotal()).i)){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}}
+/* A tap gets a wave: 42 frames of the wave film (54 frames of 220x347, nine to a row) play over the still picture, then he settles back.
+   Returns false until the film has arrived, so the first tap still gets the hop. */
+const MSCMETAL=[[141,146,153],[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]];let MSCWAVE=null;
+function lungTint(ctx,x,y,w,h,metal){if(!metal)return;const pt=ctx.getImageData(x,y,w,h),a=pt.data;for(let i=0;i<a.length;i+=4){const d=Math.min(a[i],a[i+1])-a[i+2];if(d<14)continue;const mix=Math.min(1,(d-14)/42),li=a[i]/232;for(let j=0;j<3;j++)a[i+j]+=mix*(Math.min(255,metal[j]*li)-a[i+j])}ctx.putImageData(pt,x,y)}
+function mascotWave(el,tier){try{
+ if(!MSCWAVE){MSCWAVE=new Image();MSCWAVE.src='media/mascot/wave-film-v1.webp';return false}
+ if(!el)return false;
+ if(!MSCWAVE.complete||MSCWAVE.naturalWidth!==1980||MSCWAVE.naturalHeight!==2082)return false;
+ if(el.querySelector('canvas'))return true;
+ const cv=document.createElement('canvas');cv.width=220;cv.height=347;cv.setAttribute('aria-hidden','true');el.classList.add('wav');el.appendChild(cv);
+ const ctx=cv.getContext('2d',{willReadFrequently:true}),start=performance.now();let last=-1;
+ (function tick(){if(!cv.isConnected)return;const f=12+Math.floor((performance.now()-start)*.024);
+  if(f>53){el.classList.remove('wav');setTimeout(()=>cv.remove(),200);return}
+  if(f!==last){last=f;ctx.clearRect(0,0,220,347);ctx.drawImage(MSCWAVE,f%9*220,Math.floor(f/9)*347,220,347,0,0,220,347);lungTint(ctx,68,126,70,72,MSCMETAL[tier])}
+  requestAnimationFrame(tick)})();
+ return true}catch(e){return false}}
 /* Home's week card (blend, Dec 2026): this week's days as named days, a tick on each counted day and today ringed.
    Rank sits in the header as the shield. Without rewards the card counts full days instead. It opens the week. */
 function hhWeek(h){const rw=RWON(),t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),keys=['imt','routine','main','evening'],st=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return{k,on:c>=4||(rw&&cDay(k)),part:c>0}}),n=st.filter(x=>x.on).length;
  const days=st.map((x,j)=>{const dn=pd(x.k).getDate(),cls=x.on?'ok':x.k===t?'td':x.k<t?'past':'';return`<span class="hwd"><em${x.k===t?' class="td"':''}>${DAYN[j].slice(0,3)}</em><i class="${cls}">${x.on?checkSvg:dn}</i></span>`}).join('');
  const cnt=n+(rw?' of 5 days':' full day'+(n===1?'':'s'));
  const m=mascotNow(h);
- if(m)return`<div class="hwkc hwm"><button class="msc" data-act="mascot" style="--rk:${m.rk};--lm:url(media/mascot/${m.pose}-lungs-v1.webp)" aria-label="Your coach says: ${esc(m.line)}"><img src="media/mascot/${m.pose}-v1.webp" alt="" onerror="this.parentNode.hidden=true"><i aria-hidden="true"></i></button><button class="hwmb" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="msay" aria-hidden="true">${esc(m.line)}</span><span class="hwds" aria-hidden="true">${st.map((x,j)=>`<span class="hwd"><i class="${x.on?'ok':x.k===t?'td':x.k<t?'past':''}">${x.on?checkSvg:DAYN[j].charAt(0)}</i></span>`).join('')}</span><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span></button></div>`;
+ if(m)return`<div class="hwkc hwm"><button class="msc" data-act="mascot" style="--rk:${m.rk};--lm:url(media/mascot/${m.pose}-lungs-v1.webp)" aria-label="Your coach says: ${esc(m.line)}"><span class="mb"><img src="media/mascot/${m.pose}-v1.webp" alt="" onload="mascotWave()" onerror="this.closest('.msc').hidden=true"><i aria-hidden="true"></i><img class="mbk" src="media/mascot/${m.pose}-eyes-v1.webp" alt="" onerror="this.remove()"></span></button><button class="hwmb" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="msay" aria-hidden="true">${esc(m.line)}</span><span class="hwds" aria-hidden="true">${st.map((x,j)=>`<span class="hwd"><i class="${x.on?'ok':x.k===t?'td':x.k<t?'past':''}">${x.on?checkSvg:DAYN[j].charAt(0)}</i></span>`).join('')}</span><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span></button></div>`;
  return`<button class="hwkc" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span><span class="hwds" aria-hidden="true">${days}</span></button>`}
 function hubHome(){const h=hubInfo(),extra=gpTri()||y1().earned;
  return`<div class="hhome hhm"><div class="hhd"><div class="hhdt"><h1 class="hxh" style="color:${HTX('train')}"><img class="hlogo" src="${BSLOGO}" alt="Breathe Strong">Home<span class="hname" style="font:inherit">${gpTri()}</span></h1><p class="hhsub">${hdLine()}</p></div><span class="row" style="gap:10px;align-items:center;flex:none">${y1().earned?y1Shield(52,0,1):''}${rkBadge()}${hmeBtn()}</span></div>
