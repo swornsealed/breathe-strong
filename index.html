@@ -3705,11 +3705,13 @@ function hhWeekRow(h){const t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),rw=RWON(),
  return`<button class="hxrow" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}. ${line}"><span class="hxmain"><span class="hxlab">This week</span><span class="hxv"><span>${n}${rw?' of 5 days':' full day'+(n===1?'':'s')}</span></span></span><span class="hxdots" aria-hidden="true">${st.map(x=>`<i class="${x.on?'on':x.part?'part':''}${x.k===t?' td':''}"></i>`).join('')}</span><span class="hxch" aria-hidden="true">›</span><span class="hxl2">${line}</span></button>`}
 /* Home's bloke (owner, Dec 2026). One pose and line for the moment, every line from the owner's expressions guide.
    He stays away while a safety notice is on Home, and never mentions missed work. A tap gives the next line for the same moment. */
-const MSC={hello:['G’day. Let’s get started.'],back:['Good to see you, mate.','Let’s have a crack.'],morning:['Righto. What’s on today?','How did you sleep?'],
+const MSC={hello:['G’day. Let’s get started.'],back:['Good to see you, mate.','Let’s have a crack.'],morning:['Righto. What’s on today?','How did you sleep?'],coffee:['Coffee first, eh?'],
  ready:['Let’s have a crack.','Take a moment.'],saved:['That’s one done.','Right where we left off.'],counted:['That’s today in the bag.','Look how far you’ve come.'],evening:['Time to ease off.','Sleep well, mate.']};
+/* The coffee pose: the morning after a night scored Moderate or Heavy (15 or more), until the first session is done (owner, Dec 2026). */
+function roughNight(t){const ks=scored(),k=ks[ks.length-1];return!!k&&k>=addD(t,-1)&&num(S.nights[k].snore)>=15}
 function mascotNow(h){if(!RWON()||hubMust())return null;
  const t=h.t,x=S.done[t]||{},any=['imt','routine','main','evening'].some(k=>x[k]),hr=HOUR(),past=Object.keys(S.done).filter(k=>k<t&&Object.values(S.done[k]||{}).some(Boolean)).sort(),last=past[past.length-1];
- const pose=hr>=19||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?'morning':'ready';
+ const pose=hr>=20||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?(roughNight(t)?'coffee':'morning'):'ready';
  const L=MSC[pose],i=V.msc&&V.msc.k===t+pose?V.msc.i%L.length:0,r=rankOf(cTotal()).i;
  return{pose,line:L[i],rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]}}
 function mascotTap(el){const h=hubInfo(),m0=mascotNow(h);if(!m0)return;const k=h.t+m0.pose;V.msc={k,i:(V.msc&&V.msc.k===k?V.msc.i:0)+1};
