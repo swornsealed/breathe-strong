@@ -649,6 +649,12 @@ html[data-theme]:root .hhm .hwm .hwd i{width:30px;height:30px;max-width:100%;fon
 html[data-theme]:root .hhm .hwm .hwd i.ok svg{width:18px;height:18px}
 .hwm .hwkh{font-size:18px;color:var(--mut)}.hwm .hwkh b{font-weight:400}
 @media (prefers-reduced-motion:reduce){.hwm .msc.hop,.hwm .msay.in{animation:none}}
+/* A session saved (owner, Dec 2026): the bloke wipes his brow and gives a thumbs-up on a card above the menu. */
+.mscfx{position:fixed;left:16px;right:16px;bottom:142px;z-index:9998;max-width:420px;margin:0 auto;display:flex;align-items:flex-end;gap:12px;padding:0 16px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 28px rgba(16,24,40,.22);color:var(--ink);text-align:left;transform:translateY(26px);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.3,1.2),opacity .22s}
+.mscfx.on{transform:none;opacity:1}
+.mscfx canvas{flex:none;width:104px;height:140px;margin:-34px 0 -2px}
+.mscfx span{display:grid;gap:3px;align-self:center;padding:14px 0}
+.mscfx b{font-size:22px;line-height:1.15}.mscfx small{font-size:18px;color:var(--mut)}
 html[data-theme]:root .hhm .hxcard{padding-top:10px;padding-bottom:10px}.hhm .hxt{font-size:32px!important}
 html[data-theme]:root .hhm .hxbtns .hxgo,html[data-theme]:root .hhm .hxbtns .hxrm{height:50px}
 html[data-theme]:root .hhm .hxsleep{padding-top:8px;padding-bottom:8px}.hhm .hxrec{height:46px}
@@ -2128,7 +2134,27 @@ function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days
 /* the breathing session: a light buzz for each breath; a set done gets the glow and tick, the whole part a bigger one */
 function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(all?document.querySelector('#view h1'):null,all,!all)}
 /* a session saved: back on Train, the tick lands on that session's row */
-function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'))},80)}
+function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
+/* After the tick: the bloke's "one done" film (96 frames of 200x270 at 24 a second, ten to a row). His lungs are gold in the film and are
+   recoloured to the rank here. He stays away during a safety notice, a reward moment, reduced motion, or if the film has not arrived. */
+function savedFx(){try{
+ if(V.test||!S.profile||hubMust()||RWQ.length||(RWON()&&rwS().promo)||document.querySelector('#promo,.lvfx,.mscfx')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const t=TODAY(),x=S.done[t]||{},n=['imt','routine','main','evening'].filter(k=>x[k]).length;if(!n)return;
+ const tier=RWON()?rankOf(cTotal()).i:3,metal=[[141,146,153],[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][tier];
+ const img=new Image();
+ img.onload=()=>{if(img.naturalWidth!==2000||img.naturalHeight!==2700||document.querySelector('#promo,.lvfx,.mscfx'))return;
+  const el=document.createElement('button');el.className='mscfx';el.setAttribute('aria-label','Your coach says: '+MSC.saved[0]+' '+n+' of 4 done today. Dismiss');
+  el.innerHTML=`<canvas width="200" height="270" aria-hidden="true"></canvas><span aria-hidden="true"><b>${esc(n>=4?MSC.counted[0]:MSC.saved[0])}</b><small>${n} of 4 done today</small></span>`;
+  document.body.appendChild(el);const ctx=el.querySelector('canvas').getContext('2d',{willReadFrequently:true});let last=-1,gone=false;
+  const leave=()=>{if(gone)return;gone=true;el.classList.remove('on');setTimeout(()=>el.remove(),340)};el.addEventListener('click',leave);
+  const start=performance.now()+260;requestAnimationFrame(()=>el.classList.add('on'));
+  (function tick(){if(!el.isConnected||gone)return;const ms=performance.now()-start,f=Math.max(0,Math.min(95,Math.floor(ms*.024)));
+   if(f!==last){last=f;ctx.clearRect(0,0,200,270);ctx.drawImage(img,f%10*200,Math.floor(f/10)*270,200,270,0,0,200,270);
+    if(metal){const pt=ctx.getImageData(56,96,70,54),a=pt.data;for(let i=0;i<a.length;i+=4){const w=Math.min(a[i],a[i+1])-a[i+2];if(w<14)continue;const mix=Math.min(1,(w-14)/42),li=a[i]/232;for(let j=0;j<3;j++)a[i+j]+=mix*(Math.min(255,metal[j]*li)-a[i+j])}ctx.putImageData(pt,56,96)}
+    if(f===84)buzz('light')}
+   if(ms>5200)return leave();requestAnimationFrame(tick)})();
+ };
+ img.src='media/mascot/saved-film-v1.webp'}catch(e){}}
 const RTK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg>';
 function okFx(target,big,glow){try{document.querySelectorAll('.okfx').forEach(x=>x.remove());const o=document.createElement('div');o.className='okfx'+(glow?' okgold':'');o.setAttribute('aria-hidden','true');
  o.innerHTML='<span class="okglow"></span><span class="oktick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span>';
