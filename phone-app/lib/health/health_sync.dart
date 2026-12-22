@@ -56,6 +56,33 @@ Future<void> _configure() async {
   _configured = true;
 }
 
+bool _asked = false;
+
+/// Once each time the app runs, on iPhone: ask Apple Health again for what the
+/// program reads. Apple shows nothing if he has already answered. After the
+/// app is reinstalled or moved to a new phone the program still says health
+/// is on, but Apple has forgotten the answer and every read comes back empty
+/// with no error (seen Dec 2026: no steps for three days the Health app had).
+Future<void> _askOnce() async {
+  if (_asked || !Platform.isIOS) return;
+  _asked = true;
+  var types = _askFor;
+  try {
+    await _health.requestAuthorization(
+      types,
+      permissions: [for (final _ in types) HealthDataAccess.READ],
+    );
+  } catch (_) {
+    try {
+      types = [for (final t in types) if (!_newerOnly.contains(t)) t];
+      await _health.requestAuthorization(
+        types,
+        permissions: [for (final _ in types) HealthDataAccess.READ],
+      );
+    } catch (_) {}
+  }
+}
+
 /// Shows the health store's permission sheet. Returns what to tell the
 /// program: 'ok', 'install' (Health Connect is missing or out of date, and
 /// its Play Store page was opened), or 'error'. On iPhone a refusal can't be
@@ -128,6 +155,7 @@ Future<String> _read() async {
   try {
     if (!await bridge.healthWanted()) return 'off';
     await _configure();
+    await _askOnce();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     // From noon the day before the first day, so its night is complete.
