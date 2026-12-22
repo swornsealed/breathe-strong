@@ -631,6 +631,24 @@ html[data-theme]:root .htrain .trwk{padding-top:10px;padding-bottom:10px}.htrain
 .hhm .hsec{margin:2px 4px 6px}.hhm .hsi{min-height:46px;padding-top:2px!important;padding-bottom:2px!important}
 html[data-theme]:root .hhm .hwkc{padding:10px 16px}.hhm .hwds{margin-top:4px}.hhm .hwd{gap:3px}
 html[data-theme]:root .hhm .hwkc .hwd i{width:34px;height:34px}
+/* Home's bloke stands in the week card (owner, Dec 2026): pose and line follow the day, his lungs take the rank colour, a tap gets a reaction. */
+html[data-theme]:root .hhm .hwkc.hwm{display:flex;align-items:flex-end;gap:10px;padding:10px 14px 0 12px}
+.hwm .msc{flex:none;position:relative;background:none;border:0;padding:0;margin:0 0 -3px;height:122px;line-height:0;transform-origin:50% 100%}
+.hwm .msc img{height:122px;width:auto;display:block}
+.hwm .msc i{position:absolute;inset:0;background:var(--rk);-webkit-mask:var(--lm) center/100% 100% no-repeat;mask:var(--lm) center/100% 100% no-repeat}
+.hwm .msc.hop{animation:mschop .46s cubic-bezier(.3,.6,.4,1)}
+@keyframes mschop{0%{transform:none}28%{transform:translateY(-9px) scale(1.03,.98)}62%{transform:translateY(0) scale(.98,1.02)}100%{transform:none}}
+.hwm .hwmb{flex:1;min-width:0;display:grid;gap:8px;padding:0 0 12px;background:none;border:0;color:var(--ink);text-align:left}
+.hwm .msay{position:relative;justify-self:start;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:16px;padding:7px 12px;font-size:18px;font-weight:700;line-height:1.2}
+.hwm .msay::before{content:"";position:absolute;left:-5px;bottom:9px;width:13px;height:13px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.hwm .msay.in{animation:msayin .26s ease-out}
+@keyframes msayin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hwm .hwds{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;margin:0}
+html[data-theme]:root .hhm .hwm .hwd{display:block}
+html[data-theme]:root .hhm .hwm .hwd i{width:30px;height:30px;max-width:100%;font-weight:500}
+html[data-theme]:root .hhm .hwm .hwd i.ok svg{width:18px;height:18px}
+.hwm .hwkh{font-size:18px;color:var(--mut)}.hwm .hwkh b{font-weight:400}
+@media (prefers-reduced-motion:reduce){.hwm .msc.hop,.hwm .msay.in{animation:none}}
 html[data-theme]:root .hhm .hxcard{padding-top:10px;padding-bottom:10px}.hhm .hxt{font-size:32px!important}
 html[data-theme]:root .hhm .hxbtns .hxgo,html[data-theme]:root .hhm .hxbtns .hxrm{height:50px}
 html[data-theme]:root .hhm .hxsleep{padding-top:8px;padding-bottom:8px}.hhm .hxrec{height:46px}
@@ -3609,11 +3627,26 @@ function rkNext(){const r=rankOf(cTotal()),left=r.per-r.into,nm=r.bars<4?RANKS[r
 function hhWeekRow(h){const t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),rw=RWON(),keys=['imt','routine','main','evening'],st=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return{k,on:c>=4||(rw&&cDay(k)),part:c>0}}),n=st.filter(x=>x.on).length;
  const nx=rw?rkNext():null,line=rw?(rwHold()?'Rank on hold':nx.left+' day'+(nx.left===1?'':'s')+' to '+nx.nm):esc(h.prog);
  return`<button class="hxrow" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}. ${line}"><span class="hxmain"><span class="hxlab">This week</span><span class="hxv"><span>${n}${rw?' of 5 days':' full day'+(n===1?'':'s')}</span></span></span><span class="hxdots" aria-hidden="true">${st.map(x=>`<i class="${x.on?'on':x.part?'part':''}${x.k===t?' td':''}"></i>`).join('')}</span><span class="hxch" aria-hidden="true">›</span><span class="hxl2">${line}</span></button>`}
+/* Home's bloke (owner, Dec 2026). One pose and line for the moment, every line from the owner's expressions guide.
+   He stays away while a safety notice is on Home, and never mentions missed work. A tap gives the next line for the same moment. */
+const MSC={hello:['G’day. Let’s get started.'],back:['Good to see you, mate.','Let’s have a crack.'],morning:['Righto. What’s on today?','How did you sleep?'],
+ ready:['Let’s have a crack.','Take a moment.'],saved:['That’s one done.','Right where we left off.'],counted:['That’s today in the bag.','Look how far you’ve come.'],evening:['Time to ease off.','Sleep well, mate.']};
+function mascotNow(h){if(!RWON()||hubMust())return null;
+ const t=h.t,x=S.done[t]||{},any=['imt','routine','main','evening'].some(k=>x[k]),hr=HOUR(),past=Object.keys(S.done).filter(k=>k<t&&Object.values(S.done[k]||{}).some(Boolean)).sort(),last=past[past.length-1];
+ const pose=hr>=19||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?'morning':'ready';
+ const L=MSC[pose],i=V.msc&&V.msc.k===t+pose?V.msc.i%L.length:0,r=rankOf(cTotal()).i;
+ return{pose,line:L[i],rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]}}
+function mascotTap(el){const h=hubInfo(),m0=mascotNow(h);if(!m0)return;const k=h.t+m0.pose;V.msc={k,i:(V.msc&&V.msc.k===k?V.msc.i:0)+1};
+ const m=mascotNow(h),say=el.parentNode.querySelector('.msay');buzz('light');
+ if(say){say.textContent=m.line;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')}
+ el.setAttribute('aria-label','Your coach says: '+m.line);el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}
 /* Home's week card (blend, Dec 2026): this week's days as named days, a tick on each counted day and today ringed.
    Rank sits in the header as the shield. Without rewards the card counts full days instead. It opens the week. */
 function hhWeek(h){const rw=RWON(),t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),keys=['imt','routine','main','evening'],st=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return{k,on:c>=4||(rw&&cDay(k)),part:c>0}}),n=st.filter(x=>x.on).length;
  const days=st.map((x,j)=>{const dn=pd(x.k).getDate(),cls=x.on?'ok':x.k===t?'td':x.k<t?'past':'';return`<span class="hwd"><em${x.k===t?' class="td"':''}>${DAYN[j].slice(0,3)}</em><i class="${cls}">${x.on?checkSvg:dn}</i></span>`}).join('');
  const cnt=n+(rw?' of 5 days':' full day'+(n===1?'':'s'));
+ const m=mascotNow(h);
+ if(m)return`<div class="hwkc hwm"><button class="msc" data-act="mascot" style="--rk:${m.rk};--lm:url(media/mascot/${m.pose}-lungs-v1.webp)" aria-label="Your coach says: ${esc(m.line)}"><img src="media/mascot/${m.pose}-v1.webp" alt="" onerror="this.parentNode.hidden=true"><i aria-hidden="true"></i></button><button class="hwmb" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="msay" aria-hidden="true">${esc(m.line)}</span><span class="hwds" aria-hidden="true">${st.map((x,j)=>`<span class="hwd"><i class="${x.on?'ok':x.k===t?'td':x.k<t?'past':''}">${x.on?checkSvg:DAYN[j].charAt(0)}</i></span>`).join('')}</span><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span></button></div>`;
  return`<button class="hwkc" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span><span class="hwds" aria-hidden="true">${days}</span></button>`}
 function hubHome(){const h=hubInfo(),extra=gpTri()||y1().earned;
  return`<div class="hhome hhm"><div class="hhd"><div class="hhdt"><h1 class="hxh" style="color:${HTX('train')}"><img class="hlogo" src="${BSLOGO}" alt="Breathe Strong">Home<span class="hname" style="font:inherit">${gpTri()}</span></h1><p class="hhsub">${hdLine()}</p></div><span class="row" style="gap:10px;align-items:center;flex:none">${y1().earned?y1Shield(52,0,1):''}${rkBadge()}${hmeBtn()}</span></div>
@@ -4085,6 +4118,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');sesFx('imt');return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
+ if(a==='mascot'){mascotTap(b);return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
  if(a==='rinfo'){V.rinfo=!V.rinfo;render();if(coachState.slot){if(V.rinfo)document.querySelector('.rsteps')?.scrollIntoView({block:'start'});else window.scrollTo(0,0)}return}
  if(a==='remind'){V.remind=b.dataset.v;render();return}
