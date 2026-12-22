@@ -8,8 +8,9 @@ const {open}=require('./harness');
  const page=app.page;
  try {
   await app.setDay(84);
-  await page.route('**/media/rewards/stomp-v1.webp',route=>offline?route.abort():route.fulfill({
-   path:require('path').join(__dirname,'../media/rewards/stomp-v1.webp'),contentType:'image/webp'
+  // Diamond plays its own film, so both pictures are served
+  await page.route('**/media/rewards/*-v1.webp',route=>offline?route.abort():route.fulfill({
+   path:require('path').join(__dirname,'../media/rewards',new URL(route.request().url()).pathname.split('/').pop()),contentType:'image/webp'
   }));
   for(const [n,name] of offline?[[5,'Bronze']]:[[30,'Gold'],[5,'Bronze'],[15,'Silver'],[45,'Platinum'],[60,'Diamond']]){
    await page.setViewportSize({width:n===30?390:320,height:n===30?844:640});
