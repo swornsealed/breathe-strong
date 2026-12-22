@@ -716,6 +716,9 @@ html[data-theme]:root .evScene .evSky h1{color:#fff;margin:7px 0 0;font-size:cla
 .stCopy em{margin-top:7px;font-size:18px}
 .stomp.leaving canvas{transform:translateY(105%);transition:transform .32s ease-in}
 .stomp.leaving .stCopy{opacity:0;transition:opacity .2s}
+.stCopy{transition:opacity .3s ease-out,transform .42s cubic-bezier(.2,1.5,.4,1)}
+.stomp.wait .stCopy{opacity:0;transform:scale(.86)}
+.hhm .hrb{transition:opacity .3s}
 </style>
 <style>
 /* Keep the current phone layout and dock. Fit the square film above the workout controls. */
@@ -2913,10 +2916,16 @@ function stompPromo(p,r,detail,shield){
  const canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!ctx)return true;
  /* Diamond has its own film (owner, Dec 2026): he lifts a trophy in the Diamond colour. at = where the ring starts and where the light leaves from. */
- const film=p.to===5?{src:'media/rewards/trophy-v1.webp',foot:.5,from:[.75,.2]}:{src:'media/rewards/stomp-v1.webp',foot:.34,from:[.54,.5]};
+ const film=p.to===5?{src:'media/rewards/trophy-v1.webp',foot:.5,from:[.75,.2],reveal:1}:{src:'media/rewards/stomp-v1.webp',foot:.34,from:[.54,.5]};
+ /* Diamond keeps the rank back while he stands there (owner, Dec 2026): the words and the shield in the header appear as the trophy goes up.
+    A redraw mid-wait keeps waiting; a missing film, reduced motion or six seconds shows them regardless. */
+ const hrb=document.querySelector('.hhm .hrb');
+ const reveal=()=>{el.classList.remove('wait');if(hrb)hrb.style.opacity=''};
+ if(film.reveal&&!still&&stompClock&&performance.now()<stompClock.start+2080){el.classList.add('wait');if(hrb)hrb.style.opacity='0';setTimeout(reveal,6000)}
  const img=new Image();
+ img.onerror=reveal;
  img.onload=()=>{
-  if(!el.isConnected||img.naturalWidth!==3216||img.naturalHeight!==3200)return;
+  if(!el.isConnected||img.naturalWidth!==3216||img.naturalHeight!==3200){reveal();return}
   if(!stompClock)return;if(!stompClock.run){stompClock.run=true;stompClock.start=Math.max(stompClock.start,performance.now())}   // a slow download never skips the opening frames
   const clock=stompClock,tier=p.to,metal=[null,[232,141,77],[192,208,227],null,[233,248,245],[83,223,255]][p.to];
   let last=-1;
@@ -2939,6 +2948,7 @@ function stompPromo(p,r,detail,shield){
    if(!el.isConnected||el.classList.contains('leaving'))return;
    const ms=still?4000:performance.now()-clock.start,f=Math.max(0,Math.min(95,Math.floor(ms*.024)));
    if(f!==last){paint(f);last=f;canvas.hidden=false;canvas.previousElementSibling.hidden=true}
+   if(ms>=2080&&el.classList.contains('wait'))reveal();
    if(!still&&!clock.hit&&ms>=2080){
     clock.hit=true;
     if(ms<2330){
