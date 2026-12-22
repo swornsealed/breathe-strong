@@ -56,6 +56,33 @@ Future<void> _configure() async {
   _configured = true;
 }
 
+bool _asked = false;
+
+/// Once each time the app runs, on iPhone: ask Apple Health again for what the
+/// program reads. Apple shows nothing if he has already answered. After the
+/// app is reinstalled or moved to a new phone the program still says health
+/// is on, but Apple has forgotten the answer and every read comes back empty
+/// with no error (seen Dec 2026: no steps for three days the Health app had).
+Future<void> _askOnce() async {
+  if (_asked || !Platform.isIOS) return;
+  _asked = true;
+  var types = _askFor;
+  try {
+    await _health.requestAuthorization(
+      types,
+      permissions: [for (final _ in types) HealthDataAccess.READ],
+    );
+  } catch (_) {
+    try {
+      types = [for (final t in types) if (!_newerOnly.contains(t)) t];
+      await _health.requestAuthorization(
+        types,
+        permissions: [for (final _ in types) HealthDataAccess.READ],
+      );
+    } catch (_) {}
+  }
+}
+
 /// Shows the health store's permission sheet. Returns what to tell the
 /// program: 'ok', 'install' (Health Connect is missing or out of date, and
 /// its Play Store page was opened), or 'error'. On iPhone a refusal can't be
@@ -128,6 +155,7 @@ Future<String> _read() async {
   try {
     if (!await bridge.healthWanted()) return 'off';
     await _configure();
+    await _askOnce();
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     // From noon the day before the first day, so its night is complete.
@@ -149,19 +177,50 @@ Future<String> _read() async {
       }
     }
     final steps = <String, int>{};
+    // What the health store answered for the last few days, shown in the
+    // program when a day has no steps so the cause can be seen.
+    final said = <String>[];
     for (var i = 0; i <= syncDays; i++) {
       final day = today.subtract(Duration(days: i));
       final end = i == 0 ? now : day.add(const Duration(days: 1));
       try {
         final n = await _health.getTotalStepsInInterval(day, end);
         if (n > 0) steps[_dateKey(day)] = n;
-      } catch (_) {}
+        if (i < 4) said.add('${_dateKey(day).substring(5)} total $n');
+      } catch (e) {
+        if (i < 4) said.add('${_dateKey(day).substring(5)} total failed ${_short(e)}');
+      }
+      // The day's total came back empty (seen Dec 2026 on days the Health app
+      // had steps for): count the step records themselves, from whichever one
+      // source has the most, so a watch and a phone are not added together.
+      if (i < 7 && !steps.containsKey(_dateKey(day))) {
+        try {
+          final points = await _health.getHealthDataFromTypes(
+            types: [HealthDataType.STEPS],
+            startTime: day,
+            endTime: end,
+          );
+          final bySource = <String, double>{};
+          for (final p in _health.removeDuplicates(points)) {
+            final v = p.value;
+            if (v is! NumericHealthValue) continue;
+            final src = p.sourceName.isNotEmpty ? p.sourceName : p.sourceId;
+            bySource[src] = (bySource[src] ?? 0) + v.numericValue.toDouble();
+          }
+          final best = bySource.values.fold<double>(0, (m, x) => x > m ? x : m);
+          if (best > 0) steps[_dateKey(day)] = best.round();
+          if (i < 4) said.add('records ${points.length}, ${best.round()}');
+        } catch (e) {
+          if (i < 4) said.add('records failed ${_short(e)}');
+        }
+      }
     }
     final payload = {
       'v': 1,
       'src': healthStoreName,
       'nights': nightSummaries(samples),
       'days': daySummaries(samples, steps),
+      'stepNote': said.join(' · '),
     };
     final result = await bridge.sendHealth(jsonEncode(payload));
     if (result == 'ok') _lastSync = DateTime.now();
@@ -169,6 +228,11 @@ Future<String> _read() async {
   } catch (_) {
     return 'error';
   }
+}
+
+String _short(Object e) {
+  final t = '$e'.replaceAll(RegExp(r'\s+'), ' ');
+  return t.length > 60 ? t.substring(0, 60) : t;
 }
 
 String _dateKey(DateTime d) =>
