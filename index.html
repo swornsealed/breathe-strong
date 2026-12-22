@@ -1712,7 +1712,7 @@ function watch(){const cur=S.profile.watch||'';return`
  <p class="mut small" style="margin-top:0">Pick yours, and the Log shows where to find each number. Wear it to bed.</p>
  ${radios('watch',Object.entries(WATCH).map(([k,w])=>[k,w.n,k==='none'?'Measure by hand each morning':'']),cur)}
  <button class="btn" data-act="savewatch">Save</button>
- ${INHEALTH()?healthCard():'<p class="tiny mut">Automatic sync works in the Breathe Strong phone app.</p>'}
+ ${INHEALTH()?healthCard()+(S.profile.health==='on'?(stepCard()||(S.profile.hAt?`<p class="small mut">No steps have come from ${esc(HSTORE())} yet. Check that Steps is switched on for Breathe Strong in the Health app.</p>`:'')):''):'<p class="tiny mut">Automatic sync works in the Breathe Strong phone app.</p>'}
  ${wlCard()}
  <h2>What the numbers show</h2>
  <div class="card small"><p style="margin:0 0 8px"><b>Resting heart rate:</b> falls as you get fitter. Alcohol, poor sleep and illness raise it.</p><p style="margin:0 0 8px"><b>Sleep breathing rate:</b> usually 12–20 a minute. A jump can mean illness, alcohol or stress.</p><p style="margin:0 0 8px"><b>Blood oxygen:</b> repeated dips below your normal can go with breathing problems.</p><p style="margin:0 0 8px"><b>Breathing disturbances</b> (Apple Watch): often “elevated”? Talk to your doctor.</p><p class="tiny mut" style="margin:0">Watch the trend, not single nights. Watch readings are estimates.</p></div>`}
@@ -3953,10 +3953,16 @@ function hbars(cols,max,o){o=o||{};const sel=o.sel;
 function hdots(cols,lo,hi,o){const y=v=>pct((v-lo)/(hi-lo)*100);
  return`<div class="cdots">${o.ref!=null?`<i class="cref" style="bottom:${y(o.ref)}%"><b>${o.refLab}</b></i>`:''}${cols.map((c,i)=>c.v==null?'':`<span class="cdot" role="img" aria-label="${esc(c.tip)}" style="left:${pct((i+.5)/cols.length*100)}%;bottom:${y(c.v)}%;background:${c.warn?'#E8B04B':'#7E9CC4'}"></span>`).join('')}</div>
  <div class="between small mut"><span>${dshort(cols[0].k)}</span><span>${dshort(cols[cols.length-1].k)}</span></div>`}
+/* Steps over the last two weeks (today left out). The phone counts these on its own, so this is drawn even when no watch has
+   sent a night (owner, Dec 2026). */
+function stepCard(){const A=S.act||{},t=TODAY(),dk=[...Array(14)].map((_,j)=>addD(t,j-14)),sk2=dk.filter(k=>A[k]&&typeof A[k].steps==='number');
+ if(!sk2.length)return'';const v=sk2.map(k=>A[k].steps),av=Math.round(mean(v)),f=n=>n.toLocaleString('en-AU');
+ return`<div class="card"><div class="lab">Steps</div><div class="small" style="margin-bottom:12px">Average <b>${f(av)}</b> a day</div>
+  ${hbars(dk.map(k=>{const s=A[k]&&typeof A[k].steps==='number'?A[k].steps:0;return{k,tip:fmt(k)+': '+f(s)+' steps',segs:[[s,'#7E9CC4']]}}),Math.max(...v)*1.1,{ref:av,refLab:'avg'})}</div>`}
 function wearScr(){const W=S.wear||{},A=S.act||{},ks=wearDays(),st=esc(HSTORE()),bk=V.from&&V.from!=='wear'?V.from:(ROWS?'hsleep':'log'),on=S.profile.health==='on';
  const top=`<div class="top"><button class="icon" data-act="tab" data-v="${bk}" aria-label="Back">${back}</button><span class="small mut">From ${st}</span><span style="width:44px"></span></div>`;
  const upd=INHEALTH()&&on?`<button class="btn2" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+st}</button><p class="tiny mut" style="text-align:center;margin:0">${esc(hAgo())}</p>`:'';
- if(!ks.length)return`${top}<h1>Your watch data</h1><div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`;
+ if(!ks.length)return`${top}<h1>Your watch data</h1><div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>${on?stepCard():''}${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`;
  const d=ks.includes(V.d)?V.d:ks[ks.length-1],i=ks.indexOf(d),w=W[d],t=TODAY();
  const head=d===addD(t,-1)?'Last night':'Night of '+esc(fmt(d));
  const nav=`<div class="grid2"><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i-1]||''}"${i?'':' disabled'}>‹ Earlier</button><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i+1]||''}"${i<ks.length-1?'':' disabled'}>Later ›</button></div>`;
@@ -3979,10 +3985,7 @@ function wearScr(){const W=S.wear||{},A=S.act||{},ks=wearDays(),st=esc(HSTORE())
  if(hrk.length>1){const v=hrk.map(k=>W[k].rhr),av=Math.round(mean(v));
   hrChart=`<div class="card"><div class="lab">Resting heart rate</div><div class="small" style="margin-bottom:12px">Average <b>${av}</b> bpm, from ${Math.min(...v)} to ${Math.max(...v)}</div>
   ${hdots(nk.map(k=>{const x=W[k],r=x&&typeof x.rhr==='number'?x.rhr:null;return{k,v:r,tip:r==null?'':fmt(k)+': '+r+' bpm'}}),Math.min(...v)-6,Math.max(...v)+6,{ref:av,refLab:'avg '+av})}</div>`}
- const dk=[...Array(14)].map((_,j)=>addD(t,j-14)),sk2=dk.filter(k=>A[k]&&typeof A[k].steps==='number');let stepChart='';
- if(sk2.length){const v=sk2.map(k=>A[k].steps),av=Math.round(mean(v)),f=n=>n.toLocaleString('en-AU');
-  stepChart=`<div class="card"><div class="lab">Steps</div><div class="small" style="margin-bottom:12px">Average <b>${f(av)}</b> a day</div>
-  ${hbars(dk.map(k=>{const s=A[k]&&typeof A[k].steps==='number'?A[k].steps:0;return{k,tip:fmt(k)+': '+f(s)+' steps',segs:[[s,'#7E9CC4']]}}),Math.max(...v)*1.1,{ref:av,refLab:'avg'})}</div>`}
+ const stepChart=stepCard();
  return`${top}<h1>${head}</h1>${nav}
  <div class="card"><div class="cond" style="font-size:44px;line-height:1">${hmin(w.asleep)}</div><div class="small mut">asleep${w.start&&w.end?', '+esc(w.start)+' to '+esc(w.end):''}</div>
  ${hyp||(sk?'':`<p class="small mut">Only the total time asleep was recorded this night.</p>`)}${sk}</div>
