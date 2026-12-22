@@ -3914,7 +3914,7 @@ window.bsHealth={v:1,want(){return!!(S.profile&&S.profile.health==='on')},
   for(const[d,a]of Object.entries(p.days||{}))if(ok(d))S.act[d]=hclean(a);
   /* about a year is kept */
   const cut=addD(t,-366);for(const o of[S.wear,S.act])for(const d of Object.keys(o))if(d<cut)delete o[d];
-  if(typeof p.src==='string')S.profile.hsrc=p.src.slice(0,30);S.profile.hAt=Date.now();save();
+  if(typeof p.src==='string')S.profile.hsrc=p.src.slice(0,30);if(typeof p.stepNote==='string')S.profile.hStep=p.stepNote.slice(0,400);S.profile.hAt=Date.now();save();
   /* not while the Log form is open: re-drawing it would lose what is being typed */
   hEnd('ok');if(V.s!=='log')render();return'ok'},
  status(s,src){if(S.profile&&typeof src==='string')S.profile.hsrc=src.slice(0,30);
@@ -4010,7 +4010,7 @@ function stepCard(){const A=S.act||{},t=TODAY(),n=V.sr===30?30:7,dk=[...Array(n)
  const wk=o=>[...Array(7)].map((_,j)=>g(addD(t,-o-j))).filter(x=>x!=null),w0=wk(1),w1=wk(8),ch=w0.length>=3&&w1.length>=3?Math.round((mean(w0)/mean(w1)-1)*100):null;
  const best=past.length?dk.filter(k=>k<t&&g(k)!=null).reduce((m,k)=>g(k)>g(m)?k:m):null;
  const hero=td!=null?`<div class="stphero"><div><b class="cond">${f(td)}</b><span class="small mut">steps so far today</span></div>${usual?`<div class="stpbar" role="img" aria-label="${Math.round(td/usual*100)} percent of your usual day"><i style="width:${Math.min(100,td/usual*100).toFixed(0)}%"></i></div><p class="small mut" style="margin:6px 0 0">${td>=usual?`Past your usual day of ${f(usual)}.`:`${f(usual-td)} to go to match your usual ${f(usual)}.`}</p>`:''}</div>`
-  :`<div class="stphero"><div><b class="cond">–</b><span class="small mut">no steps from today yet</span></div><p class="small mut" style="margin:6px 0 0">${esc(HSTORE())} has not passed on a count for today.</p></div>`;
+  :`<div class="stphero"><div><b class="cond">–</b><span class="small mut">no steps from today yet</span></div><p class="small mut" style="margin:6px 0 0">${esc(HSTORE())} has not passed on a count for today.</p>${S.profile.hStep?`<p class="small mut" style="margin:6px 0 0">What the phone reported: ${esc(S.profile.hStep)}</p>`:''}</div>`;
  const tog=`<div class="stptog" role="group" aria-label="How far back">${[[7,'Week'],[30,'Month']].map(x=>`<button data-act="stepr" data-v="${x[0]}"${n===x[0]?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${x[1]}</button>`).join('')}</div>`;
  const bars=`<div class="stpch${n===30?' mo':''}">${usual?`<i class="stpav" style="bottom:${n===7?`calc(26px + (100% - 52px)*${(usual/hi).toFixed(3)})`:(usual/hi*100).toFixed(1)+'%'}"></i>`:''}${dk.map(k=>{const x=g(k),lab=fmt(k)+': '+(x==null?'no count':f(x)+' steps');
    return`<button class="stpc${k===sel?' sel':''}${k===t?' now':''}" data-act="stepd" data-v="${k}" aria-label="${esc(lab)}"${x==null?' disabled':''}>${n===7?`<em>${x==null?'–':k1(x)}</em>`:''}<span><i style="height:${x==null?0:Math.max(3,x/hi*100).toFixed(1)}%"></i></span>${n===7?`<u>${'SMTWTFS'[pd(k).getDay()]}</u>`:''}</button>`}).join('')}</div>

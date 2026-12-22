@@ -149,19 +149,50 @@ Future<String> _read() async {
       }
     }
     final steps = <String, int>{};
+    // What the health store answered for the last few days, shown in the
+    // program when a day has no steps so the cause can be seen.
+    final said = <String>[];
     for (var i = 0; i <= syncDays; i++) {
       final day = today.subtract(Duration(days: i));
       final end = i == 0 ? now : day.add(const Duration(days: 1));
       try {
         final n = await _health.getTotalStepsInInterval(day, end);
         if (n > 0) steps[_dateKey(day)] = n;
-      } catch (_) {}
+        if (i < 4) said.add('${_dateKey(day).substring(5)} total $n');
+      } catch (e) {
+        if (i < 4) said.add('${_dateKey(day).substring(5)} total failed ${_short(e)}');
+      }
+      // The day's total came back empty (seen Dec 2026 on days the Health app
+      // had steps for): count the step records themselves, from whichever one
+      // source has the most, so a watch and a phone are not added together.
+      if (i < 7 && !steps.containsKey(_dateKey(day))) {
+        try {
+          final points = await _health.getHealthDataFromTypes(
+            types: [HealthDataType.STEPS],
+            startTime: day,
+            endTime: end,
+          );
+          final bySource = <String, double>{};
+          for (final p in _health.removeDuplicates(points)) {
+            final v = p.value;
+            if (v is! NumericHealthValue) continue;
+            final src = p.sourceName.isNotEmpty ? p.sourceName : p.sourceId;
+            bySource[src] = (bySource[src] ?? 0) + v.numericValue.toDouble();
+          }
+          final best = bySource.values.fold<double>(0, (m, x) => x > m ? x : m);
+          if (best > 0) steps[_dateKey(day)] = best.round();
+          if (i < 4) said.add('records ${points.length}, ${best.round()}');
+        } catch (e) {
+          if (i < 4) said.add('records failed ${_short(e)}');
+        }
+      }
     }
     final payload = {
       'v': 1,
       'src': healthStoreName,
       'nights': nightSummaries(samples),
       'days': daySummaries(samples, steps),
+      'stepNote': said.join(' · '),
     };
     final result = await bridge.sendHealth(jsonEncode(payload));
     if (result == 'ok') _lastSync = DateTime.now();
@@ -169,6 +200,11 @@ Future<String> _read() async {
   } catch (_) {
     return 'error';
   }
+}
+
+String _short(Object e) {
+  final t = '$e'.replaceAll(RegExp(r'\s+'), ' ');
+  return t.length > 60 ? t.substring(0, 60) : t;
 }
 
 String _dateKey(DateTime d) =>
