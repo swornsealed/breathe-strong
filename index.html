@@ -233,7 +233,7 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 :root[data-theme=light] [style*="color:var(--amb)"]{color:#A9561F!important}
 :root[data-theme=light] [style*="background:#1F2E45"]{background:#DCE4F2!important}
 :root[data-theme=light] .chip[aria-pressed=true]{background:#DCE4F2!important;border-color:#3E6FB5!important}
-:root[data-theme=light] [style*="background:#3a2a22"]{background:#F6E3B4!important}
+:root[data-theme=light] [style*="background:#1E2F4D"]{background:#DCE8FA!important}
 :root[data-theme=light] [style*="background:#33291c"]{background:#FBEFE6!important}
 :root[data-theme=light] .rp-tab{background:#E4E8F0!important}
 :root[data-theme=light] .rp-tab.on{background:var(--acc)!important}
@@ -1302,7 +1302,7 @@ const LIGHT=()=>document.documentElement.dataset.theme==='light';
 function applyTheme(){const p=THEMEPREF(),mq=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches),t=p==='auto'?(mq?'light':'dark'):p;document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#F0F2F5':'#0F1115';try{if(INAPP())window.BSNative.postMessage('theme:'+t)}catch(e){}}
 applyTheme();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{applyTheme();if(typeof render==='function')render()})}catch(e){}
 /* an area's colour as text: on white the pale tints would not read, so each has a darker ink */
-const HTX=k=>LIGHT()?({sleep:'#5146C4',train:'#1A56B0',prog:'#1C1E21',me:'#5E6673'})[k]:HCOL[k],HSL=()=>LIGHT()?'#2F5F9E':'#9DB8DC';
+const HTX=k=>LIGHT()?({sleep:'#1A56B0',train:'#1A56B0',prog:'#1C1E21',me:'#5E6673'})[k]:HCOL[k],HSL=()=>LIGHT()?'#2F5F9E':'#9DB8DC';
 
 /* ---------- region: Australia or the United States ----------
    Asked at set-up and changed in Settings (S.profile.region: 'au' or 'us'). A profile saved before the question existed
@@ -1663,9 +1663,9 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
  const prevM=iso(new Date(yy,mm-2,1)).slice(0,7),nextM=iso(new Date(yy,mm,1)).slice(0,7);
  const keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
  const cells=[...Array(lead)].map(()=>'<div></div>').concat([...Array(dim)].map((_,j)=>{const k=mo+'-'+pad(j+1),i=dayIdx(k),ms=msOn(k).length,c=cnt(k),inP=i>=0&&i<TOTAL()*7,isT=k===t,isS=k===sel;
-  const dot=k<=t&&inP?(c>=4?'var(--air)':c>0?'var(--amb)':'var(--edge)'):'transparent';
-  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" class="ycell" style="position:relative;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#3a2a22':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:18px;padding:0">${j+1}
-   ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--amb);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
+  const dot=k<=t&&inP?(c>=4?'var(--air)':c>0?'#9DB6DA':'var(--edge)'):'transparent';
+  return`<button data-act="calday" data-v="${k}" aria-label="${fmt(k)}${ms?', milestone':''}" class="ycell" style="position:relative;border-radius:12px;border:${isS?'2px solid var(--acc)':'0'};background:${isT?'#1E2F4D':inP?'var(--card2)':'transparent'};color:${inP||isT?'var(--ink)':'var(--dim)'};font-weight:${isT?800:600};font-size:18px;padding:0">${j+1}
+   ${ms?'<span style="position:absolute;top:3px;right:5px;color:var(--air);font-size:10px">★</span>':''}<span style="position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:3px;background:${dot}"></span></button>`}));
  const up=msAll().filter(m=>m.d>di).slice(0,2);
  return`<div class="yplan" style="--th:${HCOL.train}"><h1>Year plan</h1>
  ${Y52?`<div class="seg">${STAGES.map(g=>`<div style="flex:1;${w>=g.a&&w<=g.b?'background:var(--th)':w>g.b?'background:var(--th);opacity:.45':''}"></div>`).join('')}</div>
@@ -1677,7 +1677,7 @@ function plan(){const t=TODAY(),di=dayIdx(t),w=Math.max(1,weekOf(t)),p=phaseOf(w
    <b>${first.toLocaleDateString('en-AU',{month:'long',year:'numeric'})}</b>
    <button class="icon" data-act="calm" data-v="${nextM}" aria-label="Next month"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
   <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center">${DAYN.map(n=>`<div class="tiny mut" style="padding-bottom:4px">${n[0]}</div>`).join('')}${cells.join('')}</div>
-  <div class="row tiny mut" style="flex-wrap:wrap;gap:4px 10px;margin-top:10px"><span><span style="color:var(--air)">●</span> all done</span><span><span style="color:var(--amb)">●</span> some</span><span><span style="color:var(--amb)">★</span> milestone</span></div>
+  <div class="row tiny mut" style="flex-wrap:wrap;gap:4px 10px;margin-top:10px"><span><span style="color:var(--air)">●</span> all done</span><span><span style="color:#9DB6DA">●</span> some</span><span><span style="color:var(--air)">★</span> milestone</span></div>
  </div>
  ${(()=>{const i=dayIdx(sel),inP=i>=0&&i<TOTAL()*7,nm=(sel===t?'Today':fmt(sel))+(inP?' · '+esc(info(dayPlan(sel).m,dayPlan(sel).p,dayPlan(sel).row).day):'');
    return`<div class="hses">${hslim('cal',nm,inP&&sel<=t?cnt(sel)+' of 4 ':'','ypan','day')}</div>`})()}
@@ -1691,7 +1691,7 @@ function stage(){const g=STAGES.find(x=>x.k===V.k)||STAGES[0],now=Math.max(1,wee
  <h1>${g.n}</h1><p class="mut">${STAGEWHY[g.k]}</p>
  ${(()=>{const G=[];for(let w=g.a;w<=g.b;w++){const sub=PH[weekRow(w).p].n+' · '+liftTxt(w)+' · Saturday '+longMin(w)+' min',solo=w===now||[13,26,39,52].includes(w),L=G[G.length-1];
    if(!solo&&L&&!L.solo&&L.sub===sub)L.b=w;else G.push({a:w,b:w,sub,solo})}
-  return G.map(r=>`<button class="item" data-act="week" data-v="${r.a}" data-to="${r.b}" ${r.a===now?'style="box-shadow:inset 3px 0 0 var(--acc)"':''}><span class="grow"><span class="t1">${r.a===r.b?'Week '+r.a:'Weeks '+r.a+'–'+r.b}${r.a===now?' · now':''}${[13,26,39,52].includes(r.a)?' <span style="color:var(--amb)">★ review</span>':''}</span><span class="t2">${esc(r.sub)}</span></span></button>`).join('')})()}
+  return G.map(r=>`<button class="item" data-act="week" data-v="${r.a}" data-to="${r.b}" ${r.a===now?'style="box-shadow:inset 3px 0 0 var(--acc)"':''}><span class="grow"><span class="t1">${r.a===r.b?'Week '+r.a:'Weeks '+r.a+'–'+r.b}${r.a===now?' · now':''}${[13,26,39,52].includes(r.a)?' <span style="color:var(--acct)">★ review</span>':''}</span><span class="t2">${esc(r.sub)}</span></span></button>`).join('')})()}
  <p class="tiny mut">Every day: airway routine, breathing trainer and evening wind-down.</p>`}
 
 /* GARMIN WATCH APP LINK. The watch app has no sign-in. Linking gives it a long random key; with that key it can
@@ -2324,7 +2324,7 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  ${m.k!=='press'?airOptions(M):''}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
 
  ${run?`<p class="rnose" aria-live="polite">${airCue(m)}</p><button class="rlink" data-act="rinfo">Back to instructions</button>`:m.steps?`<ol class="rsteps" style="list-style:none;padding:0;margin:0 0 10px">${m.steps.map((x,j)=>`<li class="row" style="align-items:flex-start;gap:10px;margin:6px 0;${!hasCoach(m.k)&&STRIP[m.k]&&j!==panIdx()?'opacity:.5':''}"><span style="flex:none;width:24px;height:24px;border-radius:12px;background:var(--acc);color:#17181B;font:800 18px/24px 'Barlow Condensed',sans-serif;text-align:center">${j+1}</span><span class="small" style="padding-top:2px">${x}</span></li>`).join('')}</ol>`:`<p class="mut" style="margin-top:0">${m.how}</p>`}
- ${m.feel&&!run?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--amb)"><div class="lab" style="color:#E8B04B">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
+ ${m.feel&&!run?`<div class="card" style="padding:10px 14px;box-shadow:inset 3px 0 0 var(--acc)"><div class="lab" style="color:var(--acct)">Feel it here</div><div class="small">${m.feel}</div></div>`:''}
  ${m.k==='press'?airOptions(M):''}
  ${R.mode!=='vowels'&&R.i===0&&R.ph==='ready'?`<button class="item" data-act="sing"><span class="grow"><span class="t1">Swap for singing today</span><span class="t2">${singWeek()>=2?'You’ve swapped twice this week. Best to do the tongue moves today':'A 13½-minute vocal workout. Up to 2 days a week'}</span></span><span class="small" style="color:var(--acct)">Sing</span></button>`:''}
  
@@ -2670,7 +2670,7 @@ function retest(){return health()}
    Advanced is the original program, untouched. Level changes strength and cardio numbers only.
    The airway routine, breathing-trainer level, evening routine and neck holds do not depend on level. */
 const LV={F:{n:'Foundation',tag:'Start where you are.',c:'var(--air)',rir:'3–4',rest:'60–90 s, longer if you need it',who:'For men returning to exercise or wanting a gradual start. Shorter sessions, fewer sets, more left in reserve.'},
- S:{n:'Standard',tag:'Build on what you have.',c:'var(--amb)',rir:'2–3',rest:'about 90 s',who:'For reasonably active men with some resistance-training experience. Balanced sessions and steady progression.'},
+ S:{n:'Standard',tag:'Build on what you have.',c:'#6F9BDC',rir:'2–3',rest:'about 90 s',who:'For reasonably active men with some resistance-training experience. Balanced sessions and steady progression.'},
  A:{n:'Advanced',tag:'Challenge your capabilities.',c:'var(--acc)',rir:'1–2',rest:'90 s to 3 min',who:'For men who already train strength and cardio regularly. Heavier sets and longer sessions.'}};
 const LORD='FSA';
 /* Health screening. Four states:
@@ -3254,7 +3254,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
    what flagged them, and the marks. The marks card shows only once a mark is reached. */
 function rwProgress(){const rs=rstats(),R=rwS(),mk=[[10,'10% below'],[20,'20% below'],[33,'33% target']],fresh=!!R.best&&R.best.d>=addD(TODAY(),-7);
  return`<div class="grid2"><div class="card" style="margin:0"><div class="tiny mut">Last 14 nights</div><div class="cond" style="font-size:40px;line-height:1.1">${rs.v!=null?Math.round(rs.v):'–'}</div>${rs.v==null?'<div class="tiny mut">Needs 5 nights</div>':''}</div>
-  <div class="card" style="margin:0"><div class="tiny mut">${rs.flagged} flagged</div><div class="cond" style="font-size:40px;line-height:1.1;color:#E8B04B">${rs.fv!=null?Math.round(rs.fv):'–'}</div>${rs.fv!=null&&rs.cv!=null?`<div class="tiny mut">${Math.round(rs.cv)} on other nights</div>`:''}</div></div>
+  <div class="card" style="margin:0"><div class="tiny mut">${rs.flagged} flagged</div><div class="cond" style="font-size:40px;line-height:1.1;color:var(--ink)">${rs.fv!=null?Math.round(rs.fv):'–'}</div>${rs.fv!=null&&rs.cv!=null?`<div class="tiny mut">${Math.round(rs.cv)} on other nights</div>`:''}</div></div>
  <p class="tiny mut" style="margin:8px 2px">Every night counts. ${rs.flagged?'Flagged: '+tallyText(scored().filter(k=>k>=addD(TODAY(),-14)))+'. See Your triggers.':'Nights that can score higher are flagged.'}</p>
  ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${rwTag(fresh?'Best fortnight yet':'Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">${fresh?'Your lowest two-week median snore score since you started.':'Each mark was held on two weeks of nights. Once reached, it stays.'}</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:18px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#1F2E45;color:var(--air)':''}">${l}</span>`).join('')}</div></div>
  <p class="tiny mut" style="margin:8px 2px">A lower snore score does not show that sleep apnoea has improved. If you use a treatment, keep using it.</p>`:''}`}
@@ -3539,7 +3539,7 @@ function maintWeek(){const t=TODAY(),mon=monOf(t),w=Math.max(1,weekOf(t)),mini=S
    Home is the app name, the rank emblem and four large rows; each row opens a short list of large rows. No tab bar.
    On by default. localStorage 'bs-rows' = '0' brings back the tab layout (kept for testing and as a fallback). */
 let ROWS=true;try{ROWS=localStorage.getItem('bs-rows')!=='0'}catch(e){}
-const HCOL={sleep:'#A9A3FF',train:'#8FBBFF',prog:'#E6E8EC',me:'#A3AAB6'};
+const HCOL={sleep:'#8FBBFF',train:'#8FBBFF',prog:'#E6E8EC',me:'#A3AAB6'};
 const HICO={sleep:'<path d="M19 14 A8 8 0 1 1 10 4 A6 6 0 0 0 19 14 Z"/>',train:'<path d="M3 9 V15 M7 6 V18 M17 6 V18 M21 9 V15 M7 12 H17"/>',prog:'<path d="M4 20 H20 M6 16 L10 11 L14 14 L19 6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/>'};
 const hico=k=>PHI[k]?pico(k,30):`<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${HICO[k]}</svg>`;
 /* which list each tab-era screen now sits under: [screen to go back to, its name] */
