@@ -1,4 +1,7 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +11,11 @@ import 'bs_theme.dart';
 /// lobes swell a little and settle, one breath every two seconds. Shown while
 /// something is loading. It keeps still when the phone is set to reduce
 /// motion.
+///
+/// The bloke stands beside the disc, puts a hand out and leans on it (owner,
+/// Dec 2026). His film is 48 frames of 300 px, eight to a row, played once
+/// over four seconds; he then stays leaning. If the film can't be read, the
+/// mark shows on its own as before.
 class BreathingLogo extends StatefulWidget {
   const BreathingLogo({super.key, this.size = 132, this.label, this.labelColor});
 
@@ -24,15 +32,53 @@ class BreathingLogo extends StatefulWidget {
 }
 
 class _BreathingLogoState extends State<BreathingLogo>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
       vsync: this, duration: const Duration(seconds: 2));
+
+  /// The lean, played once.
+  late final AnimationController _lean = AnimationController(
+      vsync: this, duration: const Duration(seconds: 4));
+
+  static ui.Image? _film;
+  static Future<ui.Image?>? _filmLoad;
+  bool _still = false;
+
+  static Future<ui.Image?> _loadFilm() async {
+    try {
+      final data = await rootBundle.load('assets/images/bloke_lean.webp');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      final img = frame.image;
+      if (img.width != 2400 || img.height != 1800) return null;
+      return _film = img;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    (_filmLoad ??= _loadFilm()).then((img) {
+      if (!mounted || img == null) return;
+      setState(() {});
+      if (_still) {
+        _lean.value = 1;
+      } else {
+        _lean.forward();
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+    _still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+    if (_still) {
       _c.stop();
+      _lean.stop();
+      if (_film != null) _lean.value = 1;
     } else if (!_c.isAnimating) {
       _c.repeat();
     }
@@ -41,6 +87,7 @@ class _BreathingLogoState extends State<BreathingLogo>
   @override
   void dispose() {
     _c.dispose();
+    _lean.dispose();
     super.dispose();
   }
 
@@ -58,13 +105,43 @@ class _BreathingLogoState extends State<BreathingLogo>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
-            animation: _c,
-            builder: (context, _) => CustomPaint(
-              size: Size.square(widget.size),
-              painter: _LungsPainter(breath(_c.value)),
-            ),
-          ),
+          Builder(builder: (context) {
+            final s = widget.size;
+            final logo = AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => CustomPaint(
+                size: Size.square(s),
+                painter: _LungsPainter(breath(_c.value)),
+              ),
+            );
+            final film = _film;
+            if (film == null) return logo;
+            // In the film the disc he leans on is 89.3 px in radius with its
+            // centre at (259.1, 201.0) of each 300 px frame.
+            final k = (s * 240 / 512) / 89.3;
+            return SizedBox(
+              width: 259.1 * k + s / 2,
+              height: 300 * k,
+              child: Stack(
+                children: [
+                  Positioned(
+                      left: 259.1 * k - s / 2, top: 201.0 * k - s / 2, child: logo),
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    child: AnimatedBuilder(
+                      animation: _lean,
+                      builder: (context, _) => CustomPaint(
+                        size: Size.square(300 * k),
+                        painter: _BlokePainter(
+                            film, (_lean.value * 48).floor().clamp(0, 47)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
           if (widget.label != null) ...[
             const SizedBox(height: 16),
             Text(widget.label!,
@@ -74,6 +151,26 @@ class _BreathingLogoState extends State<BreathingLogo>
       ),
     );
   }
+}
+
+/// One frame of the bloke's film.
+class _BlokePainter extends CustomPainter {
+  _BlokePainter(this.film, this.frame);
+
+  final ui.Image film;
+  final int frame;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawImageRect(
+        film,
+        Rect.fromLTWH((frame % 8) * 300.0, (frame ~/ 8) * 300.0, 300, 300),
+        Offset.zero & size,
+        Paint()..filterQuality = FilterQuality.medium);
+  }
+
+  @override
+  bool shouldRepaint(_BlokePainter old) => old.frame != frame || old.film != film;
 }
 
 /// Drawn from the same shapes as the app icon, on a 512 grid.
