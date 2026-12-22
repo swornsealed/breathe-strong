@@ -3315,6 +3315,8 @@ const TABS=['today','day','plan','log','progress','retest','missions'];
 function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
  if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
+ /* past the waiting screen: the phone app keeps its own loading screen up until this is set */
+ if(typeof window!=='undefined')window.bsUp=1;
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
