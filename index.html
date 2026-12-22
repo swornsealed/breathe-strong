@@ -191,6 +191,7 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 .trd i{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:10px;background:#17181B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12 L10 17 L19 7' fill='none' stroke='%23F4D57E' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;border:2px solid #E9B949;box-sizing:border-box}
 @media(max-width:350px){.trd>span{width:36px;height:36px;border-radius:11px}.trd b{font-family:'Barlow Condensed',sans-serif}.hss{display:none!important}.trwk{padding-left:8px;padding-right:8px}}
 .trmid{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+.trst{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:6px 16px;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:var(--ink);font:inherit;font-size:18px;text-align:left}.trst .trsv{flex:1;white-space:nowrap}.trst svg{flex:none;max-width:42%}
 .htrain .hsi .hsn{white-space:normal;overflow:visible}.htrain .hsi .hsn>span{display:block}.hss{font-weight:400;color:var(--mut);line-height:1.15;margin-top:2px}.htrain .hsi{padding-top:8px;padding-bottom:8px}
 .trmore{scroll-margin-top:12px;display:flex;flex-direction:column;gap:10px}.trmore>*{margin:0}
 .hprog .hses{--th:#EDE6D6;padding:0 14px}.hprog .hsi{min-height:50px;padding:3px 0}.hprog .hsi .hsn{white-space:normal}.hsi.lk .hsn{color:var(--mut)}.hsi.lk .ichip{filter:saturate(0);opacity:.45}
@@ -684,6 +685,15 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hhd{margin-bottom:clamp(0px,calc((100vh - 770px)*.15),10px);margin-bottom:clamp(0px,calc((100dvh - 770px)*.15),10px)}
 .hhd .hhsub{margin-top:4px!important}
 .hsleep,.htrain,.hprog,.hhm{min-height:0!important}
+/* Train with the steps row: everything else tightens a little so the page still fits one screen (owner, Dec 2026). */
+.htrain:has(.trst) .hsi{min-height:44px!important;padding-top:1px!important;padding-bottom:1px!important}
+.htrain:has(.trst){gap:10px!important}
+html[data-theme]:root .htrain:has(.trst) .hsi.nx{margin-top:2px;margin-bottom:2px}
+html[data-theme]:root .htrain:has(.trst) .trwk{padding-top:6px;padding-bottom:6px}.htrain:has(.trst) .trds{margin-top:4px}
+.htrain:has(.trst) .ptile{height:48px}.htrain:has(.trst) .ptiles{gap:8px!important}
+.htrain:has(.trst) .hsec{margin-bottom:6px!important}
+.htrain .trst{min-height:44px;padding-top:4px;padding-bottom:4px}
+.htrain .trstb{display:block;padding:5px 14px 3px}.trstb .between{display:flex;justify-content:space-between;margin-bottom:2px}.trstb .trsn{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:18px;line-height:1.1}.trstb .trsn i{font-style:normal}.trstb svg{display:block;margin:0 0 2px;max-width:none;width:100%}
 .hhd .hxh .hlogo{width:.82em;height:.82em;vertical-align:-.08em}
 .hprog .pgch{margin-top:-2px}
 @media(min-height:800px){html[data-theme]:root .hhd .hxh{font-size:40px}}
@@ -1518,7 +1528,16 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
  <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">${(g=>g>=WEEKGOAL?'Goal reached · '+g+' days':'Goal · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><div class="trds">${week}</div></div>
  <div class="trmid"><div class="hsec"><b>${esc(today?'Today’s sessions':lab)}</b>${today?`<span>${nd===4?'All done':nd+' of 4 done'}</span>`:''}${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
- <div><div class="hsec"><b>Your plan</b></div>${foot}</div></div>`}
+ ${(sl=>sl+`<div>${sl?'':'<div class="hsec"><b>Your plan</b></div>'}${foot}</div>`)(stepLine())}</div>`}
+/* Train: the last seven days of steps, each day's count above its dot (owner, Dec 2026). Tapping it opens the fuller chart.
+   The "Your plan" heading steps aside while this card shows, so the page still fits one screen. */
+function stepLine(){const A=S.act||{},t=TODAY(),dk=[...Array(7)].map((_,j)=>addD(t,j-7)),v=dk.map(k=>A[k]&&typeof A[k].steps==='number'?A[k].steps:null),got=v.filter(x=>x!=null);
+ if(got.length<2)return'';const av=Math.round(mean(got)),lo=Math.min(...got),hi=Math.max(...got),f=n=>n.toLocaleString('en-AU'),k1=n=>n>=10000?Math.round(n/1000)+'k':(n/1000).toFixed(1)+'k';
+ const W=336,H=34,pad=24,y=x=>H-5-(hi>lo?(x-lo)/(hi-lo):.5)*(H-10),X=i=>pad+i*(W-2*pad)/6;
+ const pts=v.map((x,i)=>x==null?null:[X(i),y(x),x,i]).filter(Boolean),last=pts[pts.length-1],yd=v[6];
+ const line=`<line x1="0" x2="${W}" y1="${y(av).toFixed(1)}" y2="${y(av).toFixed(1)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${p===last?4.5:3.5}" fill="${p===last?'var(--blue)':'var(--card)'}" stroke="var(--blue)" stroke-width="2"/>`).join('')}`;
+ const lab=`Steps: ${yd!=null?f(yd)+' yesterday, ':''}average ${f(av)} a day over the last week. Open the chart`;
+ return`<button class="trst trstb" data-act="tab" data-v="wear" aria-label="${lab}"><span class="between"><span class="hxlab" style="color:${HTX('train')}">Steps this week</span><span class="mut">avg ${f(av)}</span></span><span class="trsn" aria-hidden="true">${v.map(x=>`<i>${x==null?'':k1(x)}</i>`).join('')}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}" aria-hidden="true">${line}</svg><span class="trsn mut" aria-hidden="true">${dk.map(k=>`<i>${'SMTWTFS'[pd(k).getDay()]}</i>`).join('')}</span></button>`;}
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
  const head=`<div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Back to home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="small mut">${di<0?'Starts '+fmt(S.profile.start):fmt(t)+' · Day '+(di+1)}</span><button class="icon" data-act="go" data-v="settings" aria-label="Settings">${gear}</button></div>`;
  const urgent=!!gpFlag();
@@ -1712,7 +1731,7 @@ function watch(){const cur=S.profile.watch||'';return`
  <p class="mut small" style="margin-top:0">Pick yours, and the Log shows where to find each number. Wear it to bed.</p>
  ${radios('watch',Object.entries(WATCH).map(([k,w])=>[k,w.n,k==='none'?'Measure by hand each morning':'']),cur)}
  <button class="btn" data-act="savewatch">Save</button>
- ${INHEALTH()?healthCard():'<p class="tiny mut">Automatic sync works in the Breathe Strong phone app.</p>'}
+ ${INHEALTH()?healthCard()+(S.profile.health==='on'?(stepCard()||(S.profile.hAt?`<p class="small mut">No steps have come from ${esc(HSTORE())} yet. Check that Steps is switched on for Breathe Strong in the Health app.</p>`:'')):''):'<p class="tiny mut">Automatic sync works in the Breathe Strong phone app.</p>'}
  ${wlCard()}
  <h2>What the numbers show</h2>
  <div class="card small"><p style="margin:0 0 8px"><b>Resting heart rate:</b> falls as you get fitter. Alcohol, poor sleep and illness raise it.</p><p style="margin:0 0 8px"><b>Sleep breathing rate:</b> usually 12–20 a minute. A jump can mean illness, alcohol or stress.</p><p style="margin:0 0 8px"><b>Blood oxygen:</b> repeated dips below your normal can go with breathing problems.</p><p style="margin:0 0 8px"><b>Breathing disturbances</b> (Apple Watch): often “elevated”? Talk to your doctor.</p><p class="tiny mut" style="margin:0">Watch the trend, not single nights. Watch readings are estimates.</p></div>`}
@@ -3953,10 +3972,16 @@ function hbars(cols,max,o){o=o||{};const sel=o.sel;
 function hdots(cols,lo,hi,o){const y=v=>pct((v-lo)/(hi-lo)*100);
  return`<div class="cdots">${o.ref!=null?`<i class="cref" style="bottom:${y(o.ref)}%"><b>${o.refLab}</b></i>`:''}${cols.map((c,i)=>c.v==null?'':`<span class="cdot" role="img" aria-label="${esc(c.tip)}" style="left:${pct((i+.5)/cols.length*100)}%;bottom:${y(c.v)}%;background:${c.warn?'#E8B04B':'#7E9CC4'}"></span>`).join('')}</div>
  <div class="between small mut"><span>${dshort(cols[0].k)}</span><span>${dshort(cols[cols.length-1].k)}</span></div>`}
+/* Steps over the last two weeks (today left out). The phone counts these on its own, so this is drawn even when no watch has
+   sent a night (owner, Dec 2026). */
+function stepCard(){const A=S.act||{},t=TODAY(),dk=[...Array(14)].map((_,j)=>addD(t,j-14)),sk2=dk.filter(k=>A[k]&&typeof A[k].steps==='number');
+ if(!sk2.length)return'';const v=sk2.map(k=>A[k].steps),av=Math.round(mean(v)),f=n=>n.toLocaleString('en-AU');
+ return`<div class="card"><div class="lab">Steps</div><div class="small" style="margin-bottom:12px">Average <b>${f(av)}</b> a day</div>
+  ${hbars(dk.map(k=>{const s=A[k]&&typeof A[k].steps==='number'?A[k].steps:0;return{k,tip:fmt(k)+': '+f(s)+' steps',segs:[[s,'#7E9CC4']]}}),Math.max(...v)*1.1,{ref:av,refLab:'avg'})}</div>`}
 function wearScr(){const W=S.wear||{},A=S.act||{},ks=wearDays(),st=esc(HSTORE()),bk=V.from&&V.from!=='wear'?V.from:(ROWS?'hsleep':'log'),on=S.profile.health==='on';
  const top=`<div class="top"><button class="icon" data-act="tab" data-v="${bk}" aria-label="Back">${back}</button><span class="small mut">From ${st}</span><span style="width:44px"></span></div>`;
  const upd=INHEALTH()&&on?`<button class="btn2" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+st}</button><p class="tiny mut" style="text-align:center;margin:0">${esc(hAgo())}</p>`:'';
- if(!ks.length)return`${top}<h1>Your watch data</h1><div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`;
+ if(!ks.length)return`${top}<h1>Your watch data</h1><div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>${on?stepCard():''}${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`;
  const d=ks.includes(V.d)?V.d:ks[ks.length-1],i=ks.indexOf(d),w=W[d],t=TODAY();
  const head=d===addD(t,-1)?'Last night':'Night of '+esc(fmt(d));
  const nav=`<div class="grid2"><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i-1]||''}"${i?'':' disabled'}>‹ Earlier</button><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i+1]||''}"${i<ks.length-1?'':' disabled'}>Later ›</button></div>`;
@@ -3979,10 +4004,7 @@ function wearScr(){const W=S.wear||{},A=S.act||{},ks=wearDays(),st=esc(HSTORE())
  if(hrk.length>1){const v=hrk.map(k=>W[k].rhr),av=Math.round(mean(v));
   hrChart=`<div class="card"><div class="lab">Resting heart rate</div><div class="small" style="margin-bottom:12px">Average <b>${av}</b> bpm, from ${Math.min(...v)} to ${Math.max(...v)}</div>
   ${hdots(nk.map(k=>{const x=W[k],r=x&&typeof x.rhr==='number'?x.rhr:null;return{k,v:r,tip:r==null?'':fmt(k)+': '+r+' bpm'}}),Math.min(...v)-6,Math.max(...v)+6,{ref:av,refLab:'avg '+av})}</div>`}
- const dk=[...Array(14)].map((_,j)=>addD(t,j-14)),sk2=dk.filter(k=>A[k]&&typeof A[k].steps==='number');let stepChart='';
- if(sk2.length){const v=sk2.map(k=>A[k].steps),av=Math.round(mean(v)),f=n=>n.toLocaleString('en-AU');
-  stepChart=`<div class="card"><div class="lab">Steps</div><div class="small" style="margin-bottom:12px">Average <b>${f(av)}</b> a day</div>
-  ${hbars(dk.map(k=>{const s=A[k]&&typeof A[k].steps==='number'?A[k].steps:0;return{k,tip:fmt(k)+': '+f(s)+' steps',segs:[[s,'#7E9CC4']]}}),Math.max(...v)*1.1,{ref:av,refLab:'avg'})}</div>`}
+ const stepChart=stepCard();
  return`${top}<h1>${head}</h1>${nav}
  <div class="card"><div class="cond" style="font-size:44px;line-height:1">${hmin(w.asleep)}</div><div class="small mut">asleep${w.start&&w.end?', '+esc(w.start)+' to '+esc(w.end):''}</div>
  ${hyp||(sk?'':`<p class="small mut">Only the total time asleep was recorded this night.</p>`)}${sk}</div>
