@@ -685,6 +685,13 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hhd{margin-bottom:clamp(0px,calc((100vh - 770px)*.15),10px);margin-bottom:clamp(0px,calc((100dvh - 770px)*.15),10px)}
 .hhd .hhsub{margin-top:4px!important}
 .hsleep,.htrain,.hprog,.hhm{min-height:0!important}
+/* Train with the steps row: everything else tightens a little so the page still fits one screen (owner, Dec 2026). */
+.htrain:has(.trst) .hsi{min-height:46px!important;padding-top:2px!important;padding-bottom:2px!important}
+html[data-theme]:root .htrain:has(.trst) .hsi.nx{margin-top:2px;margin-bottom:2px}
+html[data-theme]:root .htrain:has(.trst) .trwk{padding-top:6px;padding-bottom:6px}.htrain:has(.trst) .trds{margin-top:4px}
+.htrain:has(.trst) .ptile{height:50px}.htrain:has(.trst) .ptiles{gap:8px!important}
+.htrain:has(.trst) .hsec{margin-bottom:6px!important}
+.htrain .trst{min-height:44px;padding-top:4px;padding-bottom:4px}
 .hhd .hxh .hlogo{width:.82em;height:.82em;vertical-align:-.08em}
 .hprog .pgch{margin-top:-2px}
 @media(min-height:800px){html[data-theme]:root .hhd .hxh{font-size:40px}}
