@@ -365,6 +365,17 @@ textarea{width:100%;min-height:200px;font:18px/1.5 ui-monospace,Menlo,monospace;
 .cbars,.cdots{position:relative;height:160px;border-bottom:1px solid var(--line);margin:0 64px 6px 0}.cdots+.between,.cbars+.between{margin-right:64px}.cbars{display:flex;gap:3px;align-items:stretch}
 .cbar{flex:1;min-width:0;display:flex;flex-direction:column-reverse;gap:2px;height:100%;background:none;border:0;padding:0;color:inherit}
 .cbar>span{flex:none;border-radius:0}.cbar>span:last-child{border-radius:4px 4px 0 0}.cbars.pick .cbar:not(.sel){opacity:.5}
+.stp .stphero{margin:12px 0 14px}.stphero>div:first-child{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.stphero b{font-size:44px;line-height:1;color:var(--ink)}
+.stpbar{height:12px;border-radius:6px;background:var(--edge);margin-top:10px;overflow:hidden}.stpbar i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.stptog{display:flex;background:var(--edge);border-radius:12px;padding:3px}.stptog button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:18px;font-weight:700}.stptog button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.stpch{position:relative;display:flex;gap:6px;height:190px;align-items:stretch}.stpch.mo{gap:2px;height:150px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.stpc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--mut);font:inherit}
+.stpc em{font-style:normal;font-size:18px;line-height:22px;font-weight:600;white-space:nowrap;letter-spacing:-.4px}.stpc u{text-decoration:none;font-size:18px;line-height:22px;font-weight:700}
+.stpc>span{flex:1;width:100%;display:flex;align-items:flex-end}.stpc>span i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:#9DB6DA}.stpch.mo .stpc>span i{border-radius:3px 3px 0 0}
+.stpc.now>span i{background:repeating-linear-gradient(135deg,#7FA2D6 0 5px,#9DB6DA 5px 10px)}.stpc.sel>span i{background:var(--blue)}.stpc.sel em,.stpc.sel u{color:var(--ink)}
+.stpav{position:absolute;left:0;right:0;border-top:2px dashed #55627A;opacity:.55;pointer-events:none}
+.stppk{display:flex;flex-direction:column;gap:2px;margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--card2)}.stppk b{font-size:26px;line-height:1.15;color:var(--ink)}
+.stpt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stpt>div{display:flex;flex-direction:column;gap:1px;padding:10px 14px;border-radius:14px;background:var(--card2)}.stpt b{font-size:24px;line-height:1.2;color:var(--ink)}
 .cref{position:absolute;left:0;right:0;border-top:2px dashed #55627A;pointer-events:none;z-index:1}.cref>b{position:absolute;left:100%;top:-14px;padding-left:8px;font-size:18px;font-weight:600;font-style:normal;line-height:24px;color:var(--mut);white-space:nowrap}
 .btn2:disabled{opacity:.35}
 .cdot{position:absolute;width:14px;height:14px;border-radius:50%;transform:translate(-50%,50%);box-shadow:0 0 0 2px var(--card);z-index:2}
@@ -3315,6 +3326,8 @@ const TABS=['today','day','plan','log','progress','retest','missions'];
 function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$('#view'),nav=$('#nav');setTimeout(hAuto,0);$('#bnav').classList.remove('on');document.body.classList.remove('hasnav');
  if(CLOSED()){v.innerHTML=closedScr();nav.style.display='none';v.className='wrap full';return}
  if(FBC&&!LOCAL&&!AUTHOK&&!FBERR){v.innerHTML=splash();nav.style.display='none';v.className='wrap full';return}
+ /* past the waiting screen: the phone app keeps its own loading screen up until this is set */
+ if(typeof window!=='undefined')window.bsUp=1;
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
  if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
@@ -3985,14 +3998,32 @@ function hdots(cols,lo,hi,o){const y=v=>pct((v-lo)/(hi-lo)*100);
  <div class="between small mut"><span>${dshort(cols[0].k)}</span><span>${dshort(cols[cols.length-1].k)}</span></div>`}
 /* Steps over the last two weeks (today left out). The phone counts these on its own, so this is drawn even when no watch has
    sent a night (owner, Dec 2026). */
-function stepCard(){const A=S.act||{},t=TODAY(),dk=[...Array(14)].map((_,j)=>addD(t,j-13)),sk2=dk.filter(k=>A[k]&&typeof A[k].steps==='number');
- if(!sk2.length)return'';const v=sk2.map(k=>A[k].steps),fd=sk2.filter(k=>k<t).map(k=>A[k].steps),av=Math.round(mean(fd.length?fd:v)),td=A[t]&&typeof A[t].steps==='number'?A[t].steps:null,f=n=>n.toLocaleString('en-AU');stepFresh();
- return`<div class="card"><div class="lab">Steps</div><div class="small" style="margin-bottom:12px">${td!=null?`Today <b>${f(td)}</b> so far · `:''}Average <b>${f(av)}</b> a day</div>
-  ${hbars(dk.map(k=>{const s=A[k]&&typeof A[k].steps==='number'?A[k].steps:0;return{k,tip:fmt(k)+': '+f(s)+' steps',segs:[[s,'#7E9CC4']]}}),Math.max(...v)*1.1,{ref:av,refLab:'avg'})}</div>`}
+/* Steps, somewhere worth coming to instead of the health app (owner, Dec 2026): today's count against his usual day,
+   a week or a month of bars he can tap for the exact number, and four plain figures. Today is never in the average. */
+function stepCard(){const A=S.act||{},t=TODAY(),n=V.sr===30?30:7,dk=[...Array(n)].map((_,j)=>addD(t,j-n+1)),g=k=>A[k]&&typeof A[k].steps==='number'?A[k].steps:null;
+ const all=[...Array(30)].map((_,j)=>addD(t,j-29)),have=all.filter(k=>g(k)!=null);if(!have.length)return'';stepFresh();
+ const f=x=>Math.round(x).toLocaleString('en-AU'),k1=x=>x>=10000?Math.round(x/1000)+'k':(x/1000).toFixed(1)+'k';
+ const past=dk.filter(k=>k<t&&g(k)!=null).map(g),usual=past.length?mean(past):null,td=g(t),hi=Math.max(...dk.map(k=>g(k)||0),usual||0,1)*1.12;
+ const sel=dk.includes(V.sd)&&g(V.sd)!=null?V.sd:[...dk].reverse().find(k=>g(k)!=null)||t,sv=g(sel),sa=A[sel]||{};
+ const wk=o=>[...Array(7)].map((_,j)=>g(addD(t,-o-j))).filter(x=>x!=null),w0=wk(1),w1=wk(8),ch=w0.length>=3&&w1.length>=3?Math.round((mean(w0)/mean(w1)-1)*100):null;
+ const best=past.length?dk.filter(k=>k<t&&g(k)!=null).reduce((m,k)=>g(k)>g(m)?k:m):null;
+ const hero=td!=null?`<div class="stphero"><div><b class="cond">${f(td)}</b><span class="small mut">steps so far today</span></div>${usual?`<div class="stpbar" role="img" aria-label="${Math.round(td/usual*100)} percent of your usual day"><i style="width:${Math.min(100,td/usual*100).toFixed(0)}%"></i></div><p class="small mut" style="margin:6px 0 0">${td>=usual?`Past your usual day of ${f(usual)}.`:`${f(usual-td)} to go to match your usual ${f(usual)}.`}</p>`:''}</div>`
+  :`<div class="stphero"><div><b class="cond">–</b><span class="small mut">no steps from today yet</span></div><p class="small mut" style="margin:6px 0 0">${esc(HSTORE())} has not passed on a count for today.</p></div>`;
+ const tog=`<div class="stptog" role="group" aria-label="How far back">${[[7,'Week'],[30,'Month']].map(x=>`<button data-act="stepr" data-v="${x[0]}"${n===x[0]?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${x[1]}</button>`).join('')}</div>`;
+ const bars=`<div class="stpch${n===30?' mo':''}">${usual?`<i class="stpav" style="bottom:${n===7?`calc(26px + (100% - 52px)*${(usual/hi).toFixed(3)})`:(usual/hi*100).toFixed(1)+'%'}"></i>`:''}${dk.map(k=>{const x=g(k),lab=fmt(k)+': '+(x==null?'no count':f(x)+' steps');
+   return`<button class="stpc${k===sel?' sel':''}${k===t?' now':''}" data-act="stepd" data-v="${k}" aria-label="${esc(lab)}"${x==null?' disabled':''}>${n===7?`<em>${x==null?'–':k1(x)}</em>`:''}<span><i style="height:${x==null?0:Math.max(3,x/hi*100).toFixed(1)}%"></i></span>${n===7?`<u>${'SMTWTFS'[pd(k).getDay()]}</u>`:''}</button>`}).join('')}</div>
+  ${n===30?`<div class="between small mut"><span>${dshort(dk[0])}</span><span>${dshort(dk[n-1])}</span></div>`:''}`;
+ const diff=usual&&sv!=null&&sel!==t?Math.round(sv-usual):null;
+ const pick=`<div class="stppk" aria-live="polite"><span class="small mut">${sel===t?'Today':esc(fmt(sel))}</span><b>${sv==null?'–':f(sv)} steps</b>${diff!=null?`<span class="small mut">${diff>=0?f(diff)+' above':f(-diff)+' under'} your usual day</span>`:''}${typeof sa.kcal==='number'||typeof sa.exMin==='number'?`<span class="small mut">${[typeof sa.exMin==='number'?sa.exMin+' min exercise':'',typeof sa.kcal==='number'?f(sa.kcal)+' kcal active':''].filter(Boolean).join(' · ')}</span>`:''}</div>`;
+ const tile=(a,b,c)=>`<div><span class="small mut">${a}</span><b>${b}</b>${c?`<span class="small mut">${c}</span>`:''}</div>`;
+ const tiles=`<div class="stpt">${tile('Usual day',usual?f(usual):'–')}${tile('Best day',best?f(g(best)):'–',best?esc(dshort(best)):'')}${tile(n===7?'Week total':'Month total',f(dk.reduce((m,k)=>m+(g(k)||0),0)))}${tile('Vs last week',ch==null?'–':(ch>=0?'Up ':'Down ')+Math.abs(ch)+'%')}</div>`;
+ return`<div class="card stp"><div class="between"><span class="lab" style="margin:0">Steps</span>${tog}</div>${hero}${bars}${pick}${tiles}<p class="tiny mut" style="margin:10px 0 0">Tap a bar for that day.</p></div>`}
 function wearScr(){const W=S.wear||{},A=S.act||{},ks=wearDays(),st=esc(HSTORE()),bk=V.from&&V.from!=='wear'?V.from:(ROWS?'hsleep':'log'),on=S.profile.health==='on';
  const top=`<div class="top"><button class="icon" data-act="tab" data-v="${bk}" aria-label="Back">${back}</button><span class="small mut">From ${st}</span><span style="width:44px"></span></div>`;
  const upd=INHEALTH()&&on?`<button class="btn2" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+st}</button><p class="tiny mut" style="text-align:center;margin:0">${esc(hAgo())}</p>`:'';
- if(!ks.length)return`${top}<h1>Your watch data</h1><div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>${on?stepCard():''}${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`;
+ if(!ks.length){const sc=on?stepCard():'',none=`<div class="card small">${on?`No nights from ${st} yet. Wear your watch or ring to bed, then open the app in the morning.`:`Connect ${st} to see your sleep, blood oxygen and heart rate drawn here, night by night.`}</div>`;
+  /* with steps but no nights, the steps lead and the note about nights goes underneath */
+  return sc?`${top}<h1>Your activity</h1>${sc}${upd}<p class="small mut" style="margin:4px 4px 0">No nights from ${st} yet. Wear a watch or ring to bed to see your sleep here too.</p>`:`${top}<h1>Your watch data</h1>${none}${INHEALTH()&&!on?`<button class="btn" data-act="go" data-v="watch">Connect ${st}</button>`:upd}`}
  const d=ks.includes(V.d)?V.d:ks[ks.length-1],i=ks.indexOf(d),w=W[d],t=TODAY();
  const head=d===addD(t,-1)?'Last night':'Night of '+esc(fmt(d));
  const nav=`<div class="grid2"><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i-1]||''}"${i?'':' disabled'}>‹ Earlier</button><button class="btn2" style="margin:0" data-act="wearday" data-v="${ks[i+1]||''}"${i<ks.length-1?'':' disabled'}>Later ›</button></div>`;
@@ -4117,6 +4148,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='ypan'){V.yp=V.yp===v?null:v;render();return}
  if(a==='zoom'){V.zoom=V.zoom===+v?null:+v;render();return}
  if(a==='go'){V.confirm=false;go(v,{from:V.s});return}
+ if(a==='stepr'){V.sr=+v;V.sd=null;render();return}
+ if(a==='stepd'){V.sd=v;render();return}
  if(a==='wearday'){if(v){V.d=v;render();window.scrollTo(0,0)}return}
  if(a==='ck'){CKD=Object.assign({},(lastCk(v)||{}).a||{});go('check',{k:v,from:V.s});return}
  if(a==='wiz'||a==='checkpoint'){const list=a==='wiz'?(myChecks().some(c=>!lastCk(c.k))?myChecks().filter(c=>!lastCk(c.k)):myChecks()).map(c=>c.k):myChecks().filter(c=>c.every&&lastCk(c.k)&&(pd(t)-pd(lastCk(c.k).date))/864e5>=c.every).map(c=>c.k);if(!list.length){go('today');return}CKD=Object.assign({},(lastCk(list[0])||{}).a||{});go('check',{k:list[0],wiz:{list}});return}

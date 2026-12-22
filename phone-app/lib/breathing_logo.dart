@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -27,6 +28,9 @@ class BreathingLogo extends StatefulWidget {
   /// The label's colour; the default suits the dark page.
   final Color? labelColor;
 
+  /// Completes once the bloke is leaning; see the state's note.
+  static Future<void> get leanDone => _BreathingLogoState.leanDone;
+
   @override
   State<BreathingLogo> createState() => _BreathingLogoState();
 }
@@ -41,6 +45,21 @@ class _BreathingLogoState extends State<BreathingLogo>
       vsync: this, duration: const Duration(seconds: 4));
 
   static ui.Image? _film;
+
+  /// When the lean first began, so a second loading screen carries on from
+  /// where the first one got to instead of starting him again.
+  static DateTime? _leanAt;
+  static final Completer<void> _leanEnd = Completer<void>();
+
+  /// Completes once he is leaning (or straight away if there is no film or
+  /// the phone reduces motion), so a caller can keep the loading screen up
+  /// until the film has played through.
+  static Future<void> get leanDone => _leanEnd.future;
+
+  static void _ended() {
+    if (!_leanEnd.isCompleted) _leanEnd.complete();
+  }
+
   static Future<ui.Image?>? _filmLoad;
   bool _still = false;
 
@@ -61,12 +80,18 @@ class _BreathingLogoState extends State<BreathingLogo>
   void initState() {
     super.initState();
     (_filmLoad ??= _loadFilm()).then((img) {
-      if (!mounted || img == null) return;
+      if (img == null) return _ended();
+      if (!mounted) return;
       setState(() {});
       if (_still) {
         _lean.value = 1;
+        _ended();
       } else {
-        _lean.forward();
+        final at = _leanAt ??= DateTime.now();
+        final gone = DateTime.now().difference(at).inMilliseconds / 4000;
+        _lean.forward(from: gone.clamp(0.0, 1.0)).whenComplete(() {
+          if (_lean.value >= 1) _ended();
+        });
       }
     });
   }
@@ -78,7 +103,10 @@ class _BreathingLogoState extends State<BreathingLogo>
     if (_still) {
       _c.stop();
       _lean.stop();
-      if (_film != null) _lean.value = 1;
+      if (_film != null) {
+        _lean.value = 1;
+        _ended();
+      }
     } else if (!_c.isAnimating) {
       _c.repeat();
     }

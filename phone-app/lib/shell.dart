@@ -288,6 +288,35 @@ class _ProgramShellState extends State<ProgramShell>
 
   /// True once the program has been shown at least once.
   bool _opened = false;
+
+  /// The first loading screen stays up until the bloke has finished leaning
+  /// and the program is past its own waiting screen, so he is never cut
+  /// short and no second loading screen shows behind him (owner, Dec 2026).
+  bool _curtain = true;
+  bool _curtainAsked = false;
+
+  Future<void> _liftCurtain() async {
+    if (_curtainAsked) return;
+    _curtainAsked = true;
+    // The page says when it is past its waiting screen; an older kept copy
+    // never does, so this gives up after six seconds.
+    final up = () async {
+      for (var i = 0; i < 24; i++) {
+        try {
+          final r = await _web.runJavaScriptReturningResult('window.bsUp?1:0');
+          if ('$r' == '1' || '$r' == '1.0') return;
+        } catch (_) {}
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+    }();
+    await Future.wait([
+      up,
+      BreathingLogo.leanDone
+          .timeout(const Duration(seconds: 6), onTimeout: () {})
+          .then((_) => Future<void>.delayed(const Duration(milliseconds: 600))),
+    ]);
+    if (mounted) setState(() => _curtain = false);
+  }
   bool _failed = false;
 
   /// True while the screen shows the copy kept on the phone, because the
@@ -577,6 +606,7 @@ class _ProgramShellState extends State<ProgramShell>
           _loading = false;
           if (!_failed) _opened = true;
         });
+        if (!_failed) _liftCurtain();
       }
     },
     onWebResourceError: (error) {
@@ -784,7 +814,7 @@ class _ProgramShellState extends State<ProgramShell>
                       // While the program opens for the first time there is
                       // nothing behind it to show, so the mark covers the
                       // screen. Later loads keep the page and a thin bar.
-                      if (_loading && !_opened)
+                      if (_curtain || (_loading && !_opened))
                         ColoredBox(
                           color: shellBackground(_light),
                           child: Center(
