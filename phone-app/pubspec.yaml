@@ -79,6 +79,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # The bloke leaning on the logo while the program loads (breathing_logo.dart).
+  assets:
+    - assets/images/bloke_lean.webp
+
   fonts:
     - family: Barlow
       fonts:
