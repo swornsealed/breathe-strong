@@ -1350,13 +1350,12 @@ function closedScr(){let has=false;try{has=!!localStorage.getItem('bs-state')&&!
  <div id="closedhero" style="background:#1A56B0;color:#fff;border-radius:20px;padding:24px 20px 20px;margin-bottom:14px">
  <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box">
  <div class="tiny" style="color:#FFC78A;font-weight:600">Breathe Strong</div>
- <h1 style="color:#fff">Breathe Strong is now an iPhone app</h1>
- <p style="color:#fff">The program no longer runs in a web browser. The iPhone app is in testing, and testers get the whole program free while testing runs.</p>
+ <h1 style="color:#fff">Breathe Strong is now a phone app</h1>
+ <p style="color:#fff">The program no longer runs in a web browser. The app is in testing on iPhone and Android, and testers get the whole program free while testing runs.</p>
  <a class="btn" href="mailto:hello@breathestrong.com.au?subject=Breathe%20Strong%20tester" style="text-decoration:none;display:flex;align-items:center;justify-content:center;background:#F08A3C!important;color:#1C1E21!important;margin-bottom:0">Become a tester</a>
  </div>
- <p class="small mut">Opens an email to hello@breathestrong.com.au. We’ll send your invitation through Apple’s TestFlight.</p>
- <p class="small mut">Android is coming soon.</p>
- ${has?`<div class="card"><div class="t1">Your records are still on this device</div><p class="small">Save a backup file now. You can restore it in the iPhone app, from Settings.</p><button class="btn2" data-act="backup">Save a backup file</button></div>`:''}
+ <p class="small mut">Opens an email to hello@breathestrong.com.au. Tell us which phone you use. We’ll send your invitation through Apple’s TestFlight or Google Play.</p>
+ ${has?`<div class="card"><div class="t1">Your records are still on this device</div><p class="small">Save a backup file now. You can restore it in the phone app, from Settings.</p><button class="btn2" data-act="backup">Save a backup file</button></div>`:''}
  <p class="tiny mut"><a href="https://breathestrong.com.au" style="color:var(--acct)">breathestrong.com.au</a></p>
  <p class="tiny mut">${OWNERLINE} All rights reserved.</p></div>`}
 /* Google will not show its sign-in page inside the phone app's web view, so there the app signs in natively and calls bsAuth.google */

@@ -102,19 +102,19 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.reload();
   await app.page.waitForFunction(() => typeof window.__bsEval === 'function');
   t = await text(app);
-  assert.ok(t.includes('Breathe Strong is now an iPhone app') && t.includes('Become a tester') && t.includes('Android is coming soon'));
+  assert.ok(t.includes('Breathe Strong is now a phone app') && t.includes('Become a tester') && t.includes('Google Play'));
   assert.ok(t.includes('Your records are still on this device'));
   assert.strictEqual(await app.page.getAttribute('#view a.btn', 'href'), 'mailto:hello@breathestrong.com.au?subject=Breathe%20Strong%20tester');
   assert.strictEqual(await app.page.locator('#nav').isVisible(), false);
   await app.ev("go('workout')");
-  assert.ok((await text(app)).includes('Breathe Strong is now an iPhone app'), 'no screen opens behind the closed page');
+  assert.ok((await text(app)).includes('Breathe Strong is now a phone app'), 'no screen opens behind the closed page');
   ok('in a browser the program is closed: tester page, backup offered, nothing else opens');
 
   // inside the phone app it opens as normal
   await app.page.evaluate(() => { window.BSNative = { postMessage() {} }; });
   await app.ev("go('today')");
   t = await text(app);
-  assert.ok(!t.includes('Breathe Strong is now an iPhone app'));
+  assert.ok(!t.includes('Breathe Strong is now a phone app'));
   ok('inside the phone app the program opens as normal');
   assert.deepStrictEqual(app.errors, []);
   await app.close();
