@@ -320,6 +320,11 @@ textarea{width:100%;min-height:200px;font:18px/1.5 ui-monospace,Menlo,monospace;
 /* health store banner: "Updating…" then "Updated" */
 .hbar{position:fixed;left:12px;right:12px;top:10px;z-index:10;display:flex;align-items:center;gap:12px;background:var(--card2);border:1.5px solid var(--air);color:var(--ink);padding:14px 18px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);transform:translateY(-160%);transition:transform .25s;pointer-events:none}
 .hbar.show{transform:none}.hbar.err{border-color:var(--amb)}
+/* Updating from the health app: a small round badge with a turning heart, gone when it is done (owner, Dec 2026). Only a failure gets words. */
+.hbar.mini{left:50%;right:auto;margin-left:-23px;width:46px;height:46px;padding:0;gap:0;justify-content:center;border-radius:50%;border-color:var(--edge);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.hbar.mini svg{width:26px;height:26px;animation:hspin 1.1s linear infinite}.hbar.mini.done svg{animation:none}
+.hbar .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){.hbar.mini svg{animation:none}}
 .spin{width:24px;height:24px;border:3px solid var(--line);border-top-color:var(--air);border-radius:50%;animation:hspin 1s linear infinite;flex:none}
 .hbar .ok{color:var(--air);font-size:26px;line-height:1;flex:none}@keyframes hspin{to{transform:rotate(360deg)}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -3908,9 +3913,11 @@ window.bsHealth={v:1,want(){return!!(S.profile&&S.profile.health==='on')},
    (at most every 15 minutes), and a banner at the top says "Updating…" and then "Updated". */
 let HUP=null;
 function hbar(kind,msg){const el=$('#hbar');if(!el)return;clearTimeout(hbar.t);if(!kind){el.classList.remove('show');return}
- el.className='hbar'+(kind==='err'?' err':'');
- el.innerHTML=(kind==='busy'?'<span class="spin" aria-hidden="true"></span>':kind==='ok'?'<span class="ok" aria-hidden="true">✓</span>':'')+'<span>'+esc(msg)+'</span>';
- void el.offsetWidth;el.classList.add('show');if(kind!=='busy')hbar.t=setTimeout(()=>el.classList.remove('show'),kind==='ok'?2800:5000)}
+ const was=el.classList.contains('show')&&el.classList.contains('mini');
+ if(kind==='ok'&&!was){el.classList.remove('show');return}
+ el.className='hbar'+(kind==='err'?' err':' mini'+(kind==='ok'?' done':''))+(was&&kind!=='err'?' show':'');
+ el.innerHTML=kind==='err'?'<span>'+esc(msg)+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C5.4 15.3 3 12.2 3 8.9 3 6.4 5 4.5 7.4 4.5c1.8 0 3.4 1 4.6 2.7 1.2-1.7 2.8-2.7 4.6-2.7C19 4.5 21 6.4 21 8.9c0 3.3-2.4 6.4-9 11.4z" fill="#FF375F"/></svg><span class="sr">'+esc(msg)+'</span>';
+ void el.offsetWidth;el.classList.add('show');if(kind!=='busy')hbar.t=setTimeout(()=>el.classList.remove('show'),kind==='ok'?450:5000)}
 function hUpdate(connect){if(!INHEALTH()||!S.profile||(!connect&&S.profile.health!=='on'))return;if(HUP&&!connect)return;
  HUP={at:Date.now()};hbar('busy',(connect?'Connecting to ':'Updating from ')+HSTORE()+'…');window.BSNativeHealth.postMessage(connect?'connect':'sync');
  /* connecting waits for the permission sheet, which can take a while */
