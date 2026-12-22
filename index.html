@@ -157,7 +157,7 @@ body.hasnav .toast{bottom:108px}
 .hxring{position:relative;width:48px;height:48px;flex:none}.hxring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 18px 'Barlow Condensed',sans-serif}
 .hxgo{width:100%;height:64px;border:0;border-radius:32px;background:#17181B;color:#fff;font:700 24px Barlow,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 6px 14px -4px rgba(0,0,0,.5)}.hxgo svg{color:#E9B949}
 .hxtick{width:64px;height:64px;border-radius:32px;background:#17181B;color:#F4D57E;display:flex;align-items:center;justify-content:center;flex:none}
-.hxtom{min-height:52px;border-radius:18px;background:rgba(23,24,27,.12);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}
+.hxtom{min-height:52px;border-radius:18px;background:rgba(23,24,27,.12);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px}.hxtom>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hxtom>span+span{flex:none;white-space:nowrap}
 .hxlab{display:block;font:700 18px/1.1 'Barlow Condensed',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut)}.hhome>div>.hxlab{margin:4px 4px 6px}
 .hxrow{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:22px;padding:12px 14px;background:var(--card);color:var(--ink);text-align:left;font:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .hxsleep{background:linear-gradient(160deg,#22304A,#18202E);border:1px solid rgba(126,156,196,.35)}
@@ -685,7 +685,7 @@ html[data-theme]:root .hhm .hwm .hwd i.ok svg{width:18px;height:18px}
 html[data-theme]:root .hhm .hxcard{padding-top:10px;padding-bottom:10px}.hhm .hxt{font-size:32px!important}
 html[data-theme]:root .hhm .hxbtns .hxgo,html[data-theme]:root .hhm .hxbtns .hxrm{height:50px}
 html[data-theme]:root .hhm .hxsleep{padding-top:8px;padding-bottom:8px}.hhm .hxrec{height:46px}
-html[data-theme]:root .hhm:has(.hrvw){gap:6px!important}html[data-theme]:root .hhm:has(.hrvw) .hxhero{padding-top:10px!important;padding-bottom:4px!important;gap:4px!important}html[data-theme]:root .hhm:has(.hrvw) .hxbtns .hxgo,html[data-theme]:root .hhm:has(.hrvw) .hxbtns .hxrm{height:46px}html[data-theme]:root .hhm:has(.hrvw) .hxq{min-height:34px}.hhm:has(.hrvw) .hsec{margin:0 4px 4px!important}html[data-theme]:root .hhm:has(.hrvw) .hxsleep{padding-top:5px;padding-bottom:5px}html[data-theme]:root .hhm:has(.hrvw) .hsi{min-height:42px!important;padding-top:0!important;padding-bottom:0!important}html[data-theme]:root .hhm:has(.hrvw) .hses{padding-top:0;padding-bottom:0}html[data-theme]:root .hhm:has(.hrvw) .hwkc{padding-top:8px;padding-bottom:8px}
+html[data-theme]:root .hhm:has(.hrvw){gap:6px!important}html[data-theme]:root .hhm:has(.hrvw) .hxhero{padding-top:10px!important;padding-bottom:4px!important;gap:4px!important}html[data-theme]:root .hhm:has(.hrvw) .hxbtns .hxgo,html[data-theme]:root .hhm:has(.hrvw) .hxbtns .hxrm{height:46px}html[data-theme]:root .hhm:has(.hrvw) .hxq{min-height:34px}html[data-theme]:root .hhm:has(.hrvw) .hxtom{min-height:40px;padding-top:4px;padding-bottom:4px}.hhm:has(.hrvw) .hsec{margin:0 4px 4px!important}html[data-theme]:root .hhm:has(.hrvw) .hxsleep{padding-top:5px;padding-bottom:5px}html[data-theme]:root .hhm:has(.hrvw) .hsi{min-height:42px!important;padding-top:0!important;padding-bottom:0!important}html[data-theme]:root .hhm:has(.hrvw) .hses{padding-top:0;padding-bottom:0}html[data-theme]:root .hhm:has(.hrvw) .hwkc{padding-top:8px;padding-bottom:8px}
 .hprog .hsec{margin:2px 4px 6px}.hprog .hsi{min-height:44px!important;padding:1px 0!important}
 .hprog .pgch{margin-top:0}html[data-theme]:root .hprog .hxcard{padding-top:12px;padding-bottom:10px}html[data-theme]:root .hprog .pgweek{padding:10px 16px 12px}
 .ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -2189,14 +2189,17 @@ function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='
 function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
 /* After the tick: the bloke's "one done" film (96 frames of 200x270 at 24 a second, ten to a row). His lungs are gold in the film and are
    recoloured to the rank here. He stays away during a safety notice, a reward moment, reduced motion, or if the film has not arrived. */
-function savedFx(){try{
- if(V.test||!S.profile||hubMust()||RWQ.length||(RWON()&&rwS().promo)||document.querySelector('#promo,.lvfx,.mscfx')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const t=TODAY(),x=S.done[t]||{},n=['imt','routine','main','evening'].filter(k=>x[k]).length;if(!n)return;
+/* With q (a step up within a rank) he carries that news himself after the number has flown to the shield; if he cannot show, the plain banner does. */
+function savedFx(q){const fall=()=>{if(q&&q.t)bannerShow(q)};try{
+ if(V.test||!S.profile||hubMust()||RWQ.length||(RWON()&&rwS().promo)||document.querySelector('#promo,.lvfx,.mscfx')||matchMedia('(prefers-reduced-motion: reduce)').matches)return fall();
+ if(!(q&&q.t))q=null;
+ const t=TODAY(),x=S.done[t]||{},n=['imt','routine','main','evening'].filter(k=>x[k]).length;if(!n&&!q)return;
  const metal=mscRk();
  const img=new Image();
- img.onload=()=>{if(img.naturalWidth!==2000||img.naturalHeight!==2700||document.querySelector('#promo,.lvfx,.mscfx'))return;
-  const el=document.createElement('button');el.className='mscfx';el.setAttribute('aria-label','Your coach says: '+MSC.saved[0]+' '+n+' of 4 done today. Dismiss');
-  el.innerHTML=`<canvas width="200" height="270" aria-hidden="true"></canvas><span aria-hidden="true"><b>${esc(n>=4?MSC.counted[0]:MSC.saved[0])}</b><small>${n} of 4 done today</small></span>`;
+ img.onerror=fall;
+ img.onload=()=>{if(img.naturalWidth!==2000||img.naturalHeight!==2700||document.querySelector('#promo,.lvfx,.mscfx'))return fall();
+  const el=document.createElement('button');el.className='mscfx';el.setAttribute('aria-label',q?'Cliff: '+q.t+'. '+q.s+'. Dismiss':'Your coach says: '+MSC.saved[0]+' '+n+' of 4 done today. Dismiss');if(q)buzz('medium');
+  el.innerHTML=`<canvas width="200" height="270" aria-hidden="true"></canvas><span aria-hidden="true"><b>${esc(q?q.t:n>=4?MSC.counted[0]:MSC.saved[0])}</b><small>${q?esc(q.s):n+' of 4 done today'}</small></span>`;
   document.body.appendChild(el);const ctx=el.querySelector('canvas').getContext('2d',{willReadFrequently:true});let last=-1,gone=false;
   const leave=()=>{if(gone)return;gone=true;el.classList.remove('on');setTimeout(()=>el.remove(),340)};el.addEventListener('click',leave);
   const start=performance.now()+260;requestAnimationFrame(()=>el.classList.add('on'));
@@ -2206,7 +2209,7 @@ function savedFx(){try{
     if(f===84)buzz('light')}
    if(ms>5200)return leave();requestAnimationFrame(tick)})();
  };
- img.src='media/mascot/saved-film-v1.webp'}catch(e){}}
+ img.src='media/mascot/saved-film-v1.webp'}catch(e){fall()}}
 const RTK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg>';
 function okFx(target,big,glow){try{document.querySelectorAll('.okfx').forEach(x=>x.remove());const o=document.createElement('div');o.className='okfx'+(glow?' okgold':'');o.setAttribute('aria-hidden','true');
  o.innerHTML='<span class="okglow"></span><span class="oktick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 L10 17.5 L19 7"/></svg></span>';
@@ -2978,8 +2981,10 @@ function rwShow(){if(!RWON()||BUSY())return;const R=rwS();if(!MOM){RWQ=[];if(R.p
  if(ROWS&&R.promo&&!R.promo.s&&V.s!=='today'){RWQ=[];return}
  if(R.promo&&!$('#promo')){promoShow(R.promo);RWQ=[];return}
  /* one banner at a time: anything that arrives while one is up is dropped, not queued behind it */
- if($('#bnr')){RWQ=[];return}
- if(RWQ.length&&!$('#promo')){const q=RWQ.shift();RWQ=[];if(q.lv){levelFx(q.lv);setTimeout(()=>bannerShow(q),1700)}else bannerShow(q)}}
+ /* a step up is never the one dropped: it takes the place of a banner that is already up */
+ const up=RWQ.find(q=>q.lv);
+ if($('#bnr')){if(!up){RWQ=[];return}$('#bnr').remove()}
+ if(RWQ.length&&!$('#promo')){const q=up||RWQ.shift();RWQ=[];if(q.lv){document.querySelectorAll('.mscfx').forEach(x=>x.remove());levelFx(q.lv);setTimeout(()=>savedFx(q),2150)}else bannerShow(q)}}
 function promoName(p){return p.s?(p.s===1?'1 star':p.s+' stars'):RANKS[p.to][0]}
 /* One transparent 12 by 8 sheet, 24 fps. Keep the clock through Home redraws. */
 let stompClock=null;
@@ -3709,7 +3714,7 @@ const MSC={hello:['G’day, I’m Cliff. Let’s get started.'],back:['Good to s
 function roughNight(t){const ks=scored(),k=ks[ks.length-1];return!!k&&k>=addD(t,-1)&&num(S.nights[k].snore)>=15}
 function mascotNow(h){if(!RWON()||hubMust())return null;
  const t=h.t,x=S.done[t]||{},any=['imt','routine','main','evening'].some(k=>x[k]),hr=HOUR(),past=Object.keys(S.done).filter(k=>k<t&&Object.values(S.done[k]||{}).some(Boolean)).sort(),last=past[past.length-1];
- const pose=hr>=20||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?(roughNight(t)?'coffee':'morning'):'ready';
+ const all=['imt','routine','main','evening'].every(k=>x[k]),pose=all?'counted':hr>=20||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?(roughNight(t)?'coffee':'morning'):'ready';
  const L=MSC[pose],i=V.msc&&V.msc.k===t+pose?V.msc.i%L.length:0,r=rankOf(cTotal()).i;
  return{pose,line:L[i],rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]}}
 function mascotTap(el){const h=hubInfo(),m0=mascotNow(h);if(!m0)return;const k=h.t+m0.pose;V.msc={k,i:(V.msc&&V.msc.k===k?V.msc.i:0)+1};
