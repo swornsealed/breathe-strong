@@ -1,6 +1,7 @@
 # App Store: listing and review answers (draft)
 
-Draft for the owner to review and paste into App Store Connect. Nothing here has been submitted. Wording follows
+Draft for the owner to review and paste into App Store Connect. Nothing here has been submitted. Checked against
+the app on 23 December 2026. Wording follows
 `docs/legal/treatment-path-plan.md`, section 5: a fitness and wellness app, with no diagnosis or treatment claims.
 Screenshots are in `docs/store/screenshots/`.
 
@@ -14,21 +15,21 @@ Screenshots are in `docs/store/screenshots/`.
 | Secondary category | | Lifestyle |
 | Age rating | | 4+ on the questionnaire answers in section 4 (Apple may raise it for the health topic) |
 | Devices | | iPhone only |
-| Support URL | | https://breathestrong.com.au/support (page to be published) |
+| Support URL | | https://breathestrong.com.au/about.html#contact |
 | Marketing URL | | https://breathestrong.com.au/ |
-| Privacy Policy URL | | https://breathestrong.com.au/privacy |
+| Privacy Policy URL | | https://breathestrong.com.au/privacy.html (still marked Draft on the site; see section 7) |
 | Copyright | | 2026 Palladium Labs Pty Ltd |
 
 ### Promotional text (limit 170; can be changed without a new review)
 
 ```
-New year, quieter nights. A 52-week plan of short daily sessions for men who snore, with a built-in recorder that scores your snoring every night.
+A targeted airway fitness program for men who snore. Short daily tongue, throat and breathing sessions, and a recorder that scores your snoring every night.
 ```
 
 ### Keywords (limit 100, commas, no spaces; words already in the name and subtitle are left out)
 
 ```
-snoring,recorder,airway,tongue,throat,exercises,sleep,breathing,trainer,strength,over 50,quiet
+snoring,recorder,airway,tongue,throat,exercises,sleep,breathing,trainer,over 40,quiet,garmin,widget
 ```
 
 ### Description (limit 4,000)
@@ -38,33 +39,39 @@ Written the way the best-selling health apps write theirs: the first two lines s
 last. Those apps also lead with a download or user figure; there isn't one to quote yet, so none is claimed.
 
 ```
-Snoring? Make this the year you do something about it.
+Snoring? Do something about it, a few minutes at a time.
 
-Breathe Strong is a 52-week fitness program built for men who snore, with a snore recorder that scores every night so you can see what is changing.
+Breathe Strong is a 52-week airway fitness program for men who snore, with a snore recorder that scores every night so you can see what is changing.
 
-Airway exercises, breathing training and strength work, in a few short sessions a day. Made for men in their 50s, 60s and beyond.
+Tongue and throat exercises and breathing training are the core. Strength and cardio are there if you want them. Made for men over 40.
 
-ONE PLAN, FOUR SHORT SESSIONS
-• AIRWAY ROUTINE: tongue, throat and neck exercises with a picture and a timer for every move. About 12 minutes.
-• BREATHING: about 5 minutes, with or without a breathing trainer.
-• STRENGTH AND CARDIO: three levels, from a gentle start to heavy lifting. Gym, dumbbells, household items or bodyweight.
-• EVENING WIND-DOWN: a short walk and a few simple habits before bed.
+THE DAILY ROUTINE
+• AIRWAY ROUTINE: tongue and throat exercises, shown step by step with a timer for every move. Focused: 5 moves, about 13 minutes. Full: 10 moves, about 25 minutes.
+• BREATHING: 30 breaths in, about 8 minutes, with or without a breathing trainer.
+• EVENING WIND-DOWN: a short walk and a few simple habits before bed. About 15 minutes.
+• SHORT ON TIME? A 2-minute start keeps the habit going.
+
+OPTIONAL STRENGTH AND CARDIO
+• Three levels: Foundation, Standard and Advanced. Pick one for strength and one for cardio.
+• Gym, dumbbells, household items or bodyweight.
+• Sore knee or shoulder? Tell the check-in and it swaps the exercise for one that spares the joint.
 
 RECORD YOUR SNORING
 • Tap Record tonight and put your iPhone face down by the bed.
-• Wake up to a snore score out of 100, a chart of your night and clips of the loudest moments.
-• Follow your trend week by week against your own baseline.
-• Spot what makes it worse: a blocked nose, a late drink, sleeping on your back.
-
-BUILT FOR MEN OVER 50
-• Sore knee or shoulder? Tell the check-in and it swaps the exercise for one that spares the joint.
-• Large text and large buttons on every screen.
-• Missed a day? Pick up from today. Nothing to catch up.
+• Wake up to a snore score from 0 to 100, a chart of your night and clips of the loudest moments.
+• Follow your trend week by week against your own starting point.
+• Tag what might make it worse: a blocked nose, a late drink, sleeping on your back.
 
 STAY WITH IT
-• Ranks from Iron to Diamond for the days you train.
-• Weekly goals and a review every 13 weeks.
-• Bring in your sleep, heart rate and steps from Apple Health.
+• Cliff, the app's coach, greets you and marks what you get done.
+• Remind me: set one reminder for your next session.
+• Home Screen and Lock Screen widgets show your next session and today's progress.
+• Six ranks from Iron to Diamond for the days you train, weekly goals and a review every 13 weeks.
+• Missed a day? Pick up from today. Nothing to catch up.
+
+WORKS WITH YOUR WATCH
+• Reads your sleep, heart rate, blood oxygen and steps from Apple Health. Nothing is written to Health.
+• A companion app for Garmin watches leads the breathing, airway and humming sessions from your wrist.
 
 PRIVATE BY DESIGN
 • The first 10 minutes are never recorded, so you can talk and say goodnight.
@@ -73,12 +80,24 @@ PRIVATE BY DESIGN
 • No account needed. No ads. Delete your data at any time.
 
 IMPORTANT
-Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. If you use CPAP or a mouthguard, keep using it. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
+Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. If you use CPAP or an oral appliance, keep using it as prescribed: this is a supplementary program, not a replacement. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
 
 Made in Australia by Palladium Labs Pty Ltd.
 ```
 
-Words kept out on purpose: sleep apnoea, AHI, treatment, cure, diagnose (except in the disclaimer).
+Words kept out on purpose: sleep apnoea, AHI, cure, and treatment or diagnose outside the disclaimer.
+
+**Only if the paywall is switched on for this version** (see `docs/store/subscription.md`), add this block above
+IMPORTANT. Apple requires the subscription terms in the listing. Leave it out of a free build.
+
+```
+MEMBERSHIP
+• 7-day free trial, then a monthly or yearly subscription. Prices are shown in the app before you start.
+• Payment is charged to your Apple ID. The subscription renews automatically unless cancelled at least 24 hours before the end of the period.
+• Manage or cancel in your Apple ID settings at any time.
+• Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+• Privacy policy: https://breathestrong.com.au/privacy.html
+```
 
 ### What's New (version 1.0)
 
@@ -104,6 +123,10 @@ results without anyone opening the listing.
 
 Made from the real app with sample data by `docs/store/screenshots/make.sh`.
 
+**Out of date.** The six files were made on 10 December 2026 and show the earlier dark and gold look. The app is
+now light, blue and white, with Cliff on Home. They must be remade before upload, and caption 3 checked against
+the new airway screen.
+
 ## 3. App Privacy ("nutrition label") draft answers
 
 Check each against the published Privacy Policy before submitting. Where this and the policy differ, the policy
@@ -117,8 +140,10 @@ Data used to track you: **none**. No third-party advertising or analytics.
 | Health and fitness: snore scores, sessions, check-in answers, body measures, Apple Health summaries | Yes, for users who sign in (cloud database). Phone-only users: not collected | Yes | App functionality |
 | User content: audio (overnight clips) | **No.** Kept on the device only | | |
 | Identifiers: an anonymous install id | Yes, with each acceptance of the safety terms | No for phone-only users; yes where an account id is stored with it | App functionality (record of consent) |
-| User content: rankings entry (initials, country, score) | Only if the user posts one | Yes | App functionality |
-| Usage data, diagnostics, location, contacts, purchases, browsing | No | | |
+| User content: rankings entry (initials, country, optional city, rank and Score) | Only if a signed-in user posts one | Yes | App functionality |
+| Identifiers: Garmin watch link (a random key that lets the watch tick off sessions) | Only if a signed-in user links a watch | Yes | App functionality |
+| Purchases | No. With the paywall on, Apple holds the subscription; the app only asks the phone whether one is active | | |
+| Usage data, diagnostics, location, contacts, browsing | No | | |
 
 ## 4. Age rating questionnaire
 
@@ -129,7 +154,7 @@ All "None" except:
 
 ## 5. Review information
 
-- **Sign-in required:** No. Tap "Keep it on this phone only" on the first screen; no account is needed to use every feature. If Apple asks for a demo account, create one and give its details here.
+- **Sign-in required:** No. Tap "Keep it on this phone only" on the first screen; no account is needed for the program or the recorder. World rankings and the Garmin watch link need an account. If Apple asks for a demo account, create one and give its details here.
 - **Contact:** the owner's name, phone number and hello@breathestrong.com.au.
 
 ### Notes for the reviewer
@@ -140,11 +165,14 @@ Breathe Strong is a general fitness and wellness app for men who snore. It does 
 No account is needed: choose "Keep it on this phone only" on the first screen.
 
 Native features:
-1. Overnight recorder (Sleep > Record tonight). It uses the microphone with the screen off, which is why the app declares the audio background mode. It starts only when the user taps Start night. To try it quickly: start a night, wait about 25 seconds for the chime, then wait 10 minutes (nothing is recorded in that time, by design, so users can talk before sleep). After that it measures loudness and saves short 10-second clips. The whole night is never stored and no audio leaves the device. Each clip is checked on the device with Apple's Sound Analysis; a clip containing a voice is deleted.
-2. Apple Health (Sleep > Connect Apple Health). Read-only. It shows the user's sleep, heart rate, oxygen and steps beside their snore score. Nothing is written to Health, and Health data is not used for advertising or shared with third parties.
-3. Sign in with Apple and Google sign-in, both optional. Account deletion is in Me > Settings > Delete my account.
+1. Overnight recorder (Sleep > Record tonight). It uses the microphone with the screen off, which is why the app declares the audio background mode. It starts only when the user starts a night. To try it quickly: start a night, wait about 20 seconds while it measures the room, then wait 10 minutes (nothing is recorded in that time, by design, so users can talk before sleep). After that it measures loudness and saves short 10-second clips. The whole night is never stored and no audio leaves the device. Each clip is checked on the device; a clip containing a voice is deleted. A Live Activity on the Lock Screen shows that a night is being recorded.
+2. Apple Health (Me > Settings > Watch and data). Read-only. It shows the user's sleep, heart rate, blood oxygen and steps beside their snore score. Nothing is written to Health, and Health data is not used for advertising or shared with third parties.
+3. Widgets for the Home Screen and Lock Screen: the next session, today's progress and the user's rank.
+4. Remind me: one local notification for the next session, at a time the user picks. Nothing is sent from a server.
+5. Bluetooth is used only to ask a linked Garmin watch to open a session started on the phone. The Garmin watch app is optional and needs an account.
+6. Sign in with Apple and Google sign-in, both optional. Account deletion is in Me > Settings > Account > Delete my account.
 
-The training program itself is delivered as web content inside the app so that exercise content can be corrected quickly; the recorder, sound analysis, Health integration, sign-in and local storage are native.
+The training program itself is delivered as web content inside the app so that exercise content can be corrected quickly; the recorder, sound analysis, Health integration, widgets, reminders, sign-in and local storage are native.
 ```
 
 ## 6. Export compliance
@@ -154,10 +182,14 @@ The app uses only standard encryption provided by the operating system (HTTPS). 
 
 ## 7. Before submitting
 
-- [ ] Pricing decided: free, or paid with the Paid Apps agreement, tax forms and bank account active.
-- [ ] Support page live at the Support URL.
+- [ ] Pricing decided: free, or the subscription in `docs/store/subscription.md` (7-day trial, US$9.99 monthly, US$79 yearly) with the Paid Apps agreement, tax forms and bank account active. If the paywall is on, add the MEMBERSHIP block to the description and a paywall screenshot for review.
+- [ ] Privacy Policy published: the page is still marked Draft and hidden from search, with its dates to be confirmed. Apple needs a live policy.
+- [ ] Support URL opens the Contact section of the About page (live now).
+- [ ] Screenshots remade in the current look (section 2).
+- [ ] Reviewer notes checked on the build: the path to Apple Health and to Delete my account.
 - [ ] Availability: countries chosen. The EU is left out until the trader declaration is done.
 - [ ] App Privacy answers checked against the published Privacy Policy.
 - [ ] A full overnight recording on the build being submitted.
 - [ ] Screenshots uploaded.
+- [ ] Tester wording removed from the website on launch day (`LAUNCH-CHECKLIST.md` in the site repository).
 - [ ] Release set to manual, so the day it goes live is chosen.
