@@ -2050,12 +2050,19 @@ const chinFiles={
  demo:{mp4:'media/coach/chin-demo-v1.mp4',webm:'media/coach/chin-demo-v1.webm'},
  run:{mp4:'media/coach/chin-timed-v1.mp4',webm:'media/coach/chin-timed-v1.webm'}
 };
+/* Cheek press: movement generated between the approved push and pull pictures (owner, Dec 2026). One 2 s pull to a rep, no rest;
+   the film waits through the halfway pause and is mirrored for the second cheek. */
+const cheekFiles={
+ poster:'media/coach/cheek-v1.jpg',
+ demo:{mp4:'media/coach/cheek-demo-v1.mp4',webm:'media/coach/cheek-demo-v1.webm'},
+ run:{mp4:'media/coach/cheek-timed-v1.mp4',webm:'media/coach/cheek-timed-v1.webm'}
+};
 // Keep media, pause preferences and any playback failure local to that move.
 function createCoach(files,holdSeconds,restSeconds=0){
  return {files,holdSeconds,restSeconds,period:holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
    readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
-const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3),chin:createCoach(chinFiles,5,2)};
+const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3),chin:createCoach(chinFiles,5,2),cheek:createCoach(cheekFiles,2)};
 let coachState=coaches.press;
 const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
 function coachPanel(key){
@@ -2066,6 +2073,7 @@ function coachClock(){
  const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
  const fraction=Math.min(1,Math.max(0,1-left/T.tot));
  const {holdSeconds,restSeconds}=coachState;
+ if(R.ph==='swap')return {pos:0,rate:1,paused:T.paused,still:true};   // the halfway pause of a one-sided move: film waits
  if(R.ph==='rest'&&!restSeconds)return {pos:0,rate:1,paused:T.paused,still:true};   // a rest the film has no footage for (Tongue slide's 1 s): back at the start, film waits
  const rest=R.ph==='rest',sec=rest?restSeconds:holdSeconds;
  return {pos:(rest?holdSeconds:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
@@ -2073,6 +2081,8 @@ function coachClock(){
 function coachSync(force=false){
  const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
  const clock=coachClock();if(!clock)return;
+ if(st===coaches.cheek){let far=false;try{const m=rMoves()[R.i];far=!!(m&&m.swap)&&(R.ph==='swap'||R.rep>Math.floor(m.reps/2))}catch(e){}
+  const tf=far?'scaleX(-1)':'';if(v.style.transform!==tf)v.style.transform=tf}
  if((clock.paused||clock.still)&&!v.paused)v.pause();
  if(clock.still){if(v.readyState>0&&!v.seeking&&v.currentTime>.05)v.currentTime=0;if(v.playbackRate!==1)v.playbackRate=1;return}
  // Small drift is closed by nudging the speed, which never stalls the film. A jump is only used when far out
@@ -2099,7 +2109,9 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label',st===coaches.chin?
+ v.setAttribute('aria-label',st===coaches.cheek?
+   'Cheek press. A clean finger inside one cheek pushes out while the cheek pulls in against it. Swap sides halfway.':
+   st===coaches.chin?
    'Chin tuck press. Put a small ball or your fist under your chin and press your chin down into it. Hold, shoulders down, then relax.':
    st===coaches.ahh?
    'Soft-palate lift. Open wide and lift the soft palate at the back of the roof of your mouth. Hold, then relax.':
