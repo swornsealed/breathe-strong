@@ -2057,12 +2057,20 @@ const cheekFiles={
  demo:{mp4:'media/coach/cheek-demo-v1.mp4',webm:'media/coach/cheek-demo-v1.webm'},
  run:{mp4:'media/coach/cheek-timed-v1.mp4',webm:'media/coach/cheek-timed-v1.webm'}
 };
+/* Pursed-lip exhale: movement generated between the approved relaxed and pursed pictures (owner, Dec 2026). One 10 s breath:
+   in through the nose for 4 s with the lips at rest, out through pursed lips for 6 s. */
+const exhaleFiles={
+ poster:'media/coach/exhale-v1.jpg',
+ demo:{mp4:'media/coach/exhale-demo-v1.mp4',webm:'media/coach/exhale-demo-v1.webm'},
+ run:{mp4:'media/coach/exhale-timed-v1.mp4',webm:'media/coach/exhale-timed-v1.webm'}
+};
 // Keep media, pause preferences and any playback failure local to that move.
-function createCoach(files,holdSeconds,restSeconds=0){
- return {files,holdSeconds,restSeconds,period:holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
+/* leadSeconds: footage for a timed breath in before the hold (Pursed-lip exhale: in 4 s, out 6 s) */
+function createCoach(files,holdSeconds,restSeconds=0,leadSeconds=0){
+ return {files,holdSeconds,restSeconds,leadSeconds,period:leadSeconds+holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
    readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
-const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3),chin:createCoach(chinFiles,5,2),cheek:createCoach(cheekFiles,2)};
+const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3),chin:createCoach(chinFiles,5,2),cheek:createCoach(cheekFiles,2),exhale:createCoach(exhaleFiles,6,0,4)};
 let coachState=coaches.press;
 const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
 function coachPanel(key){
@@ -2072,11 +2080,12 @@ function coachClock(){
  if(!T||!R)return null;
  const left=T.paused?T.rem/1000:(T.end-Date.now())/1000;
  const fraction=Math.min(1,Math.max(0,1-left/T.tot));
- const {holdSeconds,restSeconds}=coachState;
+ const {holdSeconds,restSeconds,leadSeconds}=coachState;
  if(R.ph==='swap')return {pos:0,rate:1,paused:T.paused,still:true};   // the halfway pause of a one-sided move: film waits
  if(R.ph==='rest'&&!restSeconds)return {pos:0,rate:1,paused:T.paused,still:true};   // a rest the film has no footage for (Tongue slide's 1 s): back at the start, film waits
+ if(R.ph==='in'&&leadSeconds)return {pos:fraction*leadSeconds,rate:leadSeconds/T.tot,paused:T.paused};
  const rest=R.ph==='rest',sec=rest?restSeconds:holdSeconds;
- return {pos:(rest?holdSeconds:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
+ return {pos:leadSeconds+(rest?holdSeconds:0)+fraction*sec,rate:sec/T.tot,paused:T.paused};
 }
 function coachSync(force=false){
  const st=coachState,v=st.shown;if(!v||v!==st.run||!st.slot)return;
@@ -2109,7 +2118,9 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label',st===coaches.cheek?
+ v.setAttribute('aria-label',st===coaches.exhale?
+   'Pursed-lip exhale. Breathe in through your nose for a count of 4, then breathe out slowly through pursed lips for a comfortable count of 6.':
+   st===coaches.cheek?
    'Cheek press. A clean finger inside one cheek pushes out while the cheek pulls in against it. Swap sides halfway.':
    st===coaches.chin?
    'Chin tuck press. Put a small ball or your fist under your chin and press your chin down into it. Hold, shoulders down, then relax.':
