@@ -2044,12 +2044,18 @@ const ahhFiles={
  demo:{mp4:'media/coach/ahh-demo-v1.mp4',webm:'media/coach/ahh-demo-v1.webm'},
  run:{mp4:'media/coach/ahh-timed-v1.mp4',webm:'media/coach/ahh-timed-v1.webm'}
 };
+/* Chin tuck press: movement generated between the approved rest and press pictures (owner, Dec 2026); the loop is hold 5 s, rest 2 s. */
+const chinFiles={
+ poster:'media/coach/chin-v1.jpg',
+ demo:{mp4:'media/coach/chin-demo-v1.mp4',webm:'media/coach/chin-demo-v1.webm'},
+ run:{mp4:'media/coach/chin-timed-v1.mp4',webm:'media/coach/chin-timed-v1.webm'}
+};
 // Keep media, pause preferences and any playback failure local to that move.
 function createCoach(files,holdSeconds,restSeconds=0){
  return {files,holdSeconds,restSeconds,period:holdSeconds+restSeconds,demo:null,run:null,shown:null,slot:null,failed:false,
    readyPause:window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches};
 }
-const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3)};
+const coaches={press:createCoach(coachFiles,5,2),slide:createCoach(slideFiles,2),down:createCoach(downFiles,3,2),spoon:createCoach(spoonFiles,5,2),reach:createCoach(reachFiles,5,2),ahh:createCoach(ahhFiles,5,3),chin:createCoach(chinFiles,5,2)};
 let coachState=coaches.press;
 const hasCoach=k=>Object.hasOwnProperty.call(coaches,k)&&!coaches[k].failed;
 function coachPanel(key){
@@ -2093,7 +2099,9 @@ function coachGet(key){
  const st=coachState;if(st[key])return st[key];
  const v=document.createElement('video');st[key]=v;
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.setAttribute('muted','');
- v.setAttribute('aria-label',st===coaches.ahh?
+ v.setAttribute('aria-label',st===coaches.chin?
+   'Chin tuck press. Put a small ball or your fist under your chin and press your chin down into it. Hold, shoulders down, then relax.':
+   st===coaches.ahh?
    'Soft-palate lift. Open wide and lift the soft palate at the back of the roof of your mouth. Hold, then relax.':
    st===coaches.reach?
    'Tongue reach. Stick your tongue straight out as far as it goes, not resting on your lips. Hold, then relax it back in.':
