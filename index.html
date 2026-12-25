@@ -90,6 +90,13 @@ html[data-theme]:root .hhm:has(.hxq){gap:8px!important}html[data-theme]:root .hh
 .airtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.airtop .chip{min-height:46px;padding:0 14px}.airt{font-weight:700;color:var(--ink)}
 html[data-theme]:root details.airmore,details.airmore{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;margin:6px 0 0!important;border-radius:0!important}.airmore>summary::after{margin-left:6px}
 .airmore>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acct,var(--acc));font-weight:600}.airmore>summary::-webkit-details-marker{display:none}
+.prq{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:5px 12px;margin:6px 0;min-height:54px;font-size:18px;font-weight:600}.prq>span:first-child{flex:1;min-width:0}
+.prqo{display:flex;gap:8px;flex:none}.prq .chip{min-height:44px;padding:0 13px}html[data-theme]:root .prq .chip[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}
+html[data-theme]:root .btn.pno{background:var(--card)!important;color:var(--acct,var(--acc))!important;border:1.5px solid var(--edge)}.prqa{flex-direction:column;align-items:stretch;padding:10px 12px}.prqa .prqo{flex-wrap:wrap}
+.pcliff{display:flex;gap:10px;align-items:flex-end;margin:10px 0;font-size:18px;line-height:1.3}.pcliff img{height:140px;width:auto;flex:none}
+.pcl{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:18px}.pcl>span{width:84px}.pcl i{display:block;height:22px;border-radius:8px;background:var(--acc)}.pcl i.g{opacity:.45}.pcl b{font-size:22px}
+.pcr{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:18px}.pcr>span{flex:1;min-width:0}.pcr+.pcr{border-top:1px solid var(--line)}
+.nbb{display:block;width:100%;text-align:left;font-size:18px;color:var(--ink);border:0}.nbi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.nbi i{flex:none;width:30px;height:30px;border-radius:15px;background:var(--tint,#DCE8FA);color:var(--acct,var(--acc));display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}.nbi>span{flex:1}.nbi em{font-style:normal;color:var(--mut)}
 #vowelCoach{max-width:clamp(150px,calc(100vh - 580px),420px);max-width:clamp(150px,calc(100dvh - 580px),420px)}#vowelCoach+.vow{margin:8px 0}
 .vow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.vow>div{text-align:center;border-radius:18px;background:var(--card);border:2px solid transparent;padding:12px 0 10px;opacity:.55}.vow>div.on{border-color:var(--acc);color:var(--acct,var(--acc));opacity:1}
 .chip[aria-pressed=true]{border-color:var(--air);background:#1F2E45}
@@ -2490,6 +2497,63 @@ const EVS=[['walk','Walk','10–20 min after dinner','walk','Walk 10–20 minute
  ['move','Moved hourly','2 min each hour','clock','Moved every hour today'],
  ['drink','Last drink','3 h+ before bed','glass','Last drink 3 or more hours before bed, or none'],
  ['side','Side-sleep set-up','Firm pillow behind your back','bed','Set up for side-sleeping']];
+/* ---------- Before you sleep (owner, Dec 2026): a 20-second check before the recorder starts, kept with that night (S.pre, keyed like
+   S.nights) and set against the morning's score. A pattern is only offered with 4 nights each way in the last 8 weeks and a clear gap;
+   nothing joins the not-before-bed list (S.nbb) without his tap. Words stay "tends to", never "causes". A sedating tablet is never a
+   "don't": it points to the GP, and nothing here suggests skipping a prescribed medicine. ---------- */
+const PREQ=[['meal','Big meal, last 3 hours'],['tired','Very tired today'],['unwell','Cold or unwell'],['sed','Sedating tablet tonight'],['late','Late to bed']];
+const preKey=()=>HOUR()<12?addD(TODAY(),-1):TODAY();
+const preMine=()=>((S.nbb||{}).mine||[]);
+const preNb=()=>{S.nbb=S.nbb||{};S.nbb.on=S.nbb.on||{};S.nbb.no=S.nbb.no||{};S.nbb.mine=S.nbb.mine||[];return S.nbb};
+function preFactors(){const yn=k=>({has:p=>p[k]===1,not:p=>p[k]===0});
+ return[{id:'alc3',n:'3 or more drinks',w:'after 3 or more drinks',has:p=>p.a==='3',not:p=>p.a==='0'||p.a==='12',add:1},
+  {id:'alc',n:'Alcohol in the evening',w:'after alcohol in the evening',has:p=>p.a==='12'||p.a==='3',not:p=>p.a==='0',add:1},
+  {id:'meal',n:'Big meal within 3 hours',w:'after a big late meal',...yn('meal'),add:1},
+  {id:'late',n:'Late to bed',w:'when you are late to bed',...yn('late'),add:1},
+  {id:'tired',n:'Very tired',w:'when you are very tired',...yn('tired')},
+  {id:'unwell',n:'Cold or unwell',w:'when you have a cold or are unwell',...yn('unwell')},
+  {id:'sed',n:'Sedating tablet',w:'on nights with a sedating tablet',...yn('sed'),gp:1},
+  ...preMine().map(m=>({id:'c:'+m,n:m,w:'on nights with “'+m+'”',has:p=>(p.c||{})[m]===1,not:p=>(p.c||{})[m]===0,add:1}))]}
+function preStat(f){const from=addD(TODAY(),-56),P=S.pre||{},ks=scored().filter(k=>k>=from&&P[k]),v=k=>num(S.nights[k].snore);
+ const a=ks.filter(k=>f.has(P[k])).map(v),b=ks.filter(k=>f.not(P[k])).map(v),w=med(a),wo=med(b),enough=a.length>=4&&b.length>=4,d=enough?w-wo:null,gap=enough?Math.max(5,.15*wo):null;
+ return{w,wo,nw:a.length,no:b.length,enough,d,flag:enough&&d>=gap,faded:enough&&d<gap/2}}
+function preOffer(){const nb=S.nbb||{},on=nb.on||{},no=nb.no||{},t=TODAY();
+ const F=preFactors().map(f=>({f,st:preStat(f)})).filter(x=>x.st.flag),big=F.some(x=>x.f.id==='alc3')||on.alc3;
+ return F.filter(x=>!on[x.f.id]&&!(no[x.f.id]&&no[x.f.id]>addD(t,-14))&&!(x.f.id==='alc'&&big)).sort((x,y)=>y.st.d-x.st.d)[0]||null}
+function preList(){const on=(S.nbb||{}).on||{};return preFactors().filter(f=>on[f.id]).map(f=>({f,st:preStat(f)}))}
+function preTicks(k){const p=(S.pre||{})[k];if(!p)return[];
+ return[p.a==='12'?'1–2 drinks':p.a==='3'?'3 or more drinks':'',...PREQ.filter(([q])=>p[q]===1).map(([q,l])=>({meal:'big meal',tired:'very tired',unwell:'cold or unwell',sed:'sedating tablet',late:'late to bed'})[q]),...Object.keys(p.c||{}).filter(m=>p.c[m]===1)].filter(Boolean)}
+/* a question nobody has ticked in three weeks of answers steps back behind "Show all", so the check stays short */
+function preQuiet(q){const from=addD(TODAY(),-56),ps=Object.keys(S.pre||{}).filter(k=>k>=from).map(k=>S.pre[k]).filter(p=>p[q]!=null);return ps.length>=21&&!ps.some(p=>p[q]===1)}
+function tonightScr(){const k=preKey(),app=INAPP();
+ if(!V.pre||V.pre.k!==k){const o=(S.pre||{})[k]||{};V.pre={k,a:o.a||'0',c:Object.assign({},o.c)};PREQ.forEach(([q])=>V.pre[q]=o[q]===1?1:0);preMine().forEach(m=>{if(V.pre.c[m]==null)V.pre.c[m]=0})}
+ const d=V.pre,pick=(id,v,l,on)=>`<button type="button" class="chip" data-act="prepick" data-id="${esc(id)}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+ const row=(id,l,val)=>`<div class="prq"><span>${esc(l)}</span><span class="prqo" role="group" aria-label="${esc(l)}">${pick(id,1,'Yes',val===1)}${pick(id,0,'No',val!==1)}</span></div>`;
+ const quiet=PREQ.filter(([q])=>d[q]!==1&&preQuiet(q)),show=PREQ.filter(x=>V.preAll||!quiet.includes(x));
+ return`<div class="top"><button class="icon" data-act="tab" data-v="hsleep" aria-label="Close">${back}</button></div><h1>Before you sleep</h1>
+ <p class="small mut" style="margin:0 0 8px">Tap what applies tonight.</p>
+ <div class="prq prqa"><span>Alcohol this evening</span><span class="prqo" role="group" aria-label="Alcohol this evening">${pick('a','0','None',d.a==='0')}${pick('a','12','1–2',d.a==='12')}${pick('a','3','3 or more',d.a==='3')}</span></div>
+ ${show.map(([q,l])=>row(q,l,d[q])).join('')}${preMine().map(m=>row('c:'+m,m,d.c[m])).join('')}
+ ${V.preNew?`<div class="prq"><input id="prenew" type="text" maxlength="28" placeholder="For example: dairy" aria-label="Your own item" style="flex:1;min-width:0"><button class="chip" data-act="preaddok">Add</button></div>`:`<button class="rlink" data-act="preadd" style="text-align:left;margin:4px">＋ Add my own</button>`}
+ ${quiet.length&&!V.preAll?`<button class="rlink" data-act="preall" style="text-align:left;margin:4px">Show all (${quiet.length} more)</button>`:''}
+ ${app?`<button class="rlink" data-act="preskip" style="margin:10px auto 4px">Skip tonight</button>`:''}
+ <button class="btn" data-act="prego">${app?'Start night':'Save'}</button>`}
+function patternScr(){const yk=addD(TODAY(),-1),yn=S.nights[yk],sc=yn?num(yn.snore):null,tk=preTicks(yk),o=preOffer(),L=preList(),cliff=RWON()&&!hubMust();
+ const cmp=(f,st)=>{const mx=Math.max(st.w,st.wo,1),bar=(l,v,g)=>`<div class="pcl"><span>${l}</span><i${g?' class="g"':''} style="width:${Math.round(150*v/mx)}px"></i><b>${Math.round(v)}</b></div>`;
+  return`<div class="card"><div class="small mut">Median score, last 8 weeks</div>${bar('With',st.w)}${bar('Without',st.wo,1)}<div class="small mut">${st.nw} nights with, ${st.no} without. A pattern on your nights, not proof.</div></div>`};
+ const offer=o?`<div class="pcliff">${cliff?`<img src="media/mascot/ready-v1.webp" alt="" onerror="this.remove()">`:''}<div class="card" style="margin:0;flex:1"><b>Spotted something.</b><br>Your score tends to be higher ${esc(o.f.w)}.</div></div>${cmp(o.f,o.st)}
+  ${o.f.gp?`<p class="small">Worth mentioning to your GP or pharmacist. Do not stop or skip a prescribed medicine on your own.</p><button class="btn" data-act="preno" data-v="${esc(o.f.id)}">OK</button>`
+  :o.f.add?`<p class="t1" style="margin:14px 0 10px">Add “${esc(o.f.n)}” to your not-before-bed list?</p><div class="grid2" style="gap:10px"><button class="btn" data-act="preyes" data-v="${esc(o.f.id)}">Add it</button><button class="btn pno" data-act="preno" data-v="${esc(o.f.id)}">Not now</button></div>`
+  :`<p class="small">Good to know. Not something to put on a list.</p><button class="btn" data-act="preno" data-v="${esc(o.f.id)}">OK</button>`}`:'';
+ const list=L.length?`<div class="card"><div class="lab">Not before bed</div>${L.map(({f,st})=>`<div class="pcr"><span><b>${esc(f.n)}</b><span class="small mut" style="display:block">${st.faded?'No longer stands out on your nights':st.d!=null?'+'+Math.round(st.d)+' on your nights':st.nw+' with, '+st.no+' without'}</span></span><button class="chip" data-act="preoff" data-v="${esc(f.id)}">Remove</button></div>`).join('')}</div>`:'';
+ const all=preFactors().filter(f=>!(o&&o.f.id===f.id)&&!L.some(x=>x.f.id===f.id)).map(f=>({f,st:preStat(f)})).filter(x=>x.st.nw+x.st.no>0);
+ const rest=all.length?`<div class="card"><div class="lab">Your nights so far</div>${all.map(({f,st})=>`<div class="pcr"><span><b>${esc(f.n)}</b><span class="small mut" style="display:block">${st.enough?'Score '+Math.round(st.w)+' with, '+Math.round(st.wo)+' without':st.nw+' with, '+st.no+' without · needs 4 of each'}</span></span></div>`).join('')}</div>`:'';
+ return`<div class="top"><button class="icon" data-act="tab" data-v="hsleep" aria-label="Close">${back}</button></div><h1>Before-bed patterns</h1>
+ <p class="small mut" style="margin:0 0 8px">${sc!=null?'Last night: score '+Math.round(sc)+'. ':''}${tk.length?'You ticked: '+esc(tk.join(', '))+'.':(S.pre||{})[yk]?'Nothing ticked last night.':'No check saved last night.'}</p>
+ ${offer}${list}${rest}${!o&&!L.length&&!all.length?`<p class="small">Answer the short check before you start a night. After a few weeks of scored nights, anything that tends to lift your score shows here.</p>`:''}
+ <button class="rlink" data-act="go" data-v="tonight">Tonight’s check</button>`}
+function nbbCard(){const L=preList();if(!L.length)return'';
+ return`<button class="card nbb" data-act="go" data-v="pattern" aria-label="Not before bed, from your nights. Open to review or remove."><span class="lab" style="color:var(--acct,var(--acc))">Not before bed · from your nights</span>${L.map(({f,st})=>`<span class="nbi"><i aria-hidden="true">✕</i><span>${esc(f.n)}</span><em>${st.faded?'':st.d!=null?'+'+Math.round(st.d):''}</em></span>`).join('')}<span class="small mut">Score difference on your nights. Tap to review or remove.</span></button>`}
 function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{}).ev||{},pi=posInsight();
  const list=EVS;
  const checked=list.filter(([k])=>ev[k]).length;
@@ -2499,11 +2563,12 @@ function evening(){const t=TODAY(),ev=V.test&&TSON()?(V.tev||{}):(S.done[t]||{})
   <span>${checked} of ${list.length} checked</span></div>
   <h1>Evening wind-down</h1>
  </div>
- ${airTrialCard(true)}${pi?`<p class="small">${esc(pi)}</p>`:''}
+ ${V.test?'':nbbCard()}${airTrialCard(true)}${pi?`<p class="small">${esc(pi)}</p>`:''}
  ${list.map(e=>pstep('evtick',e,ev[e[0]],EVIMG[e[0]])).join('')}
  ${V.test?'':airSelect('bednose','Nose at bedtime',ev.noseState,airNose)}
  <label class="prow"><span class="grow"><span class="t1" style="display:block">Neck at bedtime</span><span class="small mut">cm, optional</span></span><input id="neckpm" type="number" inputmode="decimal" style="width:110px" aria-label="Neck at bedtime in cm" value="${esc((S.pm||{})[t]??'')}"></label>
  <p class="small mut">Sat all day? Compression socks help. Diabetes or poor circulation: ask your doctor first.</p>
+ ${INAPP()||V.test?'':`<button class="rlink" data-act="go" data-v="tonight">Before you sleep check</button>`}
  <button class="btn" data-act="evdone" style="background:var(--th)">Done</button></div>`}
 const SING=[['Humming slides','Lips closed, hum “mmm” sliding from low to high and back. Feel the buzz in your nose.',60],
  ['“Ng-AH”','Say “ng” as in “sing”, keeping the back of your tongue up, then drop into a big open “AH”. Feel the back of your throat lift. Repeat.',120],
@@ -3406,7 +3471,7 @@ function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$(
  if(!S.ack||S.ack.v<ACKV){v.innerHTML=ackScr();nav.style.display='none';v.className='wrap full';return}
  const rw=RWON();if(rw){rwSync();rwMoments();setTimeout(rwShow,0)}else if(['missions','rank','wsum','post','run','proof','pbs'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
- const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,sing,day:ROWS?hubTrain:day}[V.s]||today;
+ const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:wearScr,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,tonight:tonightScr,pattern:patternScr,sing,day:ROWS?hubTrain:day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
  v.innerHTML=ton&&V.test&&V.s==='workout'&&!hs?tWrap(fn):ton&&V.test&&TESTD[V.s]&&!hs?tDBanner()+tWrap(fn):(ROWS?rowsWrap(fn()):fn())+(ton&&(V.s==='today'||V.s==='settings')?tCard():'');foldSections(v);packHead(v);dockFit(v);const tab=!ROWS&&TABS.includes(V.s);nav.style.display=tab?'':'none';const bn=$('#bnav'),bs=ROWS&&!hs&&!(ton&&V.test)?BNAV[V.s]:null;bn.classList.toggle('on',!!bs);document.body.classList.toggle('hasnav',!!bs);bn.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const bc=bs&&bn.querySelector(`[data-v="${bs}"]`);if(bc)bc.setAttribute('aria-current','page');const ia=INAPP(),ns=$('#navs');nav.classList.toggle('six',rw!==ia);nav.classList.toggle('seven',rw&&ia);if(ns){ns.style.display=ia?'':'none';if(ia&&!nav.dataset.ia){nav.dataset.ia='1';/* the moon belongs to Sleep in the app, so Log takes a notepad */const lg=nav.querySelector('[data-v=log] svg');if(lg)lg.innerHTML='<path d="M6 4 H18 V20 H6 Z M9 9 H15 M9 13 H15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'}}const nm=$('#navm');if(nm)nm.style.display=rw?'':'none';v.className='wrap'+(tab||bs?'':' full')+(V.s==='routine'?' wide':'');const ra=ROWS&&!hs?RAREA[V.s]:null;if(ra){v.dataset.area=ra;v.style.setProperty('--area',HCOL[ra]);v.style.setProperty('--areat',HTX(ra));const cp=v.querySelector('.top>.hback+span'),h1=v.querySelector('h1');if(cp&&h1&&h1.textContent.toLowerCase().includes(cp.textContent.trim().toLowerCase()))cp.textContent=''}else{delete v.dataset.area;v.style.removeProperty('--area')}
  nav.querySelectorAll('button').forEach(b=>b.toggleAttribute('aria-current',false));const cur=nav.querySelector(`[data-v="${V.s==='day'?'today':V.s}"]`);if(cur)cur.setAttribute('aria-current','page');
@@ -3853,7 +3918,8 @@ function hubSleep(){const h=hubInfo(),app=INAPP(),yk=addD(h.t,-1),yn=S.nights[yk
  /* one screen, no scrolling (owner, Dec 2026): last night's details and the trend open from the card itself */
  const rows=[app?hslim('cal','My nights','Calendar, clips','nativenights'):'',
   INHEALTH()?S.profile.health!=='on'?hslim('plug','Connect '+esc(HSTORE()),'Sleep, oxygen','go','watch'):hslim('health',esc(HSTORE()),HUP?'Updating…':esc(hAgo()),'hsync'):'',
-  wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):''].join('');
+  wearOffer()?hslim('watch','Your watch data',wearDays().length?'Charts':'After a night','go','wear'):'',
+  Object.keys(S.pre||{}).length||preList().length?hslim('chart','Before-bed patterns',preOffer()?'New':preList().length?preList().length+' listed':'Building','go','pattern'):''].join('');
  return`<div class="hhome hsleep" style="--th:${HCOL.sleep}">${hubHead('Sleep','sleep')}
  <div class="hxcard"${V.swhy?' style="max-height:none"':''}><div>${top}</div><div><div class="between"><span class="hxlab">Last 7 nights</span><button class="hxwhy" data-act="tab" data-v="progress">Trend ›</button></div>${hhNights(h.t)}</div></div>
  ${wearCard(yk)}
@@ -3916,7 +3982,7 @@ function packHead(v){if(!ROWS)return;v.querySelectorAll('.hback').forEach(hb=>{i
 /* what the rows layout adds around a screen from the tab era: a way back, and on today's sessions a way to the week */
 /* Inner screens in the rows layout share one header: a "‹ Parent" link, then the title large in the colour of its area.
    Sessions (trainer, routine, workout, cardio, evening) keep their close button: they are a task, not a place. */
-const RAREA={overview:'prog',missions:'prog',rank:'prog',run:'prog',pbs:'prog',proof:'prog',year:'prog',progress:'prog',wsum:'prog',yeardone:'prog',goals:'prog',review:'prog',log:'sleep',wear:'sleep',plan:'train',stage:'train',missed:'train',maint:'train',buy:'train',level:'me',retest:'me',checks:'me',settings:'me',safety:'me',report:'me',record:'me',watch:'me'};
+const RAREA={overview:'prog',missions:'prog',rank:'prog',run:'prog',pbs:'prog',proof:'prog',year:'prog',progress:'prog',wsum:'prog',yeardone:'prog',goals:'prog',review:'prog',log:'sleep',wear:'sleep',tonight:'sleep',pattern:'sleep',plan:'train',stage:'train',missed:'train',maint:'train',buy:'train',level:'me',retest:'me',checks:'me',settings:'me',safety:'me',report:'me',record:'me',watch:'me'};
 const RBACK={settings:'hme',safety:'hme',level:'hme',year:'hprog',watch:'settings'},RNAME={today:'Home',hsleep:'Sleep',day:'Train',hprog:'Progress',hme:'Me',missions:'Rank',plan:'Year plan',retest:'Health',settings:'Settings'};
 function dockFit(v){const d=v.querySelector(".dock"),s=v.querySelector(".dscr");if(d&&s)s.style.paddingBottom=(d.offsetHeight+16)+"px"}
 function rowsWrap(html){const par=HPAR[V.s],ar=RAREA[V.s];
@@ -4347,10 +4413,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='hoff'||a==='hoffno'){V.hoff=a==='hoff'?1:0;render();return}
  if(a==='hoffyes'){for(const[d,w]of Object.entries(S.wear||{})){const n=S.nights[d];if(n)for(const[f,k]of wearKeys())if(w[k]!=null&&n[f]===w[k])n[f]=null}
   S.wear={};S.act={};S.profile.health='off';delete S.profile.hAt;V.hoff=0;save();toast('Health data removed');render();return}
- if(a==='nativerec'){if(INAPP())window.BSNative.postMessage('recorder');return}
+ if(a==='nativerec'){if(INAPP()){if((S.pre||{})[preKey()]||V.preSkip===preKey())window.BSNative.postMessage('recorder');else go('tonight')}return}
+ if(a==='prepick'){const d=V.pre,id=b.dataset.id;if(!d)return;if(id==='a')d.a=v;else if(id.startsWith('c:'))d.c[id.slice(2)]=+v;else d[id]=+v;render();return}
+ if(a==='preadd'){V.preNew=1;render();const e=$('#prenew');if(e)e.focus();return}
+ if(a==='preall'){V.preAll=1;render();return}
+ if(a==='preaddok'){const nm=($('#prenew').value||'').trim().replace(/\s+/g,' ').slice(0,28),nb=preNb();if(nm&&!nb.mine.some(m=>m.toLowerCase()===nm.toLowerCase())&&nb.mine.length<6){nb.mine.push(nm);if(V.pre)V.pre.c[nm]=1;save()}V.preNew=0;render();return}
+ if(a==='prego'){const d=V.pre,k=preKey();if(d){const o={a:d.a,c:Object.assign({},d.c)};PREQ.forEach(([q])=>o[q]=d[q]===1?1:0);S.pre=S.pre||{};S.pre[k]=o;save()}const app=INAPP();go(app?'hsleep':'today');if(app)window.BSNative.postMessage('recorder');else toast('Saved for tonight');return}
+ if(a==='preskip'){V.preSkip=preKey();go('hsleep',{preSkip:V.preSkip});if(INAPP())window.BSNative.postMessage('recorder');return}
+ if(a==='preyes'){const nb=preNb();nb.on[v]=t;delete nb.no[v];save();toast('Added to your list');render();return}
+ if(a==='preno'){preNb().no[v]=t;save();render();return}
+ if(a==='preoff'){const nb=preNb();delete nb.on[v];nb.no[v]=t;save();toast('Removed');render();return}
  if(a==='nativenights'){if(INAPP())window.BSNative.postMessage('nights');return}
  if(a==='nativenight'){if(INAPP())window.BSNative.postMessage('night:'+v);return}
- if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const prev=S.nights[d]||{};const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:(S.nights[d]||{}).cpapH??null,ahi:(S.nights[d]||{}).ahi??null,seal:(S.nights[d]||{}).seal??null,offs:(S.nights[d]||{}).offs??null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:((S.nights[d]||{}).cpap??null),sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};saveObservations(prev,S.nights[d]);save();toast('Night saved');V.date=null;go('today');return}
+ if(a==='savenight'){const d=$('#ld').value||addD(t,-1),c=$('#cpap');const prev=S.nights[d]||{};const ns=document.querySelector('[name=nsrc]:checked');S.nights[d]={src:ns?ns.value:(S.profile.scoreSrc||'snorelab'),snore:num($('#snore').value),partner:$('#partner').dataset.touched||S.nights[d]&&S.nights[d].partner!=null?num($('#partner').value):null,tired:$('#tired').dataset.touched||S.nights[d]&&S.nights[d].tired!=null?num($('#tired').value):null,cpapH:(S.nights[d]||{}).cpapH??null,ahi:(S.nights[d]||{}).ahi??null,seal:(S.nights[d]||{}).seal??null,offs:(S.nights[d]||{}).offs??null,hr:num($('#hr').value),br:num($('#br').value),ox:$('#ox')?num($('#ox').value):null,bd:$('#bd')?($('#bd').value||null):null,drinks:num($('#dr').value),dgap:$('#dgap').value||null,neckAM:num($('#neckam').value),tags:[...document.querySelectorAll('[data-act=tag][aria-pressed=true]')].map(x=>x.dataset.v),cpap:c?c.checked:((S.nights[d]||{}).cpap??null),sleepQ:$('#sleepq')?($('#sleepq').dataset.touched||S.nights[d]&&S.nights[d].sleepQ!=null?num($('#sleepq').value):null):(S.nights[d]||{}).sleepQ};saveObservations(prev,S.nights[d]);save();toast('Night saved');V.date=null;go(preOffer()?'pattern':'today');return}
  if(a==='saveweek'){const w='w'+Math.max(0,weekOf(t)),ah=$('#ahi');S.weekly[w]={bolt:$('#bolt')?num($('#bolt').value):(S.weekly[w]||{}).bolt??null,neck:num($('#neck').value),waist:num($('#waist').value),ahi:ah?num(ah.value):(S.weekly[w]||{}).ahi??null,imt:S.imtLevel};save();toast('Weekly check saved');return}
  if(a==='csv'){copy(csv());return}
  if(a==='copysum'){copy($('#copytext').value);return}
