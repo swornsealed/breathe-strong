@@ -93,6 +93,7 @@ html[data-theme]:root details.airmore,details.airmore{border:0!important;backgro
 .prq{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:5px 12px;margin:6px 0;min-height:54px;font-size:18px;font-weight:600}.prq>span:first-child{flex:1;min-width:0}
 .prqo{display:flex;gap:8px;flex:none}.prq .chip{min-height:44px;padding:0 13px}html[data-theme]:root .prq .chip[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}
 html[data-theme]:root .btn.pno{background:var(--card)!important;color:var(--acct,var(--acc))!important;border:1.5px solid var(--edge)}.prqa{flex-direction:column;align-items:stretch;padding:10px 12px}.prqa .prqo{flex-wrap:wrap}
+.prfoot{display:flex;align-items:flex-end;gap:10px;margin:2px 0 -4px}.prfoot>div{flex:1;min-width:0}.prfoot .rlink{display:block;margin:0 4px;text-align:left;min-height:48px;font-size:18px}.prfoot img{height:126px;width:auto;flex:none;margin-right:10px}
 .pcliff{display:flex;gap:10px;align-items:flex-end;margin:10px 0;font-size:18px;line-height:1.3}.pcliff img{height:140px;width:auto;flex:none}
 .pcl{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:18px}.pcl>span{width:84px}.pcl i{display:block;height:22px;border-radius:8px;background:var(--acc)}.pcl i.g{opacity:.45}.pcl b{font-size:22px}
 .pcr{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:18px}.pcr>span{flex:1;min-width:0}.pcr+.pcr{border-top:1px solid var(--line)}
@@ -2534,9 +2535,9 @@ function tonightScr(){const k=preKey(),app=INAPP();
  <p class="small mut" style="margin:0 0 8px">Tap what applies tonight.</p>
  <div class="prq prqa"><span>Alcohol this evening</span><span class="prqo" role="group" aria-label="Alcohol this evening">${pick('a','0','None',d.a==='0')}${pick('a','12','1–2',d.a==='12')}${pick('a','3','3 or more',d.a==='3')}</span></div>
  ${show.map(([q,l])=>row(q,l,d[q])).join('')}${preMine().map(m=>row('c:'+m,m,d.c[m])).join('')}
- ${V.preNew?`<div class="prq"><input id="prenew" type="text" maxlength="28" placeholder="For example: dairy" aria-label="Your own item" style="flex:1;min-width:0"><button class="chip" data-act="preaddok">Add</button></div>`:`<button class="rlink" data-act="preadd" style="text-align:left;margin:4px">＋ Add my own</button>`}
- ${quiet.length&&!V.preAll?`<button class="rlink" data-act="preall" style="text-align:left;margin:4px">Show all (${quiet.length} more)</button>`:''}
- ${app?`<button class="rlink" data-act="preskip" style="margin:10px auto 4px">Skip tonight</button>`:''}
+ <div class="prfoot"><div>${V.preNew?`<div class="prq"><input id="prenew" type="text" maxlength="28" placeholder="For example: dairy" aria-label="Your own item" style="flex:1;min-width:0"><button class="chip" data-act="preaddok">Add</button></div>`:`<button class="rlink" data-act="preadd">＋ Add my own</button>`}
+ ${quiet.length&&!V.preAll?`<button class="rlink" data-act="preall">Show all (${quiet.length} more)</button>`:''}
+ ${app?`<button class="rlink" data-act="preskip">Skip tonight</button>`:''}</div>${RWON()&&!hubMust()?`<img src="media/mascot/evening-v1.webp" alt="" onerror="this.remove()">`:''}</div>
  <button class="btn" data-act="prego">${app?'Start night':'Save'}</button>`}
 function patternScr(){const yk=addD(TODAY(),-1),yn=S.nights[yk],sc=yn?num(yn.snore):null,tk=preTicks(yk),o=preOffer(),L=preList(),cliff=RWON()&&!hubMust();
  const cmp=(f,st)=>{const mx=Math.max(st.w,st.wo,1),bar=(l,v,g)=>`<div class="pcl"><span>${l}</span><i${g?' class="g"':''} style="width:${Math.round(150*v/mx)}px"></i><b>${Math.round(v)}</b></div>`;
