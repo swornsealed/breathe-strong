@@ -103,8 +103,11 @@ const ok = m => console.log('  ok  ' + m);
   assert.deepStrictEqual(await app.page.$$eval('#view .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
   await app.ev("render()"); assert.strictEqual((await app.page.innerText('.hxrec')).trim(), 'Record tonight');
-  await app.page.click('.hxrec'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
-  await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("render()");
+  // the short before-you-sleep check comes first; skipping it still opens the recorder and saves nothing
+  await app.page.click('.hxrec'); assert.strictEqual(await app.ev("V.s"), 'tonight'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), []);
+  await app.page.click('[data-act=preskip]'); assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder']);
+  assert.strictEqual(await app.ev("Object.keys(S.pre||{}).length"), 0);
+  await app.page.evaluate(() => { delete window.BSNative; }); await app.ev("V={s:'today'};render()");
   ok('Home starts the next session in one tap, lists the rest with their minutes, then shows the day done; Last night offers the one sleep job');
 
   // things to set up wait on Me, marked by a dot on the Me button
@@ -118,7 +121,10 @@ const ok = m => console.log('  ok  ' + m);
   // inside the phone app the Sleep list carries the recorder
   await app.page.evaluate(() => { window.__msgs = []; window.BSNative = { postMessage: m => window.__msgs.push(m) }; });
   await app.ev("V={s:'hsleep'};render()"); t = await text(); assert.ok(/record tonight/i.test(t) && t.includes('My nights'));
-  await app.page.click('[data-act=nativerec]'); await app.page.click('.hsi:has(.hsn:text-is("My nights"))');
+  // Start night keeps tonight's answers with the night, then opens the recorder; a second tap goes straight there
+  await app.page.click('[data-act=nativerec]'); await app.page.click('[data-act=prepick][data-id=meal][data-v="1"]'); await app.page.click('[data-act=prego]');
+  assert.strictEqual(await app.ev("S.pre[preKey()].meal"), 1); assert.strictEqual(await app.ev("V.s"), 'hsleep');
+  await app.page.click('.hsi:has(.hsn:text-is("My nights"))');
   assert.deepStrictEqual(await app.page.evaluate(() => window.__msgs), ['recorder', 'nights']);
   // a recorder night shows its score, band and the week's bars; the explanation opens on a tap
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:17,src:'app'};S.nights[addD(TODAY(),-3)]={snore:6,src:'app'};V={s:'hsleep'};render()"); t = await text();
