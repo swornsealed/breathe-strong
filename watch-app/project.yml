@@ -1,0 +1,50 @@
+# The Apple Watch app. XcodeGen turns this file into an Xcode project on the build machine
+# (xcodegen generate), so no project file is kept in the repository.
+name: BreatheStrongWatch
+options:
+  bundleIdPrefix: com.breathestrong
+  deploymentTarget:
+    watchOS: "10.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  BreatheStrongWatch:
+    type: application
+    platform: watchOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.breathestrong.app.watchkitapp
+        PRODUCT_NAME: Breathe Strong
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App/BreatheStrongWatch.entitlements
+        INFOPLIST_KEY_CFBundleDisplayName: Breathe Strong
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.breathestrong.app
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_NSHealthShareUsageDescription: Breathe Strong shows your heart rate during a session.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Breathe Strong saves your session minutes to Apple Health as mindful minutes.
+        INFOPLIST_KEY_WKBackgroundModes: workout-processing
+    dependencies:
+      - target: BreatheStrongComplication
+  BreatheStrongComplication:
+    type: app-extension
+    platform: watchOS
+    sources: [Complication]
+    info:
+      path: Complication/Info.plist
+      properties:
+        CFBundleDisplayName: Breathe Strong
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: NO
+        PRODUCT_BUNDLE_IDENTIFIER: com.breathestrong.app.watchkitapp.complication
+        CODE_SIGN_ENTITLEMENTS: Complication/Complication.entitlements
