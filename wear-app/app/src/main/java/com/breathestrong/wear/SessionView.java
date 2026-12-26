@@ -2,9 +2,13 @@ package com.breathestrong.wear;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,6 +43,9 @@ final class SessionView extends View {
             EDGE = 0xFF3A4150, GREEN = 0xFF2E9E5B, WHITE = 0xFFFFFFFF, DEEP = 0xFF1A56B0;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint pic = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    /** Cliff, the program's bloke: standing ready, his lungs alone (so they can fill with a breath), and thumbs up. */
+    private final Bitmap cliff, lungs, cliffDone;
     private final Typeface bold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
     private final Handler clock = new Handler(Looper.getMainLooper());
     private final PhoneLink link;
@@ -65,7 +72,7 @@ final class SessionView extends View {
             if (!showing) return;
             step();
             invalidate();
-            clock.postDelayed(this, timed() && !paused ? 50 : 1000);
+            clock.postDelayed(this, (timed() || state == S.COUNT) && !paused ? 50 : 1000);
         }
     };
 
@@ -73,6 +80,9 @@ final class SessionView extends View {
         super(c);
         link = new PhoneLink(c);
         vib = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+        cliff = BitmapFactory.decodeResource(c.getResources(), R.drawable.cliff);
+        lungs = BitmapFactory.decodeResource(c.getResources(), R.drawable.cliff_lungs);
+        cliffDone = BitmapFactory.decodeResource(c.getResources(), R.drawable.cliff_done);
         setBackgroundColor(0xFF000000);
         link.send();   // anything still waiting from last time
     }
@@ -279,11 +289,12 @@ final class SessionView extends View {
         }
         switch (state) {
             case MENU: {
-                text(c, "BREATHE STRONG", cy - 30 * u, 6.5f, LIGHT, true);
-                button(c, "Breathing", cy - 14 * u, 66, 19, BLUE, WHITE, 0, () -> begin(0));
-                button(c, "Airway", cy + 8 * u, 66, 19, BLUE, WHITE, 0, () -> begin(1));
-                pill(c, "Humming", cx - 16.5f * u, cy + 29 * u, 31, 12, () -> begin(2));
-                pill(c, link.linked() ? "Linked" : "Link", cx + 16.5f * u, cy + 29 * u, 31, 12, () -> { pos = 0; for (int i = 0; i < 4; i++) digits[i] = 0; go(S.CODE); });
+                picture(c, cliff, cy - 44 * u, 23, 255);
+                picture(c, lungs, cy - 44 * u, 23, 255);
+                button(c, "Breathing", cy - 10.5f * u, 66, 17, BLUE, WHITE, 0, () -> begin(0));
+                button(c, "Airway", cy + 9 * u, 66, 17, BLUE, WHITE, 0, () -> begin(1));
+                pill(c, "Humming", cx - 15.5f * u, cy + 27 * u, 29, 11.5f, () -> begin(2));
+                pill(c, link.linked() ? "Linked" : "Link", cx + 15.5f * u, cy + 27 * u, 29, 11.5f, () -> { pos = 0; for (int i = 0; i < 4; i++) digits[i] = 0; go(S.CODE); });
                 break;
             }
             case INTRO: {
@@ -305,7 +316,7 @@ final class SessionView extends View {
                 ring(c, BLUE);
                 text(c, m.word, cy - 23 * u, 7.5f, LIGHT, true);
                 text(c, clockText(), cy + 4 * u, m.hold >= 60 ? 22 : 30, WHITE, true);
-                text(c, m.reps > 1 ? "Rep " + (rep + 1) + " of " + m.reps : m.cue, cy + 14 * u, 6.5f, GREY, false);
+                text(c, m.reps > 1 ? "Rep " + (rep + 1) + " of " + m.reps : m.cue, cy + 13 * u, 6.5f, GREY, false);
                 controls(c);
                 break;
             }
@@ -314,7 +325,7 @@ final class SessionView extends View {
                 ring(c, 0xFF5E6673);
                 text(c, "REST", cy - 23 * u, 7.5f, GREY, true);
                 text(c, clockText(), cy + 4 * u, 30, GREY, true);
-                text(c, "Rep " + (rep + 1) + " of " + m.reps, cy + 14 * u, 6.5f, GREY, false);
+                text(c, "Rep " + (rep + 1) + " of " + m.reps, cy + 13 * u, 6.5f, GREY, false);
                 controls(c);
                 break;
             }
@@ -322,44 +333,48 @@ final class SessionView extends View {
                 ring(c, 0xFF5E6673);
                 text(c, "SWAP SIDES", cy - 23 * u, 7.5f, LIGHT, true);
                 text(c, clockText(), cy + 4 * u, 30, WHITE, true);
-                text(c, "Other cheek", cy + 14 * u, 6.5f, GREY, false);
+                text(c, "Other cheek", cy + 13 * u, 6.5f, GREY, false);
                 controls(c);
                 break;
             }
             case COUNT: {
+                // The trainer's breath is sharp in and easy out; the picture keeps a steady pace to follow:
+                // two and a half seconds filling, two and a half emptying.
+                float at = (SystemClock.elapsedRealtime() % 5000) / 5000f;
+                float fill = (float) (0.5 - 0.5 * Math.cos(at * 2 * Math.PI));
+                float r = (25 + 4 * fill) * u;
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(DEEP);
-                c.drawCircle(cx, cy, 37 * u, p);
-                p.setColor(BLUE);
-                c.drawCircle(cx, cy, 30 * u, p);
+                p.setShader(new RadialGradient(cx, cy - 16 * u, r, 0xFFDBE9FF, BLUE, Shader.TileMode.CLAMP));
+                c.drawCircle(cx, cy - 16 * u, r, p);
+                p.setShader(null);
+                picture(c, cliff, cy - 34 * u, 36, 255);
+                picture(c, lungs, cy - 34 * u, 36, (int) (255 * (0.3f + 0.7f * fill)));
                 int set = breaths / Sessions.BREATHS_PER_SET + 1, in = breaths % Sessions.BREATHS_PER_SET + 1;
-                text(c, "BREATHE IN", cy - 9 * u, 9.5f, WHITE, true);
-                text(c, "Breath " + in + " of " + Sessions.BREATHS_PER_SET, cy + 3 * u, 6.5f, WHITE, false);
-                text(c, "Set " + set + " of " + Sessions.SETS, cy + 12 * u, 6.5f, WHITE, false);
-                text(c, "Tap after each breath", cy + 44.5f * u, 4.8f, GREY, false);
+                text(c, at < .5f ? "BREATHE IN" : "BREATHE OUT", cy + 23 * u, 8, WHITE, true);
+                text(c, "Breath " + in + " of " + Sessions.BREATHS_PER_SET + " · Set " + set + " of " + Sessions.SETS, cy + 30.5f * u, 5.4f, GREY, false);
+                text(c, "Tap after each breath", cy + 37.5f * u, 4.8f, GREY, false);
                 break;
             }
             case SETREST: {
                 ring(c, 0xFF5E6673);
                 text(c, "REST", cy - 23 * u, 7.5f, GREY, true);
                 text(c, clockText(), cy + 4 * u, 30, GREY, true);
-                text(c, "Set " + (breaths / Sessions.BREATHS_PER_SET + 1) + " of " + Sessions.SETS + " next", cy + 14 * u, 6.5f, GREY, false);
+                text(c, "Set " + (breaths / Sessions.BREATHS_PER_SET + 1) + " of " + Sessions.SETS + " next", cy + 13 * u, 6.5f, GREY, false);
                 controls(c);
                 break;
             }
             case DONE: {
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(GREEN);
-                c.drawCircle(cx, cy - 22 * u, 12 * u, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(3 * u);
-                p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor(WHITE);
-                c.drawLine(cx - 5.5f * u, cy - 21.5f * u, cx - 1.5f * u, cy - 17.5f * u, p);
-                c.drawLine(cx - 1.5f * u, cy - 17.5f * u, cx + 6 * u, cy - 26 * u, p);
-                text(c, "Done", cy + 3 * u, 13, WHITE, true);
-                text(c, skipped ? "Not counted: a move was skipped" : link.linked() ? "Sent to your phone" : "Tick it off in the app", cy + 12 * u, skipped ? 5.2f : 6.5f, GREY, false);
-                button(c, "Close", cy + 27 * u, 46, 15, DARK, LIGHT, BLUE, () -> go(S.MENU));
+                if (!skipped) {
+                    // the gold glow of a counted session, as on the phone
+                    p.setStyle(Paint.Style.FILL);
+                    p.setShader(new RadialGradient(cx, cy - 22 * u, 52 * u, 0x80E0A45C, 0x00E0A45C, Shader.TileMode.CLAMP));
+                    c.drawCircle(cx, cy - 22 * u, 52 * u, p);
+                    p.setShader(null);
+                }
+                picture(c, cliffDone, cy - 43 * u, 37, 255);
+                text(c, "Done", cy + 6 * u, 12, WHITE, true);
+                text(c, skipped ? "Not counted: a move was skipped" : link.linked() ? "Sent to your phone" : "Tick it off in the app", cy + 14 * u, skipped ? 5.2f : 6.5f, GREY, false);
+                button(c, "Close", cy + 26.5f * u, 46, 14, DARK, LIGHT, BLUE, () -> go(S.MENU));
                 break;
             }
             case CODE: {
@@ -387,7 +402,7 @@ final class SessionView extends View {
                         link.pair("" + digits[0] + digits[1] + digits[2] + digits[3], this::paired);
                     }
                 });
-                text(c, "Settings, Watch and data", cy + 31 * u, 5.2f, GREY, false);
+                text(c, "Settings, Watch and data", cy + 29 * u, 5.2f, GREY, false);
                 break;
             }
             case LINKING: {
@@ -410,8 +425,8 @@ final class SessionView extends View {
     }
 
     private void controls(Canvas c) {
-        pill(c, "Pause", cx - 14.5f * u, cy + 28 * u, 27, 13, this::pause);
-        pill(c, "Skip", cx + 14.5f * u, cy + 28 * u, 27, 13, () -> { skipped = true; nextMoveOrBreath(); });
+        pill(c, "Pause", cx - 13.5f * u, cy + 26 * u, 25, 12, this::pause);
+        pill(c, "Skip", cx + 13.5f * u, cy + 26 * u, 25, 12, () -> { skipped = true; nextMoveOrBreath(); });
     }
 
     private void nextMoveOrBreath() {
@@ -435,6 +450,14 @@ final class SessionView extends View {
         float left = total > 0 ? Math.max(0, Math.min(1, (endAt - SystemClock.elapsedRealtime()) / (float) total)) : 0;
         p.setColor(colour);
         if (left > 0) c.drawArc(o, -90, 360 * left, false, p);
+    }
+
+    /** A picture centred across the screen: its top and height in hundredths of the screen, alpha 0 to 255. */
+    private void picture(Canvas c, Bitmap b, float top, float height, int alpha) {
+        if (b == null) return;
+        float h = height * u, w = h * b.getWidth() / b.getHeight();
+        pic.setAlpha(alpha);
+        c.drawBitmap(b, null, new RectF(cx - w / 2, top, cx + w / 2, top + h), pic);
     }
 
     /** Centred text, its size in hundredths of the screen, shrunk to fit the width if it must. */

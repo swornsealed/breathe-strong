@@ -84,9 +84,14 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.jks"
 
   emulator:
-    name: Run on a Wear OS emulator
+    name: Run on a Wear OS emulator (${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # the smallest and the largest round watch: every screen must fit on both
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [wearos_small_round, wearos_large_round]
 
     steps:
       - uses: actions/checkout@v4
@@ -116,13 +121,13 @@ jobs:
           api-level: 33
           arch: x86_64
           target: android-wear
-          profile: wearos_large_round
+          profile: ${{ matrix.profile }}
           disable-animations: true
           script: bash wear-app/tool/emulator_shots.sh
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: wear-app-screenshots
+          name: wear-app-screenshots-${{ matrix.profile }}
           path: wear-shots/
           if-no-files-found: error

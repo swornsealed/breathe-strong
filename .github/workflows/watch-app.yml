@@ -1,0 +1,43 @@
+name: Build Breathe Strong for Apple Watch
+
+# Compiles the Apple Watch app in watch-app/ on a GitHub-hosted Mac, runs it in a watch simulator and attaches a
+# screenshot of each screen, because nobody on the team has an Apple Watch. Nothing here is signed or uploaded:
+# the watch app reaches TestFlight only once it is added to the iPhone app's own build.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'watch-app/**'
+      - '.github/workflows/watch-app.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watch-app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    name: Build and photograph the watch app
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: watch-app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build and take screenshots
+        run: bash tool/simulator_shots.sh "$GITHUB_WORKSPACE/watch-shots"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-app-screenshots
+          path: watch-shots/
+          if-no-files-found: error
