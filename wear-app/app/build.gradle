@@ -1,0 +1,51 @@
+// Breathe Strong for Wear OS watches (Samsung Galaxy Watch 4 and later, Pixel Watch and others).
+// Plain Android and Java, no libraries: one screen drawn by hand, like the Garmin app in garmin-app/.
+plugins {
+    id 'com.android.application'
+}
+
+// The watch app shares the phone app's Play listing, so it has the same application id and signing key.
+// Its version codes sit far above the phone's so the two never collide.
+def buildNumber = (System.getenv('BUILD_NUMBER') ?: '1') as Integer
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+
+android {
+    namespace 'com.breathestrong.wear'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.breathestrong.app'
+        minSdk 30
+        targetSdk 34
+        versionCode 500000 + buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath != null) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: 'breathestrong'
+                keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePath != null ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
