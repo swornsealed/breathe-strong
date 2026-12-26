@@ -6,8 +6,18 @@ set -euo pipefail
 OUT=wear-shots
 mkdir -p "$OUT"
 adb install -r wear-app/app/build/outputs/apk/debug/app-debug.apk
-adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity
-sleep 4
+
+# A Wear OS emulator shows "Starting..." for a while after it reports that it has booted. Keep opening the app
+# until it is the window in front.
+focused() { adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" | grep -q "com.breathestrong.wear.MainActivity"; }
+for i in $(seq 1 40); do
+  adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity > /dev/null || true
+  sleep 6
+  if focused; then break; fi
+  echo "waiting for the watch to finish starting ($i)"
+done
+focused
+sleep 5
 
 # The screen's size, so taps land in the same place on any watch.
 SIZE=$(adb shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')
@@ -37,5 +47,5 @@ tap 67 79            # Link
 shot 7-link-code
 
 # The app must still be the one on screen: it did not crash along the way.
-adb shell dumpsys activity activities | grep -q "com.breathestrong.wear.MainActivity"
+focused
 ls -la "$OUT"
