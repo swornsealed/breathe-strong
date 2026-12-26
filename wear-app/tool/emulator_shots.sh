@@ -17,7 +17,12 @@ for i in $(seq 1 40); do
   echo "waiting for the watch to finish starting ($i)"
 done
 focused
-sleep 5
+# The emulator's own "Starting..." banner stays over the app for a while longer. Wait it out, then open the app afresh.
+sleep 60
+adb shell am force-stop com.breathestrong.app
+adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity > /dev/null
+sleep 6
+focused
 
 # The screen's size, so taps land in the same place on any watch.
 SIZE=$(adb shell wm size | tail -1 | sed 's/.*: //' | tr -d '\r')
