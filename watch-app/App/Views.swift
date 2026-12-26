@@ -1,4 +1,10 @@
 import SwiftUI
+import WatchKit
+
+/// Every size on these screens was drawn for the 46 mm watch (208 points wide). On any other watch, from the
+/// 40 mm to the Ultra, sizes are scaled by the screen's width so each screen still fits without scrolling.
+let screenScale: CGFloat = min(1.06, max(0.74, WKInterfaceDevice.current().screenBounds.width / 208))
+func z(_ v: CGFloat) -> CGFloat { (v * screenScale).rounded() }
 
 struct RootView: View {
   @EnvironmentObject var engine: Engine
@@ -43,20 +49,20 @@ struct StartView: View {
           VStack(alignment: .leading, spacing: 0) {
             if let run = link.run {
               HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("\(run)").font(.system(size: 34, weight: .heavy, design: .rounded))
-                Text("day run").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bsGrey)
+                Text("\(run)").font(.system(size: z(34), weight: .heavy, design: .rounded))
+                Text("day run").font(.system(size: z(15), weight: .semibold)).foregroundStyle(Color.bsGrey)
               }
             } else {
-              Text("Breathe Strong").font(.system(size: 17, weight: .heavy)).foregroundStyle(Color.bsLight)
+              Text("Breathe Strong").font(.system(size: z(17), weight: .heavy)).foregroundStyle(Color.bsLight)
             }
             if let rank = link.rank {
-              Text(rank).font(.system(size: 15, weight: .bold)).foregroundStyle(Color.rank(rank))
+              Text(rank).font(.system(size: z(15), weight: .bold)).foregroundStyle(Color.rank(rank))
             } else if link.run == nil {
-              Text("Open the iPhone app to link").font(.system(size: 13)).foregroundStyle(Color.bsGrey)
+              Text("Open the iPhone app to link").font(.system(size: z(13))).foregroundStyle(Color.bsGrey)
             }
           }
           Spacer(minLength: 0)
-          CliffView(lungs: Color.rank(link.rank)).frame(height: 78)
+          CliffView(lungs: Color.rank(link.rank)).frame(height: z(78))
         }
         .padding(.horizontal, 6)
         ForEach(Kind.allCases) { kind in
@@ -80,20 +86,20 @@ struct SessionButton: View {
     Button { engine.begin(kind) } label: {
       HStack(spacing: 10) {
         if done {
-          Image(systemName: "checkmark").font(.system(size: 18, weight: .heavy)).foregroundStyle(Color.bsGreen)
+          Image(systemName: "checkmark").font(.system(size: z(18), weight: .heavy)).foregroundStyle(Color.bsGreen)
         }
         VStack(alignment: .leading, spacing: 0) {
-          Text(kind.title).font(.system(size: 21, weight: .heavy))
+          Text(kind.title).font(.system(size: z(21), weight: .heavy))
           Text(done ? "Done today" : next ? "\(kind.time) · next up" : kind.time)
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: z(14), weight: .semibold))
             .foregroundStyle(done ? Color.bsGrey : Color.white.opacity(0.9))
         }
         Spacer(minLength: 0)
       }
       .padding(.horizontal, 16)
-      .frame(maxWidth: .infinity, minHeight: 56)
-      .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(next ? Color.bsBlue : Color.bsDark))
-      .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.bsBlue, lineWidth: next ? 0 : 1.5))
+      .frame(maxWidth: .infinity, minHeight: z(56))
+      .background(RoundedRectangle(cornerRadius: z(20), style: .continuous).fill(next ? Color.bsBlue : Color.bsDark))
+      .overlay(RoundedRectangle(cornerRadius: z(20), style: .continuous).stroke(Color.bsBlue, lineWidth: next ? 0 : 1.5))
     }
     .buttonStyle(.plain)
   }
@@ -122,10 +128,10 @@ struct IntroView: View {
 
   var body: some View {
     VStack(spacing: 2) {
-      Text("\(engine.mi + 1) OF \(engine.moves.count)").font(.system(size: 15, weight: .heavy)).foregroundStyle(Color.bsLight)
-      Text(engine.move.name).font(.system(size: 27, weight: .heavy)).multilineTextAlignment(.center)
+      Text("\(engine.mi + 1) OF \(engine.moves.count)").font(.system(size: z(15), weight: .heavy)).foregroundStyle(Color.bsLight)
+      Text(engine.move.name).font(.system(size: z(27), weight: .heavy)).multilineTextAlignment(.center)
         .lineLimit(2).minimumScaleFactor(0.7)
-      Text(engine.move.cue).font(.system(size: 16, weight: .medium)).foregroundStyle(Color.bsGrey)
+      Text(engine.move.cue).font(.system(size: z(16), weight: .medium)).foregroundStyle(Color.bsGrey)
         .lineLimit(1).minimumScaleFactor(0.7)
       Spacer(minLength: 4)
       BigButton(title: "Start") { engine.startRep() }
@@ -147,8 +153,8 @@ struct BigButton: View {
 
   var body: some View {
     Button(action: action) {
-      Text(title).font(.system(size: compact ? 18 : 21, weight: .heavy))
-        .frame(maxWidth: .infinity, minHeight: compact ? 40 : 50)
+      Text(title).font(.system(size: z(compact ? 18 : 21), weight: .heavy))
+        .frame(maxWidth: .infinity, minHeight: z(compact ? 40 : 50))
         .background(Capsule().fill(filled ? Color.bsBlue : Color.bsDark))
         .overlay(Capsule().stroke(Color.bsBlue, lineWidth: filled ? 0 : 1.5))
     }
@@ -183,20 +189,20 @@ struct HoldView: View {
       ZStack {
         EdgeRing(left: CGFloat(engine.left / max(0.1, engine.total)), colour: working ? .bsBlue : Color(white: 0.42))
         VStack(spacing: 0) {
-          Text(word).font(.system(size: 18, weight: .heavy)).foregroundStyle(working || engine.stage == .swap ? Color.bsLight : Color.bsGrey)
+          Text(word).font(.system(size: z(18), weight: .heavy)).foregroundStyle(working || engine.stage == .swap ? Color.bsLight : Color.bsGrey)
           Text(engine.clock)
-            .font(.system(size: engine.seconds >= 60 ? 58 : 84, weight: .heavy, design: .rounded))
+            .font(.system(size: z(engine.seconds >= 60 ? 58 : 84), weight: .heavy, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(working ? Color.white : Color.bsGrey)
             .minimumScaleFactor(0.6).lineLimit(1)
-            .padding(.vertical, -8)
-          Text(line).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.bsGrey)
+            .padding(.vertical, z(-8))
+          Text(line).font(.system(size: z(15), weight: .semibold)).foregroundStyle(Color.bsGrey)
             .lineLimit(1).minimumScaleFactor(0.6)
           HStack(spacing: 8) {
             if let heart = health.heart {
               HStack(spacing: 3) {
-                Image(systemName: "heart.fill").font(.system(size: 13))
-                Text("\(heart)").font(.system(size: 17, weight: .heavy)).monospacedDigit()
+                Image(systemName: "heart.fill").font(.system(size: z(13)))
+                Text("\(heart)").font(.system(size: z(17), weight: .heavy)).monospacedDigit()
               }
               .foregroundStyle(Color.bsHeart)
               .accessibilityLabel("Heart rate \(heart)")
@@ -220,8 +226,8 @@ struct SmallButton: View {
 
   var body: some View {
     Button(action: action) {
-      Text(title).font(.system(size: 16, weight: .bold))
-        .padding(.horizontal, 16).frame(minHeight: 38)
+      Text(title).font(.system(size: z(16), weight: .bold))
+        .padding(.horizontal, 16).frame(minHeight: z(38))
         .background(Capsule().fill(Color.bsDark))
         .overlay(Capsule().stroke(Color(white: 0.3), lineWidth: 1.5))
     }
@@ -253,7 +259,7 @@ struct PausedView: View {
 
   var body: some View {
     VStack(spacing: 8) {
-      Text("PAUSED").font(.system(size: 20, weight: .heavy)).foregroundStyle(Color.bsLight)
+      Text("PAUSED").font(.system(size: z(20), weight: .heavy)).foregroundStyle(Color.bsLight)
       Spacer(minLength: 0)
       BigButton(title: "Resume", compact: true) { engine.resume() }
       if engine.stage != .count { BigButton(title: "Skip this move", filled: false, compact: true) { engine.paused = false; engine.skip() } }
@@ -281,16 +287,16 @@ struct BreathingView: View {
         VStack(spacing: 0) {
           ZStack {
             Circle()
-              .fill(RadialGradient(colors: [Color(red: 0.86, green: 0.91, blue: 1), .bsBlue], center: .center, startRadius: 4, endRadius: 70))
+              .fill(RadialGradient(colors: [Color(red: 0.86, green: 0.91, blue: 1), .bsBlue], center: .center, startRadius: 4, endRadius: z(70)))
               .scaleEffect(0.78 + 0.22 * fill)
             CliffView(lungs: Color.rank(link.rank), fill: fill)
               .padding(10)
               .scaleEffect(0.92 + 0.08 * fill)
           }
           .frame(maxHeight: .infinity)
-          Text(rising ? "Breathe in" : "Breathe out").font(.system(size: 20, weight: .heavy))
+          Text(rising ? "Breathe in" : "Breathe out").font(.system(size: z(20), weight: .heavy))
           Text("Breath \(engine.breaths % Sessions.breathsPerSet + 1) of \(Sessions.breathsPerSet) · Set \(engine.breaths / Sessions.breathsPerSet + 1) of \(Sessions.sets)")
-            .font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
+            .font(.system(size: z(14), weight: .semibold)).foregroundStyle(Color.bsGrey)
             .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -303,8 +309,8 @@ struct BreathingView: View {
     .overlay(alignment: .topLeading) {
       if let heart = health.heart {
         HStack(spacing: 3) {
-          Image(systemName: "heart.fill").font(.system(size: 11))
-          Text("\(heart)").font(.system(size: 15, weight: .heavy)).monospacedDigit()
+          Image(systemName: "heart.fill").font(.system(size: z(11)))
+          Text("\(heart)").font(.system(size: z(15), weight: .heavy)).monospacedDigit()
         }
         .foregroundStyle(Color.bsHeart)
         .padding(.leading, 10)
@@ -340,19 +346,19 @@ struct DoneView: View {
   var body: some View {
     ZStack {
       RadialGradient(colors: [Color(red: 0.88, green: 0.64, blue: 0.36).opacity(glow ? 0.5 : 0), .clear],
-                     center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: 150)
+                     center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: z(150))
         .ignoresSafeArea()
       VStack(spacing: 1) {
-        Image("CliffDone").resizable().scaledToFit().frame(minHeight: 50, maxHeight: .infinity).accessibilityHidden(true)
-        Text(title).font(.system(size: 25, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
-        Text(line).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
+        Image("CliffDone").resizable().scaledToFit().frame(minHeight: z(50), maxHeight: .infinity).accessibilityHidden(true)
+        Text(title).font(.system(size: z(25), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
+        Text(line).font(.system(size: z(14), weight: .semibold)).foregroundStyle(Color.bsGrey)
           .lineLimit(1).minimumScaleFactor(0.7)
         if !engine.skipped, health.minutes > 0, health.saves {
           HStack(spacing: 8) {
             Label("\(health.minutes) mindful min", systemImage: "heart.fill").labelStyle(.titleAndIcon)
             if let avg = health.average { Text("\(avg) avg").foregroundStyle(Color.bsLight) }
           }
-          .font(.system(size: 13, weight: .bold))
+          .font(.system(size: z(13), weight: .bold))
           .padding(.top, 2)
         }
         BigButton(title: "Close", filled: false, compact: true) { engine.close() }.padding(.top, 3)
@@ -384,13 +390,13 @@ struct OfferView: View {
   var body: some View {
     VStack(spacing: 6) {
       VStack(alignment: .leading, spacing: 1) {
-        Text("BREATHE STRONG").font(.system(size: 13, weight: .heavy)).foregroundStyle(Color.bsLight)
-        Text(kind == .airway ? "Airway routine" : kind.title).font(.system(size: 22, weight: .heavy))
-        Text("Started on your iPhone").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
+        Text("BREATHE STRONG").font(.system(size: z(13), weight: .heavy)).foregroundStyle(Color.bsLight)
+        Text(kind == .airway ? "Airway routine" : kind.title).font(.system(size: z(22), weight: .heavy))
+        Text("Started on your iPhone").font(.system(size: z(14), weight: .semibold)).foregroundStyle(Color.bsGrey)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 12).padding(.vertical, 8)
-      .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.bsDark))
+      .background(RoundedRectangle(cornerRadius: z(18), style: .continuous).fill(Color.bsDark))
       Spacer(minLength: 0)
       BigButton(title: "Do it here", compact: true) {
         link.offered = nil

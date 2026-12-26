@@ -12,19 +12,25 @@ xcodebuild -project BreatheStrongWatch.xcodeproj -scheme BreatheStrongWatch -con
 APP=$(find build/Build/Products -maxdepth 2 -name "Breathe Strong.app" | head -1)
 [ -d "$APP" ] || { echo "The watch app was not built"; exit 1; }
 
-# The largest ordinary Apple Watch the machine has a simulator for.
-UDID=$(xcrun simctl list devices available | grep -E "Apple Watch Series [0-9]+ \(4[5-9]mm\)" | tail -1 | grep -oE "[0-9A-F-]{36}")
-[ -n "$UDID" ] || { xcrun simctl list devices available; echo "No Apple Watch simulator found"; exit 1; }
-xcrun simctl boot "$UDID" || true
-xcrun simctl bootstatus "$UDID" -b
-xcrun simctl install "$UDID" "$APP"
-
-n=1
-for screen in start intro hold breathing done offer paused; do
-  xcrun simctl terminate "$UDID" com.breathestrong.app.watchkitapp 2>/dev/null || true
-  SIMCTL_CHILD_BS_SCREEN="$screen" xcrun simctl launch "$UDID" com.breathestrong.app.watchkitapp
-  sleep 6
-  xcrun simctl io "$UDID" screenshot "$OUT/$n-$screen.png"
-  n=$((n + 1))
+# One simulator of each size the machine has, smallest to largest: every screen must fit on all of them.
+SIZES=$(xcrun simctl list devices available | grep -oE "\((3[89]|4[0-9])mm\)" | tr -d '()' | sort -u)
+[ -n "$SIZES" ] || { xcrun simctl list devices available; echo "No Apple Watch simulator found"; exit 1; }
+for size in $SIZES; do
+  LINE=$(xcrun simctl list devices available | grep "($size)" | tail -1)
+  UDID=$(echo "$LINE" | grep -oE "[0-9A-F-]{36}")
+  echo "== $size: $LINE"
+  xcrun simctl boot "$UDID" || true
+  xcrun simctl bootstatus "$UDID" -b
+  xcrun simctl install "$UDID" "$APP"
+  mkdir -p "$OUT/$size"
+  n=1
+  for screen in start intro hold breathing done offer paused; do
+    xcrun simctl terminate "$UDID" com.breathestrong.app.watchkitapp 2>/dev/null || true
+    SIMCTL_CHILD_BS_SCREEN="$screen" xcrun simctl launch "$UDID" com.breathestrong.app.watchkitapp
+    sleep 6
+    xcrun simctl io "$UDID" screenshot "$OUT/$size/$n-$screen.png"
+    n=$((n + 1))
+  done
+  xcrun simctl shutdown "$UDID" || true
 done
-ls -la "$OUT"
+ls -R "$OUT"
