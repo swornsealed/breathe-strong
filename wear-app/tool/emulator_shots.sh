@@ -59,7 +59,7 @@ sleep 1
 shot 3-hold
 sleep 4
 shot 4-rest
-tap 36 78            # Pause
+tap 37 76            # Pause
 shot 5-paused
 tap 50 72            # End
 tap 50 36            # Breathing
@@ -68,7 +68,7 @@ tap 50 50
 shot 6-breathing
 adb shell input keyevent KEYCODE_BACK   # leaves the session for the start screen
 sleep 1
-tap 67 79            # Link
+tap 66 77            # Link
 shot 7-link-code
 
 # The app must still be the one on screen: it did not crash along the way.
