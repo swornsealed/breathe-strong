@@ -343,7 +343,7 @@ struct DoneView: View {
                      center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: 150)
         .ignoresSafeArea()
       VStack(spacing: 1) {
-        Image("CliffDone").resizable().scaledToFit().frame(minHeight: 64, maxHeight: .infinity).accessibilityHidden(true)
+        Image("CliffDone").resizable().scaledToFit().frame(minHeight: 50, maxHeight: .infinity).accessibilityHidden(true)
         Text(title).font(.system(size: 25, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
         Text(line).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
           .lineLimit(1).minimumScaleFactor(0.7)
@@ -358,7 +358,6 @@ struct DoneView: View {
         BigButton(title: "Close", filled: false, compact: true) { engine.close() }.padding(.top, 3)
       }
       .padding(.horizontal, 8)
-      .ignoresSafeArea(edges: .bottom)
     }
     .onAppear { withAnimation(.easeOut(duration: 0.9)) { glow = !engine.skipped } }
   }
