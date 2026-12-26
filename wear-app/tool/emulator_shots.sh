@@ -18,7 +18,7 @@ for i in $(seq 1 40); do
 done
 focused
 # The emulator's own "Starting..." banner stays over the app for a while longer. Wait it out, then open the app afresh.
-sleep 60
+sleep 120
 adb shell am force-stop com.breathestrong.app
 adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity > /dev/null
 sleep 6

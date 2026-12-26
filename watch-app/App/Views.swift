@@ -392,7 +392,9 @@ struct OfferView: View {
       VStack(alignment: .leading, spacing: 1) {
         Text("BREATHE STRONG").font(.system(size: z(13), weight: .heavy)).foregroundStyle(Color.bsLight)
         Text(kind == .airway ? "Airway routine" : kind.title).font(.system(size: z(22), weight: .heavy))
+          .lineLimit(1).minimumScaleFactor(0.6)
         Text("Started on your iPhone").font(.system(size: z(14), weight: .semibold)).foregroundStyle(Color.bsGrey)
+          .lineLimit(1).minimumScaleFactor(0.6)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 12).padding(.vertical, 8)
