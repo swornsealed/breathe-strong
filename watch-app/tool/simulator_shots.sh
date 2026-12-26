@@ -20,7 +20,7 @@ xcrun simctl bootstatus "$UDID" -b
 xcrun simctl install "$UDID" "$APP"
 
 n=1
-for screen in start intro hold breathing done offer; do
+for screen in start intro hold breathing done offer paused; do
   xcrun simctl terminate "$UDID" com.breathestrong.app.watchkitapp 2>/dev/null || true
   SIMCTL_CHILD_BS_SCREEN="$screen" xcrun simctl launch "$UDID" com.breathestrong.app.watchkitapp
   sleep 6

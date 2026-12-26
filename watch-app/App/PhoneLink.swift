@@ -27,7 +27,9 @@ final class PhoneLink: NSObject, ObservableObject, WCSessionDelegate {
   private let store = UserDefaults(suiteName: PhoneLink.group) ?? .standard
   private var sending = false
 
-  var linked: Bool { store.string(forKey: "k") != nil }
+  /// For screenshots only.
+  var sample = false
+  var linked: Bool { sample || store.string(forKey: "k") != nil }
   var numbers: String? { store.string(forKey: "m") }
 
   static func today() -> String {

@@ -21,10 +21,12 @@ final class Engine: ObservableObject {
   private var timer: Timer?
   /// Off when the app is only being photographed, so no Health question covers the screen.
   var live = true
+  /// For screenshots: a hold stopped at this many seconds left.
+  var frozen: TimeInterval?
 
   var move: Move { moves[min(mi, max(0, moves.count - 1))] }
   var timed: Bool { [.work, .rest, .swap, .setRest].contains(stage) }
-  var left: TimeInterval { max(0, paused ? remain : endAt.timeIntervalSinceNow) }
+  var left: TimeInterval { frozen ?? max(0, paused ? remain : endAt.timeIntervalSinceNow) }
   var seconds: Int { Int(left.rounded(.up)) }
   var clock: String { seconds >= 60 ? "\(seconds / 60):" + String(format: "%02d", seconds % 60) : "\(seconds)" }
 
@@ -125,7 +127,7 @@ final class Engine: ObservableObject {
 
   /// Moves the session on when a hold or rest has run out.
   private func step() {
-    guard !paused, timed, endAt.timeIntervalSinceNow <= 0 else { return }
+    guard frozen == nil, !paused, timed, endAt.timeIntervalSinceNow <= 0 else { return }
     if stage == .setRest {
       stage = .count
       buzz(.start)

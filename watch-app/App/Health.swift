@@ -6,8 +6,10 @@ import HealthKit
 /// is thrown away at the end, so nothing is added to his exercise rings.
 final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSessionDelegate {
   @Published var heart: Int?
-  private(set) var average: Int?
-  private(set) var minutes = 0
+  var average: Int?
+  var minutes = 0
+  /// For screenshots only: stands in for Health's permission.
+  var sample = false
 
   private let store = HKHealthStore()
   private var session: HKWorkoutSession?
@@ -65,6 +67,7 @@ final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HK
 
   /// Whether the minutes can be saved, for the wording on the Done screen.
   var saves: Bool {
+    if sample { return true }
     guard let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) else { return false }
     return HKHealthStore.isHealthDataAvailable() && store.authorizationStatus(for: mindful) == .sharingAuthorized
   }

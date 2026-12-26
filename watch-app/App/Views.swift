@@ -5,6 +5,12 @@ struct RootView: View {
   @EnvironmentObject var link: PhoneLink
 
   var body: some View {
+    NavigationStack {
+      screen
+    }
+  }
+
+  private var screen: some View {
     ZStack {
       Color.black.ignoresSafeArea()
       if let offer = link.offered, engine.stage == .menu {
@@ -136,12 +142,13 @@ struct IntroView: View {
 struct BigButton: View {
   let title: String
   var filled = true
+  var compact = false
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
-      Text(title).font(.system(size: 21, weight: .heavy))
-        .frame(maxWidth: .infinity, minHeight: 50)
+      Text(title).font(.system(size: compact ? 18 : 21, weight: .heavy))
+        .frame(maxWidth: .infinity, minHeight: compact ? 40 : 50)
         .background(Capsule().fill(filled ? Color.bsBlue : Color.bsDark))
         .overlay(Capsule().stroke(Color.bsBlue, lineWidth: filled ? 0 : 1.5))
     }
@@ -248,9 +255,9 @@ struct PausedView: View {
     VStack(spacing: 8) {
       Text("PAUSED").font(.system(size: 20, weight: .heavy)).foregroundStyle(Color.bsLight)
       Spacer(minLength: 0)
-      BigButton(title: "Resume") { engine.resume() }
-      BigButton(title: "Skip this move", filled: false) { engine.paused = false; engine.skip() }
-      BigButton(title: "End", filled: false) { engine.close() }
+      BigButton(title: "Resume", compact: true) { engine.resume() }
+      if engine.stage != .count { BigButton(title: "Skip this move", filled: false, compact: true) { engine.paused = false; engine.skip() } }
+      BigButton(title: "End", filled: false, compact: true) { engine.close() }
     }
     .padding(.horizontal, 8)
   }
@@ -262,31 +269,37 @@ struct BreathingView: View {
   @EnvironmentObject var engine: Engine
   @EnvironmentObject var health: Health
   @EnvironmentObject var link: PhoneLink
-  @State private var full = false
 
   var body: some View {
-    Button { engine.breath() } label: {
-      VStack(spacing: 0) {
-        ZStack {
-          Circle()
-            .fill(RadialGradient(colors: [Color(red: 0.86, green: 0.91, blue: 1), .bsBlue], center: .center, startRadius: 4, endRadius: 70))
-            .scaleEffect(full ? 1 : 0.78)
-          CliffView(lungs: Color.rank(link.rank), fill: full ? 1 : 0)
-            .padding(10)
-            .scaleEffect(full ? 1 : 0.92)
+    // The trainer's breath is sharp in and easy out; the picture keeps a steady pace to follow:
+    // two and a half seconds filling, two and a half emptying.
+    TimelineView(.animation(minimumInterval: 1.0 / 24)) { t in
+      let at = t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5)
+      let rising = at < 2.5
+      let fill = CGFloat(0.5 - 0.5 * cos(at / 5 * 2 * .pi))
+      Button { engine.breath() } label: {
+        VStack(spacing: 0) {
+          ZStack {
+            Circle()
+              .fill(RadialGradient(colors: [Color(red: 0.86, green: 0.91, blue: 1), .bsBlue], center: .center, startRadius: 4, endRadius: 70))
+              .scaleEffect(0.78 + 0.22 * fill)
+            CliffView(lungs: Color.rank(link.rank), fill: fill)
+              .padding(10)
+              .scaleEffect(0.92 + 0.08 * fill)
+          }
+          .frame(maxHeight: .infinity)
+          Text(rising ? "Breathe in" : "Breathe out").font(.system(size: 20, weight: .heavy))
+          Text("Breath \(engine.breaths % Sessions.breathsPerSet + 1) of \(Sessions.breathsPerSet) · Set \(engine.breaths / Sessions.breathsPerSet + 1) of \(Sessions.sets)")
+            .font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
+            .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxHeight: .infinity)
-        Text(full ? "Breathe in" : "Breathe out").font(.system(size: 20, weight: .heavy))
-        Text("Breath \(engine.breaths % Sessions.breathsPerSet + 1) of \(Sessions.breathsPerSet) · Set \(engine.breaths / Sessions.breathsPerSet + 1) of \(Sessions.sets)")
-          .font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
-          .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .contentShape(Rectangle())
+      .buttonStyle(.plain)
+      .pinchToPress()
+      .accessibilityLabel("Count a breath")
     }
-    .buttonStyle(.plain)
-    .pinchToPress()
-    .accessibilityLabel("Count a breath")
     .overlay(alignment: .topLeading) {
       if let heart = health.heart {
         HStack(spacing: 3) {
@@ -301,10 +314,6 @@ struct BreathingView: View {
       ToolbarItem(placement: .cancellationAction) {
         Button { engine.pause() } label: { Image(systemName: "pause.fill") }
       }
-    }
-    .onAppear {
-      // the trainer's breath is sharp in and easy out; the picture keeps a steady pace to follow
-      withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) { full = true }
     }
   }
 }
@@ -334,7 +343,7 @@ struct DoneView: View {
                      center: UnitPoint(x: 0.5, y: 0.3), startRadius: 0, endRadius: 150)
         .ignoresSafeArea()
       VStack(spacing: 1) {
-        Image("CliffDone").resizable().scaledToFit().frame(maxHeight: .infinity).accessibilityHidden(true)
+        Image("CliffDone").resizable().scaledToFit().frame(minHeight: 64, maxHeight: .infinity).accessibilityHidden(true)
         Text(title).font(.system(size: 25, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
         Text(line).font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
           .lineLimit(1).minimumScaleFactor(0.7)
@@ -346,9 +355,10 @@ struct DoneView: View {
           .font(.system(size: 13, weight: .bold))
           .padding(.top, 2)
         }
-        BigButton(title: "Close", filled: false) { engine.close() }.padding(.top, 4)
+        BigButton(title: "Close", filled: false, compact: true) { engine.close() }.padding(.top, 3)
       }
       .padding(.horizontal, 8)
+      .ignoresSafeArea(edges: .bottom)
     }
     .onAppear { withAnimation(.easeOut(duration: 0.9)) { glow = !engine.skipped } }
   }
@@ -373,21 +383,21 @@ struct OfferView: View {
   let kind: Kind
 
   var body: some View {
-    VStack(spacing: 8) {
-      VStack(alignment: .leading, spacing: 2) {
+    VStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 1) {
         Text("BREATHE STRONG").font(.system(size: 13, weight: .heavy)).foregroundStyle(Color.bsLight)
         Text(kind == .airway ? "Airway routine" : kind.title).font(.system(size: 22, weight: .heavy))
         Text("Started on your iPhone").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.bsGrey)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(12)
-      .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.bsDark))
+      .padding(.horizontal, 12).padding(.vertical, 8)
+      .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.bsDark))
       Spacer(minLength: 0)
-      BigButton(title: "Do it here") {
+      BigButton(title: "Do it here", compact: true) {
         link.offered = nil
         engine.begin(kind)
       }
-      BigButton(title: "Not now", filled: false) { link.offered = nil }
+      BigButton(title: "Not now", filled: false, compact: true) { link.offered = nil }
     }
     .padding(.horizontal, 8)
   }

@@ -42,13 +42,22 @@ enum Demo {
       engine.begin(.airway)
       engine.startRep()
       engine.rep = 3
+      engine.frozen = 3
     case "breathing":
       engine.begin(.breathing)
       engine.breaths = 9
     case "done":
       engine.kind = .breathing
       link.run = 13
+      link.sample = true
+      engine.health.sample = true
+      engine.health.minutes = 8
+      engine.health.average = 58
       engine.stage = .done
+    case "paused":
+      engine.begin(.airway)
+      engine.startRep()
+      engine.pause()
     case "offer":
       link.offered = .airway
     default:
