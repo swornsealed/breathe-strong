@@ -17,8 +17,28 @@ for i in $(seq 1 40); do
   echo "waiting for the watch to finish starting ($i)"
 done
 focused
-# The emulator's own "Starting..." banner stays over the app for a while longer. Wait it out, then open the app afresh.
-sleep 120
+# The emulator's own "Starting..." banner can stay over the app for minutes. Look at the screen itself: carry on
+# only once the blue Breathing button can be seen where the start screen draws it.
+seen() {
+  adb exec-out screencap > /tmp/wear-screen.raw
+  python3 - <<'PY'
+import struct, sys
+d = open('/tmp/wear-screen.raw', 'rb').read()
+w, h = struct.unpack('<II', d[:8])
+head = len(d) - w * h * 4          # 12 or 16 bytes, by Android version
+o = head + (int(h * 0.395) * w + int(w * 0.30)) * 4
+r, g, b = d[o], d[o + 1], d[o + 2]
+sys.exit(0 if r < 110 and 90 < g < 170 and b > 190 else 1)
+PY
+}
+for i in $(seq 1 40); do
+  if focused && seen; then break; fi
+  echo "waiting for the start screen to show ($i)"
+  sleep 10
+  focused || adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity > /dev/null || true
+done
+focused
+seen
 adb shell am force-stop com.breathestrong.app
 adb shell am start -W -n com.breathestrong.app/com.breathestrong.wear.MainActivity > /dev/null
 sleep 6
