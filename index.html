@@ -781,6 +781,9 @@ html[data-theme]:root .htrain:has(.trst) .trwk{padding-top:6px;padding-bottom:6p
 .hmev>.hxlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:clamp(4px,calc((100dvh - 740px)*.14),14px) 4px 0}
 .hmev .hsi{min-height:clamp(50px,calc((100dvh - 560px)*.21),60px)}
 html[data-theme]:root .hmev .mecard{padding-top:clamp(14px,calc((100dvh - 700px)*.16),24px);padding-bottom:clamp(14px,calc((100dvh - 700px)*.16),24px)}
+.setv .hfold>summary{min-height:50px!important}.setv .hfold>summary::after{margin-left:0!important}.setv .hses .hsi{min-height:50px!important}html[data-theme]:root #view:has(.setv) .top.bkh{margin:6px 0 8px!important}
+.hfv{margin-left:auto;color:var(--mut);font-weight:400;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hfold[open]>summary .hfv{color:inherit}
+.setv .setlab{margin:8px 4px 4px!important}
 .setlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:24px 4px 8px!important}
 .top.bkh+.setlab{margin-top:6px!important}
 #view:has(.setlab) [data-act=saveplan]{margin:14px 0 4px}
@@ -1369,7 +1372,7 @@ const HTX=k=>LIGHT()?({sleep:'#1A56B0',train:'#1A56B0',prog:'#1C1E21',me:'#5E667
    Weights and body measurements are stored in the units of the region: kg and cm for Australia, lb and inches for the
    United States. Switching region converts everything already logged (convUnits). Anything that calculates from them
    (BMI, the overnight neck tip) goes through bmiOf() or checks US().
-   The wording for the United States (lb, in, yd, 911, American spelling) is applied to the page as it is drawn
+   The wording for the United States (lb, in, yd, American spelling) is applied to the page as it is drawn
    by usT(), so the plan and the saved records keep one set of text. */
 const REGGUESS=()=>{try{return/-US$/i.test(navigator.language||'')?'us':'au'}catch(e){return'au'}};
 const REG=()=>S&&S.profile?(S.profile.region==='us'?'us':'au'):REGGUESS();
@@ -1386,7 +1389,7 @@ function convUnits(to){const us=to==='us',wf=us?KGLB:1/KGLB,lf=us?1/CMIN:CMIN;
  Object.values(S.nights||{}).forEach(n=>{if(n&&n.neckAM!=null)n.neckAM=cl(n.neckAM)});
  Object.values(S.weekly||{}).forEach(w=>{if(w)['neck','waist'].forEach(k=>{if(w[k]!=null)w[k]=cl(w[k])})})}
 const USMAP=[[/Two 10 L jugs are about 20 kg/g,'Two 2.5-gallon jugs are about 45 lb'],[/about 2\.5 kg/g,'about 5 lb'],[/5–10 kg/g,'10–20 lb'],[/10–20 cm step/g,'4–8 inch step'],
- [/call emergency services \(000 in Australia\)/g,'call 911'],[/(× ?\d+) m\b/g,'$1 yd'],[/\bkg\b/g,'lb'],[/\bcm\b/g,'in'],
+ [/(× ?\d+) m\b/g,'$1 yd'],[/\bkg\b/g,'lb'],[/\bcm\b/g,'in'],
  [/a physio or your doctor/g,'a physical therapist or your doctor'],
  [/pnoea/g,'pnea'],[/olour/g,'olor'],[/ehaviour/g,'ehavior'],[/ersonalis/g,'ersonaliz'],[/ecognis/g,'ecogniz'],[/abelled/g,'abeled'],[/\b([Pp])ractise/g,'$1ractice'],[/ fortnight/g,' two weeks'],[/\b([Tt])owards\b/g,'$1oward']];
 const usT=t=>{t=String(t);for(const[a,b]of USMAP)t=t.replace(a,b);return t};
@@ -1469,7 +1472,7 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <h1>Let’s set you up</h1>
  <p class="mut small">Six quick choices. You can change them later in Settings.</p>
  <h2>Where you are</h2>
- ${radios('region',[['au','Australia','Kilograms, centimetres and the 000 emergency number'],['us','United States','Pounds, inches and 911']],REGGUESS())}
+ ${radios('region',[['au','Australia','Kilograms and centimetres'],['us','United States','Pounds and inches']],REGGUESS())}
  <h2>1 · Your path</h2>
  ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring'],['retest','I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks']],pth)}
  <div id="cpapnote" ${pth==='retest'?'':'hidden'}>${CPAPNOTE}</div>
@@ -1513,7 +1516,7 @@ function intake(){const a=obA(),k=OBSTEPS[OB.i],last=OB.i===OBSTEPS.length-1;let
  if(k==='path'){cl=obImg('hello');q='First, about you';
   b=obO('path','snorer',a.path,'I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring')+obO('path','retest',a.path,'I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks')+
    (a.path==='retest'?CPAPNOTE:`<div class="obwarn"><b>Has anyone seen you stop breathing or gasp in your sleep, or have you felt drowsy while driving?</b><div class="obyn">${obO('quick','no',a.quick,'No')}${obO('quick','yes',a.quick,'Yes')}</div></div>`)}
- if(k==='units'){cl=obImg('ob-units');q='Which units?';b=obO('region','au',a.region,'Metric','Kilograms and centimetres · Australia, 000')+obO('region','us',a.region,'Imperial','Pounds and inches · United States, 911')}
+ if(k==='units'){cl=obImg('ob-units');q='Which units?';b=obO('region','au',a.region,'Metric','Kilograms and centimetres')+obO('region','us',a.region,'Imperial','Pounds and inches')}
  if(k==='level'){cl=obImg('ob-level');q='Which sounds like you?';b=`<p class="obs">Everyone starts on Foundation. A 2-minute check on your first day sets your level, and you can change it any time.</p>`+['F','S','A'].map(x=>obO('lvl',x,a.lvl,LV[x].n,OBLV[x])).join('')}
  if(k==='equip'){cl=obImg('ob-'+OBEQ[a.equip]);q='Where will you train?';b=`<p class="obs">You can change this later in Settings.</p>`+Object.entries(EQUIP).map(([x,l])=>obO('equip',x,a.equip,l,EQX[x])).join('')}
  if(k==='cardio'){cl=obImg('ob-'+a.cardio);q='Your easy cardio';b=Object.keys(CARDIO).map(x=>obO('cardio',x,a.cardio,CARDIO[x][0],OBCAR[x])).join('')}
@@ -1851,42 +1854,42 @@ function watch(){const cur=S.profile.watch||'';return`
  <h2>What the numbers show</h2>
  <div class="card small"><p style="margin:0 0 8px"><b>Resting heart rate:</b> falls as you get fitter. Alcohol, poor sleep and illness raise it.</p><p style="margin:0 0 8px"><b>Sleep breathing rate:</b> usually 12–20 a minute. A jump can mean illness, alcohol or stress.</p><p style="margin:0 0 8px"><b>Blood oxygen:</b> repeated dips below your normal can go with breathing problems.</p><p style="margin:0 0 8px"><b>Breathing disturbances</b> (Apple Watch): often “elevated”? Talk to your doctor.</p><p class="tiny mut" style="margin:0">Watch the trend, not single nights. Watch readings are estimates.</p></div>`}
 
-function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct:${HTX('me')}">
+function settings(){const pr=S.profile;return`<div class="setv" style="--th:${HCOL.me};--acct:${HTX('me')}">
  <div class="top"><button class="icon" data-act="tab" data-v="today" aria-label="Close settings">${back}</button><span class="small mut">Settings</span><span style="width:44px"></span></div>
  <h1>Settings</h1>
  ${Y52?(ROWS?`<div class="hses">${hslim('levels','Training level',esc(LV[lvOf('s')].n),'go','level')}</div>`:`<button class="item" data-act="go" data-v="level"><span class="grow"><span class="t1">Training level: ${lvName(lvOf('s'),lvOf('c'))}</span><span class="t2">Foundation, Standard or Advanced. See what suits you, or change it</span></span><span class="small" style="color:var(--acct)">Open</span></button>`):''}
- <h2>Where you are</h2>
- <div class="row" style="gap:8px;flex-wrap:wrap">${[['au','Australia'],['us','United States']].map(([k,l])=>`<button class="chip" data-act="region" data-v="${k}" aria-pressed="${REG()===k}">${l}</button>`).join('')}</div>
- <p class="tiny mut" style="margin:8px 0 0">${US()?'Pounds, inches, yards and 911.':'Kilograms, centimetres, metres and 000.'} Changing this converts the weights and measurements you have already logged.</p>
- <h2>Your path</h2>
+ <h2 data-val="${pr.path==='retest'?'With treatment':'Snoring'}">Program</h2>
  ${radios('path',[['snorer','Snoring program'],['retest','With a treatment from my doctor','Such as CPAP or a mouthguard']],pr.path||'snorer')}
  ${pr.path==='retest'?CPAPNOTE:''}
- <h2>Where you train</h2>
+ <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${pr.start}"></label>
+ <h2 data-val="${({gym:'Gym',db:'Dumbbells',home:'Household',bw:'Bodyweight'})[pr.equip||'gym']||''}">Where you train</h2>
  ${radios('equip',equipOpts(),pr.equip||'gym')}
  ${swaps()}
- ${Y52?`<h2>Cardio</h2>
+ ${Y52?`<h2 data-val="${esc(CARDIO[cardioMode()][0])}">Cardio</h2>
  <p class="tiny mut" style="margin-top:0">Pick what suits your body. Same minutes, same easy effort, and any session can be split into shorter bouts.</p>
  ${radios('cardioq',Object.entries(CARDIO).map(([k,c])=>[k,c[0],c[1]]),cardioMode())}
- <h2>Your week</h2>${radios('weekq',[['full','Full week','All of your level’s strength and cardio sessions'],['min','Minimum week','2 strength sessions and 2 cardio sessions, for busy or tired weeks. The daily airway, breathing and evening routines stay the same']],pr.weekPlan==='min'?'min':'full')}`:''}
- <h2>Breathing trainer</h2>
+ <h2 data-val="${pr.weekPlan==='min'?'Minimum':'Full'}">Your week</h2>${radios('weekq',[['full','Full week','All of your level’s strength and cardio sessions'],['min','Minimum week','2 strength sessions and 2 cardio sessions, for busy or tired weeks. The daily airway, breathing and evening routines stay the same']],pr.weekPlan==='min'?'min':'full')}`:''}
+ <h2 data-val="${pr.imt==='no'?'Straw':'Trainer'} · ${pr.emst==='yes'?'Trainer':pr.emst==='off'?'In only':'Pursed lips'}">Breathing</h2>
+ <div class="lab">Breathing in</div>
  ${radios('imtq',imtOpts(),pr.imt==='no'?'no':'yes')}
  ${imtInfo}
  <button class="btn2" data-act="buy">Where to buy a breathing trainer</button>
- <h2>Breathing out</h2>
+ <div class="lab" style="margin-top:14px">Breathing out</div>
  ${radios('emstq',emstOpts(),pr.emst||'no')}
  ${emstInfo}
- <h2>Watch and data</h2>
+ <h2 data-val="${pr.scoreSrc==='app'?'Recorder':'SnoreLab'}">Snore score</h2>
+ ${radios('src',srcOpts(),pr.scoreSrc||'snorelab')}
+ <h2 data-val="${esc(INHEALTH()&&pr.health==='on'?HSTORE():pr.watch&&pr.watch!=='none'&&WATCH[pr.watch]?WATCH[pr.watch].n:'')}">Watch and data</h2>
  <button class="item" data-act="go" data-v="watch"><span class="grow"><span class="t1">${esc((WATCH[pr.watch]||{n:'Not set'}).n)}</span><span class="t2">Where to find each number, and automatic sync later</span></span><span class="small" style="color:var(--acct)">Change</span></button>
  ${INHEALTH()?`<button class="item" data-act="hgo"><span class="grow"><span class="t1">${esc(HSTORE())}</span><span class="t2">${pr.health==='on'?esc(hAgo())+'. Tap to update or disconnect':'Connect it so steps, sleep and heart rate come in by themselves'}</span></span><span class="small" style="color:var(--acct)">${pr.health==='on'?'Connected':'Connect'}</span></button>`:''}
  ${FBC?`<button class="item" data-act="wlgo"><span class="grow"><span class="t1">Garmin watch app</span><span class="t2">${S.wl&&S.wl.on?'Sessions done on your watch are ticked off here':'Link it so sessions done on your watch are ticked off here'}</span></span><span class="small" style="color:var(--acct)">${S.wl&&S.wl.on?'Linked':'Link'}</span></button>`:''}
- <h2>Snore score source</h2>
- ${radios('src',srcOpts(),pr.scoreSrc||'snorelab')}
- <label class="card"><div class="lab">Program start date</div><input type="date" id="start" value="${pr.start}"></label>
- <button class="btn" data-act="saveplan" style="background:var(--th)">Save settings</button>
+ <h2 data-val="${US()?'Imperial':'Metric'}">Units</h2>
+ <div class="row" style="gap:8px;flex-wrap:wrap">${[['au','Metric'],['us','Imperial']].map(([k,l])=>`<button class="chip" data-act="region" data-v="${k}" aria-pressed="${REG()===k}">${l}</button>`).join('')}</div>
+ <p class="tiny mut" style="margin:8px 0 0">${US()?'Pounds, inches and yards.':'Kilograms, centimetres and metres.'} Changing this converts the weights and measurements you have already logged.</p>
  <h2>Your checks</h2>
  <p class="tiny mut" style="margin-top:0">Each one takes a minute and fine-tunes your plan. Skip any you like.</p>
  ${myChecks().map(c=>{const l=lastCk(c.k);return`<button class="item" data-act="ck" data-v="${c.k}"><span class="dot${l?' on':''}">${l?checkSvg:''}</span><span class="grow"><span class="t1">${c.t}</span><span class="t2">${l?esc(c.res(l.a).sum)+' · '+fmt(l.date):esc(c.why)}</span></span><span class="small" style="color:var(--acct)">${l?'Redo':'Take'}</span></button>`}).join('')}
- <h2>Account</h2>
+ <h2>Account and data</h2>
  ${FBC&&LOCAL?`<div class="card small">Kept on <b>this phone only</b>. Nobody else can see your logs, including the app’s owner. Deleting the app or clearing Safari data erases them, so back up regularly below.</div>
  <button class="btn2" data-act="tocloud">Switch to ${NATIVEAPPLE()?'account':'Google'} sign-in (sync)</button>`
  :FBC?`<div class="card small">Signed in as <b>${esc(USER&&USER.email||'')}</b>. Your logs are private to your account.</div>
@@ -1894,7 +1897,7 @@ function settings(){const pr=S.profile;return`<div style="--th:${HCOL.me};--acct
  <button class="btn2" data-act="tolocal">Keep it on this phone only instead</button>
  ${V.confirmDel?`<div class="warn">This permanently deletes your account and all your logs, from the cloud and this phone. It can’t be undone. The record that you accepted the safety terms is kept for 7 years.<button class="btn" data-act="delacct" data-v="yes">Yes, delete my account</button><button class="btn2" data-act="delacct" data-v="no">Cancel</button></div>`:`<button class="btn2" data-act="delacct">Delete my account</button>`}`
  :`<div class="card small">Each person signs in with their own Claude account, and their logs are private to them. Nobody else can see them, including you as the app’s owner. The standalone version uses Google sign-in instead, for testers without Claude.</div>`}
- <h2>Your data</h2>
+ <div class="lab" style="margin-top:14px">Your data</div>
  <p class="small mut">${mode==='account'?(FBC?'Saved to your account in the cloud, with a copy on this phone.':'Saved to your Claude account.'):mode==='device'?(LOCAL?'Saved on this phone only.':'Saved in this browser only.'):'Can’t be saved in this view yet.'}${S.backupAt?' Last backup '+fmt(S.backupAt)+'.':''}</p>
  ${FBC?`<button class="btn2" data-act="backup">Back up to a file</button>
  <label class="btn2" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Restore from a file<input type="file" id="restorefile" accept=".json,application/json" hidden></label>
@@ -2794,7 +2797,7 @@ function effort(){const g={};Object.keys(S.done).forEach(k=>{if(airDay(S.done[k]
  return Object.keys(Object.assign({},g,sc)).map(Number).filter(w=>w>0).sort((a,b)=>a-b).slice(-8).map(w=>({w,s:g[w]||0,v:sc[w]}))}
 function alerts(){const t=TODAY(),A=[],st=stats();
  const al=lastCk('alert'),en=al?ckOf('alert').res(al.a).score:null;
- if(flagged())A.push({lv:'high',t:'Medical assessment needed before you train',why:'You answered yes on the health check. On hold until you’ve been assessed: '+scr().scope.map(k=>SCOPEN[k]).join(', ')+'. Chest pain, fainting or severe breathlessness now: call emergency services (000 in Australia). Record the advice in Settings, then Training level.'});
+ if(flagged())A.push({lv:'high',t:'Medical assessment needed before you train',why:'You answered yes on the health check. On hold until you’ve been assessed: '+scr().scope.map(k=>SCOPEN[k]).join(', ')+'. Chest pain, fainting or severe breathlessness now: call emergency services. Record the advice in Settings, then Training level.'});
  if(gpFlag())A.push({lv:'high',t:'See your doctor soon about a sleep study',why:'You reported a warning sign: breathing pauses, drowsy driving or nodding off by day. Don’t drive if you feel drowsy.'});
  const bd=nightsSince(addD(t,-14)).map(k=>S.nights[k].bd).filter(Boolean);if(bd.length>=4&&bd.filter(x=>x==='yes').length/bd.length>=.3)A.push({lv:'med',t:'Breathing disturbances often elevated',why:'Elevated on '+bd.filter(x=>x==='yes').length+' of your last '+bd.length+' nights. Worth showing your doctor.'});
  const ox=nightsSince(addD(t,-14)).map(k=>num(S.nights[k].ox)).filter(v=>v!=null);if(ox.filter(v=>v<92).length>=3)A.push({lv:'med',t:'Low overnight oxygen readings',why:ox.filter(v=>v<92).length+' nights below 92% in two weeks. Watch readings are rough, but this is worth showing your doctor.'});
@@ -2971,7 +2974,7 @@ function afterCk(k,a,t){if(!S.profile)return;
   if(S.profile.levelNew){['s','c'].forEach(x=>{(S.levelLog=S.levelLog||[]).push({date:t,week:Math.max(0,weekOf(t)),k:x,from:S.profile.level[x],to:r[x],why:'starting assessment'});S.profile.level[x]=r[x]});S.profile.levelNew=false;W=null}}}
 const chip=k=>`<b style="color:${LV[k].c}">${LV[k].n.toUpperCase()}</b>`;
 function lvLine(){const s=lvOf('s'),c=lvOf('c');return`<div class="small" style="margin:-6px 0 12px">Training level: ${s===c?chip(s):'strength '+chip(s)+' · cardio '+chip(c)}${flagged()?' <span style="color:var(--amb)">· on hold: '+scr().scope.map(k=>({s:'strength',c:'cardio',b:'breathing trainer'})[k]).join(', ')+'</span>':''}</div>`}
-const EMERG='<b>Don’t wait if it is happening now.</b> Chest pain or pressure, fainting, or severe breathlessness that doesn’t settle with rest: stop and call emergency services (000 in Australia).';
+const EMERG='<b>Don’t wait if it is happening now.</b> Chest pain or pressure, fainting, or severe breathlessness that doesn’t settle with rest: stop and call emergency services.';
 function scrCard(){const x=scr();if(!x||x.state==='clear')return'';const o=x.out||{};
  if(x.state==='assess')return`<div class="warn"><b>Medical assessment needed before you train.</b> You answered yes on the health check on ${fmt(x.date)}. Until a doctor or other qualified clinician has assessed you, these are on hold: ${x.scope.map(k=>SCOPEN[k]).join(', ')}${x.scope.length===1?', and intervals':''}.<br>Still open: the tongue and throat routine, the evening wind-down and your morning log${x.scope.length===1?', plus easy steady cardio':''}.<br>${x.urgent?'One of your answers is a symptom that should be looked at promptly. Book the appointment now rather than waiting for a routine visit.<br>':''}${EMERG}${o.kind==='no'?`<br><span class="tiny">You recorded on ${fmt(o.date)} that you hadn’t been cleared yet.</span>`:''}<button class="btn2" data-act="go" data-v="clearance">I’ve been assessed: record the advice</button><button class="btn2" data-act="ck" data-v="screen">Redo the health check</button></div>`;
  return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--amb)"><b>${x.state==='restricted'?'Training with restrictions':'Clinician advice recorded'} · ${fmt(o.date)}</b><br>${x.state==='restricted'?'You reported that your clinician advised you to leave out: '+(o.avoid||[]).map(k=>AVOID[k].toLowerCase()).join('; ')+'.':'You reported that your clinician advised no restrictions.'}${o.note?' Note: '+esc(o.note):''}${x.reassess?'<br><b>Strength and cardio restart at Foundation.</b> Take the fitness check, then move up one level at a time when you are ready. Your earlier level is not restored automatically.':''}<br><span class="tiny mut">This is your own record of the advice. Breathe Strong can’t verify it, and it is not a medical clearance.</span><div class="grid2">${x.reassess?'<button class="btn2" data-act="ck" data-v="fitness">Fitness check</button>':''}${o.legacy?'':'<button class="btn2" data-act="go" data-v="clearance">Update the advice</button>'}</div></div>`}
@@ -3839,7 +3842,7 @@ const SAFETY=[
  ['Snoring can be a sign of sleep apnoea','Loud snoring with pauses in breathing, gasping or choking in your sleep, or feeling very sleepy in the day can be signs of obstructive sleep apnoea, a serious condition. If any of these apply, see your doctor and ask about a sleep study. Don’t drive or use machinery if you feel drowsy.'],
  ['If you already have treatment','Keep using your CPAP, mouthguard or other treatment exactly as prescribed. Never stop or change it because of your scores in this app. Only your doctor can decide that.'],
  ['Before you start','Check with your doctor first, especially if you have a heart or lung condition, high blood pressure, diabetes, joint problems or recent surgery, or if you haven’t exercised for a long time. The health check in this app helps spot risks. It is not a medical clearance.'],
- ['Stop and get help','Stop at once and get medical help if you have chest pain or tightness, feel faint or dizzy, are unusually short of breath, or your heart races or beats irregularly. In an emergency, call your local emergency number: 000 in Australia, 999 in the UK, 911 in the US and Canada, 112 in Europe.'],
+ ['Stop and get help','Stop at once and get medical help if you have chest pain or tightness, feel faint or dizzy, are unusually short of breath, or your heart races or beats irregularly. In an emergency, call your local emergency number.'],
  ['Breath holds and breathing trainers','Never do breath holds in or near water, while driving, or anywhere a fall could hurt you. Stop if you feel light-headed.'],
  ['Your readings','Snore scores, recordings and watch readings come from consumer devices. They show trends, not a diagnosis, and they can be wrong. A better score does not mean you don’t have sleep apnoea.'],
  ['Your choice','You take part at your own risk. You decide how hard to train, so listen to your body and ease off when you need to.']];
@@ -4063,16 +4066,17 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
 /* an icon for each folded section row, by its name */
-const FICON={'where you are':'list','your path':'path','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','about':'star','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
+const FICON={'units':'tape','program':'path','breathing':'air','snore score':'zz','account and data':'user','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','about':'star','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
 function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
  [...v.children].flatMap(el=>el.tagName==='DIV'&&el.style.getPropertyValue('--th')?[...el.children]:[el]).forEach(el=>{
   if(el.tagName==='H2'){const key=V.s+':'+el.textContent.trim(),d=document.createElement('details');d.className='hfold';d.open=HOPEN.has(key);
-   const sm=document.createElement('summary'),nm=(t=>t.charAt(0).toUpperCase()+t.slice(1).split(' ').map(w=>t!==t.toUpperCase()&&/^[A-Z]{2,4}$/.test(w)?w:w.toLowerCase()).join(' '))(el.textContent.trim()),fi=FICON[nm.toLowerCase()];sm.innerHTML=(fi?`<span class="hfi">${pico(fi,28)}</span>`:'')+esc(nm);d.appendChild(sm);box=document.createElement('div');d.appendChild(box);
+   const sm=document.createElement('summary'),nm=(t=>t.charAt(0).toUpperCase()+t.slice(1).split(' ').map(w=>t!==t.toUpperCase()&&/^[A-Z]{2,4}$/.test(w)?w:w.toLowerCase()).join(' '))(el.textContent.trim()),fi=FICON[nm.toLowerCase()];sm.innerHTML=(fi?`<span class="hfi">${pico(fi,28)}</span>`:'')+esc(nm)+(el.dataset.val!=null||V.s==='settings'?`<span class="hfv">${esc(el.dataset.val||'')}</span>`:'');d.appendChild(sm);box=document.createElement('div');d.appendChild(box);
    sm.addEventListener('click',()=>{d.open?HOPEN.delete(key):HOPEN.add(key)});el.replaceWith(d)}
   else if(box){if(el.matches('.btn,.top'))box=null;else box.appendChild(el)}});
- /* Settings (owner, Dec 2026): a heading over each of the two groups, so Save settings reads as the end of the first */
+ /* Settings (owner, Dec 2026): three headed groups. Each row shows its current choice, and a choice saves when tapped. */
  if(V.s==='settings'){const lab=(t,at)=>{if(!at)return;const p=document.createElement('p');p.className='hxlab setlab';p.textContent=t;at.before(p)};
-  lab('Your program',v.querySelector('.hses'));lab('You and your data',[...v.querySelectorAll('details.hfold')].find(d=>d.firstChild.textContent.trim()==='Your checks'))}}
+  const fd=n=>[...v.querySelectorAll('details.hfold')].find(d=>d.querySelector('summary').childNodes[d.querySelector('.hfi')?1:0].textContent.trim()===n);
+  lab('Your program',v.querySelector('.hses'));lab('Sleep',fd('Snore score'));lab('You and the app',fd('Units'))}}
 /* Inner screens (blend, Dec 2026): the way back is a round button with the screen's title beside it. The old "‹ Parent"
    link keeps its words for screen readers. Anything that sat to the right of the link goes on a line under the title. */
 const BKCH='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -4346,7 +4350,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='routine'){R=null;T=null;keepAwake();go('routine',{test:1});return}}
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
- if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to United States':'Set to Australia')}render();if(US())usNode(document.body);return}
+ if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to imperial':'Set to metric')}render();if(US())usNode(document.body);return}
  if(a==='obpick'){const id=b.dataset.id;if(['path','quick','region','lvl','equip','cardio','imt','emst','watch','src'].includes(id)){OB.a[id]=v;obSave();render()}return}
  if(a==='obback'){OB.i=Math.max(0,OB.i-1);obSave();render();window.scrollTo(0,0);return}
  if(a==='obnext'){if(!obOk())return;OB.i=Math.min(OBSTEPS.length-1,OB.i+1);obSave();render();window.scrollTo(0,0);return}
@@ -4546,6 +4550,8 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.step!=null&&N){N.steps[+el.dataset.step]=el.value}
  if(el.dataset.out){el.dataset.touched='1';const o=document.getElementById(el.dataset.out);if(o)o.textContent=el.value+' / 10'}});
 document.addEventListener('change',e=>{const el=e.target;
+ if(V.s==='settings'&&S.profile&&(el.id==='start'||(el.type==='radio'&&['path','equip','imtq','emstq','cardioq','weekq','src'].includes(el.name)))){const P=S.profile,m={path:'path',equip:'equip',imtq:'imt',emstq:'emst',cardioq:'cardioMode',weekq:'weekPlan',src:'scoreSrc'};
+  if(el.id==='start'){if(!el.value)return;P.start=el.value}else P[m[el.name]]=el.value;W=null;save();toast('Saved');render();return}
  if(el.id==='position'||el.id==='noseState')updateFlagNote();
  if(el.id==='bednose'&&!V.test){const d=dn(TODAY());(d.ev||(d.ev={})).noseState=el.value;save()}
  if(el.id==='rmtime'&&el.value&&V.remind){const x=sesList(TODAY()).find(z=>z.k===V.remind),p=el.value.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);if(d.getTime()<=Date.now()+3e4)d.setDate(d.getDate()+1);if(x){remSet(x,d.getTime());toast('Reminder set for '+hm12(d.getTime())+'.')}delete V.remind;render();return}

@@ -36,7 +36,7 @@ Check with your doctor first, especially if you have a heart or lung condition, 
 
 ## Stop and get help
 
-Stop at once and get medical help if you have chest pain or tightness, feel faint or dizzy, are unusually short of breath, or your heart races or beats irregularly. In an emergency, call your local emergency number: 000 in Australia, 999 in the UK, 911 in the US and Canada, 112 in Europe.
+Stop at once and get medical help if you have chest pain or tightness, feel faint or dizzy, are unusually short of breath, or your heart races or beats irregularly. In an emergency, call your local emergency number.
 
 ## Breath holds and breathing trainers
 

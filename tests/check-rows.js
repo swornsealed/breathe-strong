@@ -159,14 +159,15 @@ const ok = m => console.log('  ok  ' + m);
   // long screens fold into named sections, and text is at a size older eyes can read
   await app.ev("go('settings')");
   const folds = await app.page.$$eval('#view details.hfold > summary', a => a.map(e => e.textContent));
-  assert.ok(folds.includes('Where you train') && folds.includes('Your data') && folds.length >= 8);
+  assert.ok(folds.some(f => f.startsWith('Where you train')) && folds.some(f => f.startsWith('Account and data')) && folds.includes('UnitsMetric') && folds.length >= 8);
   assert.strictEqual(await app.page.$('#view > h2'), null);
   assert.strictEqual(await app.page.isVisible('input[name=equip]'), false);
-  await app.page.click('details.hfold > summary:text-is("Where you train")');
+  await app.page.click('details.hfold > summary:has-text("Where you train")');
   assert.strictEqual(await app.page.isVisible('input[name=equip]'), true);
-  assert.strictEqual(await app.page.isVisible('#view .btn[data-act=saveplan]'), true); assert.strictEqual(await app.page.$('details .btn[data-act=saveplan]'), null);   // Save stays in view, outside the folds
-  await app.ev('render()');
-  assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent === 'Where you train').open), true);
+  assert.strictEqual(await app.page.$('[data-act=saveplan]'), null);   // no Save button: a choice saves when it is tapped (owner, Dec 2026)
+  await app.page.check('input[name=equip][value=db]'); await app.page.waitForTimeout(150);
+  assert.strictEqual(await app.ev('S.profile.equip'), 'db'); assert.ok((await app.page.$$eval('#view details.hfold > summary', a => a.map(e => e.textContent))).includes('Where you trainDumbbells'));
+  assert.strictEqual(await app.page.$eval('details.hfold', () => [...document.querySelectorAll('details.hfold')].find(d => d.firstChild.textContent.startsWith('Where you train')).open), true);
   ok('Settings is a short list of sections; one opens on a tap and stays open');
   const sizes = await app.page.evaluate(() => [getComputedStyle(document.body).fontSize, ...['small', 'tiny', 't2'].map(c => { const e = document.createElement('span'); e.className = c; document.body.appendChild(e); const z = getComputedStyle(e).fontSize; e.remove(); return z; })].map(parseFloat));
   assert.ok(sizes.every(z => z >= 18), 'text sizes ' + sizes);
