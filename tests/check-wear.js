@@ -98,6 +98,12 @@ function hyp(seed) {
     if (r === 30) assert.strictEqual(await app.page.locator('.dcard[data-k=steps] svg rect').count(), 14); // 16 days back, two with nothing sent
     else assert.ok(await app.page.locator('.dcard[data-k=steps] svg rect').count() <= bars);
   }
+  // a picked item with nothing recorded is named, with no card
+  assert.strictEqual(await app.page.locator('.dmiss').count(), 0);
+  await app.ev("const W0=JSON.stringify(S.wear);window.W0=W0;Object.values(S.wear).forEach(w=>{delete w.oxAvg;delete w.oxMin;delete w.oxMax;delete w.br});V={s:'hdata'};render()");
+  s = await text(); assert.ok(s.includes('Nothing from Apple Health yet for: Breathing rate, Blood oxygen. Your watch or phone may not record them.'), s.slice(-300));
+  assert.strictEqual(await app.page.locator('.dcard[data-k=oxygen]').count(), 0);
+  await app.ev("S.wear=JSON.parse(window.W0);render()");
   ok('Your data draws each pick over a week, a month and three months, in one colour per data set');
 
   // picks: only what is ticked is drawn or asked for; the overnight readings come with Sleep
