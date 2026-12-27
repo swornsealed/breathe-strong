@@ -4227,7 +4227,10 @@ function yourData(){const t=TODAY(),n=[7,30,90].includes(V.dr)?V.dr:7,W=S.wear||
  if(see.includes('workouts')){const g=k=>{const x=A[k];if(!x)return null;const e=numOf(x,'exMin');if(e!=null)return e;return Array.isArray(x.workouts)&&x.workouts.length?x.workouts.reduce((a,w)=>a+(+w.min||0),0):null};
    const k=dk.slice().reverse().find(k=>g(k)!=null)||Object.keys(A).filter(k=>k<=t&&g(k)!=null).sort().pop();if(k)cards.push(hdCard('workouts','Workouts',Math.round(g(k)),'active min '+when(k),dBars(ser(dk,g),hdc('workouts'))+axD))}
  const upd=INHEALTH()?`<button class="stpup" data-act="hsync"${HUP?' disabled':''}><span class="mut">${st} · ${esc(hAgo()).replace('Updated ','')}</span><b>${HUP?'Updating…':'Update'}</b></button>`:'';
- return`${head}${seg}${cards.length?cards.join(''):`<div class="card small">Nothing from ${st} yet for what you picked. It appears here after the app next updates.</div>`}
+ /* a picked item with nothing recorded gets no card; say so, so it doesn't look broken */
+ const got=cards.map(c=>(c.match(/data-k="(\w+)"/)||[])[1]),miss=see.filter(k=>!got.includes(k)).map(k=>HSEE.find(x=>x[0]===k)[1]);
+ const none=cards.length&&miss.length?`<p class="dnote dmiss">Nothing from ${st} yet for: ${esc(miss.join(', '))}. Your watch or phone may not record ${miss.length>1?'them':'it'}.</p>`:'';
+ return`${head}${seg}${cards.length?cards.join('')+none:`<div class="card small">Nothing from ${st} yet for what you picked. It appears here after the app next updates.</div>`}
  <p class="dnote">Shown as recorded by ${st}. Breathe Strong does not assess these readings.</p>${upd}<button class="btn2" data-act="go" data-v="watch">Choose what to see</button>`}
 /* the Sleep tab's strip: last night's figures for what he picked, one tile each. Opens Last night. */
 function nightTiles(d){if(!hOn())return'';const w=(S.wear||{})[d];if(!w)return'';const T=[];
