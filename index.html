@@ -712,12 +712,20 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hhd{margin-bottom:clamp(0px,calc((100vh - 770px)*.15),10px);margin-bottom:clamp(0px,calc((100dvh - 770px)*.15),10px)}
 .hhd .hhsub{margin-top:4px!important}
 .hsleep,.htrain,.hprog,.hhm{min-height:0!important}
-/* Home on taller phones: the rows of "Also today" and the Last night card grow to use the spare height, so no empty band is left above the menu (owner, Dec 2026). */
-@media(min-height:800px){.hhm{min-height:calc(100vh - 136px)!important;min-height:calc(100dvh - 136px - env(safe-area-inset-bottom))!important}
-.hhm>div:has(>.hses){flex:1 1 auto;display:flex;flex-direction:column}
-.hhm>div:has(>.hses)>.hses{flex:1 1 auto;display:flex;flex-direction:column}
-.hhm>div:has(>.hses)>.hses>*{flex:1 1 auto;max-height:68px}
-.hhm>.hxsleep{flex:0 1 auto}}
+/* Any phone height (owner, Dec 2026): Home, Sleep, Train and Progress fill the screen down to the menu. The list of rows on each
+   takes up the spare height, each row growing to a cap, so nothing is left empty above the menu and nothing runs under it. */
+.hsleep,.htrain,.hprog,.hhm{min-height:calc(100vh - 136px)!important;min-height:calc(100dvh - clamp(16px,calc((100dvh - 700px)*.3),36px) - 100px - env(safe-area-inset-bottom))!important}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses){flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:flex-start}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses)>.hses{flex:1 1 auto;display:flex;flex-direction:column}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses)>.hses>*{flex:1 1 auto;max-height:76px}
+/* Sleep on shorter phones: four history rows don't fit as a list, so they sit two by two with the name only */
+.hsleep .hses>.hsi{min-height:48px!important}
+@media(max-height:900px){.hsleep .hses:has(>:nth-child(4)){display:grid!important;grid-template-columns:1fr 1fr;column-gap:14px;padding-top:2px;padding-bottom:2px}
+html[data-theme]:root .hsleep .hses:has(>:nth-child(4))>.hsi{min-height:50px!important;max-height:none;border-top:0!important;gap:8px}
+html[data-theme]:root .hsleep .hses:has(>:nth-child(4))>.hsi:nth-child(n+3){border-top:1px solid var(--line)!important}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hsm{display:none}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hsn{white-space:normal;line-height:1.1;font-size:17px}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hti{width:34px;height:34px}}
 /* Train with the steps row: everything else tightens a little so the page still fits one screen (owner, Dec 2026). */
 .htrain:has(.trst) .hsi{min-height:44px!important;padding-top:1px!important;padding-bottom:1px!important}
 .htrain:has(.trst){gap:10px!important}
