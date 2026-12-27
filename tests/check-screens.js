@@ -89,6 +89,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
 
   // wording for a year-long program: welcome, set-up, Health tab, clinician summary, CSV
   app = await open(null, null, { rawState: '' });
+  await app.ev('OBON=false;render()'); // the earlier one-page set-up form; the intake has its own check
   t = await text(app); has(t, 'I’ve started snoring'); has(t, 'A 12-month program to reduce snoring'); has(t, 'a progress report for your doctor every 13 weeks'); hasnt(t, '6-month');
   await app.close();
   app = await open({ equip: 'gym', path: 'retest' });
