@@ -42,19 +42,19 @@ RECORD YOUR NIGHTS
 SEE YOUR PROGRESS
 • One score for your last 14 nights against your own baseline.
 • Ranks and weekly goals for the days you train.
-• Optional: bring in sleep, heart rate and steps from Health Connect to sit beside your snore score.
+• Optional: pick what you want to see from Health Connect, such as sleep, steps and heart rate, as clean charts.
 
 YOUR DATA
 • Use it with an account to sync across devices, or keep everything on your phone with no account.
 • Your logs are private to you. You can delete your account and data in the app at any time.
 
 IMPORTANT
-Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. If you use CPAP or a mouthguard, keep using it. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
+Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. Data from Health Connect is shown as recorded and is not assessed. If your doctor has prescribed a treatment, keep using it. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
 
 Made in Australia by Palladium Labs Pty Ltd.
 ```
 
-Words kept out on purpose: sleep apnoea, AHI, treatment, cure, diagnose (except in the disclaimer).
+Words kept out on purpose: sleep apnoea, AHI, CPAP, blood oxygen, treatment, cure, diagnose (except in the disclaimer).
 
 ### Graphics still to make
 
@@ -91,7 +91,7 @@ sharing. One user-generated element: a user may choose to post initials, country
 | Data | Collected | Shared | Why | Optional |
 |---|---|---|---|---|
 | Email address (Google or Apple sign-in) | Yes, for account users | No | Account management | Yes: the app works with no account |
-| Health and fitness info: snore scores, sessions done, check-in answers, body measures, and summaries read from Health Connect | Yes, for account users (stored in the cloud database); phone-only users' data stays on the phone | No | App functionality | Yes |
+| Health and fitness info: snore scores, sessions done, check-in answers, body measures, and summaries of the Health Connect data the user chose to see | Yes, for account users (stored in the cloud database); phone-only users' data stays on the phone | No | App functionality | Yes |
 | Audio: overnight recordings | **Not collected.** Processed and stored on the phone only; removed after 90 days | No | App functionality | Yes |
 | App-set identifier (anonymous install id) | Yes, with each acceptance of the safety terms | No | Legal record of consent | No |
 | Rankings entry (initials, country, score) | Only if the user chooses to post | Shown publicly | Optional feature | Yes |
@@ -117,11 +117,13 @@ Permissions: `FOREGROUND_SERVICE_MICROPHONE`, `RECORD_AUDIO`, `WAKE_LOCK`, `POST
 
 ### Health Connect
 
-The app reads (never writes): sleep, oxygen saturation, respiratory rate, heart rate, resting heart rate, heart
-rate variability, steps, active calories, exercise, weight, and history older than 30 days.
+The app reads (never writes), and only for the kinds the user ticks: sleep, oxygen saturation, respiratory rate,
+heart rate, resting heart rate, steps, active calories, exercise, and history older than 30 days. Heart rate
+variability and weight were removed from the manifest on 27 December 2026 because no screen shows them.
 
-- **Why:** "To show the user's own sleep and activity beside their snore score, so they can see the two
-  together. The app makes no diagnosis from it."
+- **Why:** "To show the user the data they chose, as charts, on the Your data and Last night screens. The app
+  displays it as recorded. It applies no thresholds, raises no alerts and makes no assessment or diagnosis
+  from it."
 - **Where it goes:** nightly and daily summaries only, stored with the user's logs and kept about a year.
 - Google's Health Connect declaration asks for a reason per data type. Each type must be visibly used in the
   app; remove any type from the manifest that is not shown on a screen before submitting.

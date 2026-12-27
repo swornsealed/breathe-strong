@@ -1,7 +1,8 @@
 # App Store: listing and review answers (draft)
 
 Draft for the owner to review and paste into App Store Connect. Nothing here has been submitted. Checked against
-the app on 23 December 2026. Wording follows
+the app on 27 December 2026 (health data is display-only and chosen by the user; the doctor summary, appointments
+and treatment tracking are gone). Wording follows
 `docs/legal/treatment-path-plan.md`, section 5: a fitness and wellness app, with no diagnosis or treatment claims.
 Screenshots are in `docs/store/screenshots/`.
 
@@ -13,7 +14,7 @@ Screenshots are in `docs/store/screenshots/`.
 | Subtitle | 30 | Fitness plan for men who snore |
 | Primary category | | Health & Fitness |
 | Secondary category | | Lifestyle |
-| Age rating | | 4+ on the questionnaire answers in section 4 (Apple may raise it for the health topic) |
+| Age rating | | 4+ on the questionnaire answers in section 4 |
 | Devices | | iPhone only |
 | Support URL | | https://breathestrong.com.au/about.html#contact |
 | Marketing URL | | https://breathestrong.com.au/ |
@@ -69,8 +70,9 @@ STAY WITH IT
 • Six ranks from Iron to Diamond for the days you train, weekly goals and a review every 13 weeks.
 • Missed a day? Pick up from today. Nothing to catch up.
 
-WORKS WITH YOUR WATCH
-• Reads your sleep, heart rate, blood oxygen and steps from Apple Health. Nothing is written to Health.
+YOUR DATA, YOUR CHOICE
+• Works with Apple Health. Pick what you want to see: sleep, steps, heart rate and more, as clean charts.
+• The app only shows what you pick. Nothing is written to Health.
 • A companion app for Garmin watches leads the breathing, airway and humming sessions from your wrist.
 
 PRIVATE BY DESIGN
@@ -80,12 +82,13 @@ PRIVATE BY DESIGN
 • No account needed. No ads. Delete your data at any time.
 
 IMPORTANT
-Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. If you use CPAP or an oral appliance, keep using it as prescribed: this is a supplementary program, not a replacement. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
+Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for, monitor or treat any condition, and a phone cannot tell whether breathing stopped during sleep. Data from Apple Health is shown as recorded and is not assessed. If your doctor has prescribed a treatment, keep using it: this is a fitness program, not a replacement. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
 
 Made in Australia by Palladium Labs Pty Ltd.
 ```
 
-Words kept out on purpose: sleep apnoea, AHI, cure, and treatment or diagnose outside the disclaimer.
+Words kept out on purpose: sleep apnoea, AHI, CPAP, blood oxygen, cure, and treatment or diagnose outside the
+disclaimer.
 
 **Only if the paywall is switched on for this version** (see `docs/store/subscription.md`), add this block above
 IMPORTANT. Apple requires the subscription terms in the listing. Leave it out of a free build.
@@ -137,7 +140,7 @@ Data used to track you: **none**. No third-party advertising or analytics.
 | Data type | Collected? | Linked to the user? | Purpose |
 |---|---|---|---|
 | Contact info: email address | Yes, for users who sign in | Yes | App functionality (the account) |
-| Health and fitness: snore scores, sessions, check-in answers, body measures, Apple Health summaries | Yes, for users who sign in (cloud database). Phone-only users: not collected | Yes | App functionality |
+| Health and fitness: snore scores, sessions, check-in answers, body measures, and summaries of the Apple Health data the user chose to see | Yes, for users who sign in (cloud database). Phone-only users: not collected | Yes | App functionality |
 | User content: audio (overnight clips) | **No.** Kept on the device only | | |
 | Identifiers: an anonymous install id | Yes, with each acceptance of the safety terms | No for phone-only users; yes where an account id is stored with it | App functionality (record of consent) |
 | User content: rankings entry (initials, country, optional city, rank and Score) | Only if a signed-in user posts one | Yes | App functionality |
@@ -148,7 +151,7 @@ Data used to track you: **none**. No third-party advertising or analytics.
 ## 4. Age rating questionnaire
 
 All "None" except:
-- **Medical or treatment information:** Infrequent/Mild. The app gives general wellness information and tells users to see a doctor.
+- **Medical or treatment information:** Infrequent/Mild. The app gives general fitness information and tells users when to see a doctor. It gives no medical advice and assesses no readings.
 - **Unrestricted web access:** No. The app shows only its own program; outside links open in Safari.
 - **User-generated content:** the rankings entry is initials, a country and a number, with no free text.
 
@@ -160,13 +163,13 @@ All "None" except:
 ### Notes for the reviewer
 
 ```
-Breathe Strong is a general fitness and wellness app for men who snore. It does not diagnose, screen for or treat any condition, and it tells users to see their doctor before any medical decision.
+Breathe Strong is a general fitness and wellness app for men who snore. It does not diagnose, screen for, monitor or treat any condition. It gives no medical advice and tells users to see their doctor about any concern.
 
 No account is needed: choose "Keep it on this phone only" on the first screen.
 
 Native features:
 1. Overnight recorder (Sleep > Record tonight). It uses the microphone with the screen off, which is why the app declares the audio background mode. It starts only when the user starts a night. To try it quickly: start a night, wait about 20 seconds while it measures the room, then wait 10 minutes (nothing is recorded in that time, by design, so users can talk before sleep). After that it measures loudness and saves short 10-second clips. The whole night is never stored and no audio leaves the device. Each clip is checked on the device; a clip containing a voice is deleted. A Live Activity on the Lock Screen shows that a night is being recorded.
-2. Apple Health (Me > Settings > Watch and data). Read-only. It shows the user's sleep, heart rate, blood oxygen and steps beside their snore score. Nothing is written to Health, and Health data is not used for advertising or shared with third parties.
+2. Apple Health (Me > Settings > Watch and data, or the set-up step "What would you like to see?"). Read-only and optional. The user ticks which kinds of data to see (sleep, steps, heart rate, breathing rate, blood oxygen, workouts) and the app asks Health only for those. They are drawn as charts under Sleep > Your data and Sleep > Last night, exactly as recorded: the app applies no thresholds, raises no alerts and gives no interpretation or advice from them. Nothing is written to Health, and Health data is not used for advertising or shared with third parties.
 3. Widgets for the Home Screen and Lock Screen: the next session, today's progress and the user's rank.
 4. Remind me: one local notification for the next session, at a time the user picks. Nothing is sent from a server.
 5. Bluetooth is used only to ask a linked Garmin watch to open a session started on the phone. The Garmin watch app is optional and needs an account.
