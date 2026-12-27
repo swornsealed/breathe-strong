@@ -96,7 +96,19 @@ void main() {
     expect(NightStore.closeAbandoned(night), isFalse);
     expect(NightStore.load(dir)!.inProgress, isTrue);
 
-    final later = DateTime.now().add(const Duration(minutes: 11));
+    // The night the recorder has open is never closed, however still.
+    NightStore.recordingDir = dir.path;
+    expect(
+      NightStore.closeAbandoned(
+        night,
+        now: DateTime.now().add(const Duration(hours: 1)),
+      ),
+      isFalse,
+    );
+    NightStore.recordingDir = null;
+
+    // Two minutes of nothing and no recorder: closed, no ten-minute wait.
+    final later = DateTime.now().add(const Duration(minutes: 2));
     expect(NightStore.closeAbandoned(night, now: later), isTrue);
     night = NightStore.load(dir)!;
     expect(night.inProgress, isFalse);

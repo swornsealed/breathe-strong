@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:record/record.dart';
 
@@ -39,6 +40,16 @@ class NightRecorder extends ChangeNotifier {
   static const _watchdogPeriod = Duration(seconds: 5);
   static const _stallAfter = Duration(seconds: 6);
   static const _restartAfter = Duration(seconds: 20);
+
+  /// The microphone has been gone this long (a morning alarm, most often):
+  /// the night is ended by itself instead of waiting to be ended by hand.
+  /// Sooner when the app is on screen, because he is up and looking at it.
+  static const _endAfterLost = Duration(minutes: 30);
+  static const _endAfterLostOnScreen = Duration(minutes: 2);
+
+  /// Called with the finished night when the recorder ended it by itself.
+  void Function(Night? night)? onEndedByItself;
+  bool _ending = false;
 
   AudioRecorder? _recorder;
   StreamSubscription<Uint8List>? _audioSub;
@@ -136,6 +147,7 @@ class NightRecorder extends ChangeNotifier {
     final started = DateTime.now();
     try {
       _dir = await NightStore.createNightDir(started);
+      NightStore.recordingDir = _dir!.path;
       _csv = File('${_dir!.path}/night.csv').openSync(mode: FileMode.write)
         ..writeStringSync('${SecondRow.csvHeader}\n');
       _startedAt = started;
@@ -385,8 +397,27 @@ class NightRecorder extends ChangeNotifier {
       _updateNotification();
     }
 
+    // Measured from the last sound heard, so time the phone spent asleep
+    // counts too.
+    if (stalled) _stallSince ??= _lastAudioAt;
+    final lostSince = _stallSince;
+    if (stalled && lostSince != null && !_ending && !_recovering) {
+      final lost = now.difference(lostSince);
+      final onScreen =
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+      if (lost > _endAfterLost || (onScreen && lost > _endAfterLostOnScreen)) {
+        _ending = true;
+        try {
+          final night = await stop();
+          onEndedByItself?.call(night);
+        } finally {
+          _ending = false;
+        }
+        return;
+      }
+    }
+
     if (stalled && !_recovering) {
-      _stallSince ??= now;
       _recovering = true;
       try {
         if (_state == RecordState.pause &&
@@ -515,6 +546,8 @@ class NightRecorder extends ChangeNotifier {
     _csv = null;
     _analyzer = null;
     _dir = null;
+    NightStore.recordingDir = null;
+    _stallSince = null;
     _startedAt = null;
     _micInterrupted = false;
     if (Platform.isAndroid) {

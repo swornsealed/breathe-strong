@@ -258,13 +258,16 @@ class NightStore {
   /// A night whose recording stopped without being ended (the phone ran
   /// flat, or the app was closed overnight) is finished here from the data
   /// it did save, so it gets a score and reaches the log like any night.
-  /// Left alone while its data is still being written.
+  /// Left alone while it is the night being recorded. Any other unfinished
+  /// night is closed as soon as its data has been still for a minute, so the
+  /// morning after never shows a half-finished night (owner, Dec 2026: an
+  /// alarm stopped a recording and the night sat unfinished for ten minutes).
   static bool closeAbandoned(Night night, {DateTime? now}) {
     if (!night.inProgress) return false;
     final csv = night.csvFile;
     if (!csv.existsSync()) return false;
     final last = csv.lastModifiedSync();
-    if ((now ?? DateTime.now()).difference(last).inMinutes < 10) return false;
+    if (_beingWritten(night, last, now)) return false;
     final report = readReport(night);
     if (report == null || report.recordedMinutes == 0) return false;
     _apply(night, report);
@@ -279,6 +282,16 @@ class NightStore {
     return true;
   }
 
+  /// The folder of the night the recorder is writing right now, if any. Set
+  /// and cleared by the recorder.
+  static String? recordingDir;
+
+  /// Whether [night] may still be being written: it is the one the recorder
+  /// has open, or its data changed within the last minute.
+  static bool _beingWritten(Night night, DateTime lastWrite, [DateTime? now]) =>
+      night.dir.path == recordingDir ||
+      (now ?? DateTime.now()).difference(lastWrite).inSeconds < 60;
+
   static bool upgrade(Night night) {
     if (closeAbandoned(night)) return true;
     if (night.summary['score_version'] == NightReport.scoreVersion) {
@@ -287,8 +300,7 @@ class NightStore {
     final csv = night.csvFile;
     if (!csv.existsSync()) return false;
     // Leave a night alone while it is still being written.
-    if (night.inProgress &&
-        DateTime.now().difference(csv.lastModifiedSync()).inMinutes < 10) {
+    if (night.inProgress && _beingWritten(night, csv.lastModifiedSync())) {
       return false;
     }
     final report = readReport(night);
