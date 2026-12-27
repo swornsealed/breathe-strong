@@ -139,7 +139,7 @@ ask the user to change the setting by hand.
 
 ## 3. Notes for the reviewer
 
-"General fitness and wellness app. It doesn't diagnose, screen for or treat any condition. It reminds users to
+"General fitness and wellness app. It doesn't diagnose, screen for, monitor or treat any condition. It reminds users to
 see their doctor before any medical decision. The overnight recorder starts only when the user taps Record
 tonight, shows a notification throughout, and keeps short clips on the device only."
 
