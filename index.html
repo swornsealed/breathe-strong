@@ -211,12 +211,12 @@ h1.hxh{margin:0;font:800 40px/1.2 'Barlow Condensed',sans-serif;text-transform:u
 .hprog .pgcard:has(.pgsee){gap:4px}.hprog .pgcard:has(.pgsee) .pgch+.between{display:none}.hprog .pgcard:has(.pgsee) .pgsee{margin-top:0;min-height:48px}
 @media(max-height:860px){.hprog .pgcard:has(.pgsee) .pgch,.hprog .pgcard:has(.pgsee) .pgch+.between{display:none}.hprog .pgcard:has(.pgsee) .pgsee{margin-top:8px}}
 @media(max-width:400px){.pgsee{font-size:18px}}
-.nsw{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid var(--line)}.nsw:first-child{border-top:0;padding-top:0}.nsw:last-child{padding-bottom:0}
+.nsw{display:flex;flex-direction:column;gap:5px;padding:10px 0;border-top:1px solid var(--line)}.nsw:first-child{border-top:0;padding-top:0}.nsw:last-child{padding-bottom:0}
 .nsw>b{font:700 22px/1.2 Barlow,sans-serif}.nsw>span{color:var(--mut);line-height:1.3}
 .nschip{align-self:flex-start;background:var(--tint);color:var(--tintink);border-radius:16px;padding:4px 12px;font-weight:700}
-.nsbx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nsbx>div{background:var(--card2);border-radius:14px;padding:8px 12px;line-height:1.2}.nsbx b{display:block;font:800 30px/1.1 Barlow,sans-serif}
+.nsbx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nsbx>div{background:var(--card2);border-radius:14px;padding:5px 10px;line-height:1.15;display:flex;align-items:center;gap:8px}.nsbx b{font:800 30px/1.1 Barlow,sans-serif}
 .nsbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.nsbar i{display:block;height:100%;background:var(--blue);border-radius:5px}
-.nsdoc{border:1.5px solid var(--amb);border-radius:18px;padding:14px 16px;line-height:1.3;margin-top:12px}.nsdoc b{display:block;font-size:22px;margin-bottom:4px}
+.nsdoc{border:1.5px solid var(--amb);border-radius:18px;padding:10px 16px;line-height:1.25;margin-top:10px}.nsdoc b{display:block;font-size:22px;margin-bottom:2px}
 .pglog{display:block;width:100%;height:52px;border:0;border-radius:26px;background:#7E9CC4;color:#0E1420;font:700 24px Barlow,sans-serif}
 .pgrank{flex-wrap:nowrap;gap:14px}.pgr{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.pgr b{font:800 30px/1.1 'Barlow Condensed',sans-serif;text-transform:uppercase}
 .pgbar{display:block;height:12px;border-radius:6px;background:#2B3750;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#C9B88A,#EDE6D6)}
@@ -4021,17 +4021,17 @@ function pgChart(pts){if(pts.length<2)return'';const P=pts.slice(-26),vs=P.map(p
    nights is not proof of cause, and the screen says so. The "Try" lines are plain suggestions, never medical advice. */
 const NSTRY={alc3:'Try: stop at 2, or finish drinking 3 hours before bed.',alc:'Try: finish your last drink 3 hours before bed.',meal:'Try: eat your main meal earlier.',late:'Try: head to bed at your usual time.'};
 function nsFacts(){const F=preFactors().map(f=>({f,st:preStat(f)})).filter(x=>x.st.flag),big=F.some(x=>x.f.id==='alc3');
- return F.filter(x=>!(x.f.id==='alc'&&big)).sort((x,y)=>y.st.d-x.st.d).slice(0,3)}
+ return F.filter(x=>!(x.f.id==='alc'&&big)).sort((x,y)=>y.st.d-x.st.d).slice(0,2)}
 function nsAir(){const t=TODAY(),di=dayIdx(t);if(di<0)return null;const n=Math.min(14,di+1);let c=0;for(let i=0;i<n;i++){const x=S.done[addD(t,-i)]||{};if(x.routine||(x.airLog&&x.airLog.length))c++}return{c,n}}
 const nsCount=()=>nsFacts().length+(nsAir()?1:0);
 function nightsShow(){const F=nsFacts(),A=nsAir(),from=addD(TODAY(),-56),n=scored().filter(k=>k>=from).length,np=scored().filter(k=>k>=from&&(S.pre||{})[k]).length;
- const rows=F.map((x,i)=>`<div class="nsw">${i===0?'<span class="nschip">Biggest difference</span>':''}<b>${esc(x.f.w[0].toUpperCase()+x.f.w.slice(1))}</b><div class="nsbx"><div><b>${Math.round(x.st.w)}</b>those nights (${x.st.nw})</div><div><b>${Math.round(x.st.wo)}</b>other nights (${x.st.no})</div></div>${x.f.gp?'<span>Worth mentioning to your GP or pharmacist. Do not stop or skip a prescribed medicine on your own.</span>':NSTRY[x.f.id]?`<span>${NSTRY[x.f.id]}</span>`:''}</div>`).join('');
+ const rows=F.map((x,i)=>`<div class="nsw">${i===0?'<span class="nschip">Biggest difference</span>':''}<b>${esc(x.f.w[0].toUpperCase()+x.f.w.slice(1))}</b><div class="nsbx"><div><b>${Math.round(x.st.w)}</b><span>those nights (${x.st.nw})</span></div><div><b>${Math.round(x.st.wo)}</b><span>other nights (${x.st.no})</span></div></div>${x.f.gp?'<span>Worth mentioning to your GP or pharmacist. Do not stop or skip a prescribed medicine on your own.</span>':NSTRY[x.f.id]?`<span>${NSTRY[x.f.id]}</span>`:''}</div>`).join('');
  const none=F.length?'':`<div class="nsw"><b>Nothing stands out yet</b><span>${np<8?'Answer the before-bed check each night. It takes about 8 answered nights before a pattern can show. You have '+np+'.':'None of your before-bed answers goes with clearly louder nights so far.'}</span></div>`;
- const air=A?`<div class="nsw"><b>Airway routine: ${A.c} of the last ${A.n} day${A.n===1?'':'s'}</b><div class="nsbar" aria-hidden="true"><i style="width:${Math.round(100*A.c/A.n)}%"></i></div><span>The research trained every day for three months.${A.n===14?' Aim for 12 of 14.':''}</span></div>`:'';
+ const air=A?`<div class="nsw"><b>Airway routine: ${A.c} of ${A.n===14?'14':'your first '+A.n} day${A.n===1?'':'s'}</b><div class="nsbar" aria-hidden="true"><i style="width:${Math.round(100*A.c/A.n)}%"></i></div><span>The research trained every day for three months.${A.n===14?' Aim for 12 of 14.':''}</span></div>`:'';
  return`${hband('prog','What your nights show','From your last 8 weeks · '+n+' scored night'+(n===1?'':'s'),'hprog','Progress')}
  ${onCPAP()?CPAPNOTE:''}
  <div class="card" style="padding:16px">${rows}${none}${air}</div>
- ${F.length?'<p class="small mut" style="margin:10px 4px 0">These compare your own nights. They show what goes together, not what causes what.</p>':''}
+ ${F.length?'<p class="small mut" style="margin:8px 4px 0;line-height:1.25">Your own nights compared. This is not proof of cause.</p>':''}
  <div class="nsdoc"><b>Score still climbing?</b>See your doctor if snoring keeps getting louder, or you notice pauses in breathing, gasping or daytime sleepiness.</div>`}
 function hubProg(){const h=hubInfo(),rw=RWON(),t=h.t,st=stats(),rs=rw&&h.di>=0?rstats():null,ch=rs?rs.change:st.change,now=rs?rs.v:st.last,W=chWords(ch,now,st.base),pts=weekly();
  const head=hubHead('Progress','prog'),up=ch!=null&&ch<=-.1&&now!=null&&st.base?Math.round(now)-Math.round(st.base):0;
