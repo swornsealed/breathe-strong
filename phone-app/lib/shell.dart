@@ -241,6 +241,28 @@ class ProgramBridge {
     }
   }
 
+  /// What the user picked to see from the health store, as the program names
+  /// the choices (lib/health/health_sync.dart). Empty when nothing is picked
+  /// or the page is not ready. A page from before the choice existed has no
+  /// list to give: everything is read then, as it was before.
+  Future<Set<String>> healthPicks() async {
+    final c = controller;
+    if (c == null || !pageReady) return {};
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsHealth&&window.bsHealth.picks)?window.bsHealth.picks():'all'",
+      );
+      final text = '$result'.replaceAll('"', '');
+      if (text == 'all') return {...allHealthPicks};
+      return {
+        for (final p in text.split(','))
+          if (allHealthPicks.contains(p)) p,
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
   /// Hands health summaries (JSON) to the program. Returns 'ok', 'no' (health
   /// data is switched off there) or 'none' (page not ready or too old).
   Future<String> sendHealth(String json) async {
