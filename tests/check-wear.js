@@ -58,7 +58,7 @@ function hyp(seed) {
   assert.strictEqual(await app.ev('window.bsHealth.picks()'), 'sleep,steps,heart,breath,oxygen,workouts');
   await app.ev("V={s:'hsleep'};render()");
   let s = await text();
-  for (const x of ['Your data', 'Last night', 'asleep', 'bpm asleep', 'oxygen']) assert.ok(s.includes(x), x);
+  for (const x of ['Your data', 'Last night', 'asleep', 'avg bpm', 'avg oxygen']) assert.ok(s.includes(x), x);
   assert.ok(!s.includes('Your watch data') && !s.includes('See it as charts'));
   clean(s, 'Sleep');
   assert.ok(await app.page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'Sleep still fits one screen');
