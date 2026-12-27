@@ -786,6 +786,7 @@ html[data-theme]:root .htrain:has(.trst) .trwk{padding-top:6px;padding-bottom:6p
 .hmev>.hxlab{font-size:22px!important;font-weight:700;color:var(--ink)!important;margin:clamp(4px,calc((100dvh - 740px)*.14),14px) 4px 0}
 .hmev .hsi{min-height:clamp(50px,calc((100dvh - 560px)*.21),60px)}
 html[data-theme]:root .hmev .mecard{padding-top:clamp(14px,calc((100dvh - 700px)*.16),24px);padding-bottom:clamp(14px,calc((100dvh - 700px)*.16),24px)}
+.drwhen b{font-size:22px}.drwhen ul{margin:8px 0 0;padding-left:22px}.drwhen li{padding:3px 0;line-height:1.3}.drwhen li::marker{color:var(--blue)}
 .setv .hfold>summary{min-height:50px!important}.setv .hfold>summary::after{margin-left:0!important}.setv .hses .hsi{min-height:50px!important}html[data-theme]:root #view:has(.setv) .top.bkh{margin:6px 0 8px!important}
 .hfv{margin-left:auto;color:var(--mut);font-weight:400;padding-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hfold[open]>summary .hfv{color:inherit}
 .setv .setlab{margin:8px 4px 4px!important}
@@ -1003,7 +1004,7 @@ const CK=[
   ['c','sleepy','Do you nod off during the day without meaning to, such as when sitting quietly or reading?',YN]],
   res:a=>{const urg=WSIGNS.some(k=>a[k]==='yes'),lv=urg?'urgent':'low';
    return{lv,sum:urg?'See your doctor about this':'No warning signs right now',
-    ch:urg?'Show your doctor the visit summary and ask whether you need a sleep study. Don’t drive if you feel drowsy. You can still train gently.':'Redo this if anything changes.'}}},
+    ch:urg?'See your doctor and ask whether you need a sleep study. Don’t drive if you feel drowsy. You can still train gently.':'Redo this if anything changes.'}}},
  {k:'alert',t:'Daytime energy check',why:'Tracks how alert you feel by day.',time:'1 min',every:28,q:[
   ['c','nap','In the past 2 weeks, how often did you need a nap or lie-down to get through the day?',FREQ],
   ['c','focus','…struggle to concentrate at work or while reading?',FREQ],
@@ -1479,7 +1480,7 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <h2>Where you are</h2>
  ${radios('region',[['au','Australia','Kilograms and centimetres'],['us','United States','Pounds and inches']],REGGUESS())}
  <h2>1 · Your path</h2>
- ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring'],['retest','I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks']],pth)}
+ ${radios('path',[['snorer','I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring'],['retest','I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program. Keep using your treatment']],pth)}
  <div id="cpapnote" ${pth==='retest'?'':'hidden'}>${CPAPNOTE}</div>
  <div id="quickq" ${pth==='retest'?'hidden':''}>
   <h2>Safety question</h2>
@@ -1519,7 +1520,7 @@ const OBEQ={gym:'gym',db:'db',home:'jug',bw:'bw'},OBWATCH={apple:'Apple Watch',g
 function obOk(){const a=obA(),k=OBSTEPS[OB.i];return k!=='path'||a.path==='retest'||a.quick==='no'||a.quick==='yes'}
 function intake(){const a=obA(),k=OBSTEPS[OB.i],last=OB.i===OBSTEPS.length-1;let cl='',q='',b='';
  if(k==='path'){cl=obImg('hello');q='First, about you';
-  b=obO('path','snorer',a.path,'I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring')+obO('path','retest',a.path,'I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks')+
+  b=obO('path','snorer',a.path,'I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring')+obO('path','retest',a.path,'I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program. Keep using your treatment')+
    (a.path==='retest'?CPAPNOTE:`<div class="obwarn"><b>Has anyone seen you stop breathing or gasp in your sleep, or have you felt drowsy while driving?</b><div class="obyn">${obO('quick','no',a.quick,'No')}${obO('quick','yes',a.quick,'Yes')}</div></div>`)}
  if(k==='units'){cl=obImg('ob-units');q='Which units?';b=obO('region','au',a.region,'Metric','Kilograms and centimetres')+obO('region','us',a.region,'Imperial','Pounds and inches')}
  if(k==='level'){cl=obImg('ob-level');q='Which sounds like you?';b=`<p class="obs">Everyone starts on Foundation. A 2-minute check on your first day sets your level, and you can change it any time.</p>`+['F','S','A'].map(x=>obO('lvl',x,a.lvl,LV[x].n,OBLV[x])).join('')}
@@ -1731,11 +1732,11 @@ const MS=[
  {d:55,t:'8-week checkpoint',s:'Redo your checks. Snoring hasn’t moved? Show your doctor your summary.'},
  {d:83,t:'3 months',s:'Most mouth and throat exercise trials measured their results at 3 months. Compare your snore score with your baseline.'},
  {d:111,t:'16 weeks',s:'Keep going. Strength and breathing gains keep building as long as the loads keep creeping up.'},
- {d:167,t:'6 months',s:'Compare with where you started. Using a treatment? Take your report to your doctor. Only they change your treatment.'}];
+ {d:167,t:'6 months',s:'Compare with where you started. Using a treatment? Keep using it. Only your doctor changes it.'}];
 const MS52=[
  {d:90,t:'Awaken complete · review',s:'Thirteen weeks done. Redo your checks and look at what has changed since day 1.'},
  {d:91,t:'Build stage starts',s:'Weeks 14–26. Keep the loads creeping up and the daily routines steady.'},
- {d:167,t:'24 weeks',s:'Compare with where you started. Using a treatment? Keep using it, and take your report to your doctor.'},
+ {d:167,t:'24 weeks',s:'Compare with where you started. Using a treatment? Keep using it.'},
  {d:181,t:'Build complete · half-year review',s:'A lighter week. Redo your checks, and take your summary to your doctor if your numbers have changed.'},
  {d:182,t:'Reclaim stage starts',s:'Weeks 27–39. Loads rebuild from 4 × 6–8 and the weekend session gets longer.'},
  {d:272,t:'Reclaim complete · review',s:'A lighter week. Redo your checks.'},
@@ -2724,7 +2725,6 @@ function log(){const t=TODAY(),dsel=V.date||addD(t,-1),n=S.nights[dsel]||{},W=(S
  ${(S.profile.watch&&S.profile.watch!=='none')||W.oxAvg!=null?`<div class="grid2"><label class="card" style="margin:0;padding:10px"><div class="lab">Blood oxygen avg (%)</div><input id="ox" type="number" inputmode="decimal" value="${esc(n.ox??W.oxAvg??'')}"></label>${S.profile.watch==='apple'?`<label class="card" style="margin:0;padding:10px"><div class="lab">Breathing disturbances</div><select id="bd" style="font:inherit;font-size:18px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;width:100%;padding:0 8px"><option value="">Not shown</option><option value="no" ${n.bd==='no'?'selected':''}>Not elevated</option><option value="yes" ${n.bd==='yes'?'selected':''}>Elevated</option></select></label>`:''}</div>`:''}
  </details>
  ${RWON()?'':tagCard}
- ${onCPAP()?`<label class="check card"><input type="checkbox" id="cpap" ${n.cpap?'checked':''}><span class="grow"><span>Used my treatment last night</span><span class="t2">Optional. For your doctor report</span></span></label>`:''}
  <button class="btn" data-act="savenight" style="background:var(--th)">Save night</button>
  <h2>Weekly check · week ${w||'0'}</h2>
  <div class="card">
@@ -2822,20 +2822,17 @@ function insights(){const T=triggers().filter(x=>Math.abs(x.d)>=.15),U=unusual()
  ${U.length?`<div class="card"><div class="lab">Unusual nights this week</div>${U.map(u=>`<div class="small" style="padding:4px 0">${fmt(u.k)}: ${u.l} ${u.x}${u.u} <span class="mut">(your usual ${u.m})</span>${u.tags.length?' · '+esc(u.tags.join(', ')):''}</div>`).join('')}</div>`:''}
  ${E.length?(()=>{const mx=Math.max(1,...E.map(e=>e.s)),g='display:grid;grid-template-columns:64px 1fr 28px 52px;align-items:center;gap:8px';return`<div class="card"><div class="lab">Effort vs results</div><div class="tiny mut" style="${g};margin-bottom:4px"><span></span><span>Airway days</span><span></span><span style="text-align:right">Score</span></div>${E.map(e=>`<div class="small" style="${g};padding:4px 0" aria-label="Week ${e.w}: ${e.s} airway day${e.s===1?'':'s'}, ${e.v!=null?'score '+Math.round(e.v):'no score'}"><span class="mut">Wk ${e.w}</span><span style="height:14px;border-radius:7px;background:var(--card2,#1F2939)"><span style="display:block;height:14px;border-radius:7px;background:var(--acc,#F2F0EC);width:${Math.round(e.s/mx*100)}%"></span></span><b>${e.s}</b><span style="text-align:right">${e.v!=null?Math.round(e.v):'–'}</span></div>`).join('')}</div>`})():''}`}
 
-function health(){const t=TODAY(),rt=S.profile.path==='retest',w=Math.max(0,weekOf(t)),A=alerts();
- const steps=rt&&Y52?[[0,'Start','Tell your doctor you’re starting this program'],[1,'Every night','Keep using your treatment'],[13,'Weeks 13, 26 and 39','Stage review: take your report to your doctor'],[52,'Week 52','Year review with your doctor. They decide if anything changes']]
-  :rt?[[0,'Start','Tell your doctor you’re starting this program'],[1,'Every night','Keep using your treatment'],[12,'Week 12','Midpoint: take your report to your doctor'],[24,'Week 24','Review with your doctor. They decide if anything changes']]
-  :[[0,'Now','Log your snoring and do the quick checks'],[2,'Week 2','Show your doctor the visit summary'],[4,'If your doctor suggests it','A sleep study, arranged by your doctor']];
- return`<div class="small mut">${rt?'With a treatment from your doctor':'Your sleep health'}</div>
- <h1>${rt?'You and your doctor':'Sleep health'}</h1>
+/* Your doctor (owner, Dec 2026): a training program, not a health record. The page says when to see a doctor and offers
+   one plain progress page to share. The review timeline, appointments and treatment tracking were removed; anything a
+   user had saved under them stays in their data and is simply no longer shown. */
+function health(){const rt=S.profile.path==='retest',A=alerts();
+ return`<h1>Your doctor</h1>
  ${rt?CPAPNOTE:''}
  ${A.filter(a=>a.lv==='high').map(alertCard).join('')}
- <h2>${rt?'Reviews with your doctor':'Your doctor'}</h2>
- ${rt?`<p class="small mut" style="margin-top:0">Fitness and muscle changes take months at our age. Every ${Y52?'13':'12'} weeks, take your report to your doctor. Any change to your treatment is their decision.</p>`:''}
- <div class="card">${steps.map((s,k)=>{const cur=w>=s[0]&&(k===steps.length-1||w<steps[k+1][0]),past=k<steps.length-1&&w>=steps[k+1][0];return`<div class="row" style="align-items:flex-start;padding:8px 0"><span class="dot${past?' on':''}" style="${cur?'border-color:var(--acct);border-width:3px':''}">${past?checkSvg:''}</span><span class="grow"><span class="tiny" style="color:${cur?'var(--acc)':'var(--mut)'}">${s[1]}${cur?' · now':''}</span><span class="t1" style="font-size:18px">${s[2]}</span></span></div>`}).join('')}</div>
- <button class="btn" data-act="go" data-v="report">${rt?'Doctor summary':'Doctor visit summary'}</button>
- <button class="btn2" data-act="go" data-v="record">Appointments and questions</button>
- <p class="tiny mut" style="text-align:center">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p>`}
+ <div class="card drwhen"><b>When to see your doctor</b><ul><li>Someone has seen you stop breathing or gasp in your sleep</li><li>You feel drowsy while driving, or very sleepy in the day</li><li>Your snoring keeps getting louder</li></ul></div>
+ <div class="hses">${hslim('file','Share my progress','Summary','go','report')}</div>
+ <p class="small mut" style="margin:6px 6px 0">Your snore scores and training so far, on one page. Show it to your doctor, your partner or your trainer.</p>
+ <p class="tiny mut" style="text-align:center;margin-top:18px">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p>`}
 
 function record(){const H=HL();
  const inp=(id,ph,ty,v)=>`<input id="${id}" type="${ty||'text'}" ${ty==='number'?'inputmode="decimal"':''} placeholder="${ph}" value="${esc(v??'')}" style="font:inherit;font-size:18px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;height:46px;padding:0 10px;width:100%">`;
@@ -2851,41 +2848,24 @@ function record(){const H=HL();
  ${H.qs.map((q,i)=>`<div class="card between"><span class="small">${esc(q)}</span><button class="chip" data-act="hdel" data-v="qs:${i}" aria-label="Delete question">✕</button></div>`).join('')}
  <div class="card row">${inp('qnew','e.g. Could I try a mouthguard instead?')}<button class="chip" data-act="qadd">Add</button></div>`}
 
-function report(){const t=TODAY(),rt=S.profile.path==='retest',H=HL(),st=stats(),tx=txStats(30),w=Math.max(0,weekOf(t)),P=pers(),r=lastCk('risk'),al=lastCk('alert');
- const avg7=f=>{const v=nightsSince(addD(t,-7)).map(k=>num(S.nights[k][f])).filter(v=>v!=null);return v.length?r1(mean(v)):null};
- const riskYes=r?ckOf('risk').q.filter(q=>r.a[q[1]]==='yes').map(q=>'- '+q[2].replace(/\?.*$/,'?')):[];
- const txt=`${rt?'DOCTOR SUMMARY':'DOCTOR VISIT SUMMARY'} · Breathe Strong · ${t}
-Self-recorded by the patient. Not a diagnosis.
-
-WHY I'M HERE
-${rt?'I use a sleep treatment from my doctor and am doing a '+(Y52?'12':'6')+'-month airway and fitness training program. I’d like to review my progress with you, and ask whether anything about my treatment or testing should change.':'I’ve started snoring and I’m doing an airway and fitness training program. I’d like to know whether I should have a sleep study.'}
-
-SLEEP
-${onCPAP()?(tx.n?'Used my treatment on '+tx.yes+' of '+tx.n+' logged nights (last 30 days)':'Using a treatment from my doctor')+'\n':''}${gpHealth(t)}
-
-SYMPTOMS
-${rt?'':riskYes.length?'Warning signs I reported ('+r.date+'):\n'+riskYes.join('\n'):r?'No warning signs reported ('+r.date+')':'Warning signs check not done.'}${rt?'':safLines()}
-${al?'Daytime energy score: '+ckOf('alert').res(al.a).score+'/15 (higher = more tired), '+al.date:''}
+function report(){const t=TODAY(),st=stats(),w=Math.max(0,weekOf(t));
+ const txt=`MY PROGRESS · Breathe Strong · ${t}
+My own records from a training program. Not a diagnosis.
 
 SNORING (${SRC[S.profile.scoreSrc||'snorelab']} app score)
 ${outcomeText(nightOutcome(airDates(addD(TODAY(),-14),14)))} · last 14 nights
 Baseline ${st.base!=null?Math.round(st.base):'n/a'} · last 7 nights ${st.last!=null?Math.round(st.last):'n/a'}${st.change!=null?' · change '+(st.change>=0?'-':'+')+Math.abs(Math.round(st.change*100))+'%':''} · ${st.n} nights logged
-${flagTally(scored()).length?'Nights with a condition that can raise the score: '+tallyText(scored())+' (of '+scored().length+' scored nights)\n':''}${triggers().filter(x=>Math.abs(x.d)>=.15).slice(0,3).map(x=>(x.d>0?'Worse with ':'Better with ')+x.g.toLowerCase()+': '+(x.d>0?'+':'')+Math.round(x.d*100)+'%').join('\n')}
-
-WATCH / MORNING MEASURES (7-night average)
-Resting HR ${avg7('hr')??'n/a'} bpm · breathing ${avg7('br')??'n/a'}/min · SpO2 ${avg7('ox')??'n/a'}%${(()=>{const b=nightsSince(addD(t,-14)).map(k=>S.nights[k].bd).filter(Boolean);return b.length?' · breathing disturbances elevated '+b.filter(x=>x==='yes').length+'/'+b.length+' nights':''})()}
-${(()=>{const b=lastCk('body');return b?'Neck '+(b.a.neck||'?')+' cm · weight '+(b.a.w||'?')+' kg'+(P.bmi?' · BMI '+r1(P.bmi):''):''})()}
+${flagTally(scored()).length?'Nights with something that can raise the score: '+tallyText(scored())+' (of '+scored().length+' scored nights)\n':''}${triggers().filter(x=>Math.abs(x.d)>=.15).slice(0,3).map(x=>(x.d>0?'Louder with ':'Quieter with ')+x.g.toLowerCase()+': '+(x.d>0?'+':'')+Math.round(x.d*100)+'%').join('\n')}
 
 TRAINING
 Program week ${w}${w>TOTAL()?'':' of '+TOTAL()}${Y52?' · training level '+lvName(lvOf('s'),lvOf('c')):''} · ${Object.values(S.done).filter(d=>d.main).length} workouts/cardio · ${Object.values(S.done).filter(d=>d.routine).length} airway routines · ${Object.values(S.done).filter(d=>d.imt).length} breathing sessions (in${emstOn()?' and out':''}) · ${Object.values(S.done).filter(d=>d.evening).length} evening wind-downs
-${(()=>{const f=fshift(30);return f?'Overnight neck change (bedtime to waking): average '+(f.d>0?'+':'')+r1(f.d)+' cm over '+f.n+' nights':''})()}
-${Y52?ciReport()+historyText():''}${H.qs.length?'\nMY QUESTIONS\n'+H.qs.map(q=>'- '+q).join('\n'):''}`;
- return`<div class="top"><button class="icon" data-act="tab" data-v="retest" aria-label="Close">${back}</button><span class="small mut">${rt?'Doctor summary':'Doctor visit summary'}</span><span style="width:44px"></span></div>
- <h1>${rt?'Doctor summary':'Doctor visit summary'}</h1>
- <p class="small mut" style="margin-top:0">${rt?'Take this to your doctor.':'Show this to your doctor. They decide whether you need a sleep study.'} Copy it into an email or note, or show this screen.</p>
- ${INHEALTH()&&S.profile.health==='on'?`<button class="btn2" data-act="hsync"${HUP?' disabled':''}>${HUP?'Updating…':'Update from '+esc(HSTORE())+' first'}</button><p class="tiny mut" style="margin:4px 0 10px">${esc(hAgo())}</p>`:''}
+${(()=>{const b=lastCk('body');return b?'Neck '+(b.a.neck||'?')+' cm · weight '+(b.a.w||'?')+' kg':''})()}
+${Y52?ciReport()+historyText():''}`;
+ return`<div class="top"><button class="icon" data-act="tab" data-v="retest" aria-label="Close">${back}</button><span class="small mut">My progress</span><span style="width:44px"></span></div>
+ <h1>My progress</h1>
+ <p class="small mut" style="margin-top:0">Show this to your doctor, your partner or your trainer. Copy it into an email or note, or show this screen.</p>
  <button class="btn" data-act="copysum">Copy summary</button>
- <textarea id="copytext" readonly aria-label="Summary for your doctor" style="min-height:460px">${esc(txt)}</textarea>`}
+ <textarea id="copytext" readonly aria-label="Your progress summary" style="min-height:460px">${esc(txt)}</textarea>`}
 
 function retest(){return health()}
 
@@ -3019,7 +2999,7 @@ function level(){const p=S.profile,rs=lvRaw('s'),rc=lvRaw('c'),rec=p.rec,w=Math.
 
 /* ---------- stage reviews, goals and the year view (shown only with weeks 25-52 switched on) ---------- */
 const REVIEWS=[{k:'base',n:'Baseline',w:0},{k:'w13',n:'Awaken review',w:13,a:1,b:13},{k:'w26',n:'Build review',w:26,a:14,b:26},{k:'w39',n:'Reclaim review',w:39,a:27,b:39},{k:'w52',n:'Year-end review',w:52,a:40,b:52}];
-const REVNOTE='<div class="warn small"><b>Read these numbers for what they are.</b> They are your own records and device readings. They show trends, not a diagnosis. A lower score or feeling better do not show that sleep apnoea has improved or gone. If you use a treatment, keep using it: this review never recommends changing your treatment. Take your report to your doctor. Any change to treatment or testing is their decision.</div>';
+const REVNOTE='<div class="warn small"><b>Read these numbers for what they are.</b> They are your own records and device readings. They show trends, not a diagnosis. A lower score or feeling better do not show that sleep apnoea has improved or gone. If you use a treatment, keep using it: this review never recommends changing your treatment. Any change to it is your doctor’s decision.</div>';
 const SL=(id,lab,v)=>`<div style="margin:10px 0"><div class="between"><label for="${id}" class="t1" style="font-size:18px">${lab}</label><span class="small" style="color:var(--acct);font-weight:600" id="${id}v">${v==null?'–':v} / 10</span></div><input id="${id}" type="range" min="0" max="10" value="${v==null?5:v}" data-out="${id}v"></div>`;
 const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 function span(a,b){const s0=addD(S.profile.start,(a-1)*7),s1=addD(S.profile.start,b*7-1),t=TODAY(),end=s1<t?s1:t;
@@ -3041,13 +3021,11 @@ function spanVis(x,prevBest){const st=stats(),lifts=Object.keys(x.best).slice(0,
  <div class="grid2" style="gap:8px;margin-top:12px">${pcount('air',x.done.imt,'Breathing')}${pcount('mouth',x.done.routine,'Airway')}${pcount('dumbbell',x.done.main,'Main')}${pcount('evening',x.done.evening,'Evening')}</div>
  <div class="tiny mut" style="margin-top:6px">Out of ${x.days} day${x.days===1?'':'s'}</div>
  ${pbar('Sleep quality',x.sleepQ)}${pbar('Daytime tiredness',x.tired)}
- ${x.txN?`<div class="small" style="margin-top:12px">Used my treatment <b>${x.txY} of ${x.txN}</b> logged nights</div>`:''}
  ${lifts.length?`<div class="tiny mut" style="margin-top:12px">Best logged sets</div>${lifts.map(n=>`<div class="small">${esc(n)} <b>${x.best[n][0]} kg × ${x.best[n][1]}</b>${prevBest&&prevBest[n]?' <span class="mut">(earlier '+prevBest[n][0]+' × '+prevBest[n][1]+')</span>':''}</div>`).join('')}`:''}</div>`}
 function spanCard(x,prevBest){const st=stats(),lifts=Object.keys(x.best).slice(0,5);
  const row=(l,v)=>`<div class="between small" style="padding:5px 0;align-items:flex-start"><span class="mut">${l}</span><span style="text-align:right;max-width:62%">${v}</span></div>`;
  return`<div class="card">${row('Snore score (median)',x.snore==null?'no scores logged':Math.round(x.snore)+(st.base!=null?' · baseline '+Math.round(st.base):'')+' · '+x.snoreN+' night'+(x.snoreN===1?'':'s'))}
  ${row('Sleep quality',f1(x.sleepQ)+' / 10')}${row('Daytime tiredness',f1(x.tired)+' / 10')}
- ${x.txN?row('Used my treatment',x.txY+' of '+x.txN+' logged nights'):''}
  ${row('Sessions done',x.pct==null?'–':x.pct+'% · airway '+x.done.routine+', breathing '+x.done.imt+', main '+x.done.main+', evening '+x.done.evening+' of '+x.days+' days')}
  ${lifts.length?row('Best logged sets',lifts.map(n=>esc(n)+' '+x.best[n][0]+' kg × '+x.best[n][1]+(prevBest&&prevBest[n]?' <span class="mut">(earlier '+prevBest[n][0]+' × '+prevBest[n][1]+')</span>':'')).join('<br>')):''}</div>`}
 function reviewDue(){const w=weekOf(TODAY());return REVIEWS.filter(r=>r.w&&r.w<=w&&!S.reviews[r.k]).pop()||null}
@@ -3075,7 +3053,7 @@ function review(){const r=REVIEWS.find(x=>x.k===V.k)||REVIEWS[0],was=S.reviews[r
  ${REVNOTE}
  <button class="btn" data-act="reviewsave" data-v="${r.k}">${was?'Save again':'Save review'}</button>
  ${was?`<p class="tiny mut" style="text-align:center">Saved ${fmt(was.date)}</p>`:''}
- ${r.w?`<button class="btn2" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'Doctor visit summary'}</button><button class="btn2" data-act="year">Your year, stage by stage</button>`:''}`}
+ ${r.w?`<button class="btn2" data-act="go" data-v="report">Share my progress</button><button class="btn2" data-act="year">Your year, stage by stage</button>`:''}`}
 function yearLinks(){const w=weekOf(TODAY());return`<button class="item" data-act="year"><span class="grow"><span class="t1">Your year, stage by stage</span><span class="t2">Snoring, sleep, sessions and goals</span></span></button>`+REVIEWS.filter(r=>r.w<=Math.max(0,w)).map(r=>`<button class="item" data-act="review" data-v="${r.k}"><span class="dot${S.reviews[r.k]?' on':''}">${S.reviews[r.k]?checkSvg:''}</span><span class="grow"><span class="t1">${r.n}</span><span class="t2">${S.reviews[r.k]?'Saved '+fmt(S.reviews[r.k].date):'Not done yet'}</span></span></button>`).join('')}
 function year(){const w=Math.max(1,weekOf(TODAY())),rv=REVIEWS.filter(r=>S.reviews[r.k]);
  return`<div style="--th:${HCOL.prog}"><div class="top"><button class="icon" data-act="tab" data-v="progress" aria-label="Back to progress">${back}</button><span class="small mut">Week ${w}${w>52?'':' of 52'}</span><span style="width:44px"></span></div>
@@ -3087,9 +3065,9 @@ function year(){const w=Math.max(1,weekOf(TODAY())),rv=REVIEWS.filter(r=>S.revie
  <h2>Your reviews</h2>
  ${rv.length?`<div class="card">${rv.map(r=>{const x=S.reviews[r.k];return`<div style="padding:6px 0"><div class="between small"><b>${r.n}</b><span class="mut">${fmt(x.date)}</span></div><div class="small mut">Quality of life ${x.qol==null?'–':x.qol} / 10${(x.goals||[]).map(z=>'<br>'+esc(z.t)+': '+(z.v==null?'–':z.v)+' / 10').join('')}</div></div>`}).join('')}</div>`:`<p class="small mut">None saved yet.</p>`}
  ${REVNOTE}
- <button class="btn" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'Doctor visit summary'}</button>
+ <button class="btn" data-act="go" data-v="report">Share my progress</button>
  <p class="tiny mut" style="text-align:center">What you’ve built fades quickly if you stop. Keep it going.</p></div>`}
-function historyText(){const w=Math.max(1,weekOf(TODAY())),L=STAGES.filter(g=>g.a<=w).map(g=>{const x=span(g.a,g.b);return'- '+g.n+' (weeks '+g.a+'-'+g.b+'): snore median '+(x.snore==null?'n/a':Math.round(x.snore))+' over '+x.snoreN+' nights · sleep quality '+f1(x.sleepQ)+'/10 · tiredness '+f1(x.tired)+'/10 · sessions done '+(x.pct==null?'n/a':x.pct+'%')+(x.txN?' · used treatment '+x.txY+'/'+x.txN+' logged nights':'')});
+function historyText(){const w=Math.max(1,weekOf(TODAY())),L=STAGES.filter(g=>g.a<=w).map(g=>{const x=span(g.a,g.b);return'- '+g.n+' (weeks '+g.a+'-'+g.b+'): snore median '+(x.snore==null?'n/a':Math.round(x.snore))+' over '+x.snoreN+' nights · sleep quality '+f1(x.sleepQ)+'/10 · tiredness '+f1(x.tired)+'/10 · sessions done '+(x.pct==null?'n/a':x.pct+'%')});
  const R=REVIEWS.filter(r=>S.reviews[r.k]).map(r=>{const x=S.reviews[r.k];return'- '+r.n+' ('+x.date+'): quality of life '+(x.qol==null?'n/a':x.qol)+'/10'+(x.goals||[]).map(z=>'; '+z.t+' '+(z.v==null?'n/a':z.v)+'/10').join('')});
  return'\nPROGRAM HISTORY BY STAGE (self-recorded; trends only)\n'+L.join('\n')+(R.length?'\nSelf-rated goals and quality of life\n'+R.join('\n'):'')+'\n'}
 
@@ -3473,7 +3451,7 @@ function wsum(){const t=TODAY(),mon=addD(monOf(t),-7),end=addD(mon,6),head=`<div
   ${row('Missions',bonus?'Bonus counted day earned':'Clear all three for a bonus counted day',m.got+' of 3')}
  </div>
  ${Object.keys(R.marks).length?`<div class="card" style="background:linear-gradient(160deg,#1A2A40,#18202E 62%);border:1px solid #2B4263">${rwTag('Marks reached','var(--air)')}<div class="small" style="margin:6px 0 12px">Each mark was held on two weeks of nights. Once reached, it stays.</div><div class="row" style="flex-wrap:wrap;gap:8px">${mk.map(([k,l])=>`<span class="chip" style="min-height:32px;display:inline-flex;align-items:center;font-size:18px;font-weight:600;${R.marks[k]?'border-color:var(--air);background:#1F2E45;color:var(--air)':''}">${l}</span>`).join('')}</div></div>`:''}
- <button class="btn2" data-act="go" data-v="report">${S.profile.path==='retest'?'Doctor summary':'Doctor visit summary'}</button>
+ <button class="btn2" data-act="go" data-v="report">Share my progress</button>
  ${REVNOTE}`}
 /* What Progress adds when rewards are on: the median snore score of the last 14 nights (every night), the flagged nights and
    what flagged them, and the marks. The marks card shows only once a mark is reached. */
@@ -4065,10 +4043,10 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
  return`<div class="hhome hmev" style="--th:${C}"><div class="top bkh"><button class="hback" data-act="tab" data-v="today"><span aria-hidden="true">‹</span> Home</button><h1 class="hxh" style="color:${HTX('me')}">Profile</h1></div>
  <div class="hxcard mecard"${Y52?' data-act="go" data-v="level" role="button" tabindex="0" aria-label="Training level"':''}>${emblem(56,{bare:1})}<div><div class="hxt">${esc(lv?LV[lvOf('s')].n:'Your program')}</div>${rw||lv.includes(',')?`<b>${esc([lv.includes(',')?lv:'',rw?rkStepName():''].filter(Boolean).join(' · '))}</b>`:''}<span class="mut">${esc(sub)}</span></div>${Y52?'<span class="mechev" aria-hidden="true">›</span>':''}</div>
  ${T?`<span class="hxlab">To do</span><div class="hses">${T}</div>${Y52&&!p.levelNew&&p.levelPrompt?`<button class="hxwhy mekeep" data-act="lvdismiss">Keep my plan as it is</button>`:''}`:''}
- <span class="hxlab">Your set-up</span><div class="hses">${[Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Health','Your checks','tab','retest'),hslim('gear','Settings','Training, sleep, units','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}<div class="hsi methm"><span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span class="hsn">Theme</span><div class="thseg" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>`<button data-act="theme" data-v="${x[0]}" aria-pressed="${THEMEPREF()===x[0]}">${x[1]}</button>`).join('')}</div></div></div></div>`}
+ <span class="hxlab">Your set-up</span><div class="hses">${[Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Your doctor','When to see one','tab','retest'),hslim('gear','Settings','Training, sleep, units','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}<div class="hsi methm"><span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span class="hsn">Theme</span><div class="thseg" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>`<button data-act="theme" data-v="${x[0]}" aria-pressed="${THEMEPREF()===x[0]}">${x[1]}</button>`).join('')}</div></div></div></div>`}
 /* Long screens fold: each headed section becomes one large row that opens. A man sees a short list of names first,
    not five screens of text. Which sections he has open is remembered while the app is open. */
-const HFOLD={settings:1,progress:1,level:1,retest:1},HOPEN=new Set();
+const HFOLD={settings:1,progress:1,level:1},HOPEN=new Set();
 /* an icon for each folded section row, by its name */
 const FICON={'units':'tape','program':'path','breathing':'air','snore score':'zz','account and data':'user','where you train':'dumbbell','cardio':'run','your week':'cal','breathing trainer':'air','breathing out':'wave','watch and data':'watch','snore score source':'zz','your checks':'tick','account':'user','your data':'file','about':'star','insights':'chart','measures':'tape','sessions done':'tick','checkpoints':'star','the three levels':'dumbbell','your gp':'health','reviews with your doctor':'health'};
 function foldSections(v){if(!ROWS||!HFOLD[V.s])return;let box=null;
@@ -4094,7 +4072,7 @@ function packHead(v){if(!ROWS)return;v.querySelectorAll('.hback').forEach(hb=>{i
 /* Inner screens in the rows layout share one header: a "‹ Parent" link, then the title large in the colour of its area.
    Sessions (trainer, routine, workout, cardio, evening) keep their close button: they are a task, not a place. */
 const RAREA={overview:'prog',missions:'prog',rank:'prog',run:'prog',nights:'prog',pbs:'prog',proof:'prog',year:'prog',progress:'prog',wsum:'prog',yeardone:'prog',goals:'prog',review:'prog',log:'sleep',wear:'sleep',tonight:'sleep',pattern:'sleep',plan:'train',stage:'train',missed:'train',maint:'train',buy:'train',level:'me',retest:'me',checks:'me',settings:'me',safety:'me',report:'me',record:'me',watch:'me'};
-const RBACK={settings:'hme',safety:'hme',level:'hme',year:'hprog',watch:'settings'},RNAME={today:'Home',hsleep:'Sleep',day:'Train',hprog:'Progress',hme:'Me',missions:'Rank',plan:'Year plan',retest:'Health',settings:'Settings'};
+const RBACK={settings:'hme',safety:'hme',level:'hme',year:'hprog',watch:'settings'},RNAME={today:'Home',hsleep:'Sleep',day:'Train',hprog:'Progress',hme:'Me',missions:'Rank',plan:'Year plan',retest:'Your doctor',settings:'Settings'};
 function dockFit(v){const d=v.querySelector(".dock"),s=v.querySelector(".dscr");if(d&&s)s.style.paddingBottom=(d.offsetHeight+16)+"px"}
 function rowsWrap(html){const par=HPAR[V.s],ar=RAREA[V.s];
  if(ar&&!par)html=html.replace(/<div class="top"><button class="icon" data-act="(\w+)"(?: data-v="([\w:]*)")?[^>]*>[\s\S]*?<\/button>/,(m,a,v)=>{const to=RBACK[V.s],nm=RNAME[to||(a==='tab'||a==='go'?v:'')]||'Back';return`<div class="top"><button class="hback" data-act="${to?'tab':a}"${to||v?` data-v="${to||v}"`:''}><span aria-hidden="true">‹</span> ${nm}</button>`});

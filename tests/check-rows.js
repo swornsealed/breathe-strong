@@ -63,10 +63,10 @@ const ok = m => console.log('  ok  ' + m);
   await tap('Rank ladder'); t = await text(); assert.ok(t.includes('Iron 1 to Iron 5, then Bronze 1') && t.includes('Step 1 of 5') && !/of 5 bars/.test(t));
   await app.ev("V={s:'missions'};render()");
   await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
-  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^‹ Home PROFILE/i.test(t) && /Started .* Week 10 of 52/.test(t) && !t.includes('Training level') && t.includes('Health') && t.includes('Settings') && t.includes('Safety') && t.includes('Theme'), t);
+  await app.page.click('#view .hmeb'); t = await text(); assert.ok(/^‹ Home PROFILE/i.test(t) && /Started .* Week 10 of 52/.test(t) && !t.includes('Training level') && t.includes('Your doctor') && t.includes('Settings') && t.includes('Safety') && t.includes('Theme'), t);
   await app.page.click('.mecard'); assert.strictEqual(await app.ev('V.s'), 'level'); await app.ev("go('hme')");   // the top card opens the training level (owner, Dec 2026)
   assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Me');
-  await app.page.click('.hmev .hsi:has-text("Health")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
+  await app.page.click('.hmev .hsi:has-text("Your doctor")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
   await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text();
   assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
