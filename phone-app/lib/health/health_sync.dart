@@ -7,8 +7,9 @@ import '../shell.dart';
 import 'health_summary.dart';
 
 // Reads the night and the day from Apple Health (iPhone) or Health Connect
-// (Android) and hands short summaries to the program. Read only: nothing is
-// written to the health store. The raw readings stay on the phone; only the
+// (Android) and hands short summaries to the program, which only draws them.
+// Only the kinds the user picked in the program are asked for or read. Read
+// only: nothing is written to the health store. The raw readings stay on the phone; only the
 // summaries in health_summary.dart go to the program.
 
 final _health = Health();
@@ -18,37 +19,49 @@ bool _configured = false;
 String get healthStoreName =>
     Platform.isIOS ? 'Apple Health' : 'Health Connect';
 
-/// Each kind read, and the health store's type for it on this platform.
+/// What the user can pick to see, as the program names each choice, and the
+/// health store's types behind it. Only picked choices are asked for or read.
 /// Types a platform does not have are left out, because asking for one throws.
-Map<HealthDataType, HealthKind> get _types => {
-      HealthDataType.SLEEP_ASLEEP: HealthKind.asleep,
-      HealthDataType.SLEEP_LIGHT: HealthKind.light,
-      HealthDataType.SLEEP_DEEP: HealthKind.deep,
-      HealthDataType.SLEEP_REM: HealthKind.rem,
-      HealthDataType.SLEEP_AWAKE: HealthKind.awake,
-      if (Platform.isIOS) HealthDataType.SLEEP_IN_BED: HealthKind.inBed,
-      if (Platform.isAndroid) HealthDataType.SLEEP_AWAKE_IN_BED: HealthKind.awake,
-      HealthDataType.BLOOD_OXYGEN: HealthKind.oxygen,
-      HealthDataType.RESPIRATORY_RATE: HealthKind.breathing,
-      HealthDataType.HEART_RATE: HealthKind.heartRate,
-      HealthDataType.RESTING_HEART_RATE: HealthKind.restingHeartRate,
-      if (Platform.isIOS)
-        HealthDataType.HEART_RATE_VARIABILITY_SDNN: HealthKind.hrv,
-      if (Platform.isAndroid)
-        HealthDataType.HEART_RATE_VARIABILITY_RMSSD: HealthKind.hrv,
-      if (Platform.isIOS)
-        HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES:
-            HealthKind.breathingDisturbances,
-      HealthDataType.ACTIVE_ENERGY_BURNED: HealthKind.activeEnergy,
-      if (Platform.isIOS) HealthDataType.EXERCISE_TIME: HealthKind.exerciseMinutes,
-      HealthDataType.WORKOUT: HealthKind.workout,
-      HealthDataType.WEIGHT: HealthKind.weight,
+/// Breathing disturbances are never read.
+Map<String, Map<HealthDataType, HealthKind>> get _choices => {
+      'sleep': {
+        HealthDataType.SLEEP_ASLEEP: HealthKind.asleep,
+        HealthDataType.SLEEP_LIGHT: HealthKind.light,
+        HealthDataType.SLEEP_DEEP: HealthKind.deep,
+        HealthDataType.SLEEP_REM: HealthKind.rem,
+        HealthDataType.SLEEP_AWAKE: HealthKind.awake,
+        if (Platform.isIOS) HealthDataType.SLEEP_IN_BED: HealthKind.inBed,
+        if (Platform.isAndroid)
+          HealthDataType.SLEEP_AWAKE_IN_BED: HealthKind.awake,
+      },
+      'heart': {
+        HealthDataType.HEART_RATE: HealthKind.heartRate,
+        HealthDataType.RESTING_HEART_RATE: HealthKind.restingHeartRate,
+      },
+      'breath': {HealthDataType.RESPIRATORY_RATE: HealthKind.breathing},
+      'oxygen': {HealthDataType.BLOOD_OXYGEN: HealthKind.oxygen},
+      'workouts': {
+        HealthDataType.ACTIVE_ENERGY_BURNED: HealthKind.activeEnergy,
+        if (Platform.isIOS)
+          HealthDataType.EXERCISE_TIME: HealthKind.exerciseMinutes,
+        HealthDataType.WORKOUT: HealthKind.workout,
+      },
     };
 
-List<HealthDataType> get _askFor => [..._types.keys, HealthDataType.STEPS];
+/// The choices that can be picked, steps included.
+const allHealthPicks = {'sleep', 'steps', 'heart', 'breath', 'oxygen', 'workouts'};
 
-/// Breathing disturbances need iOS 18; on older iPhones asking for them fails.
-const _newerOnly = {HealthDataType.APPLE_SLEEPING_BREATHING_DISTURBANCES};
+/// The types read for [picks], and what each is summarised as.
+Map<HealthDataType, HealthKind> _typesFor(Set<String> picks) => {
+      for (final e in _choices.entries)
+        if (picks.contains(e.key)) ...e.value,
+    };
+
+/// Everything asked of the health store for [picks].
+List<HealthDataType> _askFor(Set<String> picks) => [
+      ..._typesFor(picks).keys,
+      if (picks.contains('steps')) HealthDataType.STEPS,
+    ];
 
 Future<void> _configure() async {
   if (_configured) return;
@@ -63,24 +76,17 @@ bool _asked = false;
 /// app is reinstalled or moved to a new phone the program still says health
 /// is on, but Apple has forgotten the answer and every read comes back empty
 /// with no error (seen Dec 2026: no steps for three days the Health app had).
-Future<void> _askOnce() async {
+Future<void> _askOnce(Set<String> picks) async {
   if (_asked || !Platform.isIOS) return;
   _asked = true;
-  var types = _askFor;
+  final types = _askFor(picks);
+  if (types.isEmpty) return;
   try {
     await _health.requestAuthorization(
       types,
       permissions: [for (final _ in types) HealthDataAccess.READ],
     );
-  } catch (_) {
-    try {
-      types = [for (final t in types) if (!_newerOnly.contains(t)) t];
-      await _health.requestAuthorization(
-        types,
-        permissions: [for (final _ in types) HealthDataAccess.READ],
-      );
-    } catch (_) {}
-  }
+  } catch (_) {}
 }
 
 /// Shows the health store's permission sheet. Returns what to tell the
@@ -97,19 +103,12 @@ Future<String> connectHealth() async {
         return 'install';
       }
     }
-    var types = _askFor;
-    try {
-      await _health.requestAuthorization(
-        types,
-        permissions: [for (final _ in types) HealthDataAccess.READ],
-      );
-    } catch (_) {
-      types = [for (final t in types) if (!_newerOnly.contains(t)) t];
-      await _health.requestAuthorization(
-        types,
-        permissions: [for (final _ in types) HealthDataAccess.READ],
-      );
-    }
+    final types = _askFor(await bridge.healthPicks());
+    if (types.isEmpty) return 'off';
+    await _health.requestAuthorization(
+      types,
+      permissions: [for (final _ in types) HealthDataAccess.READ],
+    );
     // Health Connect only shares the last 30 days unless history is allowed.
     if (Platform.isAndroid &&
         await _health.isHealthDataHistoryAvailable() &&
@@ -154,14 +153,16 @@ Future<String> syncHealth({bool force = false}) {
 Future<String> _read() async {
   try {
     if (!await bridge.healthWanted()) return 'off';
+    final picks = await bridge.healthPicks();
+    if (picks.isEmpty) return 'off';
     await _configure();
-    await _askOnce();
+    await _askOnce(picks);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     // From noon the day before the first day, so its night is complete.
     final start = today.subtract(const Duration(days: syncDays, hours: 12));
     final samples = <HealthSample>[];
-    for (final e in _types.entries) {
+    for (final e in _typesFor(picks).entries) {
       try {
         final points = await _health.getHealthDataFromTypes(
           types: [e.key],
@@ -180,7 +181,7 @@ Future<String> _read() async {
     // What the health store answered for the last few days, shown in the
     // program when a day has no steps so the cause can be seen.
     final said = <String>[];
-    for (var i = 0; i <= syncDays; i++) {
+    for (var i = 0; picks.contains('steps') && i <= syncDays; i++) {
       final day = today.subtract(Duration(days: i));
       final end = i == 0 ? now : day.add(const Duration(days: 1));
       try {

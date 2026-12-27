@@ -45,9 +45,18 @@ void main() {
       s(HealthKind.restingHeartRate, '2026-12-02T07:00:00',
           '2026-12-02T07:00:00',
           value: 58),
+      // Never passed on, even if some source hands one over.
       s(HealthKind.breathingDisturbances, '2026-12-01T23:10:00',
           '2026-12-02T06:30:00',
           value: 3.4),
+      s(HealthKind.heartRate, '2026-12-01T23:12:00', '2026-12-01T23:12:00',
+          value: 60),
+      s(HealthKind.heartRate, '2026-12-01T23:18:00', '2026-12-01T23:18:00',
+          value: 62),
+      s(HealthKind.heartRate, '2026-12-01T23:25:00', '2026-12-01T23:25:00',
+          value: 58),
+      s(HealthKind.heartRate, '2026-12-01T23:45:00', '2026-12-01T23:45:00',
+          value: 55),
     ]);
     expect(n.keys.toList(), ['2026-12-01']);
     final night = n['2026-12-01']!;
@@ -61,11 +70,19 @@ void main() {
     expect(night['end'], '06:30');
     expect(night['oxAvg'], 92);
     expect(night['oxMin'], 88);
-    expect(night['oxLow'], 1);
+    expect(night['oxMax'], 96);
+    expect(night.containsKey('oxLow'), false);
     expect(night['oxN'], 2);
     expect(night['br'], 14.5);
     expect(night['rhr'], 58);
-    expect(night['bd'], 3.4);
+    expect(night.containsKey('bd'), false);
+    expect(night.containsKey('hrv'), false);
+    expect(night['hrSleep'], 59);
+    // One number per ten minutes from falling asleep: 23:10, 23:20, 23:30,
+    // 23:40, then nothing read until morning.
+    expect(night['hrAt'], '23:10');
+    expect((night['hrs'] as String).startsWith('61,58,-,55,-'), true);
+    expect((night['hrs'] as String).split(',').length, 44);
     // In bed (22:50) is left off: the timeline starts at the first stage.
     expect(night['hypAt'], '23:10');
     expect(night['hyp'],

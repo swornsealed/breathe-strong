@@ -123,6 +123,39 @@ const _hypCode = {
   HealthKind.awake: 'A',
 };
 
+/// Minutes each number of a night's heart rate line covers.
+const hrSlotMinutes = 10;
+
+/// Heart rate through the night for the program to draw: one whole number per
+/// [hrSlotMinutes] from [from] (the mean of the readings in that slot), '-'
+/// where nothing was read. Returns the clock time of the first slot and the
+/// numbers joined by commas, or null when fewer than three slots have one.
+(String, String)? heartTimeline(
+  List<HealthSample> beats,
+  DateTime from,
+  DateTime to,
+) {
+  final start =
+      DateTime(from.year, from.month, from.day, from.hour, from.minute);
+  var n = (to.difference(start).inMinutes / hrSlotMinutes).ceil();
+  if (n > 96) n = 96;
+  if (n <= 0) return null;
+  final sum = List<double>.filled(n, 0);
+  final count = List<int>.filled(n, 0);
+  for (final s in beats) {
+    final i = s.from.difference(start).inMinutes ~/ hrSlotMinutes;
+    if (i < 0 || i >= n) continue;
+    sum[i] += s.value;
+    count[i]++;
+  }
+  if (count.where((c) => c > 0).length < 3) return null;
+  final parts = <String>[
+    for (var i = 0; i < n; i++)
+      count[i] > 0 ? '${(sum[i] / count[i]).round()}' : '-',
+  ];
+  return (_clock(start), parts.join(','));
+}
+
 /// The night as one letter per [hypSlotMinutes], from the first sleep
 /// reading: D deep, R REM, L core or light, S asleep with no stage, A awake,
 /// '-' nothing recorded. Each slot takes the stage that covers most of it.
@@ -173,7 +206,9 @@ const _hypCode = {
 /// names nights). When several apps recorded the same night (a watch and the
 /// phone, say), the one with the most sleep is used for the sleep figures, so
 /// nothing is counted twice. Overnight readings (oxygen, breathing, heart) are
-/// taken from any source between falling asleep and waking.
+/// taken from any source between falling asleep and waking. The summaries are
+/// only what the program draws: nothing here judges a reading, and breathing
+/// disturbances are not read or passed on at all.
 Map<String, Map<String, Object>> nightSummaries(List<HealthSample> samples) {
   final bySource = <String, Map<String, List<HealthSample>>>{};
   for (final s in samples) {
@@ -222,19 +257,20 @@ Map<String, Map<String, Object>> nightSummaries(List<HealthSample> samples) {
     final ox = values(HealthKind.oxygen).map(oxygenPercent).toList();
     final br = _mean(values(HealthKind.breathing));
     final hr = _mean(values(HealthKind.heartRate));
-    final hrv = _mean(values(HealthKind.hrv));
     final morning = _day(end);
     final rhr = samples
         .where((s) =>
             s.kind == HealthKind.restingHeartRate && _day(s.from) == morning)
         .map((s) => s.value)
         .lastOrNull;
-    final bd = samples
-        .where((s) =>
-            s.kind == HealthKind.breathingDisturbances &&
-            nightDateOf(s.from) == entry.key)
-        .map((s) => s.value)
-        .lastOrNull;
+    final hrLine = heartTimeline(
+      [
+        for (final s in samples)
+          if (s.kind == HealthKind.heartRate && during(s)) s,
+      ],
+      start,
+      end,
+    );
     final deep = stage(HealthKind.deep);
     final rem = stage(HealthKind.rem);
     final light = stage(HealthKind.light);
@@ -252,13 +288,13 @@ Map<String, Map<String, Object>> nightSummaries(List<HealthSample> samples) {
       'light': ?light,
       if (oxAvg != null) 'oxAvg': _r1(oxAvg),
       if (ox.isNotEmpty) 'oxMin': ox.reduce((a, b) => a < b ? a : b).round(),
-      if (ox.isNotEmpty) 'oxLow': ox.where((v) => v < 90).length,
+      if (ox.isNotEmpty) 'oxMax': ox.reduce((a, b) => a > b ? a : b).round(),
       if (ox.isNotEmpty) 'oxN': ox.length,
       if (br != null) 'br': _r1(br),
       if (hr != null) 'hrSleep': hr.round(),
-      if (hrv != null) 'hrv': hrv.round(),
       if (rhr != null) 'rhr': rhr.round(),
-      if (bd != null) 'bd': _r1(bd),
+      if (hrLine != null) 'hrAt': hrLine.$1,
+      if (hrLine != null) 'hrs': hrLine.$2,
       if (hyp != null) 'hypAt': hyp.$1,
       if (hyp != null) 'hyp': hyp.$2,
     };
