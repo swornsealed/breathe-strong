@@ -1,7 +1,7 @@
 # Google Play: listing and declarations (draft)
 
 Draft for the owner to review and paste into the Play Console. Developer: **Palladium Labs Pty Ltd**, trading as
-Breathe Strong. Nothing here has been submitted. Wording follows `docs/legal/treatment-path-plan.md`, section 5:
+Breathe Strong. Nothing here has been submitted. Checked against the app on 27 December 2026. Wording follows `docs/legal/treatment-path-plan.md`, section 5:
 a fitness and wellness app, no diagnosis or treatment claims.
 
 ## 1. Store listing
@@ -9,60 +9,67 @@ a fitness and wellness app, no diagnosis or treatment claims.
 | Field | Limit | Text |
 |---|---|---|
 | App name | 30 | Breathe Strong: Snore Fitness |
-| Short description | 80 | A 52-week fitness and breathing program for men who snore. Record your nights. |
+| Short description | 80 | Airway and breathing exercises for men who snore. Record and score your nights. |
 | Category | | Health & Fitness |
 | Contact email | | hello@breathestrong.com.au |
 | Website | | https://breathestrong.com.au/ |
-| Privacy policy | | https://breathestrong.com.au/privacy |
+| Privacy policy | | https://breathestrong.com.au/privacy.html (still marked Draft on the site; see section 4) |
 
 ### Full description (limit 4,000)
 
 ```
-Breathe Strong is a 52-week fitness program for men who snore, built for men in their 50s, 60s and beyond.
+Breathe Strong is a 52-week airway fitness program for men who snore, made for men over 40.
 
-It puts strength training, breathing work and airway exercises into one plan, a few short sessions a day, and lets you record your nights so you can see whether your snoring is changing.
+Tongue and throat exercises and breathing training are the core, a few short sessions a day. Strength and cardio are there if you want them. Record your nights so you can see whether your snoring is changing.
 
-WHAT YOU DO
-• Airway routine: tongue, throat and neck exercises, about 12 minutes, with a picture and a timer for each move.
-• Breathing session: about 5 minutes, with or without a breathing trainer.
-• Strength and cardio: three training levels, from a gentle start to heavier work, at the gym or at home with dumbbells, household items or bodyweight.
-• Evening wind-down: a short walk and a few habits before bed.
+THE DAILY ROUTINE
+• Airway routine: tongue and throat exercises. A coach film shows every move, in time with the timer. Focused: 5 moves, about 13 minutes. Full: 10 moves, about 25 minutes.
+• Breathing session: 30 breaths in, about 8 minutes, with or without a breathing trainer.
+• Evening wind-down: a short walk and a few habits before bed. About 15 minutes.
+• Short on time? A 2-minute start keeps the habit going.
 
-BUILT FOR OLDER BODIES
+OPTIONAL STRENGTH AND CARDIO
+• Three levels: Foundation, Standard and Advanced. Pick one for strength and one for cardio.
+• At the gym or at home with dumbbells, household items or bodyweight. A low-impact cardio option is included.
 • A quick check-in before each session. Tell it a joint is sore and it swaps the exercise for one that spares it.
-• Large text and large buttons throughout.
-• Missed a day? Pick up from today. Nothing to catch up.
 
 RECORD YOUR NIGHTS
-• Tap Record tonight and put the phone face down by the bed. It records with the screen off.
+• Answer a short before-bed check, tap Start night and put the phone face down by the bed. It records with the screen off.
 • In the morning you get a snore score from 0 to 100, a chart of the night and short clips of the loudest moments to listen to.
-• The whole night is never stored. Only short clips are kept, on your phone, and they are removed after 90 days.
-• See your trend over weeks, and which nights tend to be worse: a blocked nose, a late drink, sleeping on your back.
+• The first 10 minutes are never recorded. The whole night is never stored. Only short clips are kept, on your phone, and they are removed after 90 days.
+• See your trend over weeks, and what your own nights point to: a late drink, a big meal, a blocked nose.
 
-SEE YOUR PROGRESS
-• One score for your last 14 nights against your own baseline.
-• Ranks and weekly goals for the days you train.
+STAY WITH IT
+• Cliff, the app's coach, takes you through set-up and marks what you get done.
+• One score for your last 14 nights against your own starting point.
+• Six ranks from Iron to Diamond and weekly goals for the days you train.
+• Missed a day? Pick up from today. Nothing to catch up.
+• Large text and large buttons throughout.
 • Optional: pick what you want to see from Health Connect, such as sleep, steps and heart rate, as clean charts.
 
 YOUR DATA
 • Use it with an account to sync across devices, or keep everything on your phone with no account.
-• Your logs are private to you. You can delete your account and data in the app at any time.
+• Your logs are private to you. No ads. You can delete your account and data in the app at any time.
 
 IMPORTANT
-Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. Data from Health Connect is shown as recorded and is not assessed. If your doctor has prescribed a treatment, keep using it. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
+Breathe Strong is a general fitness and wellness app. It is not a medical device. It does not diagnose, screen for or treat any condition, and a phone cannot tell whether breathing stopped during sleep. Data from Health Connect is shown as recorded and is not assessed. If your doctor has prescribed a treatment, keep using it: this is a supplementary program, not a replacement. See your doctor before starting exercise if you have a health condition, and about any concern with your sleep.
 
 Made in Australia by Palladium Labs Pty Ltd.
 ```
 
-Words kept out on purpose: sleep apnoea, AHI, CPAP, blood oxygen, treatment, cure, diagnose (except in the disclaimer).
+Words kept out on purpose: sleep apnoea, AHI, CPAP, blood oxygen, cure, and treatment or diagnose outside the disclaimer.
+
+Not in the description on purpose, because they are not in the Android app yet: Home Screen widgets, the watch apps
+(Wear OS and Garmin are not on Google Play or the Connect IQ Store), and a subscription (Android has no paywall).
+Add each when it ships.
 
 ### Graphics still to make
 
 | Asset | Size | Notes |
 |---|---|---|
 | App icon | 512 × 512 PNG | From the existing app icon. |
-| Feature graphic | 1024 × 500 | Name in orange on navy, the rank shield, one phone screen. |
-| Phone screenshots | 2 to 8, 9:16 | Suggested: Home; Train (today's sessions); an airway exercise; Record tonight; a night's chart and score; the trend; Progress; Rank. Taken from the real app, with sample data. |
+| Feature graphic | 1024 × 500 | In the current look: white and brand blue, with Cliff and one phone screen. |
+| Phone screenshots | 2 to 8, 9:16 | Suggested: Home with Cliff; an airway exercise with its coach film; Train (today's sessions); Before you sleep; a night's chart and score; the trend; Progress; Rank. Taken from the real app, with sample data. |
 
 ## 2. App content declarations (draft answers)
 
@@ -84,20 +91,21 @@ Adults: 18 and over. Not directed at children.
 
 ### Content rating questionnaire
 Category: Health & Fitness (utility). No violence, sexual content, gambling, user-to-user chat or location
-sharing. One user-generated element: a user may choose to post initials, country and a score to the rankings.
+sharing. One user-generated element: a signed-in user may choose to post initials, country, an optional city, rank and score to the rankings.
 
 ### Data safety
 
 | Data | Collected | Shared | Why | Optional |
 |---|---|---|---|---|
 | Email address (Google or Apple sign-in) | Yes, for account users | No | Account management | Yes: the app works with no account |
-| Health and fitness info: snore scores, sessions done, check-in answers, body measures, and summaries of the Health Connect data the user chose to see | Yes, for account users (stored in the cloud database); phone-only users' data stays on the phone | No | App functionality | Yes |
+| Health and fitness info: snore scores, sessions done, check-in answers, before-bed check answers (for example alcohol, a late meal, feeling unwell or a sedating tablet that evening), body measures, and summaries of the Health Connect data the user chose to see | Yes, for account users (stored in the cloud database); phone-only users' data stays on the phone | No | App functionality | Yes |
 | Audio: overnight recordings | **Not collected.** Processed and stored on the phone only; removed after 90 days | No | App functionality | Yes |
 | App-set identifier (anonymous install id) | Yes, with each acceptance of the safety terms | No | Legal record of consent | No |
-| Rankings entry (initials, country, score) | Only if the user chooses to post | Shown publicly | Optional feature | Yes |
+| Rankings entry (initials, country, optional city, rank, score) | Only if a signed-in user chooses to post | Shown publicly | Optional feature | Yes |
+| Watch link (a random key that lets a linked Garmin or Wear OS watch tick off sessions) | Only if a signed-in user links a watch | No | App functionality | Yes |
 
 - Data is encrypted in transit: **Yes**.
-- Users can request deletion: **Yes**. In the app (Settings > Delete my account) and by email to
+- Users can request deletion: **Yes**. In the app (Me > Settings > Account and data > Delete my account) and by email to
   hello@breathestrong.com.au. Deletion page for the form: the Privacy Policy address above.
 - The consent record is kept for 7 years after account deletion; say so if the form asks about retained data.
 
@@ -149,6 +157,8 @@ tonight, shows a notification throughout, and keeps short clips on the device on
 - [ ] The two signing secrets in GitHub (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`), and the key file
       stored safely. Play's own "app signing" can hold the final key; this one is the upload key.
 - [ ] The signed app bundle from the build (artifact `phone-app-aab`).
-- [ ] The app tried on at least one real Android phone. So far it has only run on an emulator.
-- [ ] Icon, feature graphic and screenshots.
+- [ ] The app tried on at least one real Android phone, start to finish, including a recorded night. It is in Google Play testing (owner, December 2026).
+- [ ] Privacy Policy published: the page is still marked Draft and hidden from search. Google needs a live policy.
+- [ ] Pricing decided for Android: the app has no paywall on Android, so it is free until one is built.
+- [ ] Icon, feature graphic and screenshots, in the current look.
 - [ ] Each declaration above checked against the published Privacy Policy.
