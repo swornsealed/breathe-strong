@@ -42,8 +42,9 @@ const SEED = `(()=>{for(let i=0;i<=88;i++){const d=addD(S.profile.start,i);
   // week-13 review: numbers match the seeded records
   await app.page.click('[data-act=review][data-v=w13]'); t = await text(app);
   for (const s of ['Awaken review', 'Weeks 1–13', 'Keep using your treatment', '36 · baseline 40 · 89 nights', 'Sleep quality 6 / 10', 'Daytime tiredness 5 / 10',
-    '71 of 89 logged nights', '63%', 'airway 89, breathing 45, main 45, evening 45 of 89 days', 'Trap-bar deadlift 80 kg × 5',
-    'trends, not a diagnosis', 'do not show that sleep apnoea has improved or gone', 'never recommends changing your treatment', 'Any change to treatment or testing is their decision']) has(t, s);
+    '63%', 'airway 89, breathing 45, main 45, evening 45 of 89 days', 'Trap-bar deadlift 80 kg × 5',
+    'trends, not a diagnosis', 'do not show that sleep apnoea has improved or gone', 'never recommends changing your treatment', 'Any change to it is your doctor’s decision']) has(t, s);
+  hasnt(t, 'logged nights'); // treatment use is no longer counted or shown (owner, Dec 2026)
   assert.ok(!FORBIDDEN.test(t), 'review must not suggest reducing or stopping treatment'); await shot(app, 'review-week13');
   await slide(app, 'rg0', 6); await slide(app, 'rqol', 7); await app.page.click('[data-act=reviewsave]'); await app.page.waitForTimeout(80);
   r = await app.ev('S.reviews.w13'); assert.strictEqual(r.qol, 7); assert.strictEqual(r.goals[0].v, 6); assert.strictEqual(r.goals[1].v, 4, 'an untouched goal keeps its earlier rating');
@@ -59,7 +60,7 @@ const SEED = `(()=>{for(let i=0;i<=88;i++){const d=addD(S.profile.start,i);
   await go(app, 'review', { k: 'w26' }); t = await text(app); has(t, 'Build review'); hasnt(t, 'Best logged sets'); // no lifts were logged in weeks 14-26
   await go(app, 'report'); const rep = await app.page.inputValue('#copytext');
   for (const s of ['Program week 26 of 52', 'PROGRAM HISTORY BY STAGE (self-recorded; trends only)', '- Awaken (weeks 1-13): snore median 36 over 89 nights · sleep quality 6/10 · tiredness 5/10 · sessions done',
-    'used treatment 71/89 logged nights', '- Awaken review (2026-04-03): quality of life 7/10; Climb the stairs at work without stopping 6/10']) assert.ok(rep.includes(s), 'summary should include: ' + s);
+    '- Awaken review (2026-04-03): quality of life 7/10; Climb the stairs at work without stopping 6/10']) assert.ok(rep.includes(s), 'summary should include: ' + s);
   assert.ok(!FORBIDDEN.test(rep)); ok('the year view and the clinician summary show the history by stage');
 
   // sleep-quality rating in the nightly log

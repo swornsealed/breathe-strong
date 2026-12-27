@@ -90,22 +90,23 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   // wording for a year-long program: welcome, set-up, Health tab, clinician summary, CSV
   app = await open(null, null, { rawState: '' });
   await app.ev('OBON=false;render()'); // the earlier one-page set-up form; the intake has its own check
-  t = await text(app); has(t, 'I’ve started snoring'); has(t, 'A 12-month program to reduce snoring'); has(t, 'a progress report for your doctor every 13 weeks'); hasnt(t, '6-month');
+  t = await text(app); has(t, 'I’ve started snoring'); has(t, 'A 12-month program to reduce snoring'); has(t, 'The same program. Keep using your treatment'); hasnt(t, 'report for your doctor'); hasnt(t, '6-month');
   await app.close();
   app = await open({ equip: 'gym', path: 'retest' });
   await at(app, 20 * 7); await tab(app, 'retest'); t = await text(app);
-  for (const s of ['With a treatment from your doctor', 'You and your doctor', 'Reviews with your doctor']) has(t, s);
+  for (const s of ['Your doctor', 'Keep using your treatment']) has(t, s); hasnt(t, 'Reviews with your doctor');
   for (const s of ['retest', 'sleep study', 'events per hour', 'AHI', 'needing less treatment']) hasnt(t, s);
   hasnt(t, 'Week 22'); hasnt(t, '6-month');
-  await tab(app, 'report'); const sum = await app.page.inputValue('#copytext'); assert.ok(sum.includes('12-month airway and fitness training program') && sum.includes('whether anything about my treatment or testing should change') && !sum.includes('plan a repeat sleep study') && !sum.includes('Diagnosis:'));
+  await tab(app, 'report'); const sum = await app.page.inputValue('#copytext'); assert.ok(sum.startsWith('MY PROGRESS') && sum.includes('Not a diagnosis.') && !/DOCTOR|patient|SYMPTOMS|treatment|sleep study|SpO2|Diagnosis:/.test(sum)); // a plain progress page, not a clinical summary (owner, Dec 2026)
   assert.ok((await app.ev('csv()')).split('\n')[0].endsWith(',steps,used_treatment'));
   // one optional tick in the Log instead of machine numbers; numbers already saved on a night are kept
   await app.ev("S.nights[addD(TODAY(),-1)]={snore:20,cpapH:6.5,ahi:4,seal:'good'};V={s:'log',date:addD(TODAY(),-1)};render()");
-  t = await text(app); hasnt(t, 'Events per hour'); hasnt(t, 'Mask seal'); has(t, 'Used my treatment last night');
-  await app.page.check('#cpap'); await app.page.click('[data-act=savenight]');
+  t = await text(app); hasnt(t, 'Events per hour'); hasnt(t, 'Mask seal'); hasnt(t, 'Used my treatment');
+  await app.ev("S.nights[addD(TODAY(),-1)].cpap=true"); await app.page.click('[data-act=savenight]');
   assert.deepStrictEqual(await app.ev("(n=>[n.cpap,n.cpapH,n.ahi,n.seal])(S.nights[addD(TODAY(),-1)])"), [true, 6.5, 4, 'good']);
-  await tab(app, 'report'); assert.ok((await app.page.inputValue('#copytext')).includes('Used my treatment on 1 of 1 logged nights'));
-  ok('the treatment path: doctor reviews, a treatment tick in place of machine numbers, older numbers kept');
+  await tab(app, 'report'); hasnt(await app.page.inputValue('#copytext'), 'treatment');
+  await tab(app, 'retest'); t = await text(app); has(t, 'Your doctor'); has(t, 'Keep using your treatment'); has(t, 'When to see your doctor'); has(t, 'Share my progress'); hasnt(t, 'Appointments'); hasnt(t, 'Week 13');
+  ok('the treatment path: the keep-using-it notice only; no review timeline, appointments or treatment tick; older numbers kept');
   assert.deepStrictEqual(app.errors, []); await app.close();
   ok('welcome, set-up, Health tab, clinician summary and CSV describe a 12-month program');
 
