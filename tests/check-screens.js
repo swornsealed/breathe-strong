@@ -54,7 +54,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
   // cardio choice
   await at(app, 29 * 7 + 1); await app.ev("go('cardio')"); t = await text(app); has(t, 'Your choice: Walking'); has(t, '3 × 10 min');
   await app.ev("go('settings')"); t = await text(app); has(t, 'Cardio'); has(t, 'Full week'); has(t, 'Minimum week');
-  await app.page.check('input[name=cardioq][value=pool]'); await app.page.click('[data-act=saveplan]'); await app.page.waitForTimeout(150);
+  await app.page.check('input[name=cardioq][value=pool]'); await app.page.waitForTimeout(150);
   assert.strictEqual(await app.ev('S.profile.cardioMode'), 'pool');
   await app.ev("go('cardio')"); t = await text(app); has(t, 'Your choice: Pool'); has(t, 'It counts the same'); await shot(app, 'cardio-pool');
   ok('cardio activity can be chosen in Settings and split sessions are offered');
@@ -66,7 +66,7 @@ const session = (date, n, sc, reps) => ({ date, type: 'WA', ex: [{ n, sc, log: t
 
   // Minimum week
   await at(app, 44 * 7 + 2); await app.ev("go('settings')"); t = await text(app); has(t, 'Minimum week');       // week 45, Wednesday
-  await app.page.check('input[name=weekq][value=min]'); await app.page.click('[data-act=saveplan]'); await app.page.waitForTimeout(150);
+  await app.page.check('input[name=weekq][value=min]'); await app.page.waitForTimeout(150);
   assert.strictEqual(await app.ev('dayPlan(TODAY()).m.k'), 'rest');
   await tab(app, 'plan'); await app.ev("V.yp='week';render()"); t = await text(app); has(t, 'Your week: Minimum week'); await shot(app, 'plan-minimum-week45');
   ok('the Minimum week can be chosen in Settings and changes the schedule');

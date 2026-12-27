@@ -22,8 +22,8 @@ diabetes control, any other medical limit). The wording is our own and is not a 
   breathing trainer (in and out). Joint question only: strength and intervals; easy steady cardio and the breathing
   trainer stay open. Always open: the tongue and throat routine, the evening wind-down, logging.
 - **Urgent-care wording.** The hold screen, the level screen, Today and the result all say: chest pain or pressure,
-  fainting, or severe breathlessness that doesn't settle with rest means stop and call emergency services (000 in
-  Australia). If the yes was to chest pain, dizziness or fainting, breathlessness or a recent event, the user is also told
+  fainting, or severe breathlessness that doesn't settle with rest means stop and call emergency services
+  (no number is given, as it differs by country). If the yes was to chest pain, dizziness or fainting, breathlessness or a recent event, the user is also told
   to book promptly rather than wait for a routine visit.
 - **Participant-reported advice.** The form needs a tick that "this is what a doctor or qualified clinician told me
   after assessing me". Every screen that shows the outcome says it is the user's own record, that Breathe Strong

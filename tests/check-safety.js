@@ -35,7 +35,7 @@ const dayInfo = `(()=>{const d=dayPlan(TODAY());return info(d.m,d.p,d.row)})()`;
   assert.deepStrictEqual(await app.ev('[S.screen.state,S.screen.scope,S.screen.urgent,lvRaw("s"),lvOf("s"),lvOf("c"),emstOn()]'), ['assess', ['s', 'c', 'b'], true, 'A', 'A', 'A', false]);
   assert.deepStrictEqual(await app.ev(`(i=>[i.held,i.t])(${dayInfo})`), [true, 'Strength on hold']);
   await app.ev("go('today')"); t = await text(app); has(t, 'on hold: strength, cardio, breathing trainer'); has(t, 'Medical assessment needed before you train');
-  await app.ev("go('workout',{x:'A'})"); t = await text(app); has(t, 'This session is on hold'); has(t, 'call emergency services (000 in Australia)'); has(t, 'looked at promptly'); hasnt(t, 'Trap-bar'); hasnt(t, 'Foundation');
+  await app.ev("go('workout',{x:'A'})"); t = await text(app); has(t, 'This session is on hold'); has(t, 'call emergency services.'); hasnt(t, '000 in Australia'); has(t, 'looked at promptly'); hasnt(t, 'Trap-bar'); hasnt(t, 'Foundation');
   await shot(app, 'safety-hold', true);
   await app.ev("go('day')"); await app.page.click('[data-act=main]'); t = await text(app); has(t, 'This session is on hold');
   await app.ev("go('imt')"); t = await text(app); has(t, 'This session is on hold');

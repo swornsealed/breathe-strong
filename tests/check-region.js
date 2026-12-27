@@ -15,7 +15,7 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(/×\s*\d+ m\b/.test(t) && t.includes('kg') && !/\blb\b/.test(t) && !/\d yd\b/.test(t));
   await app.ev("go('settings')");
   t = await text(app);
-  assert.ok(t.includes('Where you are') && t.includes('Kilograms, centimetres, metres and 000.'));
+  assert.ok(t.includes('Units') && t.includes('Kilograms, centimetres and metres.'));
   assert.ok(t.includes('owned and operated by Palladium Labs Pty Ltd') && t.includes('ACN 704 792 656') && t.includes('ABN 18 704 792 656'), 'ownership details in Settings');
   assert.strictEqual(await app.page.getAttribute('[data-act=region][data-v=au]', 'aria-pressed'), 'true');
   ok('Australia: kilograms and metres, as before, with the region shown in Settings');
@@ -45,7 +45,7 @@ const ok = m => console.log('  ok  ' + m);
   ok('switching to the United States converts logged weights to pounds and measurements to inches; BMI holds');
 
   t = await text(app);
-  assert.ok(t.includes('Pounds, inches, yards and 911.'));
+  assert.ok(t.includes('Pounds, inches and yards.'));
   assert.strictEqual(await app.page.getAttribute('[data-act=region][data-v=us]', 'aria-pressed'), 'true');
   await app.setDay(9 * 7 + 2); await app.ev("W=null;go('workout',{x:'A'})");
   t = await text(app);
@@ -55,13 +55,13 @@ const ok = m => console.log('  ok  ' + m);
   assert.ok(/×\s*\d+ m\b/.test(await app.ev(`W.ex[${fi}].sc`)), 'the plan itself is untouched');
   ok('United States workout: pounds and yards on screen, plan text unchanged underneath');
 
-  // wording: doctor, spelling, 911
+  // wording: doctor, spelling; no emergency number in either region (owner, Dec 2026)
   await app.ev("go('report')");
   t = await text(app);
   assert.ok(!/\bGP\b/.test(t) && /[Dd]octor/.test(t), 'doctor for GP');
   assert.ok(!/apnoea/i.test(t));
   assert.ok(/16\.5 in\b/.test(t) && /198\.5 lb\b/.test(t), 'summary shows inches and pounds');
-  assert.strictEqual(await app.ev("usT('stop and call emergency services (000 in Australia).')"), 'stop and call 911.');
+  assert.strictEqual(await app.ev("usT('stop and call emergency services.')"), 'stop and call emergency services.');
   assert.strictEqual(await app.ev("usT('A physio or your doctor. Sleep apnoea, colour, personalise.')"), 'A physio or your doctor. Sleep apnea, color, personalize.');
   assert.strictEqual(await app.ev("usT(usT('3 × 30 m/side with 5–10 kg'))"), '3 × 30 yd/side with 10–20 lb');
   for (const scr of ['today', 'safety', 'settings', 'progress', 'log', 'plan', 'checks']) {
@@ -69,7 +69,7 @@ const ok = m => console.log('  ok  ' + m);
     t = await text(app);
     assert.ok(!/\bGP\b|apnoea|\bkg\b|\bcm\b|services \(000/.test(t), 'Australian wording left on ' + scr + ': ' + (t.match(/.{30}(\bGP\b|apnoea|\bkg\b|\bcm\b|services \(000).{30}/) || [''])[0]);
   }
-  ok('United States wording: doctor, 911, American spelling, no kg or cm on the main screens');
+  ok('United States wording: doctor, American spelling, no kg or cm on the main screens');
 
   // ----- and back again -----
   await app.ev("go('settings')");
