@@ -1,15 +1,13 @@
 import Foundation
 import HealthKit
 
-/// Heart rate while a session runs, and the session's minutes saved to Apple Health as mindful minutes.
+/// Heart rate while a session runs, and how long the session took. Nothing is saved to Apple Health.
 /// A workout session is what lets the watch keep the app running and read the heart rate; the workout itself
 /// is thrown away at the end, so nothing is added to his exercise rings.
 final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSessionDelegate {
   @Published var heart: Int?
   var average: Int?
   var minutes = 0
-  /// For screenshots only: stands in for Health's permission.
-  var sample = false
 
   private let store = HKHealthStore()
   private var session: HKWorkoutSession?
@@ -22,9 +20,8 @@ final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HK
     minutes = 0
     began = Date()
     guard HKHealthStore.isHealthDataAvailable(),
-          let rate = HKObjectType.quantityType(forIdentifier: .heartRate),
-          let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) else { return }
-    store.requestAuthorization(toShare: [mindful, HKObjectType.workoutType()], read: [rate]) { ok, _ in
+          let rate = HKObjectType.quantityType(forIdentifier: .heartRate) else { return }
+    store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [rate]) { ok, _ in
       guard ok else { return }
       DispatchQueue.main.async { self.startWorkout() }
     }
@@ -47,8 +44,8 @@ final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HK
     b.beginCollection(withStart: now) { _, _ in }
   }
 
-  /// Ends the session. `keep` saves its minutes to Apple Health.
-  func end(keep: Bool) {
+  /// Ends the session and works out how long it took. The workout is discarded, so nothing reaches Apple Health.
+  func end() {
     let start = began
     began = nil
     let finish = Date()
@@ -59,17 +56,6 @@ final class Health: NSObject, ObservableObject, HKLiveWorkoutBuilderDelegate, HK
     }
     session = nil
     builder = nil
-    guard keep, let start, let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession),
-          store.authorizationStatus(for: mindful) == .sharingAuthorized else { return }
-    let sample = HKCategorySample(type: mindful, value: HKCategoryValue.notApplicable.rawValue, start: start, end: finish)
-    store.save(sample) { _, _ in }
-  }
-
-  /// Whether the minutes can be saved, for the wording on the Done screen.
-  var saves: Bool {
-    if sample { return true }
-    guard let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) else { return false }
-    return HKHealthStore.isHealthDataAvailable() && store.authorizationStatus(for: mindful) == .sharingAuthorized
   }
 
   // MARK: Delegates

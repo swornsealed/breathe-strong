@@ -50,7 +50,6 @@ enum Demo {
       engine.kind = .breathing
       link.run = 13
       link.sample = true
-      engine.health.sample = true
       engine.health.minutes = 8
       engine.health.average = 58
       engine.stage = .done

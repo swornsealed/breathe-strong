@@ -353,9 +353,9 @@ struct DoneView: View {
         Text(title).font(.system(size: z(25), weight: .heavy)).lineLimit(1).minimumScaleFactor(0.7)
         Text(line).font(.system(size: z(14), weight: .semibold)).foregroundStyle(Color.bsGrey)
           .lineLimit(1).minimumScaleFactor(0.7)
-        if !engine.skipped, health.minutes > 0, health.saves {
+        if !engine.skipped, health.minutes > 0 {
           HStack(spacing: 8) {
-            Label("\(health.minutes) mindful min", systemImage: "heart.fill").labelStyle(.titleAndIcon)
+            Label("\(health.minutes) min", systemImage: "clock").labelStyle(.titleAndIcon)
             if let avg = health.average { Text("\(avg) avg").foregroundStyle(Color.bsLight) }
           }
           .font(.system(size: z(13), weight: .bold))

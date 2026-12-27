@@ -27,7 +27,7 @@ targets:
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.breathestrong.app
         INFOPLIST_KEY_WKApplication: YES
         INFOPLIST_KEY_NSHealthShareUsageDescription: Breathe Strong shows your heart rate during a session.
-        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Breathe Strong saves your session minutes to Apple Health as mindful minutes.
+        INFOPLIST_KEY_NSHealthUpdateUsageDescription: Breathe Strong runs a short workout session to keep time and read your heart rate. Nothing is saved to Apple Health.
         INFOPLIST_KEY_WKBackgroundModes: workout-processing
     dependencies:
       - target: BreatheStrongComplication

@@ -102,7 +102,7 @@ final class Engine: ObservableObject {
 
   private func finish() {
     timer?.invalidate()
-    health.end(keep: !skipped)
+    health.end()
     if !skipped { PhoneLink.shared.finished(kind) }
     stage = .done
     buzz(.success)
@@ -120,7 +120,7 @@ final class Engine: ObservableObject {
 
   func close() {
     timer?.invalidate()
-    if stage != .done && stage != .menu { health.end(keep: false) }
+    if stage != .done && stage != .menu { health.end() }
     paused = false
     stage = .menu
   }
