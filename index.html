@@ -536,7 +536,7 @@ html[data-theme]:root nav.mini{transform:none;opacity:1}
 .hwd i.ok{background:var(--goodbg);color:var(--good)}
 .hwd i.ok svg{width:20px;height:20px}
 .hwd i.td{border:2.5px solid var(--acc);color:var(--acc)}
-html[data-theme]:root .htrain .hsi.nx{background:var(--tint)!important;border-radius:16px;margin:4px -6px;padding-left:6px;padding-right:6px;border-top-color:transparent!important}
+html[data-theme]:root .htrain .hsi.nx{background:var(--tint)!important;border-radius:16px;margin:4px -6px;width:calc(100% + 12px);padding-left:6px;padding-right:6px;border-top-color:transparent!important}
 html[data-theme]:root .htrain .hsi.nx+.hsi{border-top-color:transparent!important}
 html[data-theme]:root .htrain .hsi.nx .hsn>span:first-child{color:var(--tintink)}
 html[data-theme]:root .htrain .hsi.nx .hpl{width:40px;height:40px;border-radius:20px;background:var(--acc)!important;color:#fff!important;justify-content:center;align-items:center}
@@ -1655,7 +1655,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const lab=today?'Today · '+(nd===4?'all done':nd+' of 4 done'):(sel===addD(t,1)?'Tomorrow':sel===addD(t,-1)?'Yesterday':DAYN[(pd(sel).getDay()+6)%7])+' · '+fmt(sel)+(sel<t?' · '+nd+' of 4 done':'');
  const rows=L.map(x=>{const dn=!!done[x.k],tag=today?'button':'div';return`<${tag} class="hsi${dn?' dn':''}${x===nx?' nx':''}"${today?` data-act="${x.k}" aria-label="${esc(x.t)}, ${dn?'done':x.m+' minutes'}"`:''}><span class="ichip hti">${pico(x.ic,Math.round(40*(HHIZ[x.ic]||.6)))}</span><span class="hsn"><span>${esc(x.t)}</span>${x===nx?`<span class="hss">${esc(x.s.split(' · ')[0])}${x.m?' · '+x.m+' min':''}</span>`:''}</span><span class="hsm">${dn?`Done<span class="hck on">${checkSvg}</span>`:`${x.m&&x!==nx?x.m+' min':''}${today?`<span class="hpl">${PLAY()}</span>`:''}`}</span></${tag}>`}).join('');
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
- <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">${(g=>g>=WEEKGOAL?'Goal reached · '+g+' days':'Goal · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><div class="trds">${week}</div></div>
+ <div class="trwk"><div class="between"><span class="hxlab" style="color:${HTX('train')}">This week</span><span class="mut">${(g=>g>=WEEKGOAL?'Airway goal reached':'Airway · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><div class="trds">${week}</div></div>
  <div class="trmid"><div class="hsec"><b>${esc(today?'Today’s sessions':lab)}</b>${today?`<span>${nd===4?'All done':nd+' of 4 done'}</span>`:''}${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
  ${(sl=>sl+`<div>${sl?'':'<div class="hsec"><b>Your plan</b></div>'}${foot}</div>`)(stepLine())}</div>`}
 /* Train: the last seven days of steps, each day's count above its dot (owner, Dec 2026). Tapping it opens the fuller chart.
