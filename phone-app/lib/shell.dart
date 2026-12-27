@@ -298,13 +298,19 @@ class _ProgramShellState extends State<ProgramShell>
   Future<void> _liftCurtain() async {
     if (_curtainAsked) return;
     _curtainAsked = true;
-    // The page says when it is past its waiting screen; an older kept copy
-    // never does, so this gives up after six seconds.
+    // The page says when it is past its waiting screen (1). While its own
+    // waiting screen is still showing (0) this one stays up, for as long as
+    // thirty seconds on a slow start, so the two are never seen one after
+    // the other (owner, Dec 2026). A page with neither (2), such as an older
+    // kept copy, is not waited for.
     final up = () async {
-      for (var i = 0; i < 24; i++) {
+      for (var i = 0; i < 120; i++) {
         try {
-          final r = await _web.runJavaScriptReturningResult('window.bsUp?1:0');
-          if ('$r' == '1' || '$r' == '1.0') return;
+          final r = await _web.runJavaScriptReturningResult(
+            "window.bsUp?1:(document.querySelector('.bslung')?0:2)",
+          );
+          final v = '$r';
+          if (v != '0' && v != '0.0') return;
         } catch (_) {}
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }

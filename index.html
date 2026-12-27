@@ -712,6 +712,46 @@ html[data-theme]:root .rp-tab.on b,html[data-theme]:root .rp-tab.on span{color:#
 .hhd{margin-bottom:clamp(0px,calc((100vh - 770px)*.15),10px);margin-bottom:clamp(0px,calc((100dvh - 770px)*.15),10px)}
 .hhd .hhsub{margin-top:4px!important}
 .hsleep,.htrain,.hprog,.hhm{min-height:0!important}
+/* Any phone height (owner, Dec 2026): Home, Sleep, Train and Progress fill the screen down to the menu. The list of rows on each
+   takes up the spare height, each row growing to a cap, so nothing is left empty above the menu and nothing runs under it. */
+.hsleep,.htrain,.hprog,.hhm{min-height:calc(100vh - 136px)!important;min-height:calc(100dvh - clamp(16px,calc((100dvh - 700px)*.3),36px) - 100px - env(safe-area-inset-bottom))!important}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses){flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:flex-start}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses)>.hses{flex:1 1 auto;display:flex;flex-direction:column}
+:is(.hsleep,.htrain,.hprog,.hhm)>div:has(>.hses)>.hses>*{flex:1 1 auto;max-height:76px}
+/* Sleep on shorter phones: four history rows don't fit as a list, so they sit two by two with the name only */
+.hsleep .hses>.hsi{min-height:48px!important}
+@media(max-height:900px){.hsleep .hses:has(>:nth-child(4)){display:grid!important;grid-template-columns:1fr 1fr;column-gap:14px;padding-top:2px;padding-bottom:2px}
+html[data-theme]:root .hsleep .hses:has(>:nth-child(4))>.hsi{min-height:50px!important;max-height:none;border-top:0!important;gap:8px}
+html[data-theme]:root .hsleep .hses:has(>:nth-child(4))>.hsi:nth-child(n+3){border-top:1px solid var(--line)!important}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hsm{display:none}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hsn{white-space:normal;line-height:1.1;font-size:18px}
+.hsleep .hses:has(>:nth-child(4))>.hsi .hti{width:34px;height:34px}}
+/* Intake (owner, Dec 2026): Cliff takes a new user through set-up, one question a screen. */
+.ob{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.obtop{display:flex;align-items:center;gap:12px;min-height:44px}
+.obback{background:none;border:0;color:var(--mut);font:600 18px Barlow,system-ui,sans-serif;padding:8px 6px 8px 0;min-height:44px}
+.obdots{display:flex;gap:6px;flex:1}.obdots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.obdots i.on{background:var(--blue)}
+.obcliff{display:flex;justify-content:center;align-items:flex-end;gap:14px;height:clamp(120px,23vh,210px);flex:none}
+.obcliff img{max-height:100%;max-width:46%;object-fit:contain}.obcliff img:only-child{max-width:80%}
+.obq{font:800 28px/1.1 Barlow,system-ui,sans-serif;margin:0;color:var(--ink)}.obs{font-size:18px;line-height:1.3;color:var(--mut);margin:0}
+.obh{font:800 18px/1.2 Barlow,system-ui,sans-serif;margin:6px 0 0}
+.obo{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 16px;color:var(--ink);font:700 18px/1.2 Barlow,system-ui,sans-serif;min-height:52px}
+.obo small{display:block;font:400 18px/1.25 Barlow,system-ui,sans-serif;color:var(--mut);margin-top:2px}
+.obo[aria-pressed=true]{border-color:var(--blue);background:var(--tint);color:var(--tintink)}.obo[aria-pressed=true] small{color:var(--tintink)}
+.obo:disabled{opacity:.5}
+.obyn{display:flex;gap:10px}.obyn .obo{text-align:center}
+.obwarn{border:1.5px solid var(--amb);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.obwarn b{font-size:18px;line-height:1.3}
+.obgo{background:var(--blue);color:#fff;border:0;border-radius:18px;min-height:56px;width:100%;font:700 22px Barlow,system-ui,sans-serif;margin-top:auto;flex:none}.obgo:disabled{opacity:.45}
+.obplan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px}.obplan div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:18px}.obplan div:first-child{border-top:0}.obplan b{font-weight:700}.obplan span{text-align:right;color:var(--mut)}
+/* Sign-in: Cliff says g'day, then the Apple and Google buttons in each company's own style. */
+.obin{min-height:calc(100vh - 60px);min-height:calc(100dvh - 60px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.obhero{flex:1 1 auto;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.obhero{flex:0 0 auto!important;min-height:0!important}.obhero img{max-height:clamp(120px,21vh,240px);object-fit:contain}
+.obbub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 16px;font:700 22px/1.2 Barlow,system-ui,sans-serif;margin-bottom:12px}
+.obbub:after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.obin h1{text-align:center;margin:4px 0 0}.obin h1 em{font-style:normal;color:var(--blue)}.obin .oblead{text-align:center;font-size:18px;color:var(--mut);margin:0}
+html[data-theme]:root .btn.btngoogle,.btngoogle{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1F1F1F!important;border:1px solid #747775!important;font:500 18px/1.2 Roboto,-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+.btngoogle svg{flex:none}
 /* Train with the steps row: everything else tightens a little so the page still fits one screen (owner, Dec 2026). */
 .htrain:has(.trst) .hsi{min-height:44px!important;padding-top:1px!important;padding-bottom:1px!important}
 .htrain:has(.trst){gap:10px!important}
@@ -880,7 +920,7 @@ const weekRow=w=>w<=24?WEEKS[w-1]||{}:!Y52?{}:w<=52?WEEKS[w-1]:AFTER;
 const phaseOf=w=>w<=24?(WEEKS[w-1]||WEEKS[0]).p:!Y52?'M':weekRow(w).p;
 const TOTAL=()=>Y52?52:24;
 const STAGEWHY={awaken:'Learn the technique, set your baseline and build the daily habit.',build:'Progress your conditioning and consolidate the airway training.',reclaim:'Rebuild the loads, lengthen the weekend session and keep tracking your sleep.',thrive:'Settle into a week you can keep up, and review the year.'};
-const CARDIO={walk:['Walking','Brisk walk at an easy, steady effort. A loaded backpack is optional.'],bike:['Bike','Stationary, recumbent or outdoor bike at the same easy, steady effort.'],pool:['Pool','Swimming or walking in the water, steady, with short rests at the wall if you need them.'],machine:['Cross-trainer or rower','Cross-trainer or rowing machine at the same easy, steady effort.'],seated:['Seated or arm option','Arm bike, seated boxing or chair marching. Same minutes, same easy effort.']};
+const CARDIO={walk:['Walking','Brisk walk at an easy, steady effort. A loaded backpack is optional.'],bike:['Bike','Stationary, recumbent or outdoor bike at the same easy, steady effort.'],pool:['Pool','Swimming or walking in the water, steady, with short rests at the wall if you need them.'],machine:['Cross-trainer or rower','Cross-trainer or rowing machine at the same easy, steady effort.'],seated:['Low-impact','Arm bike, seated boxing or chair marching. Same minutes, same easy effort.']};
 const cardioMode=()=>(S.profile&&CARDIO[S.profile.cardioMode]?S.profile.cardioMode:'walk');
 const RECOVERY='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Recovery and when to ease off</summary><p class="small">• <b>Sore joints, not muscles:</b> swap the exercise or lower the load. Don’t push through joint pain.<br>• <b>Unwell, or slept under 5 hours:</b> do the daily routines and skip or shorten the main session.<br>• <b>Missed days:</b> pick up from today. Never double up to catch up.<br>• <b>Missed more than 2 weeks:</b> use your earlier, lighter loads for a week.<br>• <b>Stop and get medical advice</b> for chest pain, faintness or unusual breathlessness.</p><p class="tiny mut">How you train is your call. Old injuries are a reason to adapt the plan, not a reason to stop.</p></details>';
 const pick=(p,a)=>a[p==='F'?0:p==='B'?1:2];
@@ -1190,18 +1230,17 @@ function splash(){return`<div style="min-height:80vh;display:flex;flex-direction
  <div class="cond" style="font-size:30px;color:var(--acct)">Breathe Strong</div>
  <p class="mut" role="status" style="margin:0">${USER?'Loading your logs…':'Loading…'}</p>
  ${SLOW?`<p class="small mut" style="max-width:300px;margin:6px 0 0">This is taking longer than usual. Check your internet connection.</p><button class="btn2" data-act="reload" style="max-width:300px">Try again</button>`:''}</div>`}
-function login(){return`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center">
- <img src="${BSLOGO}" width="64" height="64" alt="" style="display:block;margin-bottom:14px">
- <div class="tiny" style="color:var(--acct);font-weight:600">Breathe Strong</div>
- <h1>Lift heavy. Breathe strong. Sleep quiet.</h1>
- <p class="mut">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring. Choose where your logs are kept.</p>
+function login(){return`<div class="obin">
+ <div class="obhero"><div class="obbub">G’day. Let’s get started.</div><img src="media/mascot/hello-v1.webp" alt="" onerror="this.remove()"></div>
+ <h1>Train your airway. <em>Sleep quieter.</em></h1>
+ <p class="oblead">A ${Y52?'12':'6'}-month strength, breathing and airway program for snoring.</p>
  ${FBERR?`<div class="warn">${esc(FBERR)}</div>`:''}
  ${delPending()?`<div class="warn" id="delnote">Your logs are deleted. To finish deleting your account, sign in once more below. This confirms it’s you.</div>`:''}
  <label class="check" style="border:0;align-items:flex-start"><input type="checkbox" id="consent" style="margin-top:3px"><span class="small">I understand my logs are stored in Breathe Strong’s secure cloud database, linked to my ${NATIVEAPPLE()?'Apple or Google':'Google'} account. Other users can’t see them, and nothing is shown publicly unless I later choose to post a score to the world rankings. They’re used only to run this app, and I can delete them at any time in Settings.</span></label>
  ${NATIVEAPPLE()&&FB?`<button class="btn btnapple" data-act="alogin"><span class="aplogo" aria-hidden="true">\uF8FF</span>Continue with Apple</button>`:''}
- <button class="btn" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
+ <button class="btn btngoogle" data-act="glogin" ${FB?'':'disabled style="opacity:.55"'}>${FB?'<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google':FBERR?'Sign-in unavailable':'Loading…'}</button>
  <p class="tiny mut" style="margin:2px 0 0">Syncs across your devices and survives a lost phone.</p>
- <button class="btn2" data-act="localonly" style="margin-top:14px">Keep it on this phone only</button>
+ <button class="btn2" data-act="localonly" style="margin-top:6px">Keep it on this phone only</button>
  <p class="tiny mut" style="margin:2px 0 0">No account. Your logs stay on this phone. Back them up from Settings.${INAPP()?'':' On iPhone, add the app to your Home Screen first, then open it from there.'}</p>
  <p class="tiny mut">Breathe Strong is a training and tracking program. It doesn’t diagnose sleep apnoea or replace your doctor or your treatment.</p></div>`}
 
@@ -1290,7 +1329,7 @@ const CPAPNOTE='<div class="warn" style="background:var(--acc);color:#17181B;bor
 const radios=(name,opts,cur)=>`<div class="card" style="padding:4px 14px">${opts.map(([v,l,s,dis])=>`<label class="check" style="${dis?'opacity:.55':''}"><input type="radio" name="${name}" value="${v}" ${cur===v&&!dis?'checked':''} ${dis?'disabled':''}><span class="grow"><span>${l}</span>${s?`<span class="t2">${s}</span>`:''}</span></label>`).join('')}</div>`;
 const gear='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-const EQX={gym:'Barbells, a trap bar, a bench and a pull-up bar.',db:'A pair of adjustable dumbbells.',home:'Water jugs, a loaded backpack, a sturdy table.',bw:'No equipment needed.'};
+const EQX={db:'A pair of adjustable dumbbells.',home:'Water jugs, a loaded backpack, a sturdy table.',bw:'No equipment needed.'};
 const SRC={snorelab:'SnoreLab',app:'Breathe Strong recorder'};
 const WATCH={
  apple:{n:'Apple Watch',hr:'Health app › Browse › Heart › Resting Heart Rate',br:'Health app › Browse › Respiratory › Respiratory Rate › Show More Data, then the Sleep entry',ox:'Health app › Browse › Respiratory › Blood Oxygen (overnight readings)',bd:'Health app › Browse › Respiratory › Breathing Disturbances (turn on Sleep Apnoea Notifications)',sync:'Apple Health'},
@@ -1398,7 +1437,7 @@ function swaps(){const eqs=['gym','db','home','bw'];return`<details class="card"
 </details>`}
 const emstOn=()=>S.profile.emst!=='off'&&!held('b');
 const emstSets=()=>{const f=()=>phaseOf(Math.max(1,weekOf(TODAY())))==='F'?3:5;return V.test&&TSON()?tWrap(f):f()};
-const emstOpts=()=>[['no','No device: pursed lips','Blow out hard through tightly pursed lips. Free, and a good start'],['yes','I have a breath-out trainer','An EMST device, or a two-way trainer such as The Breather'],['off','Skip breathing out','Breathing-in sessions only']];
+const emstOpts=()=>[['no','No device: pursed lips','Blow out hard through tightly pursed lips. Free, and a good start'],['yes','I have a breath-out trainer','An EMST device, or a two-way trainer such as The Breather']].concat(S.profile&&S.profile.emst==='off'?[['off','Skip breathing out','Breathing-in sessions only']]:[]);
 const emstInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">Why breathe out against resistance?</summary><p class="small">Newer trials train breathing in <i>and</i> out. Forceful breathing out works the muscles under the chin and at the back of the throat as well as the chest. It takes 2 minutes after your breathing-in sets.</p><p class="small">Skip it, and ask your doctor first, if you have uncontrolled high blood pressure, a hernia, or recent eye, ear or chest surgery.</p></details>';
 const imtInfo='<details class="card"><summary class="t1" style="cursor:pointer;min-height:32px">What’s an IMT trainer?</summary><p class="small">A small handheld device with a one-way valve. You breathe in hard against its resistance for 30 breaths a day, like weights for your breathing muscles.</p><p class="small">No trainer yet? You’ll do straw breathing instead: pinch your nose and breathe in hard through an ordinary drinking straw. It’s weaker than a trainer, so it’s a stopgap. The where-to-buy list is in Settings.</p></details>';
 
@@ -1443,6 +1482,40 @@ function setup(){const t=TODAY(),pth=V.path||'snorer';return`
  <p class="tiny mut">Tip: log your snore score for a week or two first, for a baseline.</p>
  <button class="btn" data-act="setup" data-v="go">Start now</button>
  <button class="btn2" data-act="setup" data-v="pers">Personalise first (about 5 min)</button>`}
+
+/* ---------- Intake (owner, Dec 2026) ----------
+   A new user is taken through set-up one question a screen, with Cliff beside each. The answers are kept on the phone
+   as they are given, so closing the app resumes at the same step. Nothing is saved to the profile until the last screen.
+   The training level is not chosen here: everyone starts on Foundation and the existing 2-minute check sets the level,
+   so no safeguard on stepping up is skipped. OBON=false shows the earlier one-page form (used by the tests). */
+let OBON=true;
+const OBK='bs-intake',OBSTEPS=['path','units','level','equip','cardio','breath','watch','score','plan'];
+let OB=(()=>{try{const o=JSON.parse(localStorage.getItem(OBK)||'null');if(o&&typeof o.i==='number'&&o.a&&typeof o.a==='object')return{i:Math.max(0,Math.min(OBSTEPS.length-1,o.i|0)),a:o.a}}catch(e){}return{i:0,a:{}}})();
+const obSave=()=>{try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}};
+const obA=()=>Object.assign({region:REGGUESS(),path:'snorer',quick:null,lvl:'F',equip:'gym',cardio:'walk',imt:'no',emst:'no',watch:'none',src:INAPP()?'app':'snorelab'},OB.a);
+const obImg=n=>`<img src="media/mascot/${n}-v1.webp" alt="" onerror="this.remove()">`;
+const obO=(id,v,cur,l,sub,dis)=>`<button class="obo" data-act="obpick" data-id="${id}" data-v="${v}" aria-pressed="${cur===v&&!dis}"${dis?' disabled':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`;
+const OBLV={F:'Returning to exercise, or want a gradual start. Shorter sessions.',S:'Reasonably active, with some weights experience. Balanced sessions.',A:'Already train strength and cardio regularly. Heavier and longer.'};
+const OBCAR={walk:'Brisk walk at an easy, steady effort.',bike:'Exercise bike or outdoor bike.',pool:'Swimming or walking in the water.',machine:'Either machine, same easy effort.',seated:'Arm bike, seated boxing or chair marching.'};
+const OBEQ={gym:'gym',db:'db',home:'jug',bw:'bw'},OBWATCH={apple:'Apple Watch',garmin:'Garmin',wear:'Galaxy or Pixel Watch',none:'No watch'};
+function obOk(){const a=obA(),k=OBSTEPS[OB.i];return k!=='path'||a.path==='retest'||a.quick==='no'||a.quick==='yes'}
+function intake(){const a=obA(),k=OBSTEPS[OB.i],last=OB.i===OBSTEPS.length-1;let cl='',q='',b='';
+ if(k==='path'){cl=obImg('hello');q='First, about you';
+  b=obO('path','snorer',a.path,'I’ve started snoring','A '+(Y52?'12':'6')+'-month program to reduce snoring')+obO('path','retest',a.path,'I already have a sleep treatment from my doctor','Such as CPAP or a mouthguard. The same program, with a progress report for your doctor every '+(Y52?'13':'12')+' weeks')+
+   (a.path==='retest'?CPAPNOTE:`<div class="obwarn"><b>Has anyone seen you stop breathing or gasp in your sleep, or have you felt drowsy while driving?</b><div class="obyn">${obO('quick','no',a.quick,'No')}${obO('quick','yes',a.quick,'Yes')}</div></div>`)}
+ if(k==='units'){cl=obImg('ob-units');q='Which units?';b=obO('region','au',a.region,'Metric','Kilograms and centimetres · Australia, 000')+obO('region','us',a.region,'Imperial','Pounds and inches · United States, 911')}
+ if(k==='level'){cl=obImg('ob-level');q='Which sounds like you?';b=`<p class="obs">Everyone starts on Foundation. A 2-minute check on your first day sets your level, and you can change it any time.</p>`+['F','S','A'].map(x=>obO('lvl',x,a.lvl,LV[x].n,OBLV[x])).join('')}
+ if(k==='equip'){cl=obImg('ob-'+OBEQ[a.equip]);q='Where will you train?';b=`<p class="obs">You can change this later in Settings.</p>`+Object.entries(EQUIP).map(([x,l])=>obO('equip',x,a.equip,l,EQX[x])).join('')}
+ if(k==='cardio'){cl=obImg('ob-'+a.cardio);q='Your easy cardio';b=Object.keys(CARDIO).map(x=>obO('cardio',x,a.cardio,CARDIO[x][0],OBCAR[x])).join('')}
+ if(k==='breath'){cl=obImg('ob-imt-'+a.imt)+obImg('ob-emst-'+a.emst);q='Your breathing work';
+  b=`<p class="obh">Breathing in</p>${obO('imt','yes',a.imt,'I have a breathing trainer','Such as POWERbreathe.')}${obO('imt','no',a.imt,'Drinking straw for now','Breathe in hard through a straw.')}<p class="obh">Breathing out</p>${obO('emst','yes',a.emst,'I have a breath-out trainer','Such as The Breather.')}${obO('emst','no',a.emst,'Pursed lips','Blow out hard through pursed lips. Free.')}`}
+ if(k==='watch'){cl=obImg('ob-watch');q='Got a watch?';b=`<p class="obs">It can count your breaths during training. You connect it after set-up.</p>`+Object.entries(OBWATCH).map(([x,l])=>obO('watch',x,a.watch,l)).join('')}
+ if(k==='score'){cl=obImg('evening');q='Score your nights';b=`<p class="obs">A snore score each morning shows how your nights are going.</p>`+srcOpts().map(([x,l,sub,dis])=>obO('src',x,a.src,l,sub,dis)).join('')}
+ if(k==='plan'){cl=obImg('hello');q='Your plan is ready';
+  b=`<div class="obplan"><div><b>Level</b><span>Foundation until your 2-minute check</span></div><div><b>Train at</b><span>${esc(EQUIP[a.equip])}</span></div><div><b>Cardio</b><span>${esc(CARDIO[a.cardio][0])}</span></div><div><b>Breathing in</b><span>${a.imt==='yes'?'Breathing trainer':'Drinking straw'}</span></div><div><b>Breathing out</b><span>${a.emst==='yes'?'Breath-out trainer':'Pursed lips'}</span></div><div><b>Snore score</b><span>${a.src==='app'?'Breathe Strong recorder':'SnoreLab app'}</span></div>${a.watch!=='none'?`<div><b>Watch</b><span>Connect it in Settings</span></div>`:''}</div>`}
+ return`<div class="ob"><div class="obtop">${OB.i?`<button class="obback" data-act="obback"><span aria-hidden="true">‹</span> Back</button>`:''}<div class="obdots" role="img" aria-label="Step ${OB.i+1} of ${OBSTEPS.length}">${OBSTEPS.map((_,j)=>`<i${j<=OB.i?' class="on"':''}></i>`).join('')}</div></div>
+ <div class="obcliff">${cl}</div><h1 class="obq">${q}</h1>${b}
+ <button class="obgo" data-act="${last?'obdone':'obnext'}"${obOk()?'':' disabled'}>${last?'Start week 1':'Next'}</button></div>`}
 
 function today(){const t=TODAY(),di=dayIdx(t),st=stats(),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
  const urgent=!!gpFlag();
@@ -3467,7 +3540,7 @@ function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$(
  /* past the waiting screen: the phone app keeps its own loading screen up until this is set */
  if(typeof window!=='undefined')window.bsUp=1;
  if(FBC&&!USER&&!LOCAL){v.innerHTML=login();nav.style.display='none';v.className='wrap full';return}
- if(!S.profile){v.innerHTML=setup();nav.style.display='none';v.className='wrap full';return}
+ if(!S.profile){v.innerHTML=OBON?intake():setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  if(!S.ack||S.ack.v<ACKV){v.innerHTML=ackScr();nav.style.display='none';v.className='wrap full';return}
  const rw=RWON();if(rw){rwSync();rwMoments();setTimeout(rwShow,0)}else if(['missions','rank','wsum','post','run','proof','pbs'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
@@ -3579,8 +3652,8 @@ function ciCardioCard(i,isInt){if(!ciOn()||dayPlan(TODAY()).m.k==='rest')return'
  if(c.feel!=='good')out.push(isInt?'<b>Tired today:</b> do half the rounds, or swap them for 20 easy minutes. That still counts.':`<b>Tired today:</b> aim for about ${Math.max(10,r5(i.min*2/3))} minutes at an easy pace. That still counts.`);
  if(lg){const n=AREAN[lg.a].toLowerCase();
   if(isInt&&lg.v>=2)out.push(`<b>No hard rounds on a ${lg.v===3?'painful':'sore'} ${n}.</b> Do an easy steady session on the bike, in the pool or seated instead, then save the session.`);
-  else if(lg.v===3)out.push(`<b>Painful ${n}:</b> use the seated or arm option only today, or rest it.`);
-  else if(lg.v===2)out.push(`<b>Sore ${n}:</b> ${mode==='walk'||mode==='machine'?'swap to the bike, the pool or the seated option today. Same minutes.':mode==='bike'&&lg.a==='knee'?'swap to the pool or the seated option today. Same minutes.':'keep to your '+CARDIO[mode][0].toLowerCase()+' session and stop if it gets worse.'}`);
+  else if(lg.v===3)out.push(`<b>Painful ${n}:</b> use the low-impact option only today, or rest it.`);
+  else if(lg.v===2)out.push(`<b>Sore ${n}:</b> ${mode==='walk'||mode==='machine'?'swap to the bike, the pool or the low-impact option today. Same minutes.':mode==='bike'&&lg.a==='knee'?'swap to the pool or the low-impact option today. Same minutes.':'keep to your '+CARDIO[mode][0].toLowerCase()+' session and stop if it gets worse.'}`);
   else out.push(`<b>${AREAN[lg.a]} niggle:</b> keep it easy and on flat ground. Stop if it gets worse.`)}
  if(am&&am.v>=2&&mode!=='walk'&&mode!=='bike')out.push(`<b>Sore ${AREAN[am.a].toLowerCase()}:</b> walking or the bike will rest it better than ${CARDIO[mode][0].toLowerCase()} today.`);
  return`<div class="card small" style="box-shadow:inset 3px 0 0 var(--air)"><b>Today’s check-in:</b> ${esc(ciLine(c))}.${out.map(x=>'<br>'+x).join('')}<br><span class="tiny mut">Don’t push through joint pain.</span><button class="btn2" data-act="ciopen" data-v="c">Change check-in</button></div>${ciRepeatCard()}`}
@@ -4245,6 +4318,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='tab'){go(v);return}
  if(a==='ack'){if(!$('#ackok').checked){$('#acktxt').style.color='var(--acct)';$('#ackok').focus();return}S.ack={v:ACKV,date:TODAY()};logConsent('safety',ACKV,safetyText());render();window.scrollTo(0,0);return}
  if(a==='region'){if(S.profile&&(v==='au'||v==='us')&&REG()!==v){convUnits(v);S.profile.region=v;save();toast(v==='us'?'Set to United States':'Set to Australia')}render();if(US())usNode(document.body);return}
+ if(a==='obpick'){const id=b.dataset.id;if(['path','quick','region','lvl','equip','cardio','imt','emst','watch','src'].includes(id)){OB.a[id]=v;obSave();render()}return}
+ if(a==='obback'){OB.i=Math.max(0,OB.i-1);obSave();render();window.scrollTo(0,0);return}
+ if(a==='obnext'){if(!obOk())return;OB.i=Math.min(OBSTEPS.length-1,OB.i+1);obSave();render();window.scrollTo(0,0);return}
+ if(a==='obdone'){const o=obA(),ok=(m,x,d)=>Object.prototype.hasOwnProperty.call(m,x)?x:d,q=o.path==='retest'?null:(o.quick==='yes'||o.quick==='no'?o.quick:null);
+  S.profile={region:o.region==='us'?'us':'au',start:t,scoreSrc:o.src==='app'&&INAPP()?'app':'snorelab',path:o.path==='retest'?'retest':'snorer',equip:ok(EQUIP,o.equip,'gym'),imt:o.imt==='yes'?'yes':'no',emst:o.emst==='yes'?'yes':'no',cardioMode:ok(CARDIO,o.cardio,'walk'),quickFlag:q,gpOk:false,level:{s:'F',c:'F'},levelNew:true,levelWant:ok(LV,o.lvl,'F'),watchWant:ok(OBWATCH,o.watch,'none')};
+  S.checks=S.checks||{};S.safety=q?[{d:t,e:'setup',x:q}]:[];save();OB={i:0,a:{}};try{localStorage.removeItem(OBK)}catch(e){}go('today');return}
  if(a==='setup'){const g=n=>{const el=document.querySelector('[name='+n+']:checked');return el?el.value:null};S.profile={region:g('region')==='us'?'us':g('region')==='au'?'au':REGGUESS(),start:$('#start').value||t,scoreSrc:g('src')||'snorelab',path:g('path')||'snorer',equip:g('equip')||'gym',imt:g('imtq')||'no',quickFlag:g('path')==='retest'?null:(g('quick')==='skip'?null:g('quick')),gpOk:false,level:{s:'F',c:'F'},levelNew:true};S.checks=S.checks||{};S.safety=S.profile.quickFlag?[{d:t,e:'setup',x:S.profile.quickFlag}]:[];save();if(v==='pers'){V={s:'check',k:myChecks()[0].k,wiz:{list:myChecks().map(c=>c.k)}};CKD={};render();window.scrollTo(0,0)}else go('today');return}
  if(a==='setup2'){S.profile.equip=document.querySelector('[name=equip]:checked').value;S.profile.imt=document.querySelector('[name=imtq]:checked').value;W=null;save();go('today');return}
  if(a==='savewatch'){const w=document.querySelector('[name=watch]:checked');if(w){S.profile.watch=w.value;save();toast('Saved')}go(V.from&&V.from!=='watch'?V.from:'today');return}

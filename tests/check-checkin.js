@@ -139,7 +139,7 @@ const plain = async (app, x) => { await app.ev(`W=null;go('workout',{x:'${x}'})`
   await at(app, 9 * 7 + 1);                                                 // Tuesday: steady cardio
   await app.ev("go('cardio')"); t = await text(app); has(t, 'Tired or sore?');
   await checkin(app, 'c', 'tired', { knee: 2 }); t = await text(app);
-  has(t, 'Tired today: aim for about 30 minutes'); has(t, 'Sore knee: swap to the bike, the pool or the seated option');
+  has(t, 'Tired today: aim for about 30 minutes'); has(t, 'Sore knee: swap to the bike, the pool or the low-impact option');
   await at(app, 9 * 7 + 3); await app.ev("go('cardio')");                   // Thursday: intervals
   await checkin(app, 'c', 'good', { ankle: 3 }); t = await text(app); has(t, 'No hard rounds on a painful ankle');
   ok('cardio: tired shortens the session, a sore leg changes the activity, no hard rounds on a sore joint');

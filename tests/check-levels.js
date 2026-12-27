@@ -87,6 +87,7 @@ const SWEEP = `(()=>{const out={bad:[],weeks:{}},t0=pd(S.profile.start).getTime(
 
   // ---------- 4a: a new user ----------
   app = await open(null, null, { rawState: '' });
+  await app.ev('OBON=false;render()'); // the earlier one-page set-up form; the intake has its own check
   for (const [n, v] of [['path', 'snorer'], ['quick', 'no'], ['equip', 'db'], ['imtq', 'yes'], ['src', 'snorelab']]) await app.page.evaluate(([n, v]) => { const e = document.querySelector(`input[name=${n}][value=${v}]`); if (e) e.click(); }, [n, v]);
   await app.page.click('[data-act=setup][data-v=go]'); await app.page.waitForTimeout(200);
   await app.page.check('#ackok'); await app.page.click('[data-act=ack]'); // the one-time safety notice comes straight after set-up

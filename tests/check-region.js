@@ -86,6 +86,7 @@ const ok = m => console.log('  ok  ' + m);
 
   // ----- set-up asks the region -----
   app = await open(null, null, { rawState: '', rows: true });
+  await app.ev('OBON=false;render()'); // the earlier one-page set-up form; the intake has its own check
   t = await text(app);
   assert.ok(t.includes('Where you are') && t.includes('United States') && t.includes('Six quick choices'));
   await app.page.check('[name=region][value=us]');
