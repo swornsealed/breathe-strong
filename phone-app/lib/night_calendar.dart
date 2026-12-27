@@ -72,13 +72,16 @@ class NightCalendar extends StatelessWidget {
     final now = today ?? DateTime.now();
     final scores = [
       for (final n in nightsByDay.values)
-        if (n.stats['score'] is int) n.stats['score'] as int
+        if (!n.inProgress && n.stats['score'] is int) n.stats['score'] as int
     ];
     final muted = theme.textTheme.bodySmall?.copyWith(color: c.onSurfaceVariant);
 
     Widget cell(int day) {
       final night = nightsByDay[day];
-      final score = night?.stats['score'];
+      // A night still being recorded has only a rough running score: no
+      // number is shown until it has its real one.
+      final score =
+          night == null || night.inProgress ? null : night.stats['score'];
       final isToday =
           now.year == month.year && now.month == month.month && now.day == day;
       final band = score is int ? scoreBand(score) : null;
