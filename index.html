@@ -4235,8 +4235,8 @@ function yourData(){const t=TODAY(),n=[7,30,90].includes(V.dr)?V.dr:7,W=S.wear||
 /* the Sleep tab's strip: last night's figures for what he picked, one tile each. Opens Last night. */
 function nightTiles(d){if(!hOn())return'';const w=(S.wear||{})[d];if(!w)return'';const T=[];
  if(sees('sleep')&&numOf(w,'asleep')!=null)T.push(['sleep',Math.floor(w.asleep/60)+'h '+String(Math.round(w.asleep)%60).padStart(2,'0'),'asleep']);
- if(sees('heart')&&(numOf(w,'hrSleep')??numOf(w,'rhr'))!=null)T.push(['heart',Math.round(numOf(w,'hrSleep')??w.rhr),numOf(w,'hrSleep')!=null?'bpm asleep':'bpm resting']);
- if(sees('oxygen')&&numOf(w,'oxAvg')!=null)T.push(['oxygen',Math.round(w.oxAvg)+'%','oxygen']);
+ if(sees('heart')&&(numOf(w,'hrSleep')??numOf(w,'rhr'))!=null)T.push(['heart',Math.round(numOf(w,'hrSleep')??w.rhr),numOf(w,'hrSleep')!=null?'avg bpm':'resting bpm']);
+ if(sees('oxygen')&&numOf(w,'oxAvg')!=null)T.push(['oxygen',Math.round(w.oxAvg)+'%','avg oxygen']);
  if(T.length<3&&sees('breath')&&numOf(w,'br')!=null)T.push(['breath',w.br,'breaths']);
  if(!T.length)return'';
  return`<button class="dtiles" data-act="go" data-v="wear" aria-label="Last night from ${esc(HSTORE())}: ${T.map(x=>x[1]+' '+x[2]).join(', ')}. Open">${T.slice(0,3).map(([k,v,l])=>`<span style="background:${hdc(k)}1F"><b style="color:${hdc(k)}">${hdIco(k,18)}${v}</b><em>${l}</em></span>`).join('')}</button>`}
