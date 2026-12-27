@@ -29,7 +29,7 @@ Two questions before a strength or cardio session. Never before the daily airway
 | Unwell | A screen suggesting he skips the main session, with a shorter session as the other choice | Same |
 | Niggle | Same exercise, with a note: lighter, slower, shorter range, stop if it worsens | Keep it easy and on flat ground |
 | Sore | The affected exercise is swapped (section 3). Same number of sets | Change activity for a sore leg or back. No hard interval rounds |
-| Painful | The affected exercise is left out | Seated or arm option only, or rest. No hard interval rounds |
+| Painful | The affected exercise is left out | Low-impact option only, or rest. No hard interval rounds |
 
 Rules:
 - The plan, the program week and the level are never changed. Swaps last for that session only.
