@@ -46,7 +46,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.ev("V={s:'today'};render()"); t = await text();
   assert.ok(!/Up \d+%|Worse/.test(t));
   await app.ev("V={s:'hprog'};render()"); t = await text();
-  assert.ok(t.includes('Not down yet') && !/Up \d+%/.test(t));
+  assert.ok(t.includes('Up 6 since you started') && t.includes('Now 26 · baseline 20') && !/Up \d+%/.test(t)); // the tab gives the rise in points (owner, Dec 2026), never as a percentage
   await app.ev("V={s:'overview'};render()"); assert.ok(!/above where you started|Worse/.test(await text()));
   ok('a higher score reads "Not down yet" with the two scores side by side, on Progress and its list; Home shows no rising figure');
 
