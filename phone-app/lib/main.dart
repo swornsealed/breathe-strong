@@ -41,6 +41,12 @@ Future<void> main() async {
       widgetLink.recorderChanged(start);
     });
   }
+  // A night the recorder ended by itself (the microphone was taken, by a
+  // morning alarm for one) goes to the log and the widgets like any other.
+  recorder.onEndedByItself = (_) async {
+    await syncNights();
+    widgetLink.update();
+  };
   subscription.start();
   // The lock screen card follows the recorder from here on.
   NightActivity(recorder).start();
@@ -358,7 +364,7 @@ class _NightsScreenState extends State<NightsScreen> {
     final byDay = <DateTime, Night>{};
     for (final n in nights) {
       final s = n.started;
-      if (s == null || n.stats['score'] is! int) continue;
+      if (s == null || n.inProgress || n.stats['score'] is! int) continue;
       if (((n.stats['recorded_minutes'] ?? 0) as int) < autoLogMinMinutes) {
         continue;
       }
@@ -573,7 +579,7 @@ class _NightRow extends StatelessWidget {
                 ),
               ),
             Text(
-              '${night.stats['score'] ?? '-'}',
+              '${night.inProgress ? '-' : night.stats['score'] ?? '-'}',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
