@@ -1304,7 +1304,7 @@ const CPAPNOTE='<div class="warn" style="background:var(--acc);color:#17181B;bor
 const radios=(name,opts,cur)=>`<div class="card" style="padding:4px 14px">${opts.map(([v,l,s,dis])=>`<label class="check" style="${dis?'opacity:.55':''}"><input type="radio" name="${name}" value="${v}" ${cur===v&&!dis?'checked':''} ${dis?'disabled':''}><span class="grow"><span>${l}</span>${s?`<span class="t2">${s}</span>`:''}</span></label>`).join('')}</div>`;
 const gear='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
-const EQX={gym:'Barbells, a trap bar, a bench and a pull-up bar.',db:'A pair of adjustable dumbbells.',home:'Water jugs, a loaded backpack, a sturdy table.',bw:'No equipment needed.'};
+const EQX={db:'A pair of adjustable dumbbells.',home:'Water jugs, a loaded backpack, a sturdy table.',bw:'No equipment needed.'};
 const SRC={snorelab:'SnoreLab',app:'Breathe Strong recorder'};
 const WATCH={
  apple:{n:'Apple Watch',hr:'Health app › Browse › Heart › Resting Heart Rate',br:'Health app › Browse › Respiratory › Respiratory Rate › Show More Data, then the Sleep entry',ox:'Health app › Browse › Respiratory › Blood Oxygen (overnight readings)',bd:'Health app › Browse › Respiratory › Breathing Disturbances (turn on Sleep Apnoea Notifications)',sync:'Apple Health'},
