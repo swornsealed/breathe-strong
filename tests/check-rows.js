@@ -21,7 +21,7 @@ const ok = m => console.log('  ok  ' + m);
   // the bottom menu: four areas, the current one lit, absent in a session and on a form
   const menu = () => app.page.$$eval('#bnav button', bs => bs.map(b => b.textContent + (b.getAttribute('aria-current') ? '*' : '')).join(' '));
   assert.strictEqual(await app.page.isVisible('#bnav'), true); assert.strictEqual(await menu(), 'Home* Sleep Train Progress');
-  for (const [name, v, sub, want] of [['Sleep', 'hsleep', null, 'Home Sleep* Train Progress'], ['Train', 'day', 'plan', 'Home Sleep Train* Progress'], ['Progress', 'hprog', 'missions', 'Home Sleep Train Progress*']]) {
+  for (const [name, v, sub, want] of [['Sleep', 'hsleep', null, 'Home Sleep* Train Progress'], ['Train', 'day', 'maint', 'Home Sleep Train* Progress'], ['Progress', 'hprog', 'missions', 'Home Sleep Train Progress*']]) {
     await app.page.click(`#bnav button:text-is("${name}")`); assert.strictEqual(await app.ev('V.s'), v); assert.strictEqual(await menu(), want);
     if (sub) { await app.ev(`go('${sub}')`); assert.strictEqual(await menu(), want); }
     assert.ok(await app.page.$$eval('#bnav button', bs => bs.every(b => b.scrollWidth <= b.clientWidth)), 'menu names fit');
@@ -69,7 +69,7 @@ const ok = m => console.log('  ok  ' + m);
   await app.page.click('.hmev .hsi:has-text("Your doctor")'); assert.strictEqual(await app.ev('V.s'), 'retest'); await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hme');
   // Train: no "‹ Home", the week as seven days, today's four sessions, then make-up, extras and the year plan
   await app.page.click('#bnav button:text-is("Train")'); assert.strictEqual(await app.ev('V.s'), 'day'); t = await text();
-  assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
+  assert.ok(/^TRAIN/i.test(t) && !/‹ Home/.test(t) && /0 of 4 done/i.test(t) && !t.includes('Year plan') && !/No score yet|where you started|This week’s plan/.test(t), t);
   assert.strictEqual(await app.page.locator('.trd').count(), 7); assert.strictEqual(await app.page.locator('.trd.td.sel').count(), 1);
   assert.deepStrictEqual(await app.page.$$eval('.trmid .hsi', a => a.map(e => e.dataset.act)), ['imt', 'routine', 'main', 'evening']);
   assert.ok(await app.page.$$eval('#view *', a => a.every(e => ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || parseFloat(getComputedStyle(e).fontSize) >= 18)), 'nothing under 18 px on Train');
@@ -82,8 +82,8 @@ const ok = m => console.log('  ok  ' + m);
   assert.strictEqual(await app.page.locator('.trd.td i').count(), 0);
   await app.ev("S.done[TODAY()]={imt:1,routine:1,main:1,evening:1};save();render()"); assert.strictEqual(await app.page.locator('.trd.td i').count(), 1); assert.ok(/all done/i.test(await text()));
   await app.ev("delete S.done[TODAY()];save();render()");
-  await app.page.click('.htrain .ptile:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
-  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'day');
+  await app.ev("go('hprog')"); await app.page.click('.hprog .hsi:has-text("Year plan")'); assert.strictEqual(await app.ev('V.s'), 'plan');
+  await app.page.click('.hback'); assert.strictEqual(await app.ev('V.s'), 'hprog');
   ok('every row opens its list, every list leads on, and Back returns one step');
 
   // the status line on each row follows what he has done
