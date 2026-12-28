@@ -351,6 +351,13 @@ class _NightScreenState extends State<NightScreen> {
     );
   }
 
+  /// Whole minutes the microphone was lost to a call or another app and
+  /// then came back.
+  static int _lostMinutes(Night n) {
+    final s = n.summary['mic_lost_seconds'];
+    return s is num ? (s / 60).round() : 0;
+  }
+
   /// The night in up to three plain sentences.
   List<String> _story(NightReport r) {
     if (r.snoringMinutes == 0) {
@@ -449,6 +456,29 @@ class _NightScreenState extends State<NightScreen> {
             formatNightDay(nightDay(night.started!)),
             trailing: formatDuration(report.recordedMinutes),
           ),
+        if (stoppedEarly(night))
+          // Too little of the night to score: say so instead of showing a
+          // low number that would read as a quiet night.
+          BsCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Recording stopped early',
+                  style: theme.textTheme.titleLarge,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'The phone listened from ${_clock(0)} to '
+                  '${_clock(report.totalSeconds)} and then lost the '
+                  'microphone, most often to a call, an alarm or another '
+                  'app. That is too little of the night to score.',
+                  style: const TextStyle(fontSize: 18, height: 1.3),
+                ),
+              ],
+            ),
+          )
+        else
         BsCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -494,6 +524,15 @@ class _NightScreenState extends State<NightScreen> {
           ),
         ),
         const SizedBox(height: 6),
+        if (_lostMinutes(night) > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3, left: 2),
+            child: Text(
+              'The microphone was in use elsewhere for about '
+              '${_lostMinutes(night)} min. Nothing was recorded then.',
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
         for (final line in _story(report))
           Padding(
             padding: const EdgeInsets.only(bottom: 3, left: 2),

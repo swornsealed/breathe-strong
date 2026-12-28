@@ -15,6 +15,23 @@ Night night(String started, int minutes,
     });
 
 void main() {
+  test('a recording that stopped by itself after a few minutes has no score',
+      () {
+    Night cut(int minutes, {bool cutShort = true, bool inProgress = false}) =>
+        Night(Directory('/none/cut'), {
+          'started': '2026-12-28T23:29:00',
+          'in_progress': inProgress,
+          'cut_short': cutShort,
+          'stats': {'score': 0, 'recorded_minutes': minutes},
+        });
+    expect(stoppedEarly(cut(15)), isTrue);
+    // A full night that an alarm cut off is still a night.
+    expect(stoppedEarly(cut(autoLogMinMinutes)), isFalse);
+    // A short try-out he ended himself keeps its score.
+    expect(stoppedEarly(cut(15, cutShort: false)), isFalse);
+    expect(stoppedEarly(cut(15, inProgress: true)), isFalse);
+  });
+
   List<String> due(List<Night> nights) =>
       nightsToLog(nights).map((n) => n.summary['started'] as String).toList();
 

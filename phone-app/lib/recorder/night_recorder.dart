@@ -14,6 +14,7 @@ import '../analysis/night_analyzer.dart';
 import '../analysis/sound_labels.dart';
 import '../sound_classifier.dart';
 import '../storage/night_store.dart';
+import 'mic_alert.dart';
 
 class StartFailure implements Exception {
   StartFailure(this.message);
@@ -41,15 +42,19 @@ class NightRecorder extends ChangeNotifier {
   static const _stallAfter = Duration(seconds: 6);
   static const _restartAfter = Duration(seconds: 20);
 
-  /// The microphone has been gone this long (a morning alarm, most often):
-  /// the night is ended by itself instead of waiting to be ended by hand.
-  /// Sooner when the app is on screen, because he is up and looking at it.
+  /// The microphone has been gone this long in the morning (an alarm, most
+  /// often): the night is ended by itself instead of waiting to be ended by
+  /// hand. Sooner when the app is on screen, because he is up and looking at
+  /// it. Only in the morning: at any other hour a lost microphone is waited
+  /// for, however long the call, and the night carries on.
   static const _endAfterLost = Duration(minutes: 30);
   static const _endAfterLostOnScreen = Duration(minutes: 2);
+  static bool _morning(DateTime t) => t.hour >= 4 && t.hour < 12;
 
   /// Called with the finished night when the recorder ended it by itself.
   void Function(Night? night)? onEndedByItself;
   bool _ending = false;
+  bool _endedByItself = false;
 
   AudioRecorder? _recorder;
   StreamSubscription<Uint8List>? _audioSub;
@@ -65,7 +70,9 @@ class NightRecorder extends ChangeNotifier {
   DateTime? _stallSince;
   bool _micInterrupted = false;
   bool _recovering = false;
+  bool _alerted = false;
   int _interruptions = 0;
+  int _lostMs = 0;
   int _silentRun = 0;
   int _ticks = 0;
   RecordState _state = RecordState.stop;
@@ -106,7 +113,13 @@ class NightRecorder extends ChangeNotifier {
         // unless it is allowed when recording is set up. Asking later, at
         // the moment of the buzz, did not make the phone buzz.
         iosConfig: const IosRecordConfig(
-            categoryOptions: [IosAudioCategoryOption.defaultToSpeaker],
+            // Shared with other apps: rain sounds, music or a video started
+            // on this phone play on without taking the night's microphone
+            // (owner, Dec 2026: a night stopped 24 minutes in).
+            categoryOptions: [
+              IosAudioCategoryOption.defaultToSpeaker,
+              IosAudioCategoryOption.mixWithOthers,
+            ],
             allowHapticsAndSystemSoundsDuringRecording: true),
         // Android mutes the mic during a call and un-mutes it afterwards, so
         // the stream is left alone there (taking audio focus would let any
@@ -152,6 +165,9 @@ class NightRecorder extends ChangeNotifier {
         ..writeStringSync('${SecondRow.csvHeader}\n');
       _startedAt = started;
       _interruptions = 0;
+      _lostMs = 0;
+      _alerted = false;
+      _endedByItself = false;
       _micInterrupted = false;
       _silentRun = 0;
       _pool = ClipPool(config.maxClips);
@@ -172,7 +188,15 @@ class NightRecorder extends ChangeNotifier {
         onCalibrated: _buzz,
       );
       _recorder = recorder;
-      _stateSub = recorder.onStateChanged().listen((s) => _state = s);
+      _stateSub = recorder.onStateChanged().listen((s) {
+        _state = s;
+        // The phone has just taken the microphone: have it tell him soon,
+        // in case the app is put to sleep before it can.
+        if (s == RecordState.pause && isRunning && !_alerted) {
+          _alerted = true;
+          MicAlert.lost();
+        }
+      });
       await _openStream();
     } catch (e) {
       await _teardown();
@@ -198,7 +222,16 @@ class NightRecorder extends ChangeNotifier {
   void _onAudio(Uint8List bytes) {
     final now = DateTime.now();
     _lastAudioAt = now;
-    _stallSince = null;
+    final since = _stallSince;
+    if (since != null) {
+      // Back after a gap: the gap is kept for the morning screen.
+      _lostMs += now.difference(since).inMilliseconds;
+      _stallSince = null;
+    }
+    if (_alerted) {
+      _alerted = false;
+      MicAlert.back();
+    }
     _analyzer?.addPcm16(bytes, now.millisecondsSinceEpoch);
   }
 
@@ -400,15 +433,23 @@ class NightRecorder extends ChangeNotifier {
     // Measured from the last sound heard, so time the phone spent asleep
     // counts too.
     if (stalled) _stallSince ??= _lastAudioAt;
+    if (stalled && !_alerted) {
+      _alerted = true;
+      MicAlert.lost();
+    }
     final lostSince = _stallSince;
-    if (stalled && lostSince != null && !_ending && !_recovering) {
+    if (stalled &&
+        lostSince != null &&
+        !_ending &&
+        !_recovering &&
+        _morning(now)) {
       final lost = now.difference(lostSince);
       final onScreen =
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
       if (lost > _endAfterLost || (onScreen && lost > _endAfterLostOnScreen)) {
         _ending = true;
         try {
-          final night = await stop();
+          final night = await stop(byItself: true);
           onEndedByItself?.call(night);
         } finally {
           _ending = false;
@@ -446,6 +487,12 @@ class NightRecorder extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The app has come back on screen: look for the microphone now instead
+  /// of at the next check.
+  void nudge() {
+    if (isRunning) _tick();
+  }
+
   void _updateNotification() {
     if (!Platform.isAndroid) return;
     final stats = _analyzer?.stats;
@@ -473,6 +520,8 @@ class NightRecorder extends ChangeNotifier {
             ? null
             : double.parse(analyzer.noiseFloorDbFs!.toStringAsFixed(1)),
         'mic_interruptions': _interruptions,
+        'mic_lost_seconds': (_lostMs / 1000).round(),
+        if (_endedByItself) 'cut_short': true,
         'quiet_start_seconds': config.quietStartSeconds,
         'clips_withheld_voice': _withheld,
         'clips_voice_checked': _voiceChecked,
@@ -499,8 +548,12 @@ class NightRecorder extends ChangeNotifier {
   }
 
   /// Ends the night and returns it, ready for the morning screen.
-  Future<Night?> stop() async {
+  /// [byItself]: the recorder gave up on a lost microphone; nobody ended it.
+  Future<Night?> stop({bool byItself = false}) async {
     if (!isRunning) return null;
+    _endedByItself = byItself;
+    _alerted = false;
+    MicAlert.back();
     _watchdog?.cancel();
     _watchdog = null;
     await _audioSub?.cancel();
