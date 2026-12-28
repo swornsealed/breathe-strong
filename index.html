@@ -885,6 +885,11 @@ html[data-theme]:root .htrain .hsi{min-height:clamp(50px,6.6dvh,64px)!important}
 @media(max-height:700px){.htrain .hsi .clf{height:48px!important;width:56px!important}html[data-theme]:root .htrain .hsi{min-height:52px!important}}
 /* Progress with six rows or more (Year plan moved here, Dec 2026): a little tighter so it still fits one screen */
 .hprog:has(.hses>:nth-child(6)) .hsi{min-height:40px!important;padding:0!important}html[data-theme]:root .hprog:has(.hses>:nth-child(6)){gap:6px!important}.hprog:has(.hses>:nth-child(6)) .hsec{margin-bottom:3px!important}.hprog:has(.hses>:nth-child(6)) .hsi .hti{width:36px;height:36px}
+/* Train: the four sessions share whatever height the page has, so the bloke on each is as big as the phone allows */
+html[data-theme]:root .htrain:has(.trhero) .trmid{flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+.htrain:has(.trhero) .trmid>.hses{flex:1 1 auto;display:flex;flex-direction:column}
+html[data-theme]:root .htrain:has(.trhero) .trmid .hsi{flex:1 1 0;max-height:92px;align-items:center}
+.htrain:has(.trhero) .trmid .hsi .clf{align-self:stretch;height:auto!important;width:auto!important;aspect-ratio:8/7;margin:5px 0;max-height:80px}
 </style>
 <style>
 /* Keep the current phone layout and dock. Fit the square film above the workout controls. */
@@ -1541,7 +1546,9 @@ const OBK='bs-intake',OBSTEPS=['path','units','level','equip','cardio','breath',
 let OB=(()=>{try{const o=JSON.parse(localStorage.getItem(OBK)||'null');if(o&&typeof o.i==='number'&&o.a&&typeof o.a==='object')return{i:Math.max(0,Math.min(OBSTEPS.length-1,o.i|0)),a:o.a}}catch(e){}return{i:0,a:{}}})();
 const obSave=()=>{try{localStorage.setItem(OBK,JSON.stringify(OB))}catch(e){}};
 const obA=()=>Object.assign({region:REGGUESS(),path:'snorer',quick:null,lvl:'F',equip:'gym',cardio:'walk',imt:'no',emst:'no',watch:'none',src:INAPP()?'app':'snorelab'},OB.a);
-const obImg=n=>`<img src="media/mascot/${n}-v1.webp" alt="" onerror="this.remove()">`;
+/* the ob- pictures are -v2: white inside the eyes, lungs, hair and shoes, so he reads on a dark screen too (owner, Dec 2026) */
+const mscV=n=>n.startsWith('ob-')?'-v2':'-v1';
+const obImg=n=>`<img src="media/mascot/${n}${mscV(n)}.webp" alt="" onerror="this.remove()">`;
 const obO=(id,v,cur,l,sub,dis)=>`<button class="obo" data-act="obpick" data-id="${id}" data-v="${v}" aria-pressed="${cur===v&&!dis}"${dis?' disabled':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`;
 const OBLV={F:'Returning to exercise, or want a gradual start. Shorter sessions.',S:'Reasonably active, with some weights experience. Balanced sessions.',A:'Already train strength and cardio regularly. Heavier and longer.'};
 const OBCAR={walk:'Brisk walk at an easy, steady effort.',bike:'Exercise bike or outdoor bike.',pool:'Swimming or walking in the water.',machine:'Either machine, same easy effort.',seated:'Arm bike, seated boxing or chair marching.'};
@@ -1676,7 +1683,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const sd=dayPlan(sel),si=info(sd.m,sd.p,sd.row),pose={imt:S.profile.imt!=='no'?'ob-imt-yes':'ob-imt-no',routine:done.sing?'hello':'ob-tongue',main:trPose(sd,si),evening:'evening'};
  const rows=L.map(x=>{const dn=!!done[x.k],tag=today?'button':'div';return`<${tag} class="hsi${dn?' dn':''}${x===nx?' nx':''}"${today?` data-act="${x.k}" aria-label="${esc(x.t)}, ${dn?'done':x.m+' minutes'}"`:''}>${clfChip(pose[x.k])}<span class="hsn"><span>${esc(x.t)}</span>${x===nx?`<span class="hss">${esc(x.s.split(' · ')[0])}${x.m?' · '+x.m+' min':''}</span>`:''}</span><span class="hsm">${dn?`Done<span class="hck on">${checkSvg}</span>`:`${x.m&&x!==nx?x.m+' min':''}${today?`<span class="hpl">${PLAY()}</span>`:''}`}</span></${tag}>`}).join('');
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
- <div class="trwk trhero"><div class="trhx"><span class="hxlab" style="color:${HTX('train')}">${esc((today?'Today · ':sel===addD(t,1)?'Tomorrow · ':sel===addD(t,-1)?'Yesterday · ':'')+pd(sel).toLocaleDateString('en-AU',{weekday:'long'}))}</span><b class="trht${si.t.length>18?' xs':si.t.length>11?' sm':''}">${esc(si.t)}</b><span class="mut trhs">${si.min?si.min+' min · ':''}${esc(si.day||'')}</span><div class="trds">${week}</div><span class="mut trhs">${(g=>g>=WEEKGOAL?'Airway goal reached':'Airway · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><img class="trhc" src="media/mascot/${pose.main}-v1.webp" alt="" onerror="this.remove()"></div>
+ <div class="trwk trhero"><div class="trhx"><span class="hxlab" style="color:${HTX('train')}">${esc((today?'Today · ':sel===addD(t,1)?'Tomorrow · ':sel===addD(t,-1)?'Yesterday · ':'')+pd(sel).toLocaleDateString('en-AU',{weekday:'long'}))}</span><b class="trht${si.t.length>18?' xs':si.t.length>11?' sm':''}">${esc(si.t)}</b><span class="mut trhs">${si.min?si.min+' min · ':''}${esc(si.day||'')}</span><div class="trds">${week}</div><span class="mut trhs">${(g=>g>=WEEKGOAL?'Airway goal reached':'Airway · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><img class="trhc" src="media/mascot/${pose.main}${mscV(pose.main)}.webp" alt="" onerror="this.remove()"></div>
  <div class="trmid"><div class="hsec"><b>${esc(today?'Today’s sessions':fmt(sel)+(sel<t?' · '+nd+' of 4':''))}</b>${today?`<span>${nd===4?'All done':nd+' of 4 done'}</span>`:''}${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
  <div>${foot}</div></div>`}
 /* Train: steps are one tile now, so the day's card and the four sessions fit one screen (owner, Dec 2026). It opens the chart. */
@@ -1687,7 +1694,7 @@ function stepTile(){if(!hOn()||!sees('steps'))return'';const A=S.act||{},t=TODAY
 function trPose(d,i){const k=d.m.k,c='ob-'+cardioMode();return k==='w'?'ob-'+(OBEQ[S.profile.equip]||'gym'):k==='rest'?'evening':k==='int'?(cardioMode()==='walk'?'ob-run':c):/walk/i.test(i.t)?'ob-walk':c}
 /* each picture is framed for its own pose: [height, top] as a share of the tile's height, so the prop stays in view */
 const CLFX={'ob-imt-yes':[1.6,.05],'ob-imt-no':[1.6,.05],'ob-tongue':[1.6,.05],hello:[1.6,.05],'ob-gym':[1.36,.03],'ob-db':[1.42,.03],'ob-jug':[1.5,.03],'ob-bw':[1.36,.03],'ob-bike':[1.13,.02],'ob-walk':[1.6,.05],'ob-pool':[.87,.1],'ob-machine':[1,.03],'ob-seated':[1.26,.03],'ob-run':[1.55,.05],evening:[1.6,.05]};
-const clfChip=p=>{const f=CLFX[p]||[1.6,.05];return`<span class="ichip hti clf"><img src="media/mascot/${p}-v1.webp" alt="" style="height:${f[0]*100}%;margin-top:${(f[1]*100).toFixed(0)}%" onerror="this.remove()"></span>`};
+const clfChip=p=>{const f=CLFX[p]||[1.6,.05];return`<span class="ichip hti clf"><img src="media/mascot/${p}${mscV(p)}.webp" alt="" style="height:${f[0]*100}%;margin-top:${(f[1]*100).toFixed(0)}%" onerror="this.remove()"></span>`};
 /* Today's steps keep climbing: ask the phone for a fresh count when the last one is a few minutes old. */
 function stepFresh(){if(typeof window==='undefined'||!INHEALTH()||!S.profile||S.profile.health!=='on'||HUP)return;const n=Date.now();if(n-(S.profile.hAt||0)<180000||n-(stepFresh.at||0)<90000)return;stepFresh.at=n;try{window.BSNativeHealth.postMessage('sync')}catch(e){}}
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
