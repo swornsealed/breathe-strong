@@ -1686,7 +1686,7 @@ function hubTrain(){const t=TODAY(),di=dayIdx(t),rw=RWON(),rt=S.profile.path==='
  const sd=dayPlan(sel),si=info(sd.m,sd.p,sd.row),pose={imt:S.profile.imt!=='no'?'ob-imt-yes':'ob-imt-no',routine:done.sing?'hello':'ob-tongue',main:trPose(sd,si),evening:'evening'};
  const rows=L.map(x=>{const dn=!!done[x.k],tag=today?'button':'div';return`<${tag} class="hsi${dn?' dn':''}${x===nx?' nx':''}"${today?` data-act="${x.k}" aria-label="${esc(x.t)}, ${dn?'done':x.m+' minutes'}"`:''}>${clfChip(pose[x.k])}<span class="hsn"><span>${esc(x.t)}</span>${x===nx?`<span class="hss">${esc(x.s.split(' · ')[0])}${x.m?' · '+x.m+' min':''}</span>`:''}</span><span class="hsm">${dn?`Done<span class="hck on">${checkSvg}</span>`:`${x.m&&x!==nx?x.m+' min':''}${today?`<span class="hpl">${PLAY()}</span>`:''}`}</span></${tag}>`}).join('');
  return`<div class="hhome htrain" style="--th:${HCOL.train}">${head}${must}
- <div class="trwk trhero"><div class="trhx"><span class="hxlab" style="color:${HTX('train')}">${esc((today?'Today · ':sel===addD(t,1)?'Tomorrow · ':sel===addD(t,-1)?'Yesterday · ':'')+pd(sel).toLocaleDateString('en-AU',{weekday:'long'}))}</span><b class="trht${si.t.length>18?' xs':si.t.length>11?' sm':''}">${esc(si.t)}</b><span class="mut trhs">${si.min?si.min+' min · ':''}${esc(si.day||'')}</span><div class="trds">${week}</div><span class="mut trhs">${(g=>g>=WEEKGOAL?'Airway goal reached':'Airway · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><img class="trhc" src="media/mascot/${pose.main}${mscV(pose.main)}.webp" alt="" onerror="this.remove()"></div>
+ <div class="trwk trhero"><div class="trhx"><span class="hxlab" style="color:${HTX('train')}">${esc((today?'Today · ':sel===addD(t,1)?'Tomorrow · ':sel===addD(t,-1)?'Yesterday · ':'')+pd(sel).toLocaleDateString('en-AU',{weekday:'long'}))}</span><b class="trht${si.t.length>18?' xs':si.t.length>11?' sm':''}">${esc(si.t)}</b><span class="mut trhs">${si.min?si.min+' min · ':''}${esc(si.day||'')}</span><div class="trds">${week}</div><span class="mut trhs">${(g=>g>=WEEKGOAL?'Airway goal reached':'Airway · '+g+' of '+WEEKGOAL+' days')(weekGoal(t))}</span></div><img class="trhc" src="${mscSrc(pose.main)}" onload="lungWear(this,'${pose.main}')" alt="" onerror="this.remove()"></div>
  <div class="trmid"><div class="hsec"><b>${esc(today?'Today’s sessions':fmt(sel)+(sel<t?' · '+nd+' of 4':''))}</b>${today?`<span>${nd===4?'All done':nd+' of 4 done'}</span>`:''}${today?'':`<button class="hxwhy" style="color:#F4D57E;white-space:nowrap" data-act="trday" data-v="${t}">Back to today</button>`}</div><div class="hses">${rows}</div></div>
  <div>${foot}</div></div>`}
 /* Train: steps are one tile now, so the day's card and the four sessions fit one screen (owner, Dec 2026). It opens the chart. */
@@ -1697,7 +1697,18 @@ function stepTile(){if(!hOn()||!sees('steps'))return'';const A=S.act||{},t=TODAY
 function trPose(d,i){const k=d.m.k,c='ob-'+cardioMode();return k==='w'?'ob-'+(OBEQ[S.profile.equip]||'gym'):k==='rest'?'evening':k==='int'?(cardioMode()==='walk'?'ob-run':c):/walk/i.test(i.t)?'ob-walk':c}
 /* each picture is framed for its own pose: [height, top] as a share of the tile's height, so the prop stays in view */
 const CLFX={'ob-imt-yes':[1.6,.05],'ob-imt-no':[1.6,.05],'ob-tongue':[1.6,.05],hello:[1.6,.05],'ob-gym':[1.36,.03],'ob-db':[1.42,.03],'ob-jug':[1.5,.03],'ob-bw':[1.36,.03],'ob-bike':[1.13,.02],'ob-walk':[1.6,.05],'ob-pool':[.87,.1],'ob-machine':[1,.03],'ob-seated':[1.26,.03],'ob-run':[1.55,.05],evening:[1.6,.05]};
-const clfChip=p=>{const f=CLFX[p]||[1.6,.05];return`<span class="ichip hti clf"><img src="media/mascot/${p}${mscV(p)}.webp" alt="" style="height:${f[0]*100}%;margin-top:${(f[1]*100).toFixed(0)}%" onerror="this.remove()"></span>`};
+/* Train: his lungs wear the user's rank colour, as they do on Home (owner, Dec 2026). The picture is drawn once with the
+   lungs coloured through its -lungs mask and kept, so a re-draw of the screen shows it straight away. No mask: he stays white. */
+const LUNGT={},lungKey=p=>p+mscV(p)+RKMETAL[rankOf(cTotal()).i][LIGHT()?1:0];
+const mscSrc=p=>LUNGT[lungKey(p)]||`media/mascot/${p}${mscV(p)}.webp`;
+function lungWear(img,p){if(img.dataset.lt||!RWON())return;img.dataset.lt='1';const key=lungKey(p),col=RKMETAL[rankOf(cTotal()).i][LIGHT()?1:0];
+ if(LUNGT[key]){img.src=LUNGT[key];return}
+ const m=new Image();m.onload=()=>{try{const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;
+  const a=document.createElement('canvas');a.width=w;a.height=h;const x=a.getContext('2d');x.drawImage(m,0,0,w,h);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,w,h);
+  const b=document.createElement('canvas');b.width=w;b.height=h;const y=b.getContext('2d');y.drawImage(img,0,0,w,h);y.drawImage(a,0,0);
+  LUNGT[key]=b.toDataURL('image/png');if(img.isConnected)img.src=LUNGT[key]}catch(e){}};
+ m.src=`media/mascot/${p}-lungs-v1.webp`}
+const clfChip=p=>{const f=CLFX[p]||[1.6,.05];return`<span class="ichip hti clf"><img src="${mscSrc(p)}" onload="lungWear(this,'${p}')" alt="" style="height:${f[0]*100}%;margin-top:${(f[1]*100).toFixed(0)}%" onerror="this.remove()"></span>`};
 /* Today's steps keep climbing: ask the phone for a fresh count when the last one is a few minutes old. */
 function stepFresh(){if(typeof window==='undefined'||!INHEALTH()||!S.profile||S.profile.health!=='on'||HUP)return;const n=Date.now();if(n-(S.profile.hAt||0)<180000||n-(stepFresh.at||0)<90000)return;stepFresh.at=n;try{window.BSNativeHealth.postMessage('sync')}catch(e){}}
 function day(){const t=TODAY(),di=dayIdx(t),st=rwSt(stats()),P=pers(),rt=S.profile.path==='retest',flags=S.profile.flags||[];
@@ -4121,7 +4132,7 @@ function widgetNext(t){
  if(!n||(n.k==='imt'&&held('b'))||n.held)return null;
  return n;
 }
-window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
+window.bsWidget={v:3,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
   let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0||(S.done[k]||{}).quick)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
   const next=h.di>=0?widgetNext(h.t):null,tomorrow=addD(h.t,1);
   const first=h.di>=0?widgetNext(tomorrow):null;
@@ -4131,6 +4142,9 @@ window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt
    minutes:next?next.m:0,tomorrow,firstSession:first?first.t:'',firstMinutes:first?first.m:0})},
  open(w){
   if(!S.profile)return'no';
+  // The widget's Record button: the before-bed check comes first, as it does from Start night (owner, Dec 2026).
+  // 'rec' tells the app to open the recorder; 'pre' means the check is on screen and will open it when answered.
+  if(w==='record'){if(T||V.test||(S.pre||{})[preKey()]||V.preSkip===preKey())return'rec';go('tonight');return'pre'}
   if(w!=='session'&&w!=='next'){go('today');return'ok'}
   // Never reset a running timer or skip a pending check-in.
   if(T||V.test||V.s==='checkin')return'ok';

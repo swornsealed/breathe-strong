@@ -227,6 +227,23 @@ class ProgramBridge {
     }
   }
 
+  /// The widget's Record button. The program shows its before-bed check
+  /// first when tonight's has not been answered: 'pre' means it is on screen
+  /// (and opens the recorder itself when answered), 'rec' means go straight
+  /// to the recorder, null means the program is not ready to be asked.
+  Future<String?> beforeBed() async {
+    final c = controller;
+    if (c == null || !pageReady) return null;
+    try {
+      final result = await c.runJavaScriptReturningResult(
+        "(window.bsWidget&&window.bsWidget.v>=3)?window.bsWidget.open('record'):'rec'",
+      );
+      return '$result'.replaceAll('"', '') == 'pre' ? 'pre' : 'rec';
+    } catch (_) {
+      return 'rec';
+    }
+  }
+
   /// Whether the user has switched on health data in the program.
   Future<bool> healthWanted() async {
     final c = controller;
@@ -519,6 +536,15 @@ class _ProgramShellState extends State<ProgramShell>
     if (action == 'record') {
       // Already on the recorder or a night: leave it where it is.
       if (Navigator.of(context).canPop()) return;
+      if (recorder.isRunning) return _openRecorder();
+      final ask = await bridge.beforeBed();
+      if (!mounted) return;
+      if (ask == null && !_failed) {
+        // Still loading: ask once the program is up.
+        _widgetWants = action;
+        return;
+      }
+      if (ask == 'pre') return;
       return _openRecorder();
     }
     if (action == 'session' || action == 'next') {
@@ -619,14 +645,24 @@ class _ProgramShellState extends State<ProgramShell>
         _copied = true;
         ProgramCopy.refresh();
       }
+      if (_failed && _widgetWants == 'record') {
+        // The program did not load: the night can still be recorded.
+        _widgetWants = null;
+        if (mounted && !Navigator.of(context).canPop()) _openRecorder();
+      }
       if (!_failed && _widgetWants != null) {
-        final next = _widgetWants == 'next';
+        final wants = _widgetWants;
+        final next = wants == 'next';
         _widgetWants = null;
         // A moment for the program to load its data before it is steered.
         Future<void>.delayed(const Duration(milliseconds: 600), () async {
-          if (mounted && !recorder.isRunning) {
-            await bridge.openSessions(next: next);
+          if (!mounted || recorder.isRunning) return;
+          if (wants == 'record') {
+            if (Navigator.of(context).canPop()) return;
+            if (await bridge.beforeBed() != 'pre' && mounted) _openRecorder();
+            return;
           }
+          await bridge.openSessions(next: next);
         });
       }
       if (mounted) {
