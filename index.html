@@ -2082,7 +2082,7 @@ const LPOSE={
 };
 const LIFT={'Trap-bar deadlift':['hinge','bar'],'Dumbbell Romanian deadlift':['hinge','db'],'Water-jug or backpack deadlift':['hinge','jug'],'Single-leg Romanian deadlift':['slrdl'],
  'Standing overhead press':['press','bar'],'Standing dumbbell press':['press','db'],'Water-jug press':['press','jug'],'Pike push-up':['pike'],
- 'Barbell or dumbbell row':['row','bar'],'One-arm dumbbell row':['row','db'],'Backpack or jug row':['row','jug'],'Table row':['trow'],'Chest-supported dumbbell row':['row','db'],
+ 'Barbell or dumbbell row':['row','bar'],'One-arm dumbbell row':['row','db'],'Backpack or jug row':['row','jug'],'Table row':['trow'],'Chest-supported dumbbell row':['row','cs'],
  "Farmer's carry":['carry','db'],"Dumbbell farmer's carry":['carry','db'],'Water-jug carry':['carry','jug'],'Loaded backpack walk':['carry','bp'],
  'Dumbbell shrugs':['shrug','db'],'Jug shrugs':['shrug','jug'],'Prone Y-raises':['prone'],'Prone T-raises':['prone'],
  'Band neck extension + flexion':['neck'],'Hand-resisted neck work':['neck'],'Neck holds + posture':['wall'],
@@ -2094,7 +2094,7 @@ const LIMG={"chinup":["data:image/webp;base64,UklGRo4cAABXRUJQVlA4IIIcAACwiwCdAS
 const P2K={"hinge": "hinge", "slrdl": "sldl", "press": "press", "pike": "pike", "row": "row", "trow": "tablerow", "carry": "farmer", "shrug": "shrug", "prone": "prone", "neck": "neck", "bench": "pushup", "floor": "pushup", "pushup": "pushup", "incline": "pushup", "chin": "chinup", "goblet": "goblet", "split": "splitsquat", "suitcase": "suitcase", "sideplank": "sideplank", "plank": "plank", "facepull": "facepull", "rfly": "rfly", "wall": "wallangel"};
 /* A filmed rep of the approved character replaces the line drawing where one exists (owner, Dec 2026). Each film is for
    one piece of equipment (the dumbbell version so far), so the barbell and jug versions of a lift keep their drawing. Silent, looping, plays in place. */
-const LFILM={'goblet:db':'goblet-v1','hinge:db':'hinge-v1','press:db':'press-v1'};
+const LFILM={'goblet:db':'goblet-v1','hinge:db':'hinge-v1','press:db':'press-v1','row:db':'row-v1'};
 function liftArt(n,big){const m=LIFT[n];if(!m)return'';const im=LIMG[P2K[m[0]]],fm=LFILM[m[0]+':'+m[1]];
  if(fm){const p='media/lift/'+fm;if(!big)return`<img class="lthumb" src="${p}-t.jpg" alt="${esc(n)}: how to do it" style="object-fit:cover">`;
   return`<video class="lfilm" autoplay loop muted playsinline poster="${p}.jpg" aria-label="${esc(n)}: one slow rep" style="width:100%;max-width:420px;aspect-ratio:1/1;display:block;margin:0 auto;border-radius:14px;background:#2B3640"><source src="${p}.mp4" type="video/mp4"><source src="${p}.webm" type="video/webm"></video>`}
