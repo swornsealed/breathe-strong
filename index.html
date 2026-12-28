@@ -4121,7 +4121,7 @@ function widgetNext(t){
  if(!n||(n.k==='imt'&&held('b'))||n.held)return null;
  return n;
 }
-window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
+window.bsWidget={v:3,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt','routine','main','evening'],cnt=k=>{const x=S.done[k]||{};return keys.filter(z=>x[z]).length};
   let streak=0;for(let k=h.t;;k=addD(k,-1)){if(cnt(k)>0||(S.done[k]||{}).quick)streak++;else if(k!==h.t)break;if(streak>365||k<S.profile.start)break}
   const next=h.di>=0?widgetNext(h.t):null,tomorrow=addD(h.t,1);
   const first=h.di>=0?widgetNext(tomorrow):null;
@@ -4131,6 +4131,9 @@ window.bsWidget={v:2,state(){if(!S.profile)return'';const h=hubInfo(),keys=['imt
    minutes:next?next.m:0,tomorrow,firstSession:first?first.t:'',firstMinutes:first?first.m:0})},
  open(w){
   if(!S.profile)return'no';
+  // The widget's Record button: the before-bed check comes first, as it does from Start night (owner, Dec 2026).
+  // 'rec' tells the app to open the recorder; 'pre' means the check is on screen and will open it when answered.
+  if(w==='record'){if(T||V.test||(S.pre||{})[preKey()]||V.preSkip===preKey())return'rec';go('tonight');return'pre'}
   if(w!=='session'&&w!=='next'){go('today');return'ok'}
   // Never reset a running timer or skip a pending check-in.
   if(T||V.test||V.s==='checkin')return'ok';
