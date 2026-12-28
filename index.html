@@ -1549,7 +1549,7 @@ const obA=()=>Object.assign({region:REGGUESS(),path:'snorer',quick:null,lvl:'F',
 /* the ob- pictures are -v2: white inside the eyes, lungs, hair and shoes, so he reads on a dark screen too (owner, Dec 2026) */
 /* -v2d: the same picture with its dark navy parts (barbell, bike, rowing machine, chair) lifted to a pale blue, for a dark screen */
 const MSCDK='bike db emst-no emst-yes gym imt-no jug level machine run seated tongue units watch'.split(' ');
-const mscV=n=>n.startsWith('ob-')?(!LIGHT()&&MSCDK.includes(n.slice(3))?'-v2d':'-v2'):'-v1';
+const mscV=n=>n.startsWith('ob-')?(n==='ob-bike'?'-v3':'-v2')+(!LIGHT()&&MSCDK.includes(n.slice(3))?'d':''):'-v1';
 const obImg=n=>`<img src="media/mascot/${n}${mscV(n)}.webp" alt="" onerror="this.remove()">`;
 const obO=(id,v,cur,l,sub,dis)=>`<button class="obo" data-act="obpick" data-id="${id}" data-v="${v}" aria-pressed="${cur===v&&!dis}"${dis?' disabled':''}>${l}${sub?`<small>${sub}</small>`:''}</button>`;
 const OBLV={F:'Returning to exercise, or want a gradual start. Shorter sessions.',S:'Reasonably active, with some weights experience. Balanced sessions.',A:'Already train strength and cardio regularly. Heavier and longer.'};
