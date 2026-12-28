@@ -889,7 +889,8 @@ html[data-theme]:root .htrain .hsi{min-height:clamp(50px,6.6dvh,64px)!important}
 html[data-theme]:root .htrain:has(.trhero) .trmid{flex:1 1 auto!important;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
 .htrain:has(.trhero) .trmid>.hses{flex:1 1 auto;display:flex;flex-direction:column}
 html[data-theme]:root .htrain:has(.trhero) .trmid .hsi{flex:1 1 0;max-height:92px;align-items:center}
-.htrain:has(.trhero) .trmid .hsi .clf{align-self:stretch;height:auto!important;width:auto!important;aspect-ratio:8/7;margin:5px 0;max-height:80px}
+/* a stated size: Safari gives a stretched, auto-width chip no width at all, and the picture vanished on iPhone */
+.htrain:has(.trhero) .trmid .hsi .clf{--cz:clamp(46px,7.4dvh,78px);flex:0 0 auto;height:var(--cz)!important;width:calc(var(--cz)*1.14)!important;margin:4px 0}
 </style>
 <style>
 /* Keep the current phone layout and dock. Fit the square film above the workout controls. */
