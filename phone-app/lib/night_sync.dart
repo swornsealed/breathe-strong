@@ -8,6 +8,15 @@ const autoLogMinMinutes = 120;
 
 int _minutes(Night n) => (n.stats['recorded_minutes'] ?? 0) as int;
 
+/// The recording stopped by itself (the microphone was lost, the phone ran
+/// flat, the app was closed) before there was a real night to score. Such a
+/// night shows "Recording stopped early" and no score: a number from a few
+/// minutes would read as a quiet night (owner, Dec 2026).
+bool stoppedEarly(Night n) =>
+    !n.inProgress &&
+    n.summary['cut_short'] == true &&
+    _minutes(n) < autoLogMinMinutes;
+
 /// The finished nights whose score should be sent to the program's log
 /// without being asked: real nights that have not been sent yet. One per
 /// evening (the longest), and none for an evening that is already logged.

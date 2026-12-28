@@ -45,6 +45,7 @@ import WidgetKit
 final class RemindChannel: NSObject, UNUserNotificationCenterDelegate {
   static let shared = RemindChannel()
   static let identifier = "bs-remind"
+  static let micIdentifier = "bs-mic"
 
   func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "breathestrong/remind", binaryMessenger: messenger)
@@ -82,6 +83,36 @@ final class RemindChannel: NSObject, UNUserNotificationCenterDelegate {
             DispatchQueue.main.async { result(error == nil ? "ok" : "failed") }
           }
         }
+      // A night being recorded has lost the microphone. "allow" asks for
+      // permission while the app is on screen; "micLost" has the phone say
+      // so in a few seconds (it still arrives if the app is put to sleep);
+      // "micBack" takes that back.
+      case "allow":
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+          DispatchQueue.main.async { result(granted ? "ok" : "denied") }
+        }
+      case "micLost":
+        guard let args = call.arguments as? [String: Any],
+          let seconds = (args["seconds"] as? NSNumber)?.doubleValue, seconds >= 1,
+          let title = args["title"] as? String, !title.isEmpty
+        else {
+          result("failed")
+          return
+        }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = args["body"] as? String ?? ""
+        content.sound = UNNotificationSound.default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
+        let request = UNNotificationRequest(
+          identifier: RemindChannel.micIdentifier, content: content, trigger: trigger)
+        center.add(request) { error in
+          DispatchQueue.main.async { result(error == nil ? "ok" : "failed") }
+        }
+      case "micBack":
+        center.removePendingNotificationRequests(withIdentifiers: [RemindChannel.micIdentifier])
+        center.removeDeliveredNotifications(withIdentifiers: [RemindChannel.micIdentifier])
+        result("ok")
       default:
         result(FlutterMethodNotImplemented)
       }

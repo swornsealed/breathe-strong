@@ -13,6 +13,7 @@ import 'night_analysis.dart';
 import 'night_calendar.dart';
 import 'night_sync.dart';
 import 'paywall.dart';
+import 'recorder/mic_alert.dart';
 import 'recorder/night_recorder.dart';
 import 'shell.dart';
 import 'sleep_trend.dart';
@@ -153,6 +154,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _start() async {
     setState(() => _starting = true);
     try {
+      // So the phone can say so if the night loses the microphone.
+      await MicAlert.allow();
       await recorder.start();
       if (!mounted) return;
       await Navigator.of(context)
@@ -268,6 +271,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'You’ll then have ${quietStart.inMinutes} minutes before '
                     'recording begins. Talk freely: nothing is kept.',
+                    style: muted,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(
+                    'A phone call pauses the recording; it picks up again '
+                    'by itself afterwards. If you would rather not be '
+                    'rung at all, switch on Sleep Focus or Do Not Disturb. '
+                    'That is up to you.',
                     style: muted,
                   ),
                 ),
@@ -579,7 +592,7 @@ class _NightRow extends StatelessWidget {
                 ),
               ),
             Text(
-              '${night.inProgress ? '-' : night.stats['score'] ?? '-'}',
+              '${night.inProgress || stoppedEarly(night) ? '-' : night.stats['score'] ?? '-'}',
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
