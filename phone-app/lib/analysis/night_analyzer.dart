@@ -17,7 +17,8 @@ class AnalyzerConfig {
     this.maxEventSeconds = 3.0,
     this.minSpacingSeconds = 2.0,
     this.maxSpacingSeconds = 10.0,
-    this.minEventsInRun = 3,
+    this.minEventsInRun = 4,
+    this.minLowFreqShare = 0.5,
     this.maxClips = 20,
     this.clipSeconds = 10,
     this.clipTailSeconds = 2,
@@ -71,6 +72,12 @@ class AnalyzerConfig {
   /// the third sound of its run arrives.
   final int rowDelaySeconds;
   final double lowFreqCutoffHz;
+
+  /// A snore is a low sound: at least this share of a sound's energy has to
+  /// sit below [lowFreqCutoffHz] for it to count towards a run. Bedclothes
+  /// rustling, a tap running or a hiss are spread across the higher pitches
+  /// and fall well short. 0 turns the test off.
+  final double minLowFreqShare;
   final int gapThresholdMs;
 
   /// The background is followed through the night (rain starting, a fan or
@@ -373,6 +380,8 @@ class NightAnalyzer {
   // Event detection.
   int? _runStart;
   double _burstPeak = 0;
+  double _burstEnergy = 0;
+  double _burstLowEnergy = 0;
   int _runLastActive = 0;
   bool _runTooLong = false;
   final List<_Event> _chain = [];
@@ -389,7 +398,7 @@ class NightAnalyzer {
   int? _clipCountdown;
   double _clipPendingPeak = 0;
 
-  // The run of snoring in progress, once three snores have confirmed it.
+  // The run of snoring in progress, once enough snores have confirmed it.
   int _runCount = 0;
   int? _epId;
   int _epStartFrame = 0;
@@ -554,7 +563,7 @@ class NightAnalyzer {
     } else if (_phase == AnalyzerPhase.recording) {
       if (_frameEnergy > 0) _secFrames.add(db);
       _detect(_sec * config.framesPerSecond + _frameInSec,
-          db - _floorDb! - _floorShift);
+          db - _floorDb! - _floorShift, _frameEnergy, _frameLowEnergy);
     }
 
     _frameFill = 0;
@@ -563,15 +572,19 @@ class NightAnalyzer {
     if (++_frameInSec == config.framesPerSecond) _endSecond();
   }
 
-  void _detect(int frame, double dbRel) {
+  void _detect(int frame, double dbRel, double energy, double lowEnergy) {
     const hangoverFrames = 2;
     if (dbRel >= config.thresholdDb) {
       if (_runStart == null) {
         _runStart = frame;
         _burstPeak = dbRel;
+        _burstEnergy = 0;
+        _burstLowEnergy = 0;
       } else if (dbRel > _burstPeak) {
         _burstPeak = dbRel;
       }
+      _burstEnergy += energy;
+      _burstLowEnergy += lowEnergy;
       _runLastActive = frame;
       if (frame - _runStart! + 1 > config.maxEventFrames) _runTooLong = true;
     } else if (_runStart != null && frame - _runLastActive > hangoverFrames) {
@@ -583,7 +596,10 @@ class NightAnalyzer {
     final start = _runStart;
     if (start == null) return;
     final length = _runLastActive - start + 1;
+    final low = _burstEnergy > 0 &&
+        _burstLowEnergy >= config.minLowFreqShare * _burstEnergy;
     final valid = !_runTooLong &&
+        low &&
         length >= config.minEventFrames &&
         length <= config.maxEventFrames;
     _runStart = null;
