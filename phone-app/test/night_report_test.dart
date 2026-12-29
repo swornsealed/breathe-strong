@@ -37,6 +37,22 @@ void main() {
     '/n/notes.txt',
   ]);
 
+  test('minutes with a louder room are counted; older nights have none', () {
+    expect(report.louderRoomMinutes, 0);
+    expect(report.summaryStats()['louder_room_minutes'], 0);
+    // The same night with the newer column: louder in minutes 10 to 14.
+    final lines = sampleCsv().trimRight().split('\n');
+    final withShift = [
+      '${lines.first},floor_shift_db',
+      for (var i = 1; i < lines.length; i++)
+        '${lines[i]},${(i - 1) ~/ 60 >= 10 && (i - 1) ~/ 60 < 15 ? '12.5' : '0.0'}',
+    ].join('\n');
+    final louder = NightReport.parse(withShift);
+    expect(louder.louderRoomMinutes, 5);
+    expect(louder.score, report.score);
+    expect(louder.snores, report.snores);
+  });
+
   test('start time, length and five-minute bins', () {
     expect(report.start, DateTime(2026, 12, 1, 23, 50));
     expect(report.totalSeconds, 3600);

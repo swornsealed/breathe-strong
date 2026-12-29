@@ -25,6 +25,11 @@ class AnalyzerConfig {
     this.rowDelaySeconds = 30,
     this.lowFreqCutoffHz = 500.0,
     this.gapThresholdMs = 2000,
+    this.backgroundWindowSeconds = 120,
+    this.backgroundMinSeconds = 60,
+    this.backgroundRiseDb = 3.0,
+    this.backgroundFallDb = 2.0,
+    this.backgroundSwellMaxDb = 6.0,
   });
 
   final int sampleRate;
@@ -68,6 +73,24 @@ class AnalyzerConfig {
   final double lowFreqCutoffHz;
   final int gapThresholdMs;
 
+  /// The background is followed through the night (rain starting, a fan or
+  /// an air conditioner switched on): the quiet moments of the last
+  /// [backgroundWindowSeconds] say how loud the room is now. Nothing is
+  /// decided until [backgroundMinSeconds] of them have been heard. 0 turns
+  /// it off, and the room measured at the start is used all night.
+  final int backgroundWindowSeconds;
+  final int backgroundMinSeconds;
+
+  /// Sounds are judged against the louder background once it is this far
+  /// above the room measured at the start, and against the start again once
+  /// it has dropped back to [backgroundFallDb]. It never goes below the
+  /// start, so an ordinary night is detected exactly as before.
+  final double backgroundRiseDb;
+  final double backgroundFallDb;
+
+  /// The most extra room given to a background that comes and goes.
+  final double backgroundSwellMaxDb;
+
   int get frameSamples => sampleRate * frameMs ~/ 1000;
   int get framesPerSecond => 1000 ~/ frameMs;
   int get minEventFrames => (minEventSeconds * framesPerSecond).round();
@@ -87,10 +110,17 @@ class SecondRow {
     this.peakDbRel,
     this.lowFreqDbRel,
     this.lowFreqRatio,
+    this.floorShiftDb = 0,
   });
 
   final int timestampMs;
   final int elapsedSeconds;
+
+  /// How far above the room measured at the start sounds were being judged
+  /// in this second, because the background had risen (0 on an ordinary
+  /// night). The other levels stay measured against the start, so nights
+  /// can be compared.
+  final double floorShiftDb;
 
   /// settle | calibrating | wait | ok | silenced | gap
   final String status;
@@ -107,7 +137,8 @@ class SecondRow {
   int snores = 0;
 
   static const csvHeader = 'timestamp,elapsed_s,status,db_fs,db_rel_floor,'
-      'peak_db_rel_floor,lf_db_rel_floor,lf_ratio,candidate_events,snores';
+      'peak_db_rel_floor,lf_db_rel_floor,lf_ratio,candidate_events,snores,'
+      'floor_shift_db';
 
   String toCsv() {
     String f(double? v, [int digits = 1]) =>
@@ -115,7 +146,7 @@ class SecondRow {
     final t = DateTime.fromMillisecondsSinceEpoch(timestampMs);
     return '${_isoLocal(t)},$elapsedSeconds,$status,${f(dbFs)},${f(dbRel)},'
         '${f(peakDbRel)},${f(lowFreqDbRel)},${f(lowFreqRatio, 3)},'
-        '$candidateEvents,$snores';
+        '$candidateEvents,$snores,${floorShiftDb.toStringAsFixed(1)}';
   }
 
   static String _isoLocal(DateTime t) {
@@ -328,6 +359,17 @@ class NightAnalyzer {
   double? _lowFloorDb;
   double? _lastDbRel;
 
+  // The background through the night: the quiet end of each recent second.
+  final List<double> _secFrames = [];
+  final List<double> _bgLows = [];
+  int _bgPos = 0;
+  double _bgBias = 0;
+  double _floorShift = 0;
+
+  /// How far above the room measured at the start sounds are being judged
+  /// right now (0 unless the background has risen).
+  double get floorShiftDb => _floorShift;
+
   // Event detection.
   int? _runStart;
   double _burstPeak = 0;
@@ -510,7 +552,9 @@ class NightAnalyzer {
       _calFrames.add(db);
       _calLowFrames.add(lowDb);
     } else if (_phase == AnalyzerPhase.recording) {
-      _detect(_sec * config.framesPerSecond + _frameInSec, db - _floorDb!);
+      if (_frameEnergy > 0) _secFrames.add(db);
+      _detect(_sec * config.framesPerSecond + _frameInSec,
+          db - _floorDb! - _floorShift);
     }
 
     _frameFill = 0;
@@ -746,7 +790,9 @@ class NightAnalyzer {
         peakDbRel: peakRel,
         lowFreqDbRel: lowDb - _lowFloorDb!,
         lowFreqRatio: (_secLowEnergy / _secEnergy).clamp(0.0, 1.0),
+        floorShiftDb: _floorShift,
       );
+      _followBackground();
       _lastDbRel = dbRel;
       stats.okSeconds++;
       stats._okMinutes.add(_sec ~/ 60);
@@ -760,6 +806,7 @@ class NightAnalyzer {
     _secEnergy = 0;
     _secLowEnergy = 0;
     _secPeakDb = _silenceDb;
+    _secFrames.clear();
     _advancePhase();
     _flushRows();
   }
@@ -772,6 +819,7 @@ class NightAnalyzer {
             config.calibrationSeconds * config.framesPerSecond) {
       final floor = math.max(_median(_calFrames), -90.0);
       final lowFloor = math.max(_median(_calLowFrames), -100.0);
+      final bias = _lowBias(_calFrames, config.framesPerSecond);
       _calFrames.clear();
       _calLowFrames.clear();
       if (!_calibrated) {
@@ -779,6 +827,7 @@ class NightAnalyzer {
         _calibrated = true;
         _floorDb = floor;
         _lowFloorDb = lowFloor;
+        _bgBias = bias;
         onCalibrated?.call();
         if (config.quietStartSeconds > 0) {
           _waitUntilSec = _sec + config.quietStartSeconds;
@@ -791,6 +840,7 @@ class NightAnalyzer {
         if (floor < _floorDb!) {
           _floorDb = floor;
           _lowFloorDb = lowFloor;
+          _bgBias = bias;
         }
         // Start with nothing held, so the first clip cannot reach back.
         _ringCount = 0;
@@ -803,6 +853,54 @@ class NightAnalyzer {
       _calLowFrames.clear();
       _phase = AnalyzerPhase.calibrating;
     }
+  }
+
+  /// The quiet end of one second: its second-quietest 50 ms. A snore rarely
+  /// fills a whole second, so this follows the room and not the snoring.
+  static double _lowOf(List<double> frames) {
+    final sorted = [...frames]..sort();
+    return sorted[math.min(1, sorted.length - 1)];
+  }
+
+  /// How far [_lowOf] sits below the middle of a steady sound, worked out
+  /// from the room check so the two can be compared like for like.
+  static double _lowBias(List<double> frames, int perSecond) {
+    if (frames.length < perSecond) return 0;
+    final lows = [
+      for (var i = 0; i + perSecond <= frames.length; i += perSecond)
+        _lowOf(frames.sublist(i, i + perSecond))
+    ];
+    return (_median(frames) - _median(lows)).clamp(0.0, 6.0);
+  }
+
+  /// Called once a measured second: decides whether the room has got
+  /// louder (rain, a fan) or has gone back to how it was at the start.
+  void _followBackground() {
+    final window = config.backgroundWindowSeconds;
+    if (window <= 0 || _secFrames.isEmpty) return;
+    final quiet = _lowOf(_secFrames) + _bgBias;
+    if (_bgLows.length < window) {
+      _bgLows.add(quiet);
+    } else {
+      _bgLows[_bgPos] = quiet;
+      _bgPos = (_bgPos + 1) % window;
+    }
+    if (_bgLows.length < config.backgroundMinSeconds) return;
+    // The quieter end of the window: most of it has to be louder before
+    // the room counts as louder.
+    final sorted = [..._bgLows]..sort();
+    final low = sorted[sorted.length ~/ 5];
+    final rise = low - _floorDb!;
+    if (rise < config.backgroundFallDb ||
+        (_floorShift == 0 && rise < config.backgroundRiseDb)) {
+      _floorShift = 0;
+      return;
+    }
+    // A background that comes and goes (gusts, heavy drops) is given more
+    // room, so its own swells are not taken for snores.
+    final swell = (2 * (sorted[sorted.length ~/ 2] - low))
+        .clamp(0.0, config.backgroundSwellMaxDb);
+    _floorShift = rise + swell;
   }
 
   static double _median(List<double> values) {

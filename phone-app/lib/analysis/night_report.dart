@@ -184,6 +184,12 @@ class NightReport {
 
   final List<Pause> pauses = [];
 
+  /// Minutes in which the room was louder than at the start (rain, a fan)
+  /// and sounds were judged against that louder background. Snoring was
+  /// still picked up, but quieter snoring may have been hidden.
+  int get louderRoomMinutes => _louderRoom.length;
+  final Set<int> _louderRoom = {};
+
   /// 0 quiet, 1 light, 2 loud, 3 very loud.
   int levelOf(int minute) {
     final db = minuteSnoreDb[minute];
@@ -293,6 +299,7 @@ class NightReport {
         'first_snore_minute': firstSnoreMinute,
         'longest_quiet_minutes': longestQuiet.minutes,
         'possible_pauses': pauses.length,
+        'louder_room_minutes': louderRoomMinutes,
         'snores_marked_not_snoring': notSnoringSnores,
         'cough_clips': coughClips,
         'choking_clips': chokingClips,
@@ -449,7 +456,8 @@ class NightReport {
         iStatus = col('status'),
         iPeak = col('peak_db_rel_floor'),
         iLoud = col('candidate_events'),
-        iSnores = col('snores');
+        iSnores = col('snores'),
+        iShift = col('floor_shift_db');
 
     DateTime? start;
     var total = 0;
@@ -498,6 +506,9 @@ class NightReport {
       final elapsed = int.parse(f[iElapsed]);
       if (!rowOk(f)) continue;
       secondOk[elapsed] = true;
+      if (iShift >= 0 && (double.tryParse(f[iShift]) ?? 0) > 0) {
+        report._louderRoom.add(elapsed ~/ 60);
+      }
       final bin = report.bins[elapsed ~/ binSeconds];
       var snores = rowSnores(f);
       if (dropped[elapsed]) {
