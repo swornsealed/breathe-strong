@@ -37,6 +37,17 @@ class Sim {
   int nowMs = 1700000000000;
   double _phase = 0;
 
+  /// Bedclothes being moved: loud, but spread across every pitch.
+  void rustles(int count, {double length = 1.0, double period = 4.0}) {
+    final room = noise;
+    for (var i = 0; i < count; i++) {
+      noise = amp;
+      feed(length);
+      noise = room;
+      feed(period - length);
+    }
+  }
+
   /// Quiet room: low-level noise. [burst] adds a 150 Hz "snore" tone.
   void feed(double seconds, {bool burst = false, bool zero = false}) {
     var remaining = (seconds * sr).round();
@@ -135,7 +146,7 @@ void main() {
       ..feed(20);
     expect(sim.runs, isEmpty); // still open: nothing has broken the rhythm
     sim
-      ..snores(3)
+      ..snores(4)
       ..feed(3);
     expect(sim.runs.length, 1);
     final run = sim.runs.single;
@@ -146,7 +157,7 @@ void main() {
     expect(run.startMs - 1700000000000, closeTo(25000, 1500));
     sim.analyzer.finish();
     expect(sim.runs.length, 2);
-    expect(sim.runs.last.snores, 3);
+    expect(sim.runs.last.snores, 4);
   });
 
   test('one clip per run, replaced only by a clearly louder snore', () {
@@ -355,12 +366,12 @@ void main() {
       ..warmUp()
       ..feed(5)
       ..feed(60, zero: true)
-      ..snores(3)
+      ..snores(4)
       ..feed(5);
     sim.analyzer.finish();
     expect(sim.rows.where((r) => r.status == 'silenced').length, 60);
     expect(sim.analyzer.stats.silencedSeconds, 60);
-    expect(sim.analyzer.stats.snoreEvents, 3);
+    expect(sim.analyzer.stats.snoreEvents, 4);
   });
 
   test('a hole in the stream becomes gap rows with correct timestamps', () {
@@ -502,10 +513,57 @@ void main() {
     });
   });
 
+  group('what counts as a snore', () {
+    test('bedclothes moving in a steady rhythm are not snoring', () {
+      final sim = Sim()
+        ..warmUp()
+        ..rustles(12)
+        ..feed(5);
+      sim.analyzer.finish();
+      expect(sim.analyzer.stats.snoreEvents, 0);
+      expect(sim.clips, isEmpty);
+      // The old rule (any loud sound, three in a row) took all twelve.
+      final old = Sim(
+          config: const AnalyzerConfig(minLowFreqShare: 0, minEventsInRun: 3))
+        ..warmUp()
+        ..rustles(12)
+        ..feed(5);
+      old.analyzer.finish();
+      expect(old.analyzer.stats.snoreEvents, 12);
+    });
+
+    test('three low sounds in a row are not enough; four are', () {
+      final three = Sim()
+        ..warmUp()
+        ..snores(3)
+        ..feed(15);
+      three.analyzer.finish();
+      expect(three.analyzer.stats.snoreEvents, 0);
+      final four = Sim()
+        ..warmUp()
+        ..snores(4)
+        ..feed(15);
+      four.analyzer.finish();
+      expect(four.analyzer.stats.snoreEvents, 4);
+    });
+
+    test('a rustle in the middle of snoring is left out, the snoring kept',
+        () {
+      final sim = Sim()
+        ..warmUp()
+        ..snores(5)
+        ..rustles(1)
+        ..snores(5)
+        ..feed(5);
+      sim.analyzer.finish();
+      expect(sim.analyzer.stats.snoreEvents, 10);
+    });
+  });
+
   test('csv line has the documented columns', () {
     final sim = Sim()
       ..warmUp()
-      ..snores(3)
+      ..snores(4)
       ..feed(2);
     sim.analyzer.finish();
     final header = SecondRow.csvHeader.split(',');

@@ -535,6 +535,7 @@ class NightRecorder extends ChangeNotifier {
             config.maxSpacingSeconds
           ],
           'min_events_in_run': config.minEventsInRun,
+          'min_low_freq_share': config.minLowFreqShare,
           'noise_floor_check_seconds': config.calibrationSeconds,
           'settle_seconds': config.settleSeconds,
           'low_freq_cutoff_hz': config.lowFreqCutoffHz,
