@@ -437,6 +437,71 @@ void main() {
     expect(rows.length, a.rows.length);
   });
 
+  group('a room that gets louder in the night', () {
+    AnalyzerConfig off() => const AnalyzerConfig(backgroundWindowSeconds: 0);
+    int louder(Sim s) => s.rows.where((r) => r.floorShiftDb > 0).length;
+
+    test('an ordinary night is detected exactly as before', () {
+      for (final config in [const AnalyzerConfig(), off()]) {
+        final sim = Sim(config: config)
+          ..warmUp()
+          ..snores(150);
+        sim.analyzer.finish();
+        expect(sim.analyzer.stats.snoreEvents, 150);
+        expect(louder(sim), 0);
+      }
+    });
+
+    test('heavy in-and-out snoring is not mistaken for a louder room', () {
+      final sim = Sim()
+        ..warmUp()
+        ..snores(200, length: 2.0, period: 3.0);
+      sim.analyzer.finish();
+      expect(sim.analyzer.stats.snoreEvents, 200);
+      expect(louder(sim), 0);
+    });
+
+    test('snoring under rain is picked up once the rain has been heard', () {
+      int flagged(AnalyzerConfig config) {
+        final sim = Sim(config: config)
+          ..warmUp()
+          ..snores(45)
+          ..noise = 360 // about 15 dB louder: rain on the roof
+          ..snores(150);
+        sim.analyzer.finish();
+        return sim.analyzer.stats.snoreEvents;
+      }
+
+      // Without it every snore under the rain is lost.
+      expect(flagged(off()), lessThanOrEqualTo(46));
+      // With it, all but the two minutes it takes to hear the rain.
+      expect(flagged(const AnalyzerConfig()), greaterThan(45 + 110));
+    });
+
+    test('goes back to the room as it was when the rain stops', () {
+      final sim = Sim()
+        ..warmUp()
+        ..noise = 360
+        ..feed(300)
+        ..noise = 60
+        ..feed(300);
+      sim.analyzer.finish();
+      expect(sim.analyzer.floorShiftDb, 0);
+      expect(sim.rows.last.floorShiftDb, 0);
+      expect(louder(sim), greaterThan(150));
+    });
+
+    test('steady rain by itself is not snoring', () {
+      final sim = Sim()
+        ..warmUp()
+        ..feed(120)
+        ..noise = 360
+        ..feed(600);
+      sim.analyzer.finish();
+      expect(sim.analyzer.stats.snoreEvents, 0);
+    });
+  });
+
   test('csv line has the documented columns', () {
     final sim = Sim()
       ..warmUp()
@@ -447,7 +512,8 @@ void main() {
     final line = sim.rows.firstWhere((r) => r.snores > 0).toCsv().split(',');
     expect(line.length, header.length);
     expect(line[2], 'ok');
-    expect(line.last, '1');
+    expect(line[header.indexOf('snores')], '1');
+    expect(line.last, '0.0');
     expect(RegExp(r'^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$').hasMatch(line[0]),
         isTrue);
   });

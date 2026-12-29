@@ -533,6 +533,17 @@ class _NightScreenState extends State<NightScreen> {
               style: theme.textTheme.bodyLarge,
             ),
           ),
+        if (report.louderRoomMinutes > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3, left: 2),
+            child: Text(
+              'The room was louder than at the start for about '
+              '${_span(report.louderRoomMinutes)} (rain or a fan, for '
+              'example). Snoring was still picked up then, but quieter '
+              'snoring may have been hidden.',
+              style: theme.textTheme.bodyLarge,
+            ),
+          ),
         for (final line in _story(report))
           Padding(
             padding: const EdgeInsets.only(bottom: 3, left: 2),
