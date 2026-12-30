@@ -369,6 +369,22 @@ enum SoundLabels {
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "breathestrong/sound_labels", binaryMessenger: messenger)
     channel.setMethodCallHandler { call, result in
+      if call.method == "handBack" {
+        // Recording a night and playing a clip leave the audio session set
+        // up as for a call. Left like that, the tones in the program's
+        // pages went silent until the app was restarted. Put it back to the
+        // ordinary kind the pages use: it mixes with other apps' sound and
+        // follows the ring switch.
+        let session = AVAudioSession.sharedInstance()
+        var how = "ok"
+        do { try session.setActive(false, options: .notifyOthersOnDeactivation) } catch { how = "still in use: \(error.localizedDescription)" }
+        do {
+          try session.setCategory(.ambient, mode: .default, options: [])
+          try session.setActive(true)
+        } catch { how = "not handed back: \(error.localizedDescription)" }
+        result(how)
+        return
+      }
       if call.method == "buzz" {
         // Three buzzes when the room has been measured. Vibration is off
         // while the microphone is in use unless the app asks for it.

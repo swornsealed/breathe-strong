@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/services.dart';
 
 import 'analysis/sound_labels.dart';
@@ -8,6 +9,20 @@ import 'analysis/sound_labels.dart';
 /// now), [suggest] returns null and clips are labelled by hand only.
 class SoundClassifier {
   static const channel = MethodChannel('breathestrong/sound_labels');
+
+  /// Hands the iPhone's sound back to the program's pages. Recording a night
+  /// and playing a clip both leave the phone's audio set up as for a call;
+  /// left like that, the session tones went silent until the app was closed
+  /// and reopened (owner, Dec 2026). Called when a night ends and when the
+  /// night's screen closes. Never while a night is being recorded.
+  static Future<void> handBack() async {
+    if (!Platform.isIOS) return;
+    try {
+      await channel.invokeMethod<String>('handBack');
+    } catch (_) {
+      // The tones also recover on the page's side; nothing to do here.
+    }
+  }
 
   /// The classifier's raw answer for one clip: sound name -> how sure. Null
   /// when the phone has no classifier or could not read the file.

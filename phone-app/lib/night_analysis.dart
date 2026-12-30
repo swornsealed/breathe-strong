@@ -68,7 +68,12 @@ class _NightScreenState extends State<NightScreen> {
   @override
   void dispose() {
     _doneSub?.cancel();
-    _player.dispose();
+    // Playing a clip sets the phone's audio up as for a call; hand it back
+    // once the player has let go, unless a night is being recorded.
+    final running = recorder.isRunning;
+    _player.dispose().whenComplete(() {
+      if (!running) SoundClassifier.handBack();
+    });
     super.dispose();
   }
 

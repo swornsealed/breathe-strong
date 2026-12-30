@@ -1316,7 +1316,14 @@ function login(){return`<div class="obin">
 
 /* ---------- sound + timers ---------- */
 let ac=null;
-function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+/* An iPhone parks the page's sound when another part of the app takes the audio (a night being recorded, a clip played): the
+   context reports 'interrupted', not 'suspended', and the tones stayed silent until the app was restarted (owner, Dec 2026).
+   Any state but 'running' is resumed; one that is still stuck at the next tap, a second or more later, is replaced. */
+let acStuck=0;
+function unlock(){try{const AC=window.AudioContext||window.webkitAudioContext;
+ if(ac&&(ac.state==='closed'||(ac.state!=='running'&&acStuck&&Date.now()-acStuck>1000))){try{ac.close()}catch(e){}ac=null;acStuck=0}
+ if(!ac){ac=new AC();acStuck=0}
+ if(ac.state!=='running'){if(!acStuck)acStuck=Date.now();const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}else acStuck=0}catch(e){}}
 /* Tones can be muted from a session's top bar (owner, Dec 2026): the beeps and the rest chime go quiet, the buzzes stay.
    The choice is kept with the profile. */
 const MUTED=()=>{try{return!!S.profile.mute}catch(e){return false}};
