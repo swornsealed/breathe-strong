@@ -645,6 +645,7 @@ html[data-theme]:root .top.bkh h1{font-size:28px!important;text-align:left}
 .rtop .rbk{width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 3px rgba(16,24,40,.1);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
 .rth{flex:1;font-size:26px;font-weight:700;line-height:1.1;color:var(--ink);min-width:0}
 .rtop>span{font-size:18px;white-space:nowrap}
+.icon.snd{flex:none;color:var(--mut)}.icon.snd[aria-pressed=true]{color:var(--ink)}.rtop .snd{margin:0 -8px 0 -6px}
 html[data-theme]:root .rsteps{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 16px!important}
 html[data-theme]:root .rsteps li>span:first-child{background:var(--tint)!important;color:var(--tintink)!important}
 .rnose{text-align:center;font-size:22px;margin:18px 0 6px;color:var(--ink)}
@@ -1316,14 +1317,18 @@ function login(){return`<div class="obin">
 /* ---------- sound + timers ---------- */
 let ac=null;
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function beep(f=880,d=.15){try{unlock();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.18;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+/* Tones can be muted from a session's top bar (owner, Dec 2026): the beeps and the rest chime go quiet, the buzzes stay.
+   The choice is kept with the profile. */
+const MUTED=()=>{try{return!!S.profile.mute}catch(e){return false}};
+const sndBtn=()=>`<button class="icon snd" data-act="sound" aria-pressed="${MUTED()}" aria-label="${MUTED()?'Tones are off. Turn tones on':'Tones are on. Mute tones'}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/>${MUTED()?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a7.8 7.8 0 0 1 0 11"/>'}</svg></button>`;
+function beep(f=880,d=.15){if(!MUTED())try{unlock();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.18;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
 /* The rest chime: one bell-like note at the end of a rest. It is scheduled on the audio clock when the rest starts, so it
    does not wait on a page timer. Web Audio plays alongside other apps' sound and through whatever the phone is playing to,
    earphones included: it never pauses music or a video. On an iPhone it follows the ring switch, like any such sound.
    REST = {end: when the rest ends (ms), at: the same moment on the audio clock, nodes: the scheduled note}. */
 try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 let REST=null;
-function chimeAt(when){try{unlock();const t0=Math.max(ac.currentTime,when||0),out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
+function chimeAt(when){if(MUTED())return null;try{unlock();const t0=Math.max(ac.currentTime,when||0),out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
   return[[880,.5],[1320,.22],[1760,.1]].map(([f,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+1.4);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+1.5);return o})}catch(e){return null}}
 function restOff(){if(REST&&REST.nodes)REST.nodes.forEach(o=>{try{o.stop()}catch(e){}});REST=null}
 function restStart(sec){restOff();unlock();const at=ac?ac.currentTime+sec:0;REST={end:Date.now()+sec*1000,at,nodes:ac?chimeAt(at):null}}
@@ -2549,7 +2554,7 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  /* blend (Dec 2026): read the move first; once the timer runs, the words step aside for the picture and the count */
  const run=ROWS&&R.ph!=='ready'&&R.ph!=='done'&&!V.rinfo;
  if(R.ph==='done')return airResult(R,M.length);
- return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="${R.plan&&!V.test?'airend':'tab'}" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span></div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span><span style="width:44px"></span></div>`}
+ return dock(`${ROWS?`<div class="top rtop"><button class="icon rbk" data-act="${R.plan&&!V.test?'airend':'tab'}" data-v="day" aria-label="Close routine">${BKCH}</button><div class="rth">Airway routine</div><span class="mut">${R.i+1} of ${M.length}</span>${sndBtn()}</div>`:`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close routine">${back}</button><span class="small mut">Airway routine · ${R.i+1} of ${M.length}</span>${sndBtn()}</div>`}
  <div class="rseg" style="grid-template-columns:repeat(${M.length},minmax(0,1fr))">${M.map((x,k)=>k<R.i?((R.completed||[]).includes(x.k)?`<div class="ok">${RTK}</div>`:'<div class="skp"></div>'):`<div${k===R.i?' class="cur"':''}></div>`).join('')}</div>
  ${m.k!=='press'?airOptions(M):''}${R.i===0&&R.ph==='ready'&&R.mode!=='vowels'&&!V.test?wlBtn('routine'):''}${R.mode!=='vowels'?ciNeckNote():''}${rpView(m,'top')}
 
@@ -2562,7 +2567,7 @@ function routine(){if(!R)airStart();const M=R.plan||timedMoves(myMoves(dayPlan(T
  ${ROWS&&V.rinfo&&R.ph!=='ready'?`<button class="rlink" data-act="rinfo">Back to the timer</button>`:''}<p class="tiny mut" style="text-align:center">A beep marks each hold and rep. Turn your volume up.</p>`,`<div class="drow">${rpView(m,'ring')}<div style="flex:1"><div class="small mut">Now</div><div class="dword" style="color:${R.ph==='rest'||R.ph==='ready'?'var(--ink)':'var(--acc)'}${R.ph==='swap'?';font-size:24px;white-space:nowrap':''}">${R.ph==='ready'?'Ready':R.ph==='swap'?'Swap sides':((phList(m).find(([k])=>k===R.ph)||[0,'Hold'])[1])}</div></div><div style="text-align:right"><div class="small mut">Rep</div><div class="cond" style="font-size:40px;line-height:1">${R.rep} <span style="font-size:24px;color:var(--dim)">/ ${m.reps}</span></div></div></div><div class="grid2">${R.ph==='ready'?`<button class="btn" data-act="rgo">${ROWS?PLAY()+'Start timer':'Start'}</button>`:`<button class="btn2" data-act="rpause">${T&&T.paused?'Resume':'Pause'}</button>`}<button class="btn2" data-act="rnext">${R.i===M.length-1?'Skip & finish':'Skip move'}</button></div>`)}
 
 function emstScr(){const dev=S.profile.emst==='yes',n=emstSets();
- const body=`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Breathing out · set ${I.os} of ${n}</span><span style="width:44px"></span></div>
+ const body=`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Breathing out · set ${I.os} of ${n}</span>${sndBtn()}</div>
  <h1>${I.ph==='orest'?'Rest':'Blow out hard'}</h1>
  <p class="mut">${dev?'Nose clip on, lips sealed round the trainer. Big breath in, then blow out hard and fast until the valve opens, for 1–2 seconds.':'Big breath in. Purse your lips tight, as if blowing through a pinhole, and blow out as hard and fast as you can for 1–2 seconds. Puff your cheeks as little as you can.'} Tap once per breath.</p>
  
@@ -2570,7 +2575,7 @@ function emstScr(){const dev=S.profile.emst==='yes',n=emstSets();
  return dock(body,`<div class="drow">${dring(k/(n*5),pico('wave',36))}<div style="flex:1">${I.ph==='orest'?`<div class="small mut">Rest before set ${I.os+1}</div><div class="dword" data-tmr style="color:var(--ink)">${T?mmss(T.left):'0:30'}</div>`:`<div class="small mut">Set ${I.os} of ${n} · 5 per set</div><div class="dword">${k} <span style="font-size:24px;color:var(--dim)">/ ${n*5} breaths</span></div>`}</div></div>
  ${I.ph==='orest'?`<button class="btn2" data-act="oskip">Skip rest</button>`:`<button class="btn" data-act="oblow" style="min-height:72px;font-size:24px">Tap for each breath out</button>`}`)}
 function imt(){if(!I)I={set:1,b:0,ph:'go'};const has=S.profile.imt!=='no';if(I.ph==='out'||I.ph==='orest')return emstScr();
- const body=`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">${has?'IMT trainer · level '+S.imtLevel:'Breathing session · no trainer yet'}</span><span style="width:44px"></span></div>
+ const body=`<div style="--th:${HCOL.train}"><div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">${has?'IMT trainer · level '+S.imtLevel:'Breathing session · no trainer yet'}</span>${sndBtn()}</div>
  ${I.ph==='ask'?(has?`<h1>All done</h1><p class="mut">Did the last few breaths <i>in</i> feel easy?</p><div class="grid2"><button class="btn2" data-act="imtans" data-v="1">Yes, easy</button><button class="btn2" data-act="imtans" data-v="0">No, hard</button></div>`
   :`<h1>All done</h1><p class="mut">Finish with 2 minutes of slow breathing through your nose: in for 4, out for 6.</p><button class="btn" data-act="imtans" data-v="0">Save session</button>`)
  :`<div class="row" style="gap:14px;align-items:center;margin:4px 0 12px">${spic('imt',84)}<h1 style="margin:0">${I.ph==='rest'?'Rest':'Breathe in hard'}</h1></div>
@@ -2731,7 +2736,7 @@ const singWeek=()=>{const t=TODAY();let c=0;for(let k=1;k<=6;k++){const d=S.done
 let G=null;
 function sing(){if(!G)G={i:0,ph:'ready',seconds:0,completed:[]};const st=SING[G.i];
  if(G.ph==='done')return airResult(G,SING.length,true);
- return dock(`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Singing · ${G.i+1} of ${SING.length}</span><span style="width:44px"></span></div>
+ return dock(`<div class="top"><button class="icon" data-act="tab" data-v="day" aria-label="Close">${back}</button><span class="small mut">Singing · ${G.i+1} of ${SING.length}</span>${sndBtn()}</div>
  <div style="--th:${HCOL.train}"><div style="display:grid;grid-template-columns:repeat(${SING.length},minmax(0,1fr));gap:4px;margin:4px 0 12px">${SING.map((_,k)=>`<div style="height:6px;border-radius:3px;background:${k<=G.i?'var(--th)':'var(--card)'};opacity:${k<G.i?.45:1}"></div>`).join('')}</div>
  <div class="art" style="height:160px;display:flex;align-items:center;justify-content:center;color:var(--th);margin-bottom:12px;overflow:hidden">${TRIMG.sing?`<img src="${TRIMG.sing}" alt="" style="height:160px;width:160px">`:pico('note',96)}</div>
  ${G.i===0&&G.ph==='ready'?'<details class="card lfold"><summary><span class="t1">Why singing?</span></summary><p class="small mut" style="margin:0">Singing works the soft palate and throat. In a 3-month trial, daily singing exercises reduced how loud and how often people snored. The tongue moves reach the tongue base better, so keep singing to 2 days a week.</p></details>':''}
@@ -5689,6 +5694,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='oskip'){T=null;I.os++;I.ob=0;I.ph='out';render();return}
  if(a==='imtskip'){T=null;I.set++;I.b=0;I.ph='go';render();return}
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');sesFx('imt');return}
+ if(a==='sound'){S.profile.mute=!MUTED();save();if(REST&&MUTED()&&REST.nodes){REST.nodes.forEach(o=>{try{o.stop()}catch(e){}});REST.nodes=null}render();toast(MUTED()?'Tones off':'Tones on');if(!MUTED())beep(880,.08);return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
  if(a==='clifftone'){S.profile.cliffTone=b.dataset.v;save();render();return}
