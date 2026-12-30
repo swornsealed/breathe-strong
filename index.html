@@ -2410,7 +2410,8 @@ function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days
 /* the breathing session: a light buzz for each breath; a set done gets the glow and tick, the whole part a bigger one */
 function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(all?document.querySelector('#view h1'):null,all,!all)}
 /* a session saved: back on Train, the tick lands on that session's row */
-function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
+let CLIFFJUST=null;
+function sesFx(k){CLIFFJUST={t:TODAY(),at:Date.now()};setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
 /* After the tick: the bloke's "one done" film (96 frames of 200x270 at 24 a second, ten to a row). His lungs are gold in the film and are
    recoloured to the rank here. He stays away during a safety notice, a reward moment, reduced motion, or if the film has not arrived. */
 /* With q (a step up within a rank) he carries that news himself after the number has flown to the shield; if he cannot show, the plain banner does. */
@@ -3963,9 +3964,6 @@ const CLIFF_BANK={
    "Eyes open. That’s a start."
   ],
   [
-   "I’ve been up for nearly a minute."
-  ],
-  [
    "Is it always this bright?"
   ],
   [
@@ -3973,9 +3971,6 @@ const CLIFF_BANK={
   ],
   [
    "My left eye’s still on night shift."
-  ],
-  [
-   "We meet again, alarm clock."
   ],
   [
    "Breakfast is under negotiation."
@@ -3996,12 +3991,6 @@ const CLIFF_BANK={
   ],
   [
    "We’ve beaten the bin truck."
-  ],
-  [
-   "First one up gets the good mug."
-  ],
-  [
-   "The paper hasn’t landed yet."
   ],
   [
    "I thought that clock was broken."
@@ -4028,9 +4017,6 @@ const CLIFF_BANK={
   ],
   [
    "The shed can wait ten minutes."
-  ],
-  [
-   "Right. Where did I put my get-up?"
   ],
   [
    "I’ve pencilled us in."
@@ -4086,9 +4072,6 @@ const CLIFF_BANK={
   ],
   [
    "We’ve got the place to ourselves."
-  ],
-  [
-   "New week. I’ve sharpened the pencil."
   ],
   [
    "Monday’s got a lot to answer for."
@@ -4345,9 +4328,6 @@ const CLIFF_BANK={
  ],
  "strength": [
   [
-   "Strength logged. Eyebrows down too."
-  ],
-  [
    "You can relax the game face."
   ],
   [
@@ -4370,9 +4350,6 @@ const CLIFF_BANK={
   ],
   [
    "Time to give gravity a turn."
-  ],
-  [
-   "I’ve filed that under heavy industry."
   ]
  ],
  "cardio": [
@@ -4402,9 +4379,6 @@ const CLIFF_BANK={
   ],
   [
    "I’ve marked that one in blue."
-  ],
-  [
-   "I owe you a clean towel."
   ]
  ],
  "routine": [
@@ -4428,9 +4402,6 @@ const CLIFF_BANK={
   ],
   [
    "I tried joining in. No tongue."
-  ],
-  [
-   "Quite a workout above the collar."
   ],
   [
    "That’s the strangest bit of my day."
@@ -4466,9 +4437,6 @@ const CLIFF_BANK={
   ],
   [
    "Another set for the logbook."
-  ],
-  [
-   "That trainer gets around."
   ]
  ],
  "wind": [
@@ -4633,9 +4601,6 @@ const CLIFF_BANK={
  ],
  "steady": [
   [
-   "You made time for yourself."
-  ],
-  [
    "Good to see you today."
   ],
   [
@@ -4661,6 +4626,54 @@ const CLIFF_BANK={
   ],
   [
    "That’s today in the bag."
+  ],
+  [
+   "That’s one done. Good on you."
+  ],
+  [
+   "Nicely done."
+  ],
+  [
+   "Good work today."
+  ],
+  [
+   "That’s a solid effort."
+  ],
+  [
+   "One more in the book."
+  ],
+  [
+   "Done and dusted."
+  ],
+  [
+   "That’s the hard part over."
+  ],
+  [
+   "Good on you for getting it done."
+  ],
+  [
+   "Steady work. Well done."
+  ],
+  [
+   "Good to have you here."
+  ],
+  [
+   "Start when you’re ready."
+  ],
+  [
+   "No rush. I’m here."
+  ],
+  [
+   "One thing at a time."
+  ],
+  [
+   "Whatever you manage today is fine."
+  ],
+  [
+   "That’s a full day. Well done."
+  ],
+  [
+   "Today’s done. Rest easy."
   ]
  ],
  "hello": [
@@ -4779,7 +4792,7 @@ const CLIFF_BANK={
   ],
   [
    "14",
-   "Fourteen days you made time for."
+   "Fourteen days. Two weeks’ worth."
   ],
   [
    "15",
@@ -5029,27 +5042,37 @@ function cliffSpeak(el){
 }
 const cliffTone=()=>['cheeky','kind','quiet'].includes(S.profile.cliffTone)?S.profile.cliffTone:'cheeky';
 // Stable IDs keep the history bounded. Reuse today's selection when replayed.
-function cliffPick(key,t,age,exact,exactCount){
+/* The plain "steady" lines are sorted by when they make sense: before anything is done today, once a session is saved, and on a
+   day that has counted. Lines 9 on were added for Supportive mode (owner, Dec 2026); new ones go on the end so saved history holds. */
+const CLIFF_STEADY={visit:[0,2,3,18,19,20,21,22],post:[1,9,10,11,12,13,14,15,16,17],counted:[4,5,6,7,8,23,24]};
+function cliffPick(key,t,age,exact,exactCount,post){
  const list=CLIFF_BANK[key],hist=S.profile.cliffDates||{};
  const choices=list.map((row,i)=>({key,i,row,id:key+'-'+i,date:hist[key+'-'+i]||''}));
  if(exact!=null)return choices.find(c=>c.row[0]===String(exact));
  const n=key==='exchange'?(age<7?5:age<60?20:40):list.length;
- const eligible=key==='steady'?choices.filter(c=>(c.i>=5)===!!exactCount):choices.slice(0,n);
+ const eligible=key==='steady'?choices.filter(c=>CLIFF_STEADY[exactCount?'counted':post?'post':'visit'].includes(c.i)):choices.slice(0,n);
  return eligible.find(c=>c.date===t)||eligible.filter(c=>!c.date||c.date<=addD(t,-30)).sort((a,b)=>a.date.localeCompare(b.date))[0];
 }
-function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main){
+/* [just]: a session was saved in the last few minutes. Only then does he wipe his brow; later in the day he stands easy. */
+/* Some special-day lines only make sense in one place (owner, Dec 2026): the four season lines are written for a southern
+   year, and the two financial-year lines for Australia. The phone's time zone says where he is; anywhere else they are skipped.
+   The region setting is no help here: it is metric or imperial, and a man in Britain is on metric too. */
+const CLIFF_LOCAL={'03-01':'south','06-01':'south','06-21':'south','09-01':'south','06-30':'au','07-01':'au'};
+function cliffPlace(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return/^Australia\//.test(z)?'au':/^Pacific\/(Auckland|Chatham)$/.test(z)?'nz':''}catch(e){return''}}
+function cliffLocalOk(k,place=cliffPlace()){const need=CLIFF_LOCAL[k];return!need||(need==='au'?place==='au':place!=='')}
+function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  const P=S.profile,kind=cliffTone()==='kind',done=x.main||x.imt||x.routine||x.evening;
  const night=hr<4,late=hr>=20||night,wd=pd(t).getDay();
  const returning=!done&&last&&last<addD(t,-3);
- let pose=late?'evening':count?'counted':done?'saved':returning?'back':!last?'hello':hr<12?'morning':'ready';
+ let pose=late?'evening':count?'counted':done?(just?'saved':'morning'):returning?'back':!last?'hello':hr<12?'morning':'ready';
  let slot=done?'post':'visit',pick,banter=!kind&&!care&&!rough&&!trend&&!returning;
- const get=(key,exact)=>cliffPick(key,t,age,exact,count);
+ const get=(key,exact)=>cliffPick(key,t,age,exact,count,done);
  const birthday=P.cliffMonth&&P.cliffDay&&+t.slice(5,7)===P.cliffMonth&&+t.slice(8)===P.cliffDay;
  if(care)pick=get('care');
  else if(rough||trend){pick=get(trend?'trend':'rough');if(!late&&!done)pose='coffee'}
  else if(returning)pick=get('back');
  else if(!kind&&count&&(pick=get('milestone',count))){slot='milestone';pose='counted'}
- else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':t.slice(5))||get('special',age))){slot='visit'}
+ else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':cliffLocalOk(t.slice(5))?t.slice(5):'')||get('special',age))){slot='visit'}
  else if(!done&&!last)pick=kind?null:get('hello');
  else if(kind)pick=get('steady');
  else if(x.evening)pick=get('wind');
@@ -5084,9 +5107,9 @@ function mascotNow(h){
  const care=ciRecent(2).some(c=>c.date<t&&c.feel==='unwell')||flagged()||held('s')||held('c')||held('b')||airNeck()||ciRecent(0).some(c=>c.date===t&&(c.feel==='unwell'||Object.values(c.sore||{}).some(v=>v>0)));
  const nights=scored().filter(k=>k<=t&&k>=addD(t,-3)).slice(-3).map(k=>num(S.nights[k].snore));
  const trend=nights.length===3&&nights[0]<nights[1]&&nights[1]<nights[2];
- const m=cliffChoose(t,x,HOUR(),dayIdx(t),cDay(t)?cDays().length:0,past.at(-1),care,cliffRough(t),trend,dayPlan(t).m.k);
+ const m=cliffChoose(t,x,HOUR(),dayIdx(t),cDay(t)?cDays().length:0,past.at(-1),care,cliffRough(t),trend,dayPlan(t).m.k,!!CLIFFJUST&&CLIFFJUST.t===t&&Date.now()-CLIFFJUST.at<600000);
  /* The coffee pose keeps its own rule: the morning after a night scored 15 or more, until the first session (owner, Dec 2026). */
- if(m.pose==='morning'&&roughNight(t))m.pose='coffee';
+ if(m.pose==='morning'&&!Object.values(x).some(Boolean)&&roughNight(t))m.pose='coffee';
  const r=rankOf(cTotal()).i;
  return {...m,rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]};
 }
