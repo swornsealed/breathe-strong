@@ -2410,7 +2410,8 @@ function payoff(){const t=TODAY();if(!S.profile||dayIdx(t)<7)return'';const days
 /* the breathing session: a light buzz for each breath; a set done gets the glow and tick, the whole part a bigger one */
 function partFx(setDone){if(!setDone){buzz('light');return}const all=I&&I.ph==='ask';buzz('heavy');if(all)setTimeout(()=>buzz('heavy'),260);okFx(all?document.querySelector('#view h1'):null,all,!all)}
 /* a session saved: back on Train, the tick lands on that session's row */
-function sesFx(k){setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
+let CLIFFJUST=null;
+function sesFx(k){CLIFFJUST={t:TODAY(),at:Date.now()};setTimeout(()=>{if(V.test)return;buzz('heavy');okFx(document.querySelector('.htrain .hsi[data-act="'+k+'"] .ichip')||document.querySelector('#view h1'));setTimeout(savedFx,1150)},80)}
 /* After the tick: the bloke's "one done" film (96 frames of 200x270 at 24 a second, ten to a row). His lungs are gold in the film and are
    recoloured to the rank here. He stays away during a safety notice, a reward moment, reduced motion, or if the film has not arrived. */
 /* With q (a step up within a rank) he carries that news himself after the number has flown to the shield; if he cannot show, the plain banner does. */
@@ -5029,21 +5030,25 @@ function cliffSpeak(el){
 }
 const cliffTone=()=>['cheeky','kind','quiet'].includes(S.profile.cliffTone)?S.profile.cliffTone:'cheeky';
 // Stable IDs keep the history bounded. Reuse today's selection when replayed.
-function cliffPick(key,t,age,exact,exactCount){
+/* The plain "steady" lines are sorted by when they make sense: 1, 3 and 4 before anything is done today, 0 and 2 once a session
+   is saved, 5 to 9 on a day that has counted. "You made time for yourself" before a session read strangely (owner, Dec 2026). */
+const CLIFF_STEADY={visit:[1,3,4],post:[0,2]};
+function cliffPick(key,t,age,exact,exactCount,post){
  const list=CLIFF_BANK[key],hist=S.profile.cliffDates||{};
  const choices=list.map((row,i)=>({key,i,row,id:key+'-'+i,date:hist[key+'-'+i]||''}));
  if(exact!=null)return choices.find(c=>c.row[0]===String(exact));
  const n=key==='exchange'?(age<7?5:age<60?20:40):list.length;
- const eligible=key==='steady'?choices.filter(c=>(c.i>=5)===!!exactCount):choices.slice(0,n);
+ const eligible=key==='steady'?choices.filter(c=>exactCount?c.i>=5:CLIFF_STEADY[post?'post':'visit'].includes(c.i)):choices.slice(0,n);
  return eligible.find(c=>c.date===t)||eligible.filter(c=>!c.date||c.date<=addD(t,-30)).sort((a,b)=>a.date.localeCompare(b.date))[0];
 }
-function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main){
+/* [just]: a session was saved in the last few minutes. Only then does he wipe his brow; later in the day he stands easy. */
+function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  const P=S.profile,kind=cliffTone()==='kind',done=x.main||x.imt||x.routine||x.evening;
  const night=hr<4,late=hr>=20||night,wd=pd(t).getDay();
  const returning=!done&&last&&last<addD(t,-3);
- let pose=late?'evening':count?'counted':done?'saved':returning?'back':!last?'hello':hr<12?'morning':'ready';
+ let pose=late?'evening':count?'counted':done?(just?'saved':'morning'):returning?'back':!last?'hello':hr<12?'morning':'ready';
  let slot=done?'post':'visit',pick,banter=!kind&&!care&&!rough&&!trend&&!returning;
- const get=(key,exact)=>cliffPick(key,t,age,exact,count);
+ const get=(key,exact)=>cliffPick(key,t,age,exact,count,done);
  const birthday=P.cliffMonth&&P.cliffDay&&+t.slice(5,7)===P.cliffMonth&&+t.slice(8)===P.cliffDay;
  if(care)pick=get('care');
  else if(rough||trend){pick=get(trend?'trend':'rough');if(!late&&!done)pose='coffee'}
@@ -5084,9 +5089,9 @@ function mascotNow(h){
  const care=ciRecent(2).some(c=>c.date<t&&c.feel==='unwell')||flagged()||held('s')||held('c')||held('b')||airNeck()||ciRecent(0).some(c=>c.date===t&&(c.feel==='unwell'||Object.values(c.sore||{}).some(v=>v>0)));
  const nights=scored().filter(k=>k<=t&&k>=addD(t,-3)).slice(-3).map(k=>num(S.nights[k].snore));
  const trend=nights.length===3&&nights[0]<nights[1]&&nights[1]<nights[2];
- const m=cliffChoose(t,x,HOUR(),dayIdx(t),cDay(t)?cDays().length:0,past.at(-1),care,cliffRough(t),trend,dayPlan(t).m.k);
+ const m=cliffChoose(t,x,HOUR(),dayIdx(t),cDay(t)?cDays().length:0,past.at(-1),care,cliffRough(t),trend,dayPlan(t).m.k,!!CLIFFJUST&&CLIFFJUST.t===t&&Date.now()-CLIFFJUST.at<600000);
  /* The coffee pose keeps its own rule: the morning after a night scored 15 or more, until the first session (owner, Dec 2026). */
- if(m.pose==='morning'&&roughNight(t))m.pose='coffee';
+ if(m.pose==='morning'&&!Object.values(x).some(Boolean)&&roughNight(t))m.pose='coffee';
  const r=rankOf(cTotal()).i;
  return {...m,rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]};
 }
