@@ -5030,7 +5030,8 @@ function cliffRows(){
  return `<div class="hsi methm cliffRow">${face}<span class="hsn">Cliff</span><div class="thseg" role="group" aria-label="How Cliff talks on Home">${[['cheeky','Cheeky'],['kind','Supportive'],['quiet','Quiet']].map(([v,l])=>`<button data-act="clifftone" data-v="${v}" aria-pressed="${cliffTone()===v}">${l}</button>`).join('')}</div></div>
  <div class="hsi methm cliffBirthday">${cake}<span class="hsn">Birthday</span><span class="row" style="margin-left:auto;gap:6px;flex:none">${['Month','Day'].map((k,j)=>`<select data-cliff-date="${k}" aria-label="Birthday ${k.toLowerCase()}, for a greeting from Cliff. Off to leave it out"><option value="">${j?'Day':'Off'}</option>${Array.from({length:j?31:12},(_,i)=>`<option value="${i+1}"${P['cliff'+k]===i+1?' selected':''}>${j?i+1:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i]}</option>`).join('')}</select>`).join('')}</span></div>`
 }
-/* He laughs while a punchline or a hidden tap line is up, then goes back to the pose he had (owner, Dec 2026). The picture is
+/* He laughs while a punchline is up, then goes back to the pose he had. Not for the hidden tap lines: those are dry, and a
+   laugh over "Can I help you?" made no sense (owner, Dec 2026). The picture is
    fetched ahead so the swap never flashes; if it has not arrived he simply keeps his pose. His place keeps its width. */
 let CLIFFLOL=null;
 function cliffLol(el,on){const b=el.querySelector('.msc'),img=b&&b.querySelector('.mb img');if(!img)return;
@@ -5042,7 +5043,7 @@ function cliffLol(el,on){const b=el.querySelector('.msc'),img=b&&b.querySelector
 function cliffSpeak(el){
  el.classList.add('speaking');
  clearTimeout(el.cliffTimer);
- cliffLol(el,el.dataset.slot==='end'||!!el.original);
+ cliffLol(el,el.dataset.slot==='end'&&!el.original);
  const close=()=>{
   if(!el.isConnected)return;
   if(el.querySelector('.msay:focus-visible')){el.cliffTimer=setTimeout(close,1000);return}
