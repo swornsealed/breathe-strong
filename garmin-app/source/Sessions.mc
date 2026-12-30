@@ -23,12 +23,12 @@ module Sessions {
     function airway() {
         return [
             ["Tongue\npress", "PRESS", 20, 5, 2, "Roof of mouth"],
-            ["Tongue\nslide", "SLIDE", 20, 2, 0, "Tip slides back"],
+            ["Tongue\nslide", "SLIDE", 20, 2, 1, "Tip slides back"],
             ["Tongue\npush-down", "PUSH", 20, 3, 2, "Back of tongue down"],
             ["Spoon\npush", "PUSH", 10, 5, 2, "Tongue into spoon"],
             ["Tongue\nreach", "REACH", 10, 5, 2, "Straight out"],
             ["Soft-palate\nAhh", "AHH", 10, 5, 3, "Gentle Ahh"],
-            ["Cheek\npress", "PRESS", 20, 2, 0, "Swap sides halfway", 1],
+            ["Cheek\npress", "PRESS", 20, 2, 1, "Swap sides halfway", 1],
             ["Head\nlift", "LIFT", 3, 30, 30, "Lie flat, look at toes"],
             ["Chin tuck\npress", "PRESS", 10, 5, 2, "Chin into fist"],
             ["Slow\nbreath out", "BREATHE", 1, 120, 0, "Easy cycles: 4 in, 6 out"]
