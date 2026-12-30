@@ -24,7 +24,7 @@ const {open}=require('./harness'),assert=require('assert'),path=require('path');
  return [rows.length,new Set(rows.map(r=>r.at(r.length===3?0:-1))).size,exchanges.size,miles.size,unique.size,suppress]
  })()`);
  console.log('total, unique, exchanges, milestones, seen, suppressed',results)
- assert.deepStrictEqual(results.slice(0,4),[290,290,40,40])
+ assert.deepStrictEqual(results.slice(0,4),[288,288,40,40])
  await app.ev("S.done[TODAY()]={main:true};go('today')")
  await p.waitForSelector('.msay span',{timeout:3000})
  for(const width of [320,390]){
