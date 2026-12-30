@@ -9,10 +9,10 @@ const ok = m => console.log('  ok  ' + m);
   let app = await open({}, null, { rows: true });
   const theme = () => app.ev('document.documentElement.dataset.theme');
   const bg = () => app.page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const pressed = () => app.page.$$eval('.thseg button', bs => bs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent).join());
+  const pressed = () => app.page.$$eval('.thseg button[data-act=theme]', bs => bs.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.textContent).join());
   await app.ev("go('hme')");
   assert.strictEqual(await theme(), 'dark'); assert.strictEqual(await bg(), 'rgb(15, 17, 21)');
-  assert.deepStrictEqual(await app.page.$$eval('.thseg button', bs => bs.map(b => b.textContent)), ['Light', 'Dark', 'Auto']);
+  assert.deepStrictEqual(await app.page.$$eval('.thseg button[data-act=theme]', bs => bs.map(b => b.textContent)), ['Light', 'Dark', 'Auto']);
   assert.strictEqual(await pressed(), 'Auto');
   ok('a phone in dark mode gets the dark version, with Auto chosen');
 

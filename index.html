@@ -685,14 +685,20 @@ html[data-theme]:root .hhm .hwkc.hwm{display:flex;align-items:flex-end;gap:10px;
 .hwm .msc.hop{animation:mschop .46s cubic-bezier(.3,.6,.4,1)}
 @keyframes mschop{0%{transform:none}28%{transform:translateY(-9px) scale(1.03,.98)}62%{transform:translateY(0) scale(.98,1.02)}100%{transform:none}}
 .hwm .hwmb{flex:1;min-width:0;display:grid;gap:8px;padding:0 0 12px;background:none;border:0;color:var(--ink);text-align:left}
+.hwm>.hwmb{align-self:center;padding:0 0 10px;grid-template-columns:minmax(0,1fr)}
+.hwm>.hwmb>*{grid-area:1/1;align-self:center}
+.hwm:not(.speaking) .msay,.hwm.speaking .hwmb .hwmb{visibility:hidden;pointer-events:none}
+.hwm .hwds{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:370px){.hwm .hwkh{gap:2px;font-size:18px;flex-wrap:wrap}.hwm>.hwmb{min-height:119px}.hwm .msc,.hwm .msc img,.hwm .msc canvas{height:100px}}
 .hwm .msay{position:relative;justify-self:start;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:16px;padding:7px 12px;font-size:18px;font-weight:700;line-height:1.2}
 .hwm .msay::before{content:"";position:absolute;left:-5px;bottom:9px;width:13px;height:13px;background:inherit;transform:rotate(45deg);border-radius:3px}
 .hwm .msay.in{animation:msayin .26s ease-out}
 @keyframes msayin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.hwm .hwds{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;margin:0}
+.hwm .hwds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;margin:0}
 html[data-theme]:root .hhm .hwm .hwd{display:block}
 html[data-theme]:root .hhm .hwm .hwd i{width:30px;height:30px;max-width:100%;font-weight:500}
 html[data-theme]:root .hhm .hwm .hwd i.ok svg{width:18px;height:18px}
+.cliffBirthday select{min-height:40px;width:auto;font-size:18px;padding:0 6px}.methm.cliffRow .hsn,.methm.cliffBirthday .hsn{flex:none}.methm.cliffRow .thseg button{padding:0 8px;min-height:40px}.hmev .methm.cliffRow,.hmev .methm.cliffBirthday{padding-top:4px;padding-bottom:4px}@media(max-width:400px){.methm.cliffRow .hsn{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.methm.cliffRow .thseg button{padding:0 6px}}@media(max-width:340px){.methm.cliffRow .thseg{gap:0}.methm.cliffRow .thseg button{padding:0 2px}.methm.cliffRow,.methm.cliffBirthday{gap:6px}.cliffBirthday select{padding:0 2px}}
 .hwm .hwkh{font-size:18px;color:var(--mut)}.hwm .hwkh b{font-weight:400}
 @media (prefers-reduced-motion:reduce){.hwm .msc.hop,.hwm .msay.in,.hwm .msc .mb,.hwm .msc .mbk{animation:none}}
 /* A session saved (owner, Dec 2026): the bloke wipes his brow and gives a thumbs-up on a card above the menu. */
@@ -3571,7 +3577,7 @@ function render(){if(coachState.shown&&V.s!=='routine')coachUnmount();const v=$(
  if(!S.profile){v.innerHTML=OBON?intake():setup();nav.style.display='none';v.className='wrap full';return}
  if(S.profile.equip==null||S.profile.imt==null){v.innerHTML=setup2();nav.style.display='none';v.className='wrap full';return}
  if(!S.ack||S.ack.v<ACKV){v.innerHTML=ackScr();nav.style.display='none';v.className='wrap full';return}
- const rw=RWON();if(rw){rwSync();rwMoments();setTimeout(rwShow,0)}else if(['missions','rank','wsum','post','run','proof','pbs'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
+ const rw=RWON();if(rw){rwSync();rwMoments();setTimeout(()=>{rwShow();if(!document.getElementById("promo"))cliffSeen()},0)}else if(['missions','rank','wsum','post','run','proof','pbs'].includes(V.s))V={s:'today'};if(!ROWS&&['hsleep','hprog','hme','overview'].includes(V.s))V={s:'today'};
  const hs=Y52&&((V.s==='workout'&&held('s'))||(V.s==='imt'&&held('b'))||(V.s==='cardio'&&dayPlan(TODAY()).m.k!=='rest'&&held('c')));
  const fn=hs?hold:{safety:safetyScr,yeardone:yearDone,maint:maintWeek,hsleep:hubSleep,wear:lastNight,hdata:yourData,hprog:hubProg,hme:hubMe,overview:today,missions,rank:rankScr,run:runScr,nights:nightsShow,proof:proofScr,pbs:pbScr,wsum,post,missed:missedScr,today:ROWS?hubHome:today,plan,stage,level,clearance,hold,review,goals,year,log,progress,retest,record,report,workout,cardio,checkin,tester,routine,imt,buy,watch,settings,checks,check,ckres,evening,tonight:tonightScr,pattern:patternScr,sing,day:ROWS?hubTrain:day}[V.s]||today;
  const ton=TSON();if(V.s==='tester'&&!ton){V={s:'today'};return render()}if(V.test&&!ton)V.test=0;
@@ -3942,22 +3948,1178 @@ function rkNext(){const r=rankOf(cTotal()),left=r.per-r.into,nm=r.bars<4?RANKS[r
 function hhWeekRow(h){const t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),rw=RWON(),keys=['imt','routine','main','evening'],st=[...Array(7)].map((_,j)=>{const k=addD(mon,j),x=S.done[k]||{},c=keys.filter(z=>x[z]).length;return{k,on:c>=4||(rw&&cDay(k)),part:c>0}}),n=st.filter(x=>x.on).length;
  const nx=rw?rkNext():null,line=rw?(rwHold()?'Rank on hold':nx.left+' day'+(nx.left===1?'':'s')+' to '+nx.nm):esc(h.prog);
  return`<button class="hxrow" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}. ${line}"><span class="hxmain"><span class="hxlab">This week</span><span class="hxv"><span>${n}${rw?' of 5 days':' full day'+(n===1?'':'s')}</span></span></span><span class="hxdots" aria-hidden="true">${st.map(x=>`<i class="${x.on?'on':x.part?'part':''}${x.k===t?' td':''}"></i>`).join('')}</span><span class="hxch" aria-hidden="true">›</span><span class="hxl2">${line}</span></button>`}
-/* Home's bloke, Cliff (owner, Dec 2026). He gives his name in his first line and to screen readers. One pose and line for the moment, every line from the owner's expressions guide.
-   He stays away while a safety notice is on Home, and never mentions missed work. A tap gives the next line for the same moment. */
-const MSC={hello:['G’day, I’m Cliff. Let’s get started.'],back:['Good to see you, mate.','Let’s have a crack.'],morning:['Righto. What’s on today?','How did you sleep?'],coffee:['Coffee first, eh?'],
- ready:['Let’s have a crack.','Take a moment.'],saved:['That’s one done.','Right where we left off.'],counted:['That’s today in the bag.','Look how far you’ve come.'],evening:['Time to ease off.','Sleep well, mate.']};
-/* The coffee pose: the morning after a night scored Moderate or Heavy (15 or more), until the first session is done (owner, Dec 2026). */
+const CLIFF_BANK={
+ "morning": [
+  [
+   "Morning. Where’s the snooze button?"
+  ],
+  [
+   "I’m awake. The rest is negotiable."
+  ],
+  [
+   "The hair’s done. What’s next?"
+  ],
+  [
+   "Eyes open. That’s a start."
+  ],
+  [
+   "I’ve been up for nearly a minute."
+  ],
+  [
+   "Is it always this bright?"
+  ],
+  [
+   "Someone’s turned the birds up."
+  ],
+  [
+   "My left eye’s still on night shift."
+  ],
+  [
+   "We meet again, alarm clock."
+  ],
+  [
+   "Breakfast is under negotiation."
+  ]
+ ],
+ "early": [
+  [
+   "You’re up before the traffic."
+  ],
+  [
+   "Even the kettle’s asleep."
+  ],
+  [
+   "Who booked this ridiculous hour?"
+  ],
+  [
+   "The sun’s running late."
+  ],
+  [
+   "We’ve beaten the bin truck."
+  ],
+  [
+   "First one up gets the good mug."
+  ],
+  [
+   "The paper hasn’t landed yet."
+  ],
+  [
+   "I thought that clock was broken."
+  ],
+  [
+   "We could give the rooster a ring."
+  ],
+  [
+   "Bit keen, aren’t we?"
+  ]
+ ],
+ "ready": [
+  [
+   "I’ve found my glasses. Let’s go."
+  ],
+  [
+   "I’ve stretched. Well, I yawned."
+  ],
+  [
+   "I’ve got my good shoes on."
+  ],
+  [
+   "I cleared my afternoon for this."
+  ],
+  [
+   "The shed can wait ten minutes."
+  ],
+  [
+   "Right. Where did I put my get-up?"
+  ],
+  [
+   "I’ve pencilled us in."
+  ],
+  [
+   "My diary says we’re both free."
+  ],
+  [
+   "I’ll supervise from here."
+  ],
+  [
+   "I was just thinking about starting."
+  ]
+ ],
+ "evening": [
+  [
+   "One more episode? I know how that ends."
+  ],
+  [
+   "The pillow’s been asking for you."
+  ],
+  [
+   "The dishes can wait. I checked."
+  ],
+  [
+   "The remote can knock off now."
+  ],
+  [
+   "Time to put the day in the drawer."
+  ],
+  [
+   "The couch is claiming overtime."
+  ],
+  [
+   "That’ll do for one day."
+  ],
+  [
+   "Tomorrow can sort itself out."
+  ],
+  [
+   "My slippers are already on."
+  ],
+  [
+   "I’ve cancelled the night shift."
+  ]
+ ],
+ "monday": [
+  [
+   "Monday again. Remarkably punctual."
+  ],
+  [
+   "Fresh week. Same knees."
+  ],
+  [
+   "We’ve got the place to ourselves."
+  ],
+  [
+   "New week. I’ve sharpened the pencil."
+  ],
+  [
+   "Monday’s got a lot to answer for."
+  ],
+  [
+   "Back on the tools."
+  ],
+  [
+   "Someone reset the week."
+  ],
+  [
+   "I checked. It really is Monday."
+  ],
+  [
+   "The calendar’s up to its old tricks."
+  ],
+  [
+   "Monday. Let’s get one on the board."
+  ]
+ ],
+ "weekend": [
+  [
+   "We’re on weekend rates."
+  ],
+  [
+   "I’ve got my good shorts on."
+  ],
+  [
+   "The lawn can wait."
+  ],
+  [
+   "I see we’re open weekends."
+  ],
+  [
+   "Weekend shift. I’ll make the tea."
+  ],
+  [
+   "I thought we’d be fishing."
+  ],
+  [
+   "The hardware shop opens later."
+  ],
+  [
+   "I’m claiming time and a half."
+  ],
+  [
+   "We can fit this around the footy."
+  ],
+  [
+   "I’ve put the jobs list face down."
+  ]
+ ],
+ "exchange": [
+  [
+   "Whose bloody idea was this?",
+   "Yours, Cliff.",
+   "Still got it."
+  ],
+  [
+   "I was promised a sit-down.",
+   "You’ve earned it.",
+   "Save me a seat."
+  ],
+  [
+   "I need a bigger towel.",
+   "Get two.",
+   "Deal."
+  ],
+  [
+   "That was the warm-up, right?",
+   "Nice try.",
+   "Worth a shot."
+  ],
+  [
+   "That looked easy.",
+   "You do it then.",
+   "I’m management."
+  ],
+  [
+   "How’s the engine?",
+   "Still running.",
+   "Good vintage."
+  ],
+  [
+   "Shall I call the press?",
+   "Keep it quiet.",
+   "Just the local paper."
+  ],
+  [
+   "Who did all the work?",
+   "I did.",
+   "I held the phone."
+  ],
+  [
+   "Fancy a rematch?",
+   "Tomorrow.",
+   "I’ll check my diary."
+  ],
+  [
+   "Did you hear the crowd?",
+   "What crowd?",
+   "Both of us."
+  ],
+  [
+   "Where’s my medal?",
+   "In the post.",
+   "Same as last year."
+  ],
+  [
+   "Tea or coffee?",
+   "You’re making it.",
+   "Tea, then."
+  ],
+  [
+   "What’s the verdict?",
+   "I survived.",
+   "Glowing review."
+  ],
+  [
+   "Did we look good?",
+   "From a distance.",
+   "I’ll stand back."
+  ],
+  [
+   "Who’s keeping score?",
+   "You are.",
+   "Best find my glasses."
+  ],
+  [
+   "Need a hand?",
+   "Bit late now.",
+   "Timing’s never been my thing."
+  ],
+  [
+   "Can I take some credit?",
+   "How much?",
+   "Half a per cent."
+  ],
+  [
+   "Did you break a sweat?",
+   "Did you?",
+   "I glisten."
+  ],
+  [
+   "Is it knock-off time?",
+   "For you, yes.",
+   "Love this job."
+  ],
+  [
+   "Did anyone see that?",
+   "Just you.",
+   "I’ll be a witness."
+  ],
+  [
+   "Where’s the fan club?",
+   "You’re it.",
+   "Full attendance."
+  ],
+  [
+   "How was my coaching?",
+   "Very quiet.",
+   "My finest work."
+  ],
+  [
+   "Shall we make a speech?",
+   "Keep it short.",
+   "Cheers."
+  ],
+  [
+   "Who’s on towel duty?",
+   "Your turn.",
+   "I walked into that."
+  ],
+  [
+   "How many stars?",
+   "Four.",
+   "I’ll polish the fifth."
+  ],
+  [
+   "Do I get a bonus?",
+   "Double your pay.",
+   "Still zero."
+  ],
+  [
+   "Who’s the athlete here?",
+   "Take a guess.",
+   "I’ll rule myself out."
+  ],
+  [
+   "Fancy a lap of honour?",
+   "You go first.",
+   "I’ll take the shortcut."
+  ],
+  [
+   "What’s on the agenda?",
+   "A shower.",
+   "Excellent policy."
+  ],
+  [
+   "Was that on camera?",
+   "Thankfully no.",
+   "The legend grows."
+  ],
+  [
+   "Any requests?",
+   "Less talking.",
+   "Righto."
+  ],
+  [
+   "Did I miss anything?",
+   "The whole thing.",
+   "I blinked."
+  ],
+  [
+   "Is that a new record?",
+   "For today.",
+   "I’ll frame it."
+  ],
+  [
+   "Where’s the finish line?",
+   "Behind us.",
+   "Best place for it."
+  ],
+  [
+   "Should we get uniforms?",
+   "You’re in blue.",
+   "Good. Sorted."
+  ],
+  [
+   "Need a new trainer?",
+   "Are you leaving?",
+   "No such luck."
+  ],
+  [
+   "Can I put that on my CV?",
+   "As what?",
+   "Technical support."
+  ],
+  [
+   "Who’s buying lunch?",
+   "You’re paying.",
+   "Toast it is."
+  ],
+  [
+   "Was I any help?",
+   "You made me laugh.",
+   "That counts."
+  ],
+  [
+   "Same team next time?",
+   "I suppose.",
+   "Contract renewed."
+  ]
+ ],
+ "strength": [
+  [
+   "Strength logged. Eyebrows down too."
+  ],
+  [
+   "You can relax the game face."
+  ],
+  [
+   "I counted every rep. Roughly."
+  ],
+  [
+   "That’s the heavy lifting done."
+  ],
+  [
+   "Good work. I’ll lift the pen."
+  ],
+  [
+   "The muscles can clock off."
+  ],
+  [
+   "That’s one for the strength column."
+  ],
+  [
+   "I was spotting from a safe distance."
+  ],
+  [
+   "Time to give gravity a turn."
+  ],
+  [
+   "I’ve filed that under heavy industry."
+  ]
+ ],
+ "cardio": [
+  [
+   "That’s the engine warmed through."
+  ],
+  [
+   "Cardio logged. I’ll do the admin."
+  ],
+  [
+   "I kept pace. On paper."
+  ],
+  [
+   "The clock got a workout too."
+  ],
+  [
+   "That’s a decent shift."
+  ],
+  [
+   "I’ve stopped the imaginary stopwatch."
+  ],
+  [
+   "I’m puffed just watching."
+  ],
+  [
+   "Cardio done. Fans on."
+  ],
+  [
+   "I’ve marked that one in blue."
+  ],
+  [
+   "I owe you a clean towel."
+  ]
+ ],
+ "routine": [
+  [
+   "Tongue training. Still sounds odd."
+  ],
+  [
+   "Airway routine in the books."
+  ],
+  [
+   "No one said it’d be glamorous."
+  ],
+  [
+   "That tongue’s earned a quiet spell."
+  ],
+  [
+   "The mirror kept a straight face."
+  ],
+  [
+   "That’s the face work done."
+  ],
+  [
+   "I tried joining in. No tongue."
+  ],
+  [
+   "Quite a workout above the collar."
+  ],
+  [
+   "That’s the strangest bit of my day."
+  ],
+  [
+   "Try explaining that one at work."
+  ]
+ ],
+ "imt": [
+  [
+   "Breathing trainer done. Nice work."
+  ],
+  [
+   "You and that little gadget again."
+  ],
+  [
+   "I kept quiet for the whole set."
+  ],
+  [
+   "Trainer logged. I checked twice."
+  ],
+  [
+   "You did the breathing. I took notes."
+  ],
+  [
+   "That’s one gadget earning its keep."
+  ],
+  [
+   "I’ve signed off on the trainer."
+  ],
+  [
+   "I’ll give the stopwatch back."
+  ],
+  [
+   "Another set for the logbook."
+  ],
+  [
+   "That trainer gets around."
+  ]
+ ],
+ "wind": [
+  [
+   "Wind-down done. Lights low."
+  ],
+  [
+   "That’s my cue to whisper."
+  ],
+  [
+   "I’m off to find the cold pillow."
+  ],
+  [
+   "My work here is done."
+  ],
+  [
+   "I’ve put the kettle to bed."
+  ],
+  [
+   "Even the clock’s gone quiet."
+  ],
+  [
+   "I’ll see myself out."
+  ],
+  [
+   "I’ll shut the office."
+  ],
+  [
+   "Wind-down logged. Over and out."
+  ],
+  [
+   "That’s the night sorted."
+  ]
+ ],
+ "rough": [
+  [
+   "Rough night? Take it easy today."
+  ],
+  [
+   "How are you feeling this morning?"
+  ],
+  [
+   "There’s no rush this morning."
+  ],
+  [
+   "Your plans can change today."
+  ],
+  [
+   "Take a moment to check in."
+  ],
+  [
+   "Go at your own pace today."
+  ],
+  [
+   "Some nights are hard going."
+  ],
+  [
+   "You can give yourself some space."
+  ],
+  [
+   "Let’s keep things simple today."
+  ],
+  [
+   "It’s okay to have a quieter day."
+  ]
+ ],
+ "trend": [
+  [
+   "How do you feel after those nights?"
+  ],
+  [
+   "Worth looking back over the week."
+  ],
+  [
+   "One number can’t tell the whole story."
+  ],
+  [
+   "There’s more to sleep than a score."
+  ],
+  [
+   "Your notes add context to the numbers."
+  ],
+  [
+   "How’s your energy been lately?"
+  ],
+  [
+   "What’s changed in the last few days?"
+  ],
+  [
+   "You can review your nights in Sleep."
+  ],
+  [
+   "How rested have you felt this week?"
+  ],
+  [
+   "Anything you’d like to jot down?"
+  ]
+ ],
+ "care": [
+  [
+   "Take the time you need."
+  ],
+  [
+   "It’s okay to rest today."
+  ],
+  [
+   "Look after yourself first."
+  ],
+  [
+   "No need to make up for anything."
+  ],
+  [
+   "Your routine can wait."
+  ],
+  [
+   "Give yourself some breathing room."
+  ],
+  [
+   "I’m here when you’re ready."
+  ],
+  [
+   "One thing at a time today."
+  ],
+  [
+   "Take today as it comes."
+  ],
+  [
+   "There’s no deadline here."
+  ]
+ ],
+ "back": [
+  [
+   "Good to see you again."
+  ],
+  [
+   "Welcome back. No catching up needed."
+  ],
+  [
+   "Your spot’s still here."
+  ],
+  [
+   "Pick it up when you’re ready."
+  ],
+  [
+   "It’s good to have you back."
+  ],
+  [
+   "Start wherever suits you today."
+  ],
+  [
+   "We can take it from here."
+  ],
+  [
+   "Glad you dropped in."
+  ],
+  [
+   "Today’s a fresh start."
+  ],
+  [
+   "It’s been a while. How are you?"
+  ]
+ ],
+ "steady": [
+  [
+   "You made time for yourself."
+  ],
+  [
+   "Good to see you today."
+  ],
+  [
+   "You’re doing this on your terms."
+  ],
+  [
+   "Small steps are welcome here."
+  ],
+  [
+   "Make today fit around your life."
+  ],
+  [
+   "You’ve got today on the board."
+  ],
+  [
+   "That’s another day for you."
+  ],
+  [
+   "You kept a bit of time for yourself."
+  ],
+  [
+   "Today counts. Well done."
+  ],
+  [
+   "That’s today in the bag."
+  ]
+ ],
+ "hello": [
+  [
+   "G’day, I’m Cliff."
+  ],
+  [
+   "I’ll keep you company."
+  ],
+  [
+   "I’m Cliff. Welcome aboard."
+  ],
+  [
+   "We’ll find our rhythm."
+  ],
+  [
+   "First things first. I’m Cliff."
+  ]
+ ],
+ "three": [
+  [
+   "Can I help you?"
+  ],
+  [
+   "Yes, I’m still here."
+  ],
+  [
+   "You rang?"
+  ],
+  [
+   "Checking the screen works?"
+  ],
+  [
+   "I felt that."
+  ],
+  [
+   "There’s no doorbell."
+  ],
+  [
+   "You’ve got my attention."
+  ],
+  [
+   "I’m listening."
+  ],
+  [
+   "Three knocks. Very polite."
+  ],
+  [
+   "Is this a sound check?"
+  ]
+ ],
+ "five": [
+  [
+   "Are we training or poking?"
+  ],
+  [
+   "I’m going to need a union."
+  ],
+  [
+   "That’s five. I can count."
+  ],
+  [
+   "That finger’s had a workout."
+  ],
+  [
+   "I’ll send you the invoice."
+  ],
+  [
+   "I surrender."
+  ],
+  [
+   "I’m moving to the other corner."
+  ],
+  [
+   "You’ve found the annoying button."
+  ],
+  [
+   "I’m telling management. That’s me."
+  ],
+  [
+   "Right. Your turn to stand here."
+  ]
+ ],
+ "milestone": [
+  [
+   "1",
+   "First day counted. We’ve started."
+  ],
+  [
+   "2",
+   "Two on the board. I’ll get a pen."
+  ],
+  [
+   "3",
+   "Three days. A pattern emerges."
+  ],
+  [
+   "4",
+   "Four days. I’m running out of fingers."
+  ],
+  [
+   "5",
+   "Five counted days. A whole handful."
+  ],
+  [
+   "7",
+   "Seven days. Suspiciously consistent."
+  ],
+  [
+   "10",
+   "Double figures. Look at you."
+  ],
+  [
+   "12",
+   "A dozen days. Nicely done."
+  ],
+  [
+   "14",
+   "Fourteen days you made time for."
+  ],
+  [
+   "15",
+   "Fifteen. That’s a decent start."
+  ],
+  [
+   "20",
+   "Twenty days. I’m impressed."
+  ],
+  [
+   "21",
+   "Twenty-one. We’ve got a routine."
+  ],
+  [
+   "25",
+   "Twenty-five days in the bank."
+  ],
+  [
+   "30",
+   "Thirty days. Hard to take the piss now."
+  ],
+  [
+   "35",
+   "Thirty-five days. That adds up."
+  ],
+  [
+   "40",
+   "Forty days. You kept turning up."
+  ],
+  [
+   "45",
+   "Forty-five. You’ve put the work in."
+  ],
+  [
+   "50",
+   "Fifty. Take a moment for that."
+  ],
+  [
+   "60",
+   "Sixty days you chose to do this."
+  ],
+  [
+   "70",
+   "Seventy. Quietly getting it done."
+  ],
+  [
+   "75",
+   "Seventy-five. That deserves a nod."
+  ],
+  [
+   "80",
+   "Eighty. I’ve stopped doubting you."
+  ],
+  [
+   "90",
+   "Ninety days. Remember day one?"
+  ],
+  [
+   "100",
+   "A century. Raise the bat."
+  ],
+  [
+   "110",
+   "One hundred and ten. Solid work."
+  ],
+  [
+   "120",
+   "120 days. That’s a lot of showing up."
+  ],
+  [
+   "125",
+   "125. A century and another 25."
+  ],
+  [
+   "140",
+   "140 days you carved out for yourself."
+  ],
+  [
+   "150",
+   "150. You’ve earned my respect."
+  ],
+  [
+   "160",
+   "160 days. Still making time."
+  ],
+  [
+   "175",
+   "175. You’ve stayed with it."
+  ],
+  [
+   "180",
+   "180 days. Let that sink in."
+  ],
+  [
+   "200",
+   "A double century. Take a bow."
+  ],
+  [
+   "225",
+   "225 days. That’s some dedication."
+  ],
+  [
+   "250",
+   "250. I’m proud of you."
+  ],
+  [
+   "275",
+   "275. Think of all those little starts."
+  ],
+  [
+   "300",
+   "300 days. That took commitment."
+  ],
+  [
+   "325",
+   "325. You’ve made this your own."
+  ],
+  [
+   "350",
+   "350. I’m glad I got to see it."
+  ],
+  [
+   "365",
+   "365 counted days. You did that."
+  ]
+ ],
+ "special": [
+  [
+   "01-01",
+   "New year. Same good-looking coach."
+  ],
+  [
+   "01-02",
+   "Resolutions still under warranty."
+  ],
+  [
+   "02-14",
+   "Valentine’s Day. I brought flowers."
+  ],
+  [
+   "02-29",
+   "A bonus day. Who approved that?"
+  ],
+  [
+   "03-01",
+   "Autumn. Still in shorts."
+  ],
+  [
+   "04-01",
+   "I’ve taken up ballet. Check the date."
+  ],
+  [
+   "05-04",
+   "May the fourth be with your knees."
+  ],
+  [
+   "06-01",
+   "Winter. Time for the good socks."
+  ],
+  [
+   "06-21",
+   "June’s short on daylight."
+  ],
+  [
+   "06-30",
+   "End of financial year. I kept no receipts."
+  ],
+  [
+   "07-01",
+   "New financial year. Still unpaid."
+  ],
+  [
+   "08-01",
+   "August already? Check that calendar."
+  ],
+  [
+   "09-01",
+   "Spring. I’ve dusted off the shoes."
+  ],
+  [
+   "10-31",
+   "Scary how fast October went."
+  ],
+  [
+   "11-01",
+   "November. Who hit fast-forward?"
+  ],
+  [
+   "12-01",
+   "The Christmas lights are out already."
+  ],
+  [
+   "12-24",
+   "I’ve left the night shift to Santa."
+  ],
+  [
+   "12-25",
+   "Merry Christmas. Enjoy the day."
+  ],
+  [
+   "12-26",
+   "Boxing Day. Where’s the remote?"
+  ],
+  [
+   "12-31",
+   "Last day of the year. Cheers."
+  ],
+  [
+   "birthday",
+   "Happy birthday. I’ll skip the singing."
+  ],
+  [
+   "night",
+   "We’ve both made some odd decisions."
+  ],
+  [
+   "91",
+   "Three months in. Good to have you here."
+  ],
+  [
+   "182",
+   "Half a year. Remember the first day?"
+  ],
+  [
+   "365",
+   "A year since you started. Look at you."
+  ]
+ ]
+};
+/* Cliff's two settings sit in Profile's set-up list as slim rows, like Theme, so Profile still fits one screen. */
+function cliffRows(){
+ const P=S.profile,face='<span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.3" fill="currentColor"/><circle cx="15" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5c1.2 1.6 2.6 2.2 4 2.2s2.8-.6 4-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>',
+  cake='<span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM12 11V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="4.5" r="1.3" fill="currentColor"/></svg></span>';
+ return `<div class="hsi methm cliffRow">${face}<span class="hsn">Cliff</span><div class="thseg" role="group" aria-label="How Cliff talks on Home">${[['cheeky','Cheeky'],['kind','Supportive'],['quiet','Quiet']].map(([v,l])=>`<button data-act="clifftone" data-v="${v}" aria-pressed="${cliffTone()===v}">${l}</button>`).join('')}</div></div>
+ <div class="hsi methm cliffBirthday">${cake}<span class="hsn">Birthday</span><span class="row" style="margin-left:auto;gap:6px;flex:none">${['Month','Day'].map((k,j)=>`<select data-cliff-date="${k}" aria-label="Birthday ${k.toLowerCase()}, for a greeting from Cliff. Off to leave it out"><option value="">${j?'Day':'Off'}</option>${Array.from({length:j?31:12},(_,i)=>`<option value="${i+1}"${P['cliff'+k]===i+1?' selected':''}>${j?i+1:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i]}</option>`).join('')}</select>`).join('')}</span></div>`
+}
+function cliffSpeak(el){
+ el.classList.add('speaking');
+ clearTimeout(el.cliffTimer);
+ const close=()=>{
+  if(!el.isConnected)return;
+  if(el.querySelector('.msay:focus-visible')){el.cliffTimer=setTimeout(close,1000);return}
+  el.classList.remove('speaking');if(el.original){el.querySelector('.msay').innerHTML=el.original;el.original=null}
+ };
+ el.cliffClose=()=>{clearTimeout(el.cliffTimer);el.querySelector('.msay').blur();close()};
+ el.cliffTimer=setTimeout(close,el.querySelector('.msay span')?10000:4000)
+}
+const cliffTone=()=>['cheeky','kind','quiet'].includes(S.profile.cliffTone)?S.profile.cliffTone:'cheeky';
+// Stable IDs keep the history bounded. Reuse today's selection when replayed.
+function cliffPick(key,t,age,exact,exactCount){
+ const list=CLIFF_BANK[key],hist=S.profile.cliffDates||{};
+ const choices=list.map((row,i)=>({key,i,row,id:key+'-'+i,date:hist[key+'-'+i]||''}));
+ if(exact!=null)return choices.find(c=>c.row[0]===String(exact));
+ const n=key==='exchange'?(age<7?5:age<60?20:40):list.length;
+ const eligible=key==='steady'?choices.filter(c=>(c.i>=5)===!!exactCount):choices.slice(0,n);
+ return eligible.find(c=>c.date===t)||eligible.filter(c=>!c.date||c.date<=addD(t,-30)).sort((a,b)=>a.date.localeCompare(b.date))[0];
+}
+function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main){
+ const P=S.profile,kind=cliffTone()==='kind',done=x.main||x.imt||x.routine||x.evening;
+ const night=hr<4,late=hr>=20||night,wd=pd(t).getDay();
+ const returning=!done&&last&&last<addD(t,-3);
+ let pose=late?'evening':count?'counted':done?'saved':returning?'back':!last?'hello':hr<12?'morning':'ready';
+ let slot=done?'post':'visit',pick,banter=!kind&&!care&&!rough&&!trend&&!returning;
+ const get=(key,exact)=>cliffPick(key,t,age,exact,count);
+ const birthday=P.cliffMonth&&P.cliffDay&&+t.slice(5,7)===P.cliffMonth&&+t.slice(8)===P.cliffDay;
+ if(care)pick=get('care');
+ else if(rough||trend){pick=get(trend?'trend':'rough');if(!late&&!done)pose='coffee'}
+ else if(returning)pick=get('back');
+ else if(!kind&&count&&(pick=get('milestone',count))){slot='milestone';pose='counted'}
+ else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':t.slice(5))||get('special',age))){slot='visit'}
+ else if(!done&&!last)pick=kind?null:get('hello');
+ else if(kind)pick=get('steady');
+ else if(x.evening)pick=get('wind');
+ else if(late)pick=get('evening');
+ else if(x.main&&P.cliffReplyDay!==t&&age%3!==0)pick=get('exchange');
+ else if(x.main)pick=get(main==='w'?'strength':'cardio');
+ else if(count)pick=get('steady');
+ else if(x.imt||x.routine)pick=get(x.imt?'imt':'routine');
+ else if(hr<6)pick=get('early');
+ else if(wd===1)pick=get('monday');
+ else if(!wd||wd===6)pick=get('weekend');
+ else pick=get(hr<12?'morning':'ready');
+
+ const end=banter&&V.cliffEnd?.t===t&&x.main&&!x.evening&&!late&&slot!=='milestone';
+ if(end){pick=null;pose='counted';slot='end'}
+ const key=pick?.key||'plain',i=pick?.i??-1,reply=key==='exchange';
+ const fallback=care?'Take your time today.':rough||trend?'How are you feeling?':returning?'Welcome back.':done?(count?'Today counts. Well done.':'Session saved. Good work.'):late?'Time to wind down.':!last?'Hi, I’m Cliff.':'Good to see you.';
+ const line=end?CLIFF_BANK.exchange[V.cliffEnd.i][2]:pick?pick.row[key==='special'||key==='milestone'?1:0]:fallback;
+ const auto=end?!V.cliffEnd.shown:!!pick&&P.cliffSlots?.[slot]!==t&&(slot!=='visit'||age%3!==2||['special','hello','back','care','rough','trend'].includes(key));
+ return {key,i,pose,reply,line,slot,auto,banter};
+}
 function roughNight(t){const ks=scored(),k=ks[ks.length-1];return!!k&&k>=addD(t,-1)&&num(S.nights[k].snore)>=15}
-function mascotNow(h){if(!RWON()||hubMust())return null;
- const t=h.t,x=S.done[t]||{},any=['imt','routine','main','evening'].some(k=>x[k]),hr=HOUR(),past=Object.keys(S.done).filter(k=>k<t&&Object.values(S.done[k]||{}).some(Boolean)).sort(),last=past[past.length-1];
- const all=['imt','routine','main','evening'].every(k=>x[k]),pose=all?'counted':hr>=20||hr<4?'evening':cDay(t)?'counted':any?'saved':!past.length?'hello':last<addD(t,-3)?'back':hr<12?(roughNight(t)?'coffee':'morning'):'ready';
- const L=MSC[pose],i=V.msc&&V.msc.k===t+pose?V.msc.i%L.length:0,r=rankOf(cTotal()).i;
- return{pose,line:L[i],rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]}}
-function mascotTap(el){const h=hubInfo(),m0=mascotNow(h);if(!m0)return;const k=h.t+m0.pose;V.msc={k,i:(V.msc&&V.msc.k===k?V.msc.i:0)+1};
- const m=mascotNow(h),say=el.parentNode.querySelector('.msay');buzz('light');
- if(say){say.textContent=m.line;say.classList.remove('in');void say.offsetWidth;say.classList.add('in')}
- el.setAttribute('aria-label','Cliff says: '+m.line);
- if(m.pose==='evening'||matchMedia('(prefers-reduced-motion: reduce)').matches||!mascotWave(el,rankOf(cTotal()).i,m.pose)){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}}
+/* A rough night for Cliff is one clearly worse than the man's own recent nights: 15 or more, and 5 or more above the middle of
+   his last few scored nights. Measured against a fixed line, a man who scores 40 most nights would be asked how he is feeling
+   every morning and never hear anything else. With fewer than three earlier nights there is nothing to compare with yet. */
+function cliffRough(t){const ks=scored(),k=ks[ks.length-1];if(!k||k<addD(t,-1))return false;
+ const v=num(S.nights[k].snore),prior=ks.slice(0,-1).filter(d=>d>=addD(k,-21)).slice(-7).map(d=>num(S.nights[d].snore)).sort((a,b)=>a-b);
+ return v>=15&&prior.length>=3&&v>=prior[prior.length>>1]+5}
+function mascotNow(h){
+ if(!RWON()||hubMust()||cliffTone()==='quiet')return null;
+ const t=h.t,x=S.done[t]||{},past=Object.keys(S.done).filter(k=>k<t&&Object.values(S.done[k]||{}).some(Boolean)).sort();
+ const care=ciRecent(2).some(c=>c.date<t&&c.feel==='unwell')||flagged()||held('s')||held('c')||held('b')||airNeck()||ciRecent(0).some(c=>c.date===t&&(c.feel==='unwell'||Object.values(c.sore||{}).some(v=>v>0)));
+ const nights=scored().filter(k=>k<=t&&k>=addD(t,-3)).slice(-3).map(k=>num(S.nights[k].snore));
+ const trend=nights.length===3&&nights[0]<nights[1]&&nights[1]<nights[2];
+ const m=cliffChoose(t,x,HOUR(),dayIdx(t),cDay(t)?cDays().length:0,past.at(-1),care,cliffRough(t),trend,dayPlan(t).m.k);
+ /* The coffee pose keeps its own rule: the morning after a night scored 15 or more, until the first session (owner, Dec 2026). */
+ if(m.pose==='morning'&&roughNight(t))m.pose='coffee';
+ const r=rankOf(cTotal()).i;
+ return {...m,rk:LIGHT()?RKMETAL[r][1]:RKMETAL[r][0]};
+}
+function cliffRecord(key,i,slot){
+ const P=S.profile,t=TODAY();
+ if(slot==='end'){if(V.cliffEnd)V.cliffEnd.shown=true;return}
+ if(i<0)return;
+ const dates=P.cliffDates||(P.cliffDates={}),slots=P.cliffSlots||(P.cliffSlots={});
+ if(dates[key+'-'+i]===t&&(!slot||slots[slot]===t))return;
+ dates[key+'-'+i]=t;if(slot)slots[slot]=t;save()
+}
+function cliffSeen(){
+ const el=document.querySelector('.hhm [data-cliff-line]');if(!el||el.dataset.started||!S.profile)return;
+ el.dataset.started='1';
+ if(el.dataset.auto==='1'){cliffSpeak(el);cliffRecord(el.dataset.cliffLine,+el.dataset.index,el.dataset.slot)}
+}
+function mascotTap(el,face){
+ const card=el.closest('.hwm'),say=card.querySelector('.msay'),h=hubInfo(),m=mascotNow(h);if(!m)return;
+ if(m.key!==card.dataset.cliffLine||m.i!==+card.dataset.index){render();return}
+ if(face&&m.banter){
+  card.taps=performance.now()-(card.tapAt??-1000)<900?card.taps+1:1;card.tapAt=performance.now();
+  if(card.taps===3||card.taps===5){
+   const egg=cliffPick(card.taps===3?'three':'five',h.t,dayIdx(h.t));
+   if(egg){if(!card.original)card.original=say.innerHTML;say.textContent=egg.row[0];cliffRecord(egg.key,egg.i);cliffSpeak(card);return}
+  }
+  if(card.original)return
+ }
+ if(!card.classList.contains('speaking')){cliffSpeak(card);cliffRecord(m.key,m.i,m.slot);return}
+ if(!face&&m.reply&&!card.original){S.profile.cliffReplyDay=h.t;V.cliffEnd={t:h.t,i:m.i};save();render();return}
+ if(!face){card.cliffClose();return}
+ buzz('light');
+ if(card.taps>1)return;clearTimeout(card.waveTimer);card.waveTimer=setTimeout(()=>{if(!card.isConnected||card.taps>1)return;if(m.pose==='evening'||matchMedia('(prefers-reduced-motion: reduce)').matches||!mascotWave(el,rankOf(cTotal()).i,m.pose)){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')}},380)
+}
 /* A tap gets a wave. Each film starts and ends on the exact standing picture, so nothing jumps (owner, Dec 2026). A pose with no film
    yet, or a film that has not arrived, gets the small hop. MSCFILM: frame width, frames to a row, frame count. */
 
@@ -3982,7 +5144,7 @@ function hhWeek(h){const rw=RWON(),t=h.t,mon=addD(t,-((pd(t).getDay()+6)%7)),key
  const days=st.map((x,j)=>{const dn=pd(x.k).getDate(),cls=x.on?'ok':x.k===t?'td':x.k<t?'past':'';return`<span class="hwd"><em${x.k===t?' class="td"':''}>${DAYN[j].slice(0,3)}</em><i class="${cls}">${x.on?checkSvg:dn}</i></span>`}).join('');
  const cnt=n+(rw?' of 5 days':' full day'+(n===1?'':'s'));
  const m=mascotNow(h);
- if(m)return`<div class="hwkc hwm"><button class="msc" data-act="mascot" style="--rk:${m.rk};--lm:url(media/mascot/${m.pose}-lungs-v1.webp)" aria-label="Cliff says: ${esc(m.line)}"><span class="mb"><img src="media/mascot/${m.pose}-v1.webp" alt="" onload="mascotWave(null,0,'${m.pose}')" onerror="this.closest('.msc').hidden=true"><i aria-hidden="true"></i><img class="mbk" src="media/mascot/${m.pose}-eyes-v1.webp" alt="" onerror="this.remove()"></span></button><button class="hwmb" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="msay" aria-hidden="true">${esc(m.line)}</span><span class="hwds" aria-hidden="true">${st.map((x,j)=>`<span class="hwd"><i class="${x.on?'ok':x.k===t?'td':x.k<t?'past':''}">${x.on?checkSvg:DAYN[j].charAt(0)}</i></span>`).join('')}</span><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span></button></div>`;
+ if(m)return`<div class="hwkc hwm" data-cliff-line="${m.key}" data-index="${m.i}" data-auto="${m.auto?1:0}" data-slot="${m.slot}"><button class="msc" data-act="mascot" style="--rk:${m.rk};--lm:url(media/mascot/${m.pose}-lungs-v1.webp)" aria-label="Show Cliff’s message"><span class="mb"><img src="media/mascot/${m.pose}-v1.webp" alt="" onload="mascotWave(null,0,'${m.pose}')" onerror="this.closest('.msc').hidden=true"><i aria-hidden="true"></i>${m.pose==='coffee'?'':`<img class="mbk" src="media/mascot/${m.pose}-eyes-v1.webp" alt="" onerror="this.remove()">`}</span></button><div class="hwmb"><button class="msay" style="border:0;color:inherit;text-align:left" data-act="mascot" aria-live="polite">${esc(m.line)}${m.reply?`<span style="display:block;color:var(--acct);margin-top:6px">${CLIFF_BANK.exchange[m.i][1]} ›</span>`:''}</button><button class="hwmb" style="padding:0;width:100%" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} of 5 days counted"><span class="hwds" aria-hidden="true">${st.map((x,j)=>`<span class="hwd"><i class="${x.on?'ok':x.k===t?'td':x.k<t?'past':''}">${x.on?checkSvg:DAYN[j].charAt(0)}</i></span>`).join('')}</span><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span></button></div></div>`;
  return`<button class="hwkc" data-act="tab" data-v="${rw?'overview':'hprog'}" aria-label="This week: ${n} ${rw?'of 5 days counted':'full day'+(n===1?'':'s')}"><span class="hwkh"><b>This week</b><span>${cnt}<span aria-hidden="true"> ›</span></span></span><span class="hwds" aria-hidden="true">${days}</span></button>`}
 function hubHome(){const h=hubInfo(),extra=gpTri()||y1().earned;
  return`<div class="hhome hhm"><div class="hhd"><div class="hhdt"><h1 class="hxh" style="color:${HTX('train')}"><img class="hlogo" src="${BSLOGO}" alt="Breathe Strong">Home<span class="hname" style="font:inherit">${gpTri()}</span></h1><p class="hhsub">${hdLine()}</p></div><span class="row" style="gap:10px;align-items:center;flex:none">${y1().earned?y1Shield(52,0,1):''}${rkBadge()}${hmeBtn()}</span></div>
@@ -4075,7 +5237,7 @@ function hubMe(){const p=S.profile,t=TODAY(),di=dayIdx(t),w=weekOf(t),rw=RWON(),
  return`<div class="hhome hmev" style="--th:${C}"><div class="top bkh"><button class="hback" data-act="tab" data-v="today"><span aria-hidden="true">‹</span> Home</button><h1 class="hxh" style="color:${HTX('me')}">Profile</h1></div>
  <div class="hxcard mecard"${Y52?' data-act="go" data-v="level" role="button" tabindex="0" aria-label="Training level"':''}>${emblem(56,{bare:1})}<div><div class="hxt">${esc(lv?LV[lvOf('s')].n:'Your program')}</div>${rw||lv.includes(',')?`<b>${esc([lv.includes(',')?lv:'',rw?rkStepName():''].filter(Boolean).join(' · '))}</b>`:''}<span class="mut">${esc(sub)}</span></div>${Y52?'<span class="mechev" aria-hidden="true">›</span>':''}</div>
  ${T?`<span class="hxlab">To do</span><div class="hses">${T}</div>${Y52&&!p.levelNew&&p.levelPrompt?`<button class="hxwhy mekeep" data-act="lvdismiss">Keep my plan as it is</button>`:''}`:''}
- <span class="hxlab">Your set-up</span><div class="hses">${[Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Your doctor','When to see one','tab','retest'),hslim('gear','Settings','Training, sleep, units','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}<div class="hsi methm"><span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span class="hsn">Theme</span><div class="thseg" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>`<button data-act="theme" data-v="${x[0]}" aria-pressed="${THEMEPREF()===x[0]}">${x[1]}</button>`).join('')}</div></div></div></div>`}
+ <span class="hxlab">Your set-up</span><div class="hses">${[Y52&&S.goals.length?hslim('goal','Goals',S.goals.length+' set','go','goals'):'',hslim('health','Your doctor','When to see one','tab','retest'),hslim('gear','Settings','Training, sleep, units','go','settings'),hslim('shield','Safety','Disclaimer','go','safety')].join('')}<div class="hsi methm"><span class="ichip hti"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></span><span class="hsn">Theme</span><div class="thseg" role="group" aria-label="Theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>`<button data-act="theme" data-v="${x[0]}" aria-pressed="${THEMEPREF()===x[0]}">${x[1]}</button>`).join('')}</div></div>${rw?cliffRows():''}</div></div>`}
 /* Long screens fold: each headed section becomes one large row that opens. A man sees a short list of names first,
    not five screens of text. Which sections he has open is remembered while the app is open. */
 const HFOLD={settings:1,progress:1,level:1},HOPEN=new Set();
@@ -4486,7 +5648,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='imtans'){S.imtEasy=v==='1'?S.imtEasy+1:0;dn(t).imt=true;I=null;save();toast(S.imtEasy>=2?'Time to raise your level':'IMT saved');go('day');sesFx('imt');return}
  if(a==='lvl'){S.imtLevel=Math.min(12,Math.max(1,S.imtLevel+(+v)));if(+v>0)S.imtEasy=0;save();render();return}
  if(a==='promook'){promoDone();return}
- if(a==='mascot'){mascotTap(b);return}
+ if(a==='clifftone'){S.profile.cliffTone=b.dataset.v;save();render();return}
+ if(a==='mascot'){mascotTap(b.closest('.hwm').querySelector('.msc'),b.matches('.msc'));return}
  if(a==='swhy'){V.swhy=!V.swhy;render();return}
  if(a==='rinfo'){V.rinfo=!V.rinfo;render();if(coachState.slot){if(V.rinfo)document.querySelector('.rsteps')?.scrollIntoView({block:'start'});else window.scrollTo(0,0)}return}
  if(a==='remind'){V.remind=b.dataset.v;render();return}
@@ -4547,6 +5710,12 @@ document.addEventListener('input',e=>{const el=e.target;
  if(el.dataset.step!=null&&N){N.steps[+el.dataset.step]=el.value}
  if(el.dataset.out){el.dataset.touched='1';const o=document.getElementById(el.dataset.out);if(o)o.textContent=el.value+' / 10'}});
 document.addEventListener('change',e=>{const el=e.target;
+ if(el.matches('[data-cliff-date]')){
+  const P=S.profile,k=el.dataset.cliffDate;
+  P['cliff'+k]=+el.value;
+  if(P.cliffMonth&&P.cliffDay>new Date(2000,P.cliffMonth,0).getDate()){P.cliffDay=0;el.closest('.cliffBirthday').querySelector('[data-cliff-date=Day]').value='';toast('Choose a valid day for this month')}
+  save();return
+ }
  if(V.s==='settings'&&S.profile&&(el.id==='start'||(el.type==='radio'&&['path','equip','imtq','emstq','cardioq','weekq','src'].includes(el.name)))){const P=S.profile,m={path:'path',equip:'equip',imtq:'imt',emstq:'emst',cardioq:'cardioMode',weekq:'weekPlan',src:'scoreSrc'};
   if(el.id==='start'){if(!el.value)return;P.start=el.value}else P[m[el.name]]=el.value;W=null;save();toast('Saved');render();return}
  if(el.id==='position'||el.id==='noseState')updateFlagNote();
