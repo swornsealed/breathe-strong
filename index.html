@@ -4626,6 +4626,54 @@ const CLIFF_BANK={
   ],
   [
    "That’s today in the bag."
+  ],
+  [
+   "That’s one done. Good on you."
+  ],
+  [
+   "Nicely done."
+  ],
+  [
+   "Good work today."
+  ],
+  [
+   "That’s a solid effort."
+  ],
+  [
+   "One more in the book."
+  ],
+  [
+   "Done and dusted."
+  ],
+  [
+   "That’s the hard part over."
+  ],
+  [
+   "Good on you for getting it done."
+  ],
+  [
+   "Steady work. Well done."
+  ],
+  [
+   "Good to have you here."
+  ],
+  [
+   "Start when you’re ready."
+  ],
+  [
+   "No rush. I’m here."
+  ],
+  [
+   "One thing at a time."
+  ],
+  [
+   "Whatever you manage today is fine."
+  ],
+  [
+   "That’s a full day. Well done."
+  ],
+  [
+   "Today’s done. Rest easy."
   ]
  ],
  "hello": [
@@ -4744,7 +4792,7 @@ const CLIFF_BANK={
   ],
   [
    "14",
-   "Fourteen days you made time for."
+   "Fourteen days. Two weeks’ worth."
   ],
   [
    "15",
@@ -4994,18 +5042,24 @@ function cliffSpeak(el){
 }
 const cliffTone=()=>['cheeky','kind','quiet'].includes(S.profile.cliffTone)?S.profile.cliffTone:'cheeky';
 // Stable IDs keep the history bounded. Reuse today's selection when replayed.
-/* The plain "steady" lines are sorted by when they make sense: 0, 2 and 3 before anything is done today, 1 once a session
-   is saved, 4 to 8 on a day that has counted (owner, Dec 2026). */
-const CLIFF_STEADY={visit:[0,2,3],post:[1],counted:4};
+/* The plain "steady" lines are sorted by when they make sense: before anything is done today, once a session is saved, and on a
+   day that has counted. Lines 9 on were added for Supportive mode (owner, Dec 2026); new ones go on the end so saved history holds. */
+const CLIFF_STEADY={visit:[0,2,3,18,19,20,21,22],post:[1,9,10,11,12,13,14,15,16,17],counted:[4,5,6,7,8,23,24]};
 function cliffPick(key,t,age,exact,exactCount,post){
  const list=CLIFF_BANK[key],hist=S.profile.cliffDates||{};
  const choices=list.map((row,i)=>({key,i,row,id:key+'-'+i,date:hist[key+'-'+i]||''}));
  if(exact!=null)return choices.find(c=>c.row[0]===String(exact));
  const n=key==='exchange'?(age<7?5:age<60?20:40):list.length;
- const eligible=key==='steady'?choices.filter(c=>exactCount?c.i>=CLIFF_STEADY.counted:CLIFF_STEADY[post?'post':'visit'].includes(c.i)):choices.slice(0,n);
+ const eligible=key==='steady'?choices.filter(c=>CLIFF_STEADY[exactCount?'counted':post?'post':'visit'].includes(c.i)):choices.slice(0,n);
  return eligible.find(c=>c.date===t)||eligible.filter(c=>!c.date||c.date<=addD(t,-30)).sort((a,b)=>a.date.localeCompare(b.date))[0];
 }
 /* [just]: a session was saved in the last few minutes. Only then does he wipe his brow; later in the day he stands easy. */
+/* Some special-day lines only make sense in one place (owner, Dec 2026): the four season lines are written for a southern
+   year, and the two financial-year lines for Australia. The phone's time zone says where he is; anywhere else they are skipped.
+   The region setting is no help here: it is metric or imperial, and a man in Britain is on metric too. */
+const CLIFF_LOCAL={'03-01':'south','06-01':'south','06-21':'south','09-01':'south','06-30':'au','07-01':'au'};
+function cliffPlace(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return/^Australia\//.test(z)?'au':/^Pacific\/(Auckland|Chatham)$/.test(z)?'nz':''}catch(e){return''}}
+function cliffLocalOk(k,place=cliffPlace()){const need=CLIFF_LOCAL[k];return!need||(need==='au'?place==='au':place!=='')}
 function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  const P=S.profile,kind=cliffTone()==='kind',done=x.main||x.imt||x.routine||x.evening;
  const night=hr<4,late=hr>=20||night,wd=pd(t).getDay();
@@ -5018,7 +5072,7 @@ function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  else if(rough||trend){pick=get(trend?'trend':'rough');if(!late&&!done)pose='coffee'}
  else if(returning)pick=get('back');
  else if(!kind&&count&&(pick=get('milestone',count))){slot='milestone';pose='counted'}
- else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':t.slice(5))||get('special',age))){slot='visit'}
+ else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':cliffLocalOk(t.slice(5))?t.slice(5):'')||get('special',age))){slot='visit'}
  else if(!done&&!last)pick=kind?null:get('hello');
  else if(kind)pick=get('steady');
  else if(x.evening)pick=get('wind');

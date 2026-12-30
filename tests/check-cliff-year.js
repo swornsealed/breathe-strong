@@ -24,7 +24,7 @@ const {open}=require('./harness'),assert=require('assert'),path=require('path');
  return [rows.length,new Set(rows.map(r=>r.at(r.length===3?0:-1))).size,exchanges.size,miles.size,unique.size,suppress]
  })()`);
  console.log('total, unique, exchanges, milestones, seen, suppressed',results)
- assert.deepStrictEqual(results.slice(0,4),[278,278,40,40])
+ assert.deepStrictEqual(results.slice(0,4),[294,294,40,40])
  await app.ev("S.done[TODAY()]={main:true};go('today')")
  await p.waitForSelector('.msay span',{timeout:3000})
  for(const width of [320,390]){
@@ -64,6 +64,8 @@ const {open}=require('./harness'),assert=require('assert'),path=require('path');
  await p.waitForSelector('.msay',{timeout:2000})
  assert.strictEqual(await app.ev('mascotNow(hubInfo()).key'),'milestone')
  await snap('mile')
+ /* Season lines only in the southern year, financial-year lines only in Australia, everything else everywhere. */
+ assert.deepStrictEqual(await app.ev("['03-01','06-01','06-21','09-01','06-30','07-01','12-25'].map(k=>['au','nz',''].map(p=>+cliffLocalOk(k,p)).join(''))"),['110','110','110','110','100','100','111'])
  assert.deepStrictEqual(app.errors,[])
  }finally{await app.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
