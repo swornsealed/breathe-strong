@@ -34,10 +34,10 @@ try{
  /* Supportive lines are sorted by the moment, and he wipes his brow only just after a session. */
  await app.ev("S.profile.cliffTone='kind';S.profile.cliffDates={};S.profile.cliffSlots={};delete S.done[TODAY()];S.done[addD(TODAY(),-1)]={main:true};CLIFFJUST=null;go('today')")
  let m=await app.ev('mascotNow(hubInfo())')
- assert.strictEqual(m.key,'steady');assert([1,3,4].includes(m.i),'before a session: '+m.line);assert.notStrictEqual(m.pose,'saved')
+ assert.strictEqual(m.key,'steady');assert([0,2,3].includes(m.i),'before a session: '+m.line);assert.notStrictEqual(m.pose,'saved')
  await app.ev("S.done[TODAY()]={main:true};go('today')")
  m=await app.ev('mascotNow(hubInfo())')
- assert([0,2].includes(m.i),'after a session: '+m.line);assert.strictEqual(m.pose,'morning')
+ assert([1].includes(m.i),'after a session: '+m.line);assert.strictEqual(m.pose,'morning')
  await app.ev("CLIFFJUST={t:TODAY(),at:Date.now()};go('today')")
  assert.strictEqual(await app.ev('mascotNow(hubInfo()).pose'),'saved')
  await app.ev("CLIFFJUST={t:TODAY(),at:Date.now()-660000};go('today')")

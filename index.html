@@ -3964,9 +3964,6 @@ const CLIFF_BANK={
    "Eyes open. That’s a start."
   ],
   [
-   "I’ve been up for nearly a minute."
-  ],
-  [
    "Is it always this bright?"
   ],
   [
@@ -3974,9 +3971,6 @@ const CLIFF_BANK={
   ],
   [
    "My left eye’s still on night shift."
-  ],
-  [
-   "We meet again, alarm clock."
   ],
   [
    "Breakfast is under negotiation."
@@ -4023,9 +4017,6 @@ const CLIFF_BANK={
   ],
   [
    "The shed can wait ten minutes."
-  ],
-  [
-   "Right. Where did I put my get-up?"
   ],
   [
    "I’ve pencilled us in."
@@ -4337,9 +4328,6 @@ const CLIFF_BANK={
  ],
  "strength": [
   [
-   "Strength logged. Eyebrows down too."
-  ],
-  [
    "You can relax the game face."
   ],
   [
@@ -4362,9 +4350,6 @@ const CLIFF_BANK={
   ],
   [
    "Time to give gravity a turn."
-  ],
-  [
-   "I’ve filed that under heavy industry."
   ]
  ],
  "cardio": [
@@ -4394,9 +4379,6 @@ const CLIFF_BANK={
   ],
   [
    "I’ve marked that one in blue."
-  ],
-  [
-   "I owe you a clean towel."
   ]
  ],
  "routine": [
@@ -4420,9 +4402,6 @@ const CLIFF_BANK={
   ],
   [
    "I tried joining in. No tongue."
-  ],
-  [
-   "Quite a workout above the collar."
   ],
   [
    "That’s the strangest bit of my day."
@@ -4458,9 +4437,6 @@ const CLIFF_BANK={
   ],
   [
    "Another set for the logbook."
-  ],
-  [
-   "That trainer gets around."
   ]
  ],
  "wind": [
@@ -4624,9 +4600,6 @@ const CLIFF_BANK={
   ]
  ],
  "steady": [
-  [
-   "You made time for yourself."
-  ],
   [
    "Good to see you today."
   ],
@@ -5021,15 +4994,15 @@ function cliffSpeak(el){
 }
 const cliffTone=()=>['cheeky','kind','quiet'].includes(S.profile.cliffTone)?S.profile.cliffTone:'cheeky';
 // Stable IDs keep the history bounded. Reuse today's selection when replayed.
-/* The plain "steady" lines are sorted by when they make sense: 1, 3 and 4 before anything is done today, 0 and 2 once a session
-   is saved, 5 to 9 on a day that has counted. "You made time for yourself" before a session read strangely (owner, Dec 2026). */
-const CLIFF_STEADY={visit:[1,3,4],post:[0,2]};
+/* The plain "steady" lines are sorted by when they make sense: 0, 2 and 3 before anything is done today, 1 once a session
+   is saved, 4 to 8 on a day that has counted (owner, Dec 2026). */
+const CLIFF_STEADY={visit:[0,2,3],post:[1],counted:4};
 function cliffPick(key,t,age,exact,exactCount,post){
  const list=CLIFF_BANK[key],hist=S.profile.cliffDates||{};
  const choices=list.map((row,i)=>({key,i,row,id:key+'-'+i,date:hist[key+'-'+i]||''}));
  if(exact!=null)return choices.find(c=>c.row[0]===String(exact));
  const n=key==='exchange'?(age<7?5:age<60?20:40):list.length;
- const eligible=key==='steady'?choices.filter(c=>exactCount?c.i>=5:CLIFF_STEADY[post?'post':'visit'].includes(c.i)):choices.slice(0,n);
+ const eligible=key==='steady'?choices.filter(c=>exactCount?c.i>=CLIFF_STEADY.counted:CLIFF_STEADY[post?'post':'visit'].includes(c.i)):choices.slice(0,n);
  return eligible.find(c=>c.date===t)||eligible.filter(c=>!c.date||c.date<=addD(t,-30)).sort((a,b)=>a.date.localeCompare(b.date))[0];
 }
 /* [just]: a session was saved in the last few minutes. Only then does he wipe his brow; later in the day he stands easy. */
