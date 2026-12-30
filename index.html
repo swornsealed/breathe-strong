@@ -682,6 +682,7 @@ html[data-theme]:root .hhm .hwkc.hwm{display:flex;align-items:flex-end;gap:10px;
 @keyframes mscbr{0%,100%{transform:none}50%{transform:scale(1.006,1.016)}}
 @keyframes mscbk{0%,93.9%{opacity:0}94%,96.6%{opacity:1}96.7%,100%{opacity:0}}
 .hwm .msc i{position:absolute;inset:0;background:var(--rk);-webkit-mask:var(--lm) center/100% 100% no-repeat;mask:var(--lm) center/100% 100% no-repeat}
+.hwm .msc.lol{display:flex;justify-content:center}.hwm .msc.lol .mb{flex:none}.hwm .msc.lol .mbk{display:none}
 .hwm .msc.hop{animation:mschop .46s cubic-bezier(.3,.6,.4,1)}
 @keyframes mschop{0%{transform:none}28%{transform:translateY(-9px) scale(1.03,.98)}62%{transform:translateY(0) scale(.98,1.02)}100%{transform:none}}
 .hwm .hwmb{flex:1;min-width:0;display:grid;gap:8px;padding:0 0 12px;background:none;border:0;color:var(--ink);text-align:left}
@@ -5029,13 +5030,24 @@ function cliffRows(){
  return `<div class="hsi methm cliffRow">${face}<span class="hsn">Cliff</span><div class="thseg" role="group" aria-label="How Cliff talks on Home">${[['cheeky','Cheeky'],['kind','Supportive'],['quiet','Quiet']].map(([v,l])=>`<button data-act="clifftone" data-v="${v}" aria-pressed="${cliffTone()===v}">${l}</button>`).join('')}</div></div>
  <div class="hsi methm cliffBirthday">${cake}<span class="hsn">Birthday</span><span class="row" style="margin-left:auto;gap:6px;flex:none">${['Month','Day'].map((k,j)=>`<select data-cliff-date="${k}" aria-label="Birthday ${k.toLowerCase()}, for a greeting from Cliff. Off to leave it out"><option value="">${j?'Day':'Off'}</option>${Array.from({length:j?31:12},(_,i)=>`<option value="${i+1}"${P['cliff'+k]===i+1?' selected':''}>${j?i+1:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i]}</option>`).join('')}</select>`).join('')}</span></div>`
 }
+/* He laughs while a punchline or a hidden tap line is up, then goes back to the pose he had (owner, Dec 2026). The picture is
+   fetched ahead so the swap never flashes; if it has not arrived he simply keeps his pose. His place keeps its width. */
+let CLIFFLOL=null;
+function cliffLol(el,on){const b=el.querySelector('.msc'),img=b&&b.querySelector('.mb img');if(!img)return;
+ if(on){if(el.poseWas||!CLIFFLOL||!CLIFFLOL.complete||!CLIFFLOL.naturalWidth)return;
+  if(!img.complete){img.addEventListener('load',()=>{if(el.classList.contains('speaking'))cliffLol(el,true)},{once:true});return}
+  el.poseWas={src:img.getAttribute('src'),lm:b.style.getPropertyValue('--lm'),w:b.style.width};
+  if(b.offsetWidth)b.style.width=b.offsetWidth+'px';img.src='media/mascot/laugh-v1.webp';b.style.setProperty('--lm','url(media/mascot/laugh-lungs-v1.webp)');b.classList.add('lol')}
+ else if(el.poseWas){img.src=el.poseWas.src;b.style.setProperty('--lm',el.poseWas.lm);b.style.width=el.poseWas.w;b.classList.remove('lol');el.poseWas=null}}
 function cliffSpeak(el){
  el.classList.add('speaking');
  clearTimeout(el.cliffTimer);
+ cliffLol(el,el.dataset.slot==='end'||!!el.original);
  const close=()=>{
   if(!el.isConnected)return;
   if(el.querySelector('.msay:focus-visible')){el.cliffTimer=setTimeout(close,1000);return}
   el.classList.remove('speaking');if(el.original){el.querySelector('.msay').innerHTML=el.original;el.original=null}
+  cliffLol(el,false);
  };
  el.cliffClose=()=>{clearTimeout(el.cliffTimer);el.querySelector('.msay').blur();close()};
  el.cliffTimer=setTimeout(close,el.querySelector('.msay span')?10000:4000)
@@ -5094,6 +5106,7 @@ function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  const fallback=care?'Take your time today.':rough||trend?'How are you feeling?':returning?'Welcome back.':done?(count?'Today counts. Well done.':'Session saved. Good work.'):late?'Time to wind down.':!last?'Hi, I’m Cliff.':'Good to see you.';
  const line=end?CLIFF_BANK.exchange[V.cliffEnd.i][2]:pick?pick.row[key==='special'||key==='milestone'?1:0]:fallback;
  const auto=end?!V.cliffEnd.shown:!!pick&&P.cliffSlots?.[slot]!==t&&(slot!=='visit'||age%3!==2||['special','hello','back','care','rough','trend'].includes(key));
+ if(banter&&!CLIFFLOL&&typeof Image!=='undefined'){CLIFFLOL=new Image();CLIFFLOL.src='media/mascot/laugh-v1.webp'}
  return {key,i,pose,reply,line,slot,auto,banter};
 }
 function roughNight(t){const ks=scored(),k=ks[ks.length-1];return!!k&&k>=addD(t,-1)&&num(S.nights[k].snore)>=15}
