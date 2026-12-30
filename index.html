@@ -5071,6 +5071,9 @@ function cliffPick(key,t,age,exact,exactCount,post){
 /* Some special-day lines only make sense in one place (owner, Dec 2026): the four season lines are written for a southern
    year, and the two financial-year lines for Australia. The phone's time zone says where he is; anywhere else they are skipped.
    The region setting is no help here: it is metric or imperial, and a man in Britain is on metric too. */
+/* The days he wears the party hat: the man's birthday, Christmas Day, New Year's Day and the three program anniversaries
+   (owner, Dec 2026). The counted-day milestones keep the fist pump. */
+const CLIFF_PARTY=['birthday','12-25','01-01','91','182','365'];
 const CLIFF_LOCAL={'03-01':'south','06-01':'south','06-21':'south','09-01':'south','06-30':'au','07-01':'au'};
 function cliffPlace(){try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';return/^Australia\//.test(z)?'au':/^Pacific\/(Auckland|Chatham)$/.test(z)?'nz':''}catch(e){return''}}
 function cliffLocalOk(k,place=cliffPlace()){const need=CLIFF_LOCAL[k];return!need||(need==='au'?place==='au':place!=='')}
@@ -5088,7 +5091,7 @@ function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  else if(rough||trend){pick=get(trend?'trend':'rough');if(!late)pose=done?'care':'coffee'}
  else if(returning)pick=get('back');
  else if(!kind&&count&&(pick=get('milestone',count))){slot='milestone';pose='counted'}
- else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':cliffLocalOk(t.slice(5))?t.slice(5):'')||get('special',age))){slot='visit'}
+ else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':cliffLocalOk(t.slice(5))?t.slice(5):'')||get('special',age))){slot='visit';if(CLIFF_PARTY.includes(pick.row[0])&&!late)pose='party'}
  else if(!done&&!last)pick=kind?null:get('hello');
  else if(kind)pick=get('steady');
  else if(x.evening)pick=get('wind');

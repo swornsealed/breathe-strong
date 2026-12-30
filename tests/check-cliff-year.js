@@ -67,6 +67,8 @@ const {open}=require('./harness'),assert=require('assert'),path=require('path');
  await snap('mile')
  /* Season lines only in the southern year, financial-year lines only in Australia, everything else everywhere. */
  assert.deepStrictEqual(await app.ev("['03-01','06-01','06-21','09-01','06-30','07-01','12-25'].map(k=>['au','nz',''].map(p=>+cliffLocalOk(k,p)).join(''))"),['110','110','110','110','100','100','111'])
+ /* The party hat is for his birthday, Christmas, New Year and the anniversaries, and nothing else. */
+ assert.deepStrictEqual(await app.ev("(()=>{S.profile.cliffTone='cheeky';S.profile.cliffDates={};S.profile.cliffMonth=0;S.profile.cliffDay=0;const f=(t,age)=>cliffChoose(t,{},9,age,0,addD(t,-1),false,false,false,'w').pose==='party';return [f('2027-12-25',40),f('2027-03-10',91),f('2027-10-31',40),f('2027-03-11',40)]})()"),[true,true,false,false])
  assert.deepStrictEqual(app.errors,[])
  }finally{await app.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
