@@ -6,6 +6,9 @@ const { open } = require('./harness');
   await app.ev("go('routine');R={i:rMoves().findIndex(m=>m.k==='cheek'),rep:1,ph:'ready'};render()");
   const reps = await app.ev('rMoves()[R.i].reps'), half = Math.floor(reps / 2);
   await app.ev(`R.rep=${half - 1};R.ph='hold';rStepEnd('hold')`);
+  // a one-second rest after each pull (owner, Dec 2026); the halfway pause stands in for the rest there
+  assert.strictEqual(await app.ev('R.ph'), 'rest'); assert.strictEqual(await app.ev('T.tot'), 1);
+  await app.ev("rStepEnd('rest')");
   assert.strictEqual(await app.ev('R.ph'), 'hold'); assert.strictEqual(await app.ev('R.rep'), half);
   await app.ev("rStepEnd('hold')");
   assert.strictEqual(await app.ev('R.ph'), 'swap'); assert.strictEqual(await app.ev('T.tot'), 6);

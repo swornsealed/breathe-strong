@@ -2448,7 +2448,7 @@ const airNeck=()=>ciOn()&&(S.checkins||[]).some(c=>c.date===TODAY()&&!c.test&&(c
 const airHold=()=>!!S.profile.airEase;
 const silentReady=()=>weekOf(TODAY())>=5&&lastCk('mouth')?.a?.lift==='yes'&&!airHold();
 const airSilent=()=>silentReady()&&!!S.profile.silentLift;
-const airDuration=M=>M.reduce((t,m)=>t+m.reps*(m.hold+(m.breath||0))+(m.reps-1)*m.rest+(m.swap?SWAP_T:0),0);
+const airDuration=M=>M.reduce((t,m)=>t+m.reps*(m.hold+(m.breath||0))+(m.reps-1-(m.swap?1:0))*m.rest+(m.swap?SWAP_T:0),0);   // the halfway pause of a one-sided move stands in for that rep's rest
 const vowelNames=['EEE','AWW','OOO'];
 function myMoves(p,mode=airMode(),date=TODAY()){
  if(mode==='quick'){const Q=MOVES('F').filter(m=>m.k==='press'||m.k==='ahh');Q[0].reps=10;Q[1].reps=6;return Q}
