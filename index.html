@@ -5030,20 +5030,21 @@ function cliffRows(){
  return `<div class="hsi methm cliffRow">${face}<span class="hsn">Cliff</span><div class="thseg" role="group" aria-label="How Cliff talks on Home">${[['cheeky','Cheeky'],['kind','Supportive'],['quiet','Quiet']].map(([v,l])=>`<button data-act="clifftone" data-v="${v}" aria-pressed="${cliffTone()===v}">${l}</button>`).join('')}</div></div>
  <div class="hsi methm cliffBirthday">${cake}<span class="hsn">Birthday</span><span class="row" style="margin-left:auto;gap:6px;flex:none">${['Month','Day'].map((k,j)=>`<select data-cliff-date="${k}" aria-label="Birthday ${k.toLowerCase()}, for a greeting from Cliff. Off to leave it out"><option value="">${j?'Day':'Off'}</option>${Array.from({length:j?31:12},(_,i)=>`<option value="${i+1}"${P['cliff'+k]===i+1?' selected':''}>${j?i+1:'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[i]}</option>`).join('')}</select>`).join('')}</span></div>`
 }
-/* He laughs while a punchline is up, then goes back to the pose he had. Not for the hidden tap lines: those are dry, and a
-   laugh over "Can I help you?" made no sense (owner, Dec 2026). The picture is
+/* He laughs while a punchline is up, then goes back to the pose he had. The hidden tap lines are dry, so for those he stands
+   easy with a hand on his hip: a laugh made no sense there, and with his fists up he looked ready to punch someone (owner, Dec 2026). The picture is
    fetched ahead so the swap never flashes; if it has not arrived he simply keeps his pose. His place keeps its width. */
 let CLIFFLOL=null;
 function cliffLol(el,on){const b=el.querySelector('.msc'),img=b&&b.querySelector('.mb img');if(!img)return;
- if(on){if(el.poseWas||!CLIFFLOL||!CLIFFLOL.complete||!CLIFFLOL.naturalWidth)return;
-  if(!img.complete){img.addEventListener('load',()=>{if(el.classList.contains('speaking'))cliffLol(el,true)},{once:true});return}
-  el.poseWas={src:img.getAttribute('src'),lm:b.style.getPropertyValue('--lm'),w:b.style.width};
-  if(b.offsetWidth)b.style.width=b.offsetWidth+'px';img.src='media/mascot/laugh-v1.webp';b.style.setProperty('--lm','url(media/mascot/laugh-lungs-v1.webp)');b.classList.add('lol')}
+ const L=on&&CLIFFLOL&&CLIFFLOL[on];
+ if(on){if(!L||!L.complete||!L.naturalWidth||img.getAttribute('src')===L.getAttribute('src'))return;
+  if(!img.complete){img.addEventListener('load',()=>{if(el.classList.contains('speaking'))cliffLol(el,on)},{once:true});return}
+  if(!el.poseWas){el.poseWas={src:img.getAttribute('src'),lm:b.style.getPropertyValue('--lm'),w:b.style.width};if(b.offsetWidth)b.style.width=b.offsetWidth+'px'}
+  img.src=`media/mascot/${on}-v1.webp`;b.style.setProperty('--lm',`url(media/mascot/${on}-lungs-v1.webp)`);b.classList.add('lol')}
  else if(el.poseWas){img.src=el.poseWas.src;b.style.setProperty('--lm',el.poseWas.lm);b.style.width=el.poseWas.w;b.classList.remove('lol');el.poseWas=null}}
 function cliffSpeak(el){
  el.classList.add('speaking');
  clearTimeout(el.cliffTimer);
- cliffLol(el,el.dataset.slot==='end'&&!el.original);
+ cliffLol(el,el.original?'morning':el.dataset.slot==='end'?'laugh':false);
  const close=()=>{
   if(!el.isConnected)return;
   if(el.querySelector('.msay:focus-visible')){el.cliffTimer=setTimeout(close,1000);return}
@@ -5107,7 +5108,7 @@ function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  const fallback=care?'Take your time today.':rough||trend?'How are you feeling?':returning?'Welcome back.':done?(count?'Today counts. Well done.':'Session saved. Good work.'):late?'Time to wind down.':!last?'Hi, I’m Cliff.':'Good to see you.';
  const line=end?CLIFF_BANK.exchange[V.cliffEnd.i][2]:pick?pick.row[key==='special'||key==='milestone'?1:0]:fallback;
  const auto=end?!V.cliffEnd.shown:!!pick&&P.cliffSlots?.[slot]!==t&&(slot!=='visit'||age%3!==2||['special','hello','back','care','rough','trend'].includes(key));
- if(banter&&!CLIFFLOL&&typeof Image!=='undefined'){CLIFFLOL=new Image();CLIFFLOL.src='media/mascot/laugh-v1.webp'}
+ if(banter&&!CLIFFLOL&&typeof Image!=='undefined'){CLIFFLOL={};for(const p of ['laugh','morning'])(CLIFFLOL[p]=new Image()).setAttribute('src',`media/mascot/${p}-v1.webp`)}
  return {key,i,pose,reply,line,slot,auto,banter};
 }
 function roughNight(t){const ks=scored(),k=ks[ks.length-1];return!!k&&k>=addD(t,-1)&&num(S.nights[k].snore)>=15}
