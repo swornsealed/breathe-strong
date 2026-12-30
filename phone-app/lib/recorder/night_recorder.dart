@@ -200,6 +200,7 @@ class NightRecorder extends ChangeNotifier {
       await _openStream();
     } catch (e) {
       await _teardown();
+      await SoundClassifier.handBack();
       throw StartFailure('Could not start the microphone: $e');
     }
 
@@ -574,6 +575,8 @@ class NightRecorder extends ChangeNotifier {
     _writeSummary(inProgress: false);
     final dir = _dir;
     await _teardown();
+    // The microphone is released: give the phone's sound back to the pages.
+    await SoundClassifier.handBack();
     notifyListeners();
     if (dir == null) return null;
     // The finished night is scored from its own per-second data, the same
