@@ -37,7 +37,7 @@ enum Sessions {
     Move(name: "Spoon push", word: "PUSH", reps: 10, hold: 5, rest: 2, cue: "Tongue into spoon"),
     Move(name: "Tongue reach", word: "REACH", reps: 10, hold: 5, rest: 2, cue: "Straight out"),
     Move(name: "Soft-palate Ahh", word: "AHH", reps: 10, hold: 5, rest: 3, cue: "Gentle Ahh"),
-    Move(name: "Cheek press", word: "PRESS", reps: 20, hold: 2, rest: 0, cue: "Swap sides halfway", sides: true),
+    Move(name: "Cheek press", word: "PRESS", reps: 20, hold: 2, rest: 1, cue: "Swap sides halfway", sides: true),
     Move(name: "Head lift", word: "LIFT", reps: 3, hold: 30, rest: 30, cue: "Lie flat, look at toes"),
     Move(name: "Chin tuck press", word: "PRESS", reps: 10, hold: 5, rest: 2, cue: "Chin into fist"),
     Move(name: "Slow breath out", word: "BREATHE", reps: 1, hold: 120, rest: 0, cue: "4 in, 6 out"),
