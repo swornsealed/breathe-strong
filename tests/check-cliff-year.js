@@ -19,6 +19,7 @@ const {open}=require('./harness'),assert=require('assert'),path=require('path');
  }
  for(const m of [choose({main:true},0,true),choose({main:true},0,false,true),choose({},0,false,false,true)])
  if(m.banter||m.reply||!['rough','trend','care'].includes(m.key))throw Error('Inappropriate tone');
+ for(const hr of [9,15])for(const x of [{}, {main:true}]){const m=cliffChoose(t,x,hr,d,0,last,true,false,false,'w');if(m.pose!=='morning')throw Error('Gentle line with pose '+m.pose)}
  }
  delete P.cliffDates;delete P.cliffSlots;
  return [rows.length,new Set(rows.map(r=>r.at(r.length===3?0:-1))).size,exchanges.size,miles.size,unique.size,suppress]

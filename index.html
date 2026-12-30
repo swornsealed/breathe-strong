@@ -5068,8 +5068,9 @@ function cliffChoose(t,x,hr,age,count,last,care,rough,trend,main,just=true){
  let slot=done?'post':'visit',pick,banter=!kind&&!care&&!rough&&!trend&&!returning;
  const get=(key,exact)=>cliffPick(key,t,age,exact,count,done);
  const birthday=P.cliffMonth&&P.cliffDay&&+t.slice(5,7)===P.cliffMonth&&+t.slice(8)===P.cliffDay;
- if(care)pick=get('care');
- else if(rough||trend){pick=get(trend?'trend':'rough');if(!late&&!done)pose='coffee'}
+ /* A gentle line is never said with his fists up or while wiping his brow: he stands easy (owner, Dec 2026). */
+ if(care){pick=get('care');if(!late)pose='morning'}
+ else if(rough||trend){pick=get(trend?'trend':'rough');if(!late)pose=done?'morning':'coffee'}
  else if(returning)pick=get('back');
  else if(!kind&&count&&(pick=get('milestone',count))){slot='milestone';pose='counted'}
  else if(!done&&banter&&(pick=get('special',birthday?'birthday':night?'night':cliffLocalOk(t.slice(5))?t.slice(5):'')||get('special',age))){slot='visit'}
