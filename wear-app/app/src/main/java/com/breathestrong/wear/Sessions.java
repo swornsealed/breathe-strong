@@ -41,7 +41,7 @@ final class Sessions {
         l.add(m("Spoon\npush", "PUSH", 10, 5, 2, "Tongue into spoon"));
         l.add(m("Tongue\nreach", "REACH", 10, 5, 2, "Straight out"));
         l.add(m("Soft-palate\nAhh", "AHH", 10, 5, 3, "Gentle Ahh"));
-        l.add(new Move("Cheek\npress", "PRESS", 20, 2, 0, "Swap sides halfway", true));
+        l.add(new Move("Cheek\npress", "PRESS", 20, 2, 1, "Swap sides halfway", true));
         l.add(m("Head\nlift", "LIFT", 3, 30, 30, "Lie flat, look at toes"));
         l.add(m("Chin tuck\npress", "PRESS", 10, 5, 2, "Chin into fist"));
         l.add(m("Slow\nbreath out", "BREATHE", 1, 120, 0, "4 in, 6 out"));
