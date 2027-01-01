@@ -115,7 +115,7 @@ iPhone 6.9-inch, 1320 × 2868, portrait. Apple scales these down for smaller iPh
 | # | File | Caption on the picture |
 |---|---|---|
 | 1 | `01-home.png` | DO SOMETHING ABOUT YOUR SNORING |
-| 2 | `02-train.png` | A FEW SHORT SESSIONS A DAY |
+| 2 | `02-train.png` | ABOUT 20 MINUTES A DAY |
 | 3 | `03-airway.png` | AIRWAY EXERCISES, STEP BY STEP |
 | 4 | `04-night.png` | WAKE UP TO YOUR SNORE SCORE |
 | 5 | `05-trend.png` | SEE HOW YOUR NIGHTS CHANGE |

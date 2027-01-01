@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, '../../../phone-app/assets/fonts/BarlowCondensed-ExtraBold.ttf')
 W, H = 1320, 2868
-SHOTS = [('home', 'DO SOMETHING ABOUT|YOUR SNORING'), ('train', 'A FEW SHORT|SESSIONS A DAY'), ('airway', 'AIRWAY EXERCISES,|STEP BY STEP'),
+SHOTS = [('home', 'DO SOMETHING ABOUT|YOUR SNORING'), ('train', 'ABOUT 20 MINUTES|A DAY'), ('airway', 'AIRWAY EXERCISES,|STEP BY STEP'),
          ('night', 'WAKE UP TO YOUR|SNORE SCORE'), ('trend', 'SEE HOW YOUR|NIGHTS CHANGE'), ('progress', 'TRACK IT AGAINST|YOUR BASELINE')]
 TOP, BOTTOM, GOLD, INK = (20, 30, 48), (9, 14, 24), (232, 185, 73), (242, 240, 236)
 
