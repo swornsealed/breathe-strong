@@ -67,8 +67,8 @@ Add each when it ships.
 
 | Asset | Size | Notes |
 |---|---|---|
-| App icon | 512 × 512 PNG | From the existing app icon. |
-| Feature graphic | 1024 × 500 | In the current look: white and brand blue, with Cliff and one phone screen. |
+| App icon | 512 × 512 PNG | Made: `docs/store/graphics/icon-512.png`, from the app's own icon (white lungs on brand blue). |
+| Feature graphic | 1024 × 500 | Made: `docs/store/graphics/feature-1024.png`. White to pale blue, with the name, the short description, Cliff and the Home screen (sample data). Remake both with `python3 docs/store/graphics/make.py`. |
 | Phone screenshots | 2 to 8, 9:16 | Eight made, 1080 × 1920, in `docs/store/screenshots/play/`, numbered in upload order: Home; Train; Airway routine; Before you sleep; Sleep (last night's score); Progress (the trend); Snore score against the baseline; Rank ladder. Made on 1 January 2027 from the current app with sample data by `docs/store/screenshots/make.sh`. Nothing on a screen is edited afterwards. Captions are the App Store ones, plus A QUICK CHECK BEFORE YOU SLEEP and SIX RANKS, IRON TO DIAMOND. |
 
 ## 2. App content declarations (draft answers)
@@ -161,5 +161,5 @@ tonight, shows a notification throughout, and keeps short clips on the device on
 - [ ] Privacy Policy published: the page is still marked Draft and hidden from search. Google needs a live policy.
 - [ ] Pricing decided for Android: the app has no paywall on Android, so it is free until one is built.
 - [x] Screenshots, in the current look (eight, in `docs/store/screenshots/play/`).
-- [ ] Icon and feature graphic, in the current look.
+- [x] Icon and feature graphic, in the current look (`docs/store/graphics/`).
 - [ ] Each declaration above checked against the published Privacy Policy.
