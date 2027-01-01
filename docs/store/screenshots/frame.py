@@ -25,8 +25,8 @@ for n, (name, caption) in enumerate(SHOTS, 1):
         d.text(((W - w) / 2, y), line, font=font, fill=INK if k == 0 else GOLD)
         y += 150
     shot = Image.open(os.path.join(HERE, 'raw', name + '.png')).convert('RGB')
-    sw = 1120; sh = round(shot.height * sw / shot.width); shot = shot.resize((sw, sh), Image.LANCZOS)
-    x0, y0, r = (W - sw) // 2, 560, 72
+    sw = 1020; sh = round(shot.height * sw / shot.width); shot = shot.resize((sw, sh), Image.LANCZOS)
+    x0, y0, r = (W - sw) // 2, 540, 66  # the whole screen fits, bottom menu included
     mask = Image.new('L', (sw, sh), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], r, fill=255)
     # a soft edge so the screen sits on the background like a phone
     ImageDraw.Draw(canvas).rounded_rectangle([x0 - 10, y0 - 10, x0 + sw + 9, y0 + sh + 9], r + 10, fill=(196, 214, 240))
