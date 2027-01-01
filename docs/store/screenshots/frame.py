@@ -8,7 +8,7 @@ FONT = os.path.join(HERE, '../../../phone-app/assets/fonts/BarlowCondensed-Extra
 W, H = 1320, 2868
 SHOTS = [('home', 'DO SOMETHING ABOUT|YOUR SNORING'), ('train', 'ABOUT 20 MINUTES|A DAY'), ('airway', 'AIRWAY EXERCISES,|STEP BY STEP'),
          ('night', 'WAKE UP TO YOUR|SNORE SCORE'), ('trend', 'SEE HOW YOUR|NIGHTS CHANGE'), ('progress', 'TRACK IT AGAINST|YOUR BASELINE')]
-TOP, BOTTOM, GOLD, INK = (20, 30, 48), (9, 14, 24), (232, 185, 73), (242, 240, 236)
+TOP, BOTTOM, GOLD, INK = (255, 255, 255), (217, 233, 252), (11, 79, 217), (10, 23, 51)  # white to pale blue; second line in the app's blue
 
 def background():
     im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im)
@@ -29,7 +29,7 @@ for n, (name, caption) in enumerate(SHOTS, 1):
     x0, y0, r = (W - sw) // 2, 560, 72
     mask = Image.new('L', (sw, sh), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], r, fill=255)
     # a soft edge so the screen sits on the background like a phone
-    ImageDraw.Draw(canvas).rounded_rectangle([x0 - 10, y0 - 10, x0 + sw + 9, y0 + sh + 9], r + 10, fill=(43, 58, 85))
+    ImageDraw.Draw(canvas).rounded_rectangle([x0 - 10, y0 - 10, x0 + sw + 9, y0 + sh + 9], r + 10, fill=(196, 214, 240))
     canvas.paste(shot, (x0, y0), mask)
     out = os.path.join(HERE, '%02d-%s.png' % (n, name)); canvas.save(out, optimize=True)
     print(out.split('/')[-1], canvas.size)

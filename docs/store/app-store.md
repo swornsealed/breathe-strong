@@ -126,9 +126,10 @@ results without anyone opening the listing.
 
 Made from the real app with sample data by `docs/store/screenshots/make.sh`.
 
-**Out of date.** The six files were made on 10 December 2026 and show the earlier dark and gold look. The app is
-now light, blue and white, with Cliff on Home. They must be remade before upload, and caption 3 checked against
-the new airway screen.
+Remade on 1 January 2027 from the current app: the light, blue and white look, with Cliff on Home and Train.
+All six come from the app's own Home, Train, Airway routine, Sleep and Progress screens. Nothing on a screen is
+edited afterwards, so every word and number is what the app shows for the sample data (week 10, Foundation cardio
+level: airway routine 14 min, cardio 30 min). Remake them with the same script if the app's screens change again.
 
 ## 3. App Privacy ("nutrition label") draft answers
 
