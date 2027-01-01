@@ -8,7 +8,7 @@ const ok = m => console.log('  ok  ' + m);
 const SIGNIN = `window.__c=[];window.__recent=true;LOCAL=false;USER={uid:'u1',email:'a@b.c'};dbRef='users/u1';
 FB={db:{},auth:{},Au:{signOut(){__c.push('signout');USER=null;V={s:'today'};render()},
  deleteUser:async u=>{if(!__recent){const e=new Error('x');e.code='auth/requires-recent-login';throw e}__c.push('deleteUser:'+u.uid);USER=null;V={s:'today'};render()}},
- F:{doc:(db,c,id)=>c+'/'+id,deleteDoc:async ref=>{__c.push('del:'+ref)}}};1`;
+ F:{doc:(db,c,id)=>c+'/'+id,setDoc:async()=>{if(window.__wfail){window.__w=(window.__w||0)+1;if(__wfail==='sync')throw new Error('x');await 0;throw new Error('y')}},deleteDoc:async ref=>{__c.push('del:'+ref)}}};1`;
 const settle = app => app.page.waitForTimeout(150);
 const toastText = app => app.page.evaluate(() => document.querySelector('#toast').textContent);
 const pending = app => app.page.evaluate(() => localStorage.getItem('bs-del'));
@@ -55,6 +55,13 @@ const press = async app => { await app.ev("go('settings')"); await app.page.clic
   assert.strictEqual(await app.ev("delFinish({uid:'u1'},FB.Au,FB.auth)"), true); await settle(app);
   assert.deepStrictEqual(await app.ev('__c'), ['signout']); assert.strictEqual(await pending(app), 'u1');
   assert.ok((await toastText(app)).includes('Couldn’t delete')); ok('if it still fails, the request stays and the user is told');
+
+  // a save that fails is tried again by its retry timer, not at once: retrying at once never stops
+  for (const how of ['sync', 'async']) {
+    await app.ev(`clearTimeout(saveT);window.__w=0;window.__wfail='${how}';dbRef='users/u1';dirty=true;flush();0`); await settle(app);
+    assert.deepStrictEqual(await app.ev('[__w,dirty,writing]'), [1, true, false]);
+  }
+  await app.ev("window.__wfail=null;dbRef=null;0"); ok('a failed save is written once and left for the retry, whether it fails at once or later');
 
   assert.deepStrictEqual(app.errors, []);
   await app.close();
