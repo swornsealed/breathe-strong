@@ -23,7 +23,7 @@ Breathe Strong is a 52-week airway fitness program for men who snore, made for m
 Tongue and throat exercises and breathing training are the core, a few short sessions a day. Strength and cardio are there if you want them. Record your nights so you can see whether your snoring is changing.
 
 THE DAILY ROUTINE
-• Airway routine: tongue and throat exercises. A coach film shows every move, in time with the timer. Focused: 5 moves, about 13 minutes. Full: 10 moves, about 25 minutes.
+• Airway routine: tongue and throat exercises. A coach film shows every move, in time with the timer. Focused: 5 moves, about 14 minutes. Full: 10 moves, about 26 minutes.
 • Breathing session: 30 breaths in, about 8 minutes, with or without a breathing trainer.
 • Evening wind-down: a short walk and a few habits before bed. About 15 minutes.
 • Short on time? A 2-minute start keeps the habit going.
