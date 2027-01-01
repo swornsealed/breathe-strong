@@ -6,3 +6,6 @@ set -e
 cd "$(dirname "$0")/../../.."
 node docs/store/screenshots/web-shots.js
 python3 docs/store/screenshots/frame.py
+# and the Google Play set
+node docs/store/screenshots/web-shots.js play
+python3 docs/store/screenshots/frame.py play

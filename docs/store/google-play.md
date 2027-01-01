@@ -69,7 +69,7 @@ Add each when it ships.
 |---|---|---|
 | App icon | 512 × 512 PNG | From the existing app icon. |
 | Feature graphic | 1024 × 500 | In the current look: white and brand blue, with Cliff and one phone screen. |
-| Phone screenshots | 2 to 8, 9:16 | Suggested: Home with Cliff; an airway exercise with its coach film; Train (today's sessions); Before you sleep; a night's chart and score; the trend; Progress; Rank. Taken from the real app, with sample data. |
+| Phone screenshots | 2 to 8, 9:16 | Eight made, 1080 × 1920, in `docs/store/screenshots/play/`, numbered in upload order: Home; Train; Airway routine; Before you sleep; Sleep (last night's score); Progress (the trend); Snore score against the baseline; Rank ladder. Made on 1 January 2027 from the current app with sample data by `docs/store/screenshots/make.sh`. Nothing on a screen is edited afterwards. Captions are the App Store ones, plus A QUICK CHECK BEFORE YOU SLEEP and SIX RANKS, IRON TO DIAMOND. |
 
 ## 2. App content declarations (draft answers)
 
@@ -160,5 +160,6 @@ tonight, shows a notification throughout, and keeps short clips on the device on
 - [ ] The app tried on at least one real Android phone, start to finish, including a recorded night. It is in Google Play testing (owner, December 2026).
 - [ ] Privacy Policy published: the page is still marked Draft and hidden from search. Google needs a live policy.
 - [ ] Pricing decided for Android: the app has no paywall on Android, so it is free until one is built.
-- [ ] Icon, feature graphic and screenshots, in the current look.
+- [x] Screenshots, in the current look (eight, in `docs/store/screenshots/play/`).
+- [ ] Icon and feature graphic, in the current look.
 - [ ] Each declaration above checked against the published Privacy Policy.
